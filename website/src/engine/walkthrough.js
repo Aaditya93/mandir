@@ -3433,15 +3433,15 @@ function start(options) {
       blooms.push(m);
       return m;
     };
-    const magenta = cloth({ color: 13770616 }), coral = cloth({ color: 15616540 }), frondGreen = cloth({ color: 6130228 }), frondDry = cloth({ color: 11110986 }), dyed = cloth({ color: 16777215, vertexColors: true });
+    const coral = cloth({ color: 15616540 }), frondGreen = cloth({ color: 6130228 }), frondDry = cloth({ color: 11110986 }), dyed = cloth({ color: 16777215, vertexColors: true });
     const bloomCard = (r, g, b) => {
       const m = leafCards[0].clone();
       m.color.setRGB(r, g, b);
       leafCards.push(m);
       return m;
-    }, flameCard = bloomCard(2.6, 0.3, 0.06), pinkCard = bloomCard(1.9, 0.1, 0.72);
+    }, flameCard = bloomCard(2.6, 0.3, 0.06);
     const hue = (h) => new T.Color(h).toArray();
-    const RED = hue(12850716), YELLOW = hue(16166930), WHITE = hue(16249316), GREEN = hue(1931845), BLUE = hue(1912698), ORANGE = hue(15755530), LEAF = hue(4025125);
+    const YELLOW = hue(16166930), WHITE = hue(16249316), ORANGE = hue(15755530), LEAF = hue(4025125);
     function fabric() {
       const p = [], c = [];
       return { tri(a, b, d, k) {
@@ -3516,47 +3516,6 @@ function start(options) {
         festoon(o2, at(-1.35, 4.36, 2.24), at(1.35, 4.36, 2.24), 3, 0.34, 0.42, 0.055);
         o2.done();
       }
-    }
-    function pennants(out, a, b, d, size = 0.5) {
-      const p = sag(a, b, d, Math.round(Math.hypot(...a.map((v, k) => v - b[k])) / (size * 1.5))), K = [RED, YELLOW, WHITE, GREEN, BLUE];
-      for (let i = 0; i < p.length - 1; i++) {
-        const [A, B] = [p[i], p[i + 1]], M2 = (k, f) => A[k] + (B[k] - A[k]) * f, w = (chance() - 0.5) * 0.45 * size;
-        out.quad(A, B, [B[0], B[1] - 0.03, B[2]], [A[0], A[1] - 0.03, A[2]], WHITE);
-        out.tri([M2(0, 0.12), M2(1, 0.12), M2(2, 0.12)], [M2(0, 0.88), M2(1, 0.88), M2(2, 0.88)], [M2(0, 0.5) + w, M2(1, 0.5) - size * 1.25, M2(2, 0.5) + w], K[i % 5]);
-      }
-    }
-    {
-      const top = [10.65, deck2 + 15.1, 0], o = fabric();
-      for (const [x, z] of shrines.filter((s) => s[2] === 0)) pennants(o, top, [x, TERRACE + 9.3, z - 0.1], 2.1);
-      pennants(o, top, [43.3, deck2 + 3.1, 2.14], 2.6);
-      pennants(o, top, [43.3, deck2 + 3.1, -2.14], 2.6);
-      o.done();
-    }
-    function bougain(x, y, z, w, drop, u, v, p, q, m = magenta) {
-      const n = Math.round(w * drop * 95), card = m === coral ? flameCard : pinkCard;
-      for (let i = 0; i < n; i++) {
-        const a = (chance() + chance() - 1) * w * 0.62, f = Math.pow(chance(), 1.35), d = f * drop * (1 - 0.55 * Math.abs(a) / (w * 0.62)), o = 0.1 + 0.26 * Math.sin(Math.min(1, f * 1.6 + 0.18) * pi * 0.75) * (0.5 + 0.5 * chance());
-        const X = x + u * a + p * o, Y = y + 0.2 * (1 - f) * chance() - d, Z = z + v * a + q * o, s = 0.055 + 0.035 * chance();
-        instance(star, m, X, Y, Z, s, s, s, chance() * 6.28, (chance() - 0.5) * 2.2);
-        if (i % 2 === 0) instance(spray, i % 10 === 0 ? leafCards[i % 3] : card, X - p * 0.04, Y - 0.14, Z - q * 0.04, 0.34, 0.36, 0.34, chance() * 6.28, chance() * 1.8 - 0.9);
-      }
-    }
-    {
-      const over = (x, z, a, count, floors, out = 0.12) => {
-        const co = Math.cos(a), si = Math.sin(a);
-        for (const f of floors) for (let j = 0; j < count; j++) if ((j + f) % 2 === 0) {
-          const c = 4 * j + 2 + (chance() - 0.5) * 0.9;
-          bougain(x + c * co + out * si, f * 4 + 1.08, z - c * si + out * co, 1.5 + chance() * 1.1, 0.85 + chance() * 0.75, co, -si, si, co, (j + 2 * f) % 5 === 3 ? coral : magenta);
-        }
-      };
-      over(88, -24, 0, 7, [1, 2]);
-      over(116, 0, pi, 7, [1, 2]);
-      over(88, 0, pi / 2, 6, [1, 2]);
-      over(116, -24, -pi / 2, 6, [1, 2]);
-      over(-4, -12, 0, 13, [1]);
-      over(-4, 12, pi / 2, 6, [1]);
-      over(48, -12, -pi / 2, 6, [1]);
-      for (const x of [-24, -12.2, -4.4, 2.8, 8.4, 24.6, 32.4, 40.2, 51.8, 75.5, 92, 108, 124]) bougain(x, 2.25, 18.2, 2.6 + chance() * 1.4, 1.25, 1, 0, 0, 1, x % 3 < 1.5 ? magenta : coral);
     }
     for (const [i, [x, z]] of courtTrees.entries()) if (i % 4 === 1) {
       leafSpots.length = 0;

@@ -78,8 +78,7 @@ It is a surface pattern, so a change to it needs no new light bake.
 
 - Paint is a pattern in the surface's shader. Set `material.userData.paint` to shader text. `paintable` in `carve.mjs` adds it. The text can change the colour, set `gild` for gold leaf, or set `ground` for the hollows of a carving.
 - Painted parts: the bands on the hull, the ceilings and gilded bands of the hall, the gallery doors and tiled dado, the forecourt rangoli and the fields around the site. The walls and pillars of the temple stay white.
-- The pennants use the five colours of the Jain flag.
-- Garlands hang on both gates, the porch and the nine shrines. Bougainvillea grows on the railings and the road wall. Some court trees are gulmohar. Date palms line the road.
+- Garlands hang on both gates, the porch and the nine shrines. Some court trees are gulmohar. Date palms line the road.
 - The basin has jets, lotus and floating lamps. The jets do not move, because the viewer draws only when the view changes.
 
 ## Carving, figures and the murti
