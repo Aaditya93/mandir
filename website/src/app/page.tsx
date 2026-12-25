@@ -19,8 +19,8 @@ export default function Page() {
       <button id="info" aria-label="Study notes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg><span>Study notes</span></button>
       <ShareButton /></nav></header>
       <aside className="panel">
-      <button id="plus" title="Zoom in">＋</button>
-      <button id="minus" title="Zoom out">−</button>
+      <button id="plus" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="minus" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
       <button id="reset" title="Reset view"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
       <button id="mouselook" title="Mouse look (F)"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg></button>
       </aside>
@@ -54,15 +54,27 @@ export default function Page() {
       </div>
       <Joystick />
       <dialog id="notes"><form method="dialog">
-      <button aria-label="Close">✕</button>
-      </form><small>Model scope</small><h2>The ship on the garden's water</h2><p>The drawing gives two facts this design is built on: a <b>Jain Derasar</b> of 150 × 60 ft, and a <b>water body</b> at the centre of the second courtyard. Here the reservation itself becomes a basin, and the temple floats on it as a ship. You can walk all the way round it.</p>
+      <button aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </form><h2>The ship on the garden's water</h2><p>The drawing gives two facts this design is built on: a <b>Jain Derasar</b> of 150 × 60 ft, and a <b>water body</b> at the centre of the second courtyard. Here the reservation itself becomes a basin, and the temple floats on it as a ship. You can walk all the way round it.</p>
       <p>The second courtyard follows the architect's plan: the pool, its raised terrace, the diagonal walks and the planted edges. It is fitted to the 27 × 23 m court of this model. The small canopy in the water is a proposal, after the water shrine at Pawapuri.</p>
       <p>In the hall, 24 pillars replace 36. Eight of them ring the main dome, so the nave is clear from the entrance to the sanctum. Parshvanath sits beneath the seven-hooded canopy. The image, friezes and bracket figures are placeholders for a Sompura sthapati to carve. Spans, structure, fire routes and step-free access have not been engineered.</p>
-      <p>The walkthrough is interactive WebGL, with sky, bounce and lamp light baked in Cycles and simplified relief details. Click any floor to walk there, or use the map to jump. Walk straight ahead over the small walkway and through the door in the ship. The staircase inside climbs to the deck. Terrace opens the roof with its nine small shrines on an open marble floor. Bridges at the bow and stern join the roof to the ship. Follow the front path to the opening at the second block to enter its garden. Garden opens the second courtyard. Gallery places you on the first-floor arcade. Inside opens the hall. Campus frames the full site. Plan removes the temple roof. Use WASD to move, the left and right arrows or Q and E to turn, Shift to walk faster, F for mouse look, M for the map and the wheel to zoom.</p>
-      <p>CC0 materials, sky and planting from Poly Haven · Kloppenheim 06 Pure Sky, Shrub 03, Grass Ground, Marble 01, White Plaster 02, Oak Wood Planks and Clean Asphalt.</p></dialog>
+      <p>The walkthrough is interactive WebGL, with sky, bounce and lamp light baked in Cycles and simplified relief details.</p>
+      <h3>Getting around</h3>
+      <p>Click any floor to walk there, or use the map to jump. Walk straight ahead over the small walkway and through the door in the ship. The staircase inside climbs to the deck. Follow the front path to the opening at the second block to enter its garden.</p>
+      <p><b>Garden</b> opens the second courtyard, <b>Gallery</b> the first-floor arcade and <b>Inside</b> the hall. <b>Terrace</b> opens the roof with its nine small shrines on an open marble floor; bridges at the bow and stern join it to the ship. <b>Campus</b> frames the full site and <b>Plan</b> removes the temple roof.</p>
+      <dl className="keys">
+      <dt>W A S D</dt><dd>Move</dd>
+      <dt>Arrows, Q, E</dt><dd>Turn left and right</dd>
+      <dt>Shift</dt><dd>Walk faster</dd>
+      <dt>F</dt><dd>Mouse look</dd>
+      <dt>M</dt><dd>Show or hide the map</dd>
+      <dt>Wheel</dt><dd>Zoom</dd>
+      </dl>
+      <p className="credit">CC0 materials, sky and planting from Poly Haven · Kloppenheim 06 Pure Sky, Shrub 03, Grass Ground, Marble 01, White Plaster 02, Oak Wood Planks and Clean Asphalt.</p></dialog>
       <dialog id="map"><form method="dialog">
-      <button aria-label="Close">✕</button>
-      </form><h2>Ground floor · Western block</h2><img alt="Ground floor drawing from the supplied PDF" src={assets.full['plan.png']} loading="lazy" /></dialog>
+      <button aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </form><h2>Ground floor · Western block</h2><img alt="Ground floor drawing from the supplied PDF" src={assets.full['plan.png']} loading="lazy" />
+      <p className="full-size"><a href={assets.full['plan.png']} target="_blank" rel="noopener">Open full size</a></p></dialog>
       <PageBehaviour />
     </>
   )
