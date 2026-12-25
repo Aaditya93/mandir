@@ -1329,7 +1329,7 @@ function start(options) {
     const roundel = new T.TorusGeometry(0.088, 0.027, 4, 12);
     const corridor = finish("marble_01", 14, 1.1, 14339240, 0.21, 0.13);
     const { pinkS, velaP, velaW, jalaW, janghaP, gajaP, padmaP, reliefs } = temple2.materials, lanterns = [];
-    const flame = new T.MeshBasicMaterial({ color: 16742930, toneMapped: false });
+    const flame = new T.MeshBasicMaterial({ color: 13127692 });
     flame.color.multiplyScalar(4);
     function facet(points, n = 8) {
       let g = new T.LatheGeometry(points.map((p) => new T.Vector2(...p)), n);

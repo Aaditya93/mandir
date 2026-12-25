@@ -1,6 +1,6 @@
 // Arcade parts shared by every gallery bay.
 const {pinkS,velaP,velaW,jalaW,janghaP,gajaP,padmaP,reliefs}=temple.materials,lanterns=[]
-const flame=new T.MeshBasicMaterial({color:0xff7a12,toneMapped:false});flame.color.multiplyScalar(4)
+const flame=new T.MeshBasicMaterial({color:0xc8500c});flame.color.multiplyScalar(4)
 function facet(points,n=8){let g=new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),n);const {type,parameters}=g;g=g.toNonIndexed();g.computeVertexNormals();g.type=type;g.parameters=parameters;return g}
 const lathe=(points,n=20)=>new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),n)
 const shaft=facet([[.2,0],[.2,.14],[.225,.18],[.225,.24],[.17,.3],[.165,.78],[.2,.82],[.2,.89],[.165,.93],[.15,1.52],[.2,1.6],[.21,1.68],[.17,1.75]])
