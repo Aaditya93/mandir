@@ -387,7 +387,7 @@ lamps.push(...lanterns,[12.7,deck+3.1,-.95,20],[12.7,deck+3.1,.95,20])
 for(const k of kinds.values())k.hue??=k.type.startsWith('oak')?1:.22
 `+swap(swap(swap(rest.slice(i).replace("m.bumpMap=null\n","m.bumpMap=null;m.userData.kind=k\n"),"${k.joint?`{","${k.joint==='tile'?`{\n   vec2 q=wPos.xz/.6,id=floor(q),e=(.5-abs(fract(q)-.5))*.6;float px=max(length(fwidth(wPos.xz))*.7,.0005),h=fract(sin(dot(id,vec2(41.3,289.1)))*4375.5);\n   // Joints narrower than a pixel keep their average brightness, so distant roofs still read as tiled.\n   float d=min(e.x,e.y),joint=(1.-smoothstep(.011,.011+px,d))*clamp(.034/px,0.,1.);\n   diffuseColor.rgb*=mix(1.,.80+.40*h,clamp(.3/px,0.,1.));\n   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.54,.45),joint*.85);\n  }`:k.joint==='court'?`"+read('./court-floor.glsl')+"`:k.joint?`{"),"{HUB:''}","{CARD:''}"),"'q.x=rUv.x*6.;'","'q.x=rUv.x*'+(k.turns??6).toFixed(1)+';'").replace('k.tile,k.joint]','k.tile,k.joint,k.turns]')
  .replace('wNor=normalize(transpose(inverse(mat3(full)))*objectNormal);','{mat3 q=mat3(full);wNor=normalize(q*(objectNormal/vec3(dot(q[0],q[0]),dot(q[1],q[1]),dot(q[2],q[2]))));}')
- .replace('baked*=baked*${RANGE.toFixed(1)};','baked=.004*exp(baked*6.6201);{float q=dot(baked,vec3(.2126,.7152,.0722)),k=smoothstep(.02,.45,q);baked=mix(vec3(q),baked,mix(.5,.86,k))*mix(1.3,1.,k);}')
+ .replace('baked*=baked*${RANGE.toFixed(1)};','baked=.004*exp(baked*6.6201);{float q=dot(baked,vec3(.2126,.7152,.0722)),k=smoothstep(.02,.45,q);baked=mix(vec3(q),baked,mix(.5,.86,k))*mix(1.3,1.,k);}\n  // The hall on the ship: warmer, and a little deeper towards the dome, so the white marble does not wash out to grey.\n  if(wPos.x>14.&&wPos.x<31.&&abs(wPos.z)<4.7&&wPos.y>8.6&&wPos.y<18.)baked*=vec3(1.09,.95,.76)*mix(1.,.84,smoothstep(10.5,14.,wPos.y));')
  +'\nscene.children.filter(o=>o.material===contact).forEach(o=>scene.remove(o))\n'
  +`// The idol is lit by its lamps, evenly and without lightmap seams.
 {
@@ -403,5 +403,5 @@ for(const k of kinds.values())k.hue??=k.type.startsWith('oak')?1:.22
  {vec3 n=(vec4(normal,0.)*viewMatrix).xyz;float f=clamp(dot(normal,normalize(vViewPosition)),0.,1.);reflectedLight.indirectDiffuse=diffuseColor.rgb*(vec3(1.,.84,.66)*(.08+.55*f*f)+vec3(.95,.86,.78)*.10*(.5+.5*n.y));}\`)}
 `
  // Land beyond the modelled ground runs on into the haze, so no edge shows against the sky.
- +'{const far=new T.Mesh(new T.RingGeometry(150,4000,64,1),finish("grass_ground",1259,1259,0xffffff,.99));far.material.color.setRGB(1.2,2.2,2.3);far.receiveShadow=false;far.rotation.x=-pi/2;far.position.set(45,-.35,0);scene.add(far);scene.fog.color.setRGB(.36,.325,.30)}\n'
+ +'{const far=new T.Mesh(new T.RingGeometry(150,4000,64,1),finish("grass_ground",1259,1259,0xffffff,.99));far.material.color.setRGB(1.2,2.2,2.3);far.receiveShadow=false;far.rotation.x=-pi/2;far.position.set(45,-.35,0);scene.add(far);scene.fog.color.setRGB(.34,.355,.35)}\n'
 }

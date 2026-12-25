@@ -1,7 +1,7 @@
 {
    // Courtyard floor: 90 cm marble in two soft tones, rose diamonds on the corners, a lotus in every third tile.
    vec2 q=(wPos.xz+vec2(.45,.45))/.9,id=floor(q),c=fract(q)-.5,n=.5-abs(c);
-   float px=max(length(fwidth(wPos.xz))*.7,.0005),near=clamp(.16/px-.25,0.,1.),h=fract(sin(dot(id,vec2(41.3,289.1)))*4375.5);
+   float px=max(length(fwidth(wPos.xz))*.7,.0005),near=clamp(.045/px-.25,0.,1.),h=fract(sin(dot(id,vec2(41.3,289.1)))*4375.5);
    vec3 pale=diffuseColor.rgb,rose=pale*vec3(.60,.27,.19),line=pale*vec3(.20,.15,.13);
    vec3 col=pale*mix(vec3(1.),vec3(.86,.77,.66),mix(.5,mod(id.x+id.y,2.),near))*mix(1.,.93+.12*h,near);
    if(mod(id.x,3.)<.5&&mod(id.y,3.)<.5){

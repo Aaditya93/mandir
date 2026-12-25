@@ -160,8 +160,8 @@ function course(y,h,k,m){
  g.rotateX(-pi/2);g.translate(22.7,y,0);g.rotatedUp=true
  const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;scene.add(o)
 }
-const timber=finish('oak_wood_planks',.28,.41,0x965f39,.54,.6)
-const timberLight=finish('oak_wood_planks',.28,.41,0xb27a4e,.58,.5)
+const timber=(m=>{m.color.setRGB(.56,.42,.29);return m})(finish('oak_wood_planks',.28,.41,0xffffff,.54,.6))
+const timberLight=(m=>{m.color.setRGB(.80,.63,.45);return m})(finish('oak_wood_planks',.28,.41,0xffffff,.58,.5))
 for(let i=0;i<15;i++){
  const k=.902+.098*Math.sin(i/14*pi/2)
  course(i*.22,.218,k,i%3?timber:timberLight);course(i*.22,.028,k+.001,bronze)

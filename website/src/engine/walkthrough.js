@@ -1329,7 +1329,7 @@ function start(options) {
     const roundel = new T.TorusGeometry(0.088, 0.027, 4, 12);
     const corridor = finish("marble_01", 14, 1.1, 14339240, 0.21, 0.13);
     const { pinkS, velaP, velaW, jalaW, janghaP, gajaP, padmaP, reliefs } = temple2.materials, lanterns = [];
-    const flame = new T.MeshBasicMaterial({ color: 16768159 });
+    const flame = new T.MeshBasicMaterial({ color: 16742930, toneMapped: false });
     flame.color.multiplyScalar(4);
     function facet(points, n = 8) {
       let g = new T.LatheGeometry(points.map((p) => new T.Vector2(...p)), n);
@@ -1717,8 +1717,14 @@ function start(options) {
       o.castShadow = o.receiveShadow = true;
       scene.add(o);
     }
-    const timber = finish("oak_wood_planks", 0.28, 0.41, 9854777, 0.54, 0.6);
-    const timberLight = finish("oak_wood_planks", 0.28, 0.41, 11696718, 0.58, 0.5);
+    const timber = ((m) => {
+      m.color.setRGB(0.56, 0.42, 0.29);
+      return m;
+    })(finish("oak_wood_planks", 0.28, 0.41, 16777215, 0.54, 0.6));
+    const timberLight = ((m) => {
+      m.color.setRGB(0.8, 0.63, 0.45);
+      return m;
+    })(finish("oak_wood_planks", 0.28, 0.41, 16777215, 0.58, 0.5));
     const hullK = (y) => 0.79 + 0.21 * Math.pow(Math.sin(Math.min(1, y / (deck2 - 0.1)) * pi / 2), 0.85);
     const planks = Math.round((deck2 - 0.1) / 0.2), plank = (deck2 - 0.1) / planks;
     for (let i = 0; i < planks; i++) course(i * plank, plank - 1e-3, hullK((i + 0.6) * plank), i % 4 === 3 ? timberLight : timber);
@@ -3842,7 +3848,7 @@ function start(options) {
   }` : k.joint === "court" ? `{
    // Courtyard floor: 90 cm marble in two soft tones, rose diamonds on the corners, a lotus in every third tile.
    vec2 q=(wPos.xz+vec2(.45,.45))/.9,id=floor(q),c=fract(q)-.5,n=.5-abs(c);
-   float px=max(length(fwidth(wPos.xz))*.7,.0005),near=clamp(.16/px-.25,0.,1.),h=fract(sin(dot(id,vec2(41.3,289.1)))*4375.5);
+   float px=max(length(fwidth(wPos.xz))*.7,.0005),near=clamp(.045/px-.25,0.,1.),h=fract(sin(dot(id,vec2(41.3,289.1)))*4375.5);
    vec3 pale=diffuseColor.rgb,rose=pale*vec3(.60,.27,.19),line=pale*vec3(.20,.15,.13);
    vec3 col=pale*mix(vec3(1.),vec3(.86,.77,.66),mix(.5,mod(id.x+id.y,2.),near))*mix(1.,.93+.12*h,near);
    if(mod(id.x,3.)<.5&&mod(id.y,3.)<.5){
@@ -3908,6 +3914,8 @@ function start(options) {
   }`.replace("material_tint", "diffuseColor.rgb*=mix(1.,.5+.5*cavity,.8);") : ""}`).replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
   vec2 lmAt=clamp(lmUv,lmCell.xy+${LOW ? "1." : ".5"},lmCell.zw-${LOW ? "1." : ".5"})/${LM_SIZE}.;
   vec3 baked=texture2D(lmTex,lmAt).rgb;baked=.004*exp(baked*6.6201);{float q=dot(baked,vec3(.2126,.7152,.0722)),k=smoothstep(.02,.45,q);baked=mix(vec3(q),baked,mix(.5,.86,k))*mix(1.3,1.,k);}
+  // The hall on the ship: warmer, and a little deeper towards the dome, so the white marble does not wash out to grey.
+  if(wPos.x>14.&&wPos.x<31.&&abs(wPos.z)<4.7&&wPos.y>8.6&&wPos.y<18.)baked*=vec3(1.09,.95,.76)*mix(1.,.84,smoothstep(10.5,14.,wPos.y));
   #if defined(USE_NORMALMAP_TANGENTSPACE)||defined(LM_BOX)
   baked*=clamp(1.+.9*dot(normal-smoothN,(viewMatrix*vec4(0.,1.,0.,0.)).xyz),.5,1.6);
   #endif
@@ -3975,7 +3983,7 @@ function start(options) {
       far.rotation.x = -pi / 2;
       far.position.set(45, -0.35, 0);
       scene.add(far);
-      scene.fog.color.setRGB(0.36, 0.325, 0.3);
+      scene.fog.color.setRGB(0.34, 0.355, 0.35);
     }
     const mirror = new Reflector(new T.PlaneGeometry(1, 1), { textureWidth: 640, textureHeight: 384, multisample: 0, clipBias: 1e-4 });
     mirror.rotation.x = -Math.PI / 2;
