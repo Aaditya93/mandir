@@ -23,7 +23,7 @@ function tiles(color,repeatX,repeatY){
  }})
  t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(repeatX,repeatY);return surface(color,t)
 }
-plane(scene,45,-.06,0,540,540,finish('grass_ground',85,85,0xbbc992,.99))
+plane(scene,45,-.06,0,540,540,(m=>{m.color.setRGB(1.2,2.2,2.3);return m})(finish('grass_ground',85,85,0xffffff,.99)))
 plane(scene,50,-.012,0,165,37,tiles(0xe0d1bd,44,10))
 plane(scene,50,.002,24,190,10,finish('clean_asphalt',54,3,0x989898,.86))
 for(let i=-43;i<144;i+=5)box(i,.01,24,2.7,.01,.12,trim)

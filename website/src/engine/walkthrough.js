@@ -1273,7 +1273,10 @@ function start(options) {
       t.repeat.set(repeatX, repeatY);
       return surface(color, t);
     }
-    plane(scene, 45, -0.06, 0, 540, 540, finish("grass_ground", 85, 85, 12306834, 0.99));
+    plane(scene, 45, -0.06, 0, 540, 540, ((m) => {
+      m.color.setRGB(1.2, 2.2, 2.3);
+      return m;
+    })(finish("grass_ground", 85, 85, 16777215, 0.99)));
     const paving = surface(13811362);
     plane(scene, 51, -0.012, -9.575, 164, 56.85, paving);
     plane(scene, 50, 2e-3, 24, 520, 10, finish("clean_asphalt", 148, 3, 10000536, 0.86));
@@ -3966,7 +3969,8 @@ function start(options) {
  {vec3 n=(vec4(normal,0.)*viewMatrix).xyz;float f=clamp(dot(normal,normalize(vViewPosition)),0.,1.);reflectedLight.indirectDiffuse=diffuseColor.rgb*(vec3(1.,.84,.66)*(.08+.55*f*f)+vec3(.95,.86,.78)*.10*(.5+.5*n.y));}`);
     };
     {
-      const far = new T.Mesh(new T.RingGeometry(150, 4e3, 64, 1), finish("grass_ground", 1259, 1259, 12306834, 0.99));
+      const far = new T.Mesh(new T.RingGeometry(150, 4e3, 64, 1), finish("grass_ground", 1259, 1259, 16777215, 0.99));
+      far.material.color.setRGB(1.2, 2.2, 2.3);
       far.receiveShadow = false;
       far.rotation.x = -pi / 2;
       far.position.set(45, -0.35, 0);
