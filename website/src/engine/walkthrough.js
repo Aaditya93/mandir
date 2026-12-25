@@ -3433,7 +3433,7 @@ function start(options) {
       blooms.push(m);
       return m;
     };
-    const magenta = cloth({ color: 13770616 }), coral = cloth({ color: 15616540 }), frondGreen = cloth({ color: 6130228 }), frondDry = cloth({ color: 11110986 }), staffGold = cloth({ color: 13802046, roughness: 0.4 }), dyed = cloth({ color: 16777215, vertexColors: true });
+    const magenta = cloth({ color: 13770616 }), coral = cloth({ color: 15616540 }), frondGreen = cloth({ color: 6130228 }), frondDry = cloth({ color: 11110986 }), dyed = cloth({ color: 16777215, vertexColors: true });
     const bloomCard = (r, g, b) => {
       const m = leafCards[0].clone();
       m.color.setRGB(r, g, b);
@@ -3530,20 +3530,6 @@ function start(options) {
       for (const [x, z] of shrines.filter((s) => s[2] === 0)) pennants(o, top, [x, TERRACE + 9.3, z - 0.1], 2.1);
       pennants(o, top, [43.3, deck2 + 3.1, 2.14], 2.6);
       pennants(o, top, [43.3, deck2 + 3.1, -2.14], 2.6);
-      o.done();
-    }
-    {
-      const o = fabric(), bands = [RED, YELLOW, WHITE, GREEN, BLUE];
-      const posts = [...[2, 4, 6, 8, 10].map((i) => -31 + i * 43.2 / 11), ...[1, 3, 5, 7, 9].map((i) => 20.2 + i * 39.8 / 10), ...[2, 5, 8, 11, 14].map((i) => 68 + i * 65 / 16)];
-      for (const x of posts) {
-        instance(branches, staffGold, x, 4.75, 18, 0.055, 5.1, 0.055);
-        instance(bud, saffron, x, 7.32, 18, 0.13, 0.17, 0.13);
-        for (let j = 0; j < 20; j++) {
-          const f = j / 20, g = (j + 1) / 20, wave = (t) => 0.16 * Math.sin(t * 7 + x) * t, W = 0.95, y = (t) => 7.1 - 3.1 * t, k = bands[Math.floor(f * 5)], end = (t) => W * (1 - 0.1 * Math.sin(t * 9 + x));
-          o.quad([x + 0.06, y(f), 18 + wave(f) * 0.2], [x + end(f), y(f) - 0.05, 18 + wave(f + 0.25)], [x + end(g), y(g) - 0.05, 18 + wave(g + 0.25)], [x + 0.06, y(g), 18 + wave(g) * 0.2], k);
-        }
-        o.quad([x, 7.16, 17.985], [x + 1.02, 7.16, 17.985], [x + 1.02, 7.1, 17.985], [x, 7.1, 17.985], YELLOW);
-      }
       o.done();
     }
     function bougain(x, y, z, w, drop, u, v, p, q, m = magenta) {

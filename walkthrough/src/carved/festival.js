@@ -3,7 +3,7 @@
 // uses plant, unlit or see-through materials, so this file can change without a new bake.
 const chance=(s=>()=>(s=s*16807%2147483647)/2147483647)(4711)
 const cloth=o=>{const m=new T.MeshStandardMaterial({roughness:.75,side:T.DoubleSide,...o});blooms.push(m);return m}
-const magenta=cloth({color:0xd21f78}),coral=cloth({color:0xee4a1c}),frondGreen=cloth({color:0x5d8a34}),frondDry=cloth({color:0xa98a4a}),staffGold=cloth({color:0xd29a3e,roughness:.4}),dyed=cloth({color:0xffffff,vertexColors:true})
+const magenta=cloth({color:0xd21f78}),coral=cloth({color:0xee4a1c}),frondGreen=cloth({color:0x5d8a34}),frondDry=cloth({color:0xa98a4a}),dyed=cloth({color:0xffffff,vertexColors:true})
 // Masses of blossom: the leaf card in flower colours.
 const bloomCard=(r,g,b)=>{const m=leafCards[0].clone();m.color.setRGB(r,g,b);leafCards.push(m);return m},flameCard=bloomCard(2.6,.30,.06),pinkCard=bloomCard(1.9,.10,.72)
 const hue=h=>new T.Color(h).toArray()
@@ -59,20 +59,6 @@ function pennants(out,a,b,d,size=.5){
  const top=[10.65,deck+15.1,0],o=fabric()
  for(const [x,z] of shrines.filter(s=>s[2]===0))pennants(o,top,[x,TERRACE+9.3,z-.1],2.1)
  pennants(o,top,[43.3,deck+3.1,2.14],2.6);pennants(o,top,[43.3,deck+3.1,-2.14],2.6);o.done()
-}
-// ---- Tall banners of the five colours on the road wall.
-{
- const o=fabric(),bands=[RED,YELLOW,WHITE,GREEN,BLUE]
- const posts=[...[2,4,6,8,10].map(i=>-31+i*43.2/11),...[1,3,5,7,9].map(i=>20.2+i*39.8/10),...[2,5,8,11,14].map(i=>68+i*65/16)]
- for(const x of posts){
-  instance(branches,staffGold,x,4.75,18,.055,5.1,.055);instance(bud,saffron,x,7.32,18,.13,.17,.13)
-  for(let j=0;j<20;j++){
-   const f=j/20,g=(j+1)/20,wave=t=>.16*Math.sin(t*7+x)*t,W=.95,y=t=>7.1-3.1*t,k=bands[Math.floor(f*5)],end=t=>W*(1-.10*Math.sin(t*9+x))
-   o.quad([x+.06,y(f),18+wave(f)*.2],[x+end(f),y(f)-.05,18+wave(f+.25)],[x+end(g),y(g)-.05,18+wave(g+.25)],[x+.06,y(g),18+wave(g)*.2],k)
-  }
-  o.quad([x,7.16,17.985],[x+1.02,7.16,17.985],[x+1.02,7.1,17.985],[x,7.1,17.985],YELLOW)
- }
- o.done()
 }
 // ---- Bougainvillea spilling over railings and walls. (x,y,z) is the top of the rail, (u,v) runs along it, (p,q) points outward.
 function bougain(x,y,z,w,drop,u,v,p,q,m=magenta){
