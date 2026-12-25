@@ -8,8 +8,8 @@
     "build:web": "node build.mjs --web",
     "bake": "zsh render/bake.sh",
     "tour": "zsh render/tour.sh",
-    "test": "node tests/routes.mjs ../exports/'Paras Vatika - preview.html' && node tests/navigation.mjs",
-    "test:fps": "node tests/fps.mjs ../exports/'Paras Vatika - preview.html'"
+    "test": "node tests/routes.mjs && node tests/building.mjs && node tests/navigation.mjs",
+    "test:fps": "node tests/fps.mjs"
   },
   "dependencies": {
     "esbuild": "^0.28.2",

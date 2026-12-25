@@ -14,7 +14,7 @@ It is delivered in two forms:
 Needs Node 24 (see `.nvmrc`) and pnpm 12.30.1 (set in `package.json`). Blender and Google Chrome are needed only for the light bake, the 360 tour and the tests.
 
 ```sh
-pnpm setup        # installs the walkthrough and website packages
+pnpm bootstrap        # installs the walkthrough and website packages
 pnpm build        # writes exports/Paras Vatika - preview.html
 ```
 
@@ -36,7 +36,7 @@ Run from the repo root.
 
 | Command | What it does |
 | --- | --- |
-| `pnpm setup` | Installs both packages. |
+| `pnpm bootstrap` | Installs both packages. |
 | `pnpm build` | Writes the preview HTML. |
 | `pnpm bake:draft` | Draft light (10 samples, about 75 s), then rebuilds the preview. Use while the design changes. |
 | `pnpm bake` | Full light bake (192 samples by default). Uses Blender. |

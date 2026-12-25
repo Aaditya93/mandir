@@ -5,7 +5,7 @@ Steps for changing the design, building the preview and tour, checking the viewe
 ## Setup
 
 ```sh
-pnpm setup
+pnpm bootstrap
 ```
 
 This installs the walkthrough and website packages. Use Node 24 (`.nvmrc`) and pnpm 12.30.1 (pinned in `package.json`).
@@ -88,10 +88,11 @@ Commit `website/src/engine/` and `website/public/model/`. Vercel uses them as th
 
 ## Tests
 
-- `pnpm test` runs `walkthrough/tests/routes.mjs` on the preview (walking routes, floor heights and labels), then `walkthrough/tests/navigation.mjs` (pointer, routing and map). Both use Chrome through `playwright-core`, with `channel: 'chrome'`.
-- `pnpm test:fps` measures frame pacing while walking, turning and zooming at 1440 × 900 with Retina pixel density. Run it with nothing else on the GPU.
-- `node walkthrough/tests/perf.mjs` measures load and idle figures. Run it with nothing else on the GPU.
+- `pnpm test` runs `walkthrough/tests/routes.mjs` (walking routes, floor heights and labels), `walkthrough/tests/building.mjs` (every staircase to the roof and back, and a way into every room of the floor plans), then `walkthrough/tests/navigation.mjs` (click-to-walk, drag and glide, zoom, the minimap and idle rendering). All three test the preview by default, in Chrome, through `playwright-core` with `channel: 'chrome'`.
+- `pnpm test:fps` runs `walkthrough/tests/fps.mjs`. It measures frame pacing while walking, turning and zooming at 1440 × 900 with Retina pixel density. It also reports load time, heap and idle draws. Run it with nothing else on the GPU.
 - Test the website with `pnpm site:test` (see [Website](#website)).
+
+Each walkthrough test takes a built file as its first argument. Without one, it uses `exports/Paras Vatika - preview.html`.
 
 ### Flicker check
 
@@ -102,7 +103,7 @@ OUT_HTML=/tmp/paras-profile.html node walkthrough/build.mjs --profile
 node walkthrough/tests/flicker.mjs /tmp/paras-profile.html list
 ```
 
-"fighting" counts pixels where two surfaces fight for the same place. It should stay near zero. "flicker" also counts thin edges that shimmer when the camera moves a hair. Fix the faces that fight. `src/carved/settle.js` already steps coincident faces back by 6 mm.
+`list` prints the worst pixels. "fighting" counts pixels where two surfaces fight for the same place. It should stay near zero. "flicker" also counts thin edges that shimmer when the camera moves a hair. Fix the faces that fight. `src/carved/settle.js` already steps coincident faces back by 6 mm.
 
 ## Blender and memory
 
@@ -110,11 +111,11 @@ node walkthrough/tests/flicker.mjs /tmp/paras-profile.html list
 - A bake peaks at about 5.9 GB with the default six strips. Do not start a second large Blender job while one is running.
 - Each tour view runs in its own Blender job, so memory is released between views.
 - Use one browser at a time for screenshots and tests.
-- Do not run `test:fps`, `perf.mjs` or a browser screenshot while a bake or tour render is using the GPU.
+- Do not run `pnpm test:fps` or a browser screenshot while a bake or tour render is using the GPU.
 
 ## Recover an old design
 
-The commit `6bed704` holds the earlier designs and their sources. Nothing was lost from git. The working tree removed these files, so restore them from that commit. Do not restore them into the working tree unless you mean to.
+The reorganisation removed the earlier designs and their sources from the project. They are still in commit `6bed704`, so read them from there. Do not restore them into the working tree unless you mean to.
 
 | Design | File at `6bed704` | What it is |
 | --- | --- | --- |

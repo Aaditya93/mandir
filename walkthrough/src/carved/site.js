@@ -8,9 +8,11 @@ const bud=(()=>{const v=[],n=[];for(const [r,y,c,t] of [[1.15,-.15,.35,0],[.78,.
 const star=(()=>{const v=[];for(let i=0;i<5;i++){const a=i*2*pi/5,q=(r,t,y)=>[r*Math.cos(a+t),y,r*Math.sin(a+t)];v.push(0,0,0,...q(.62,-.42,.22),...q(1,0,.34),0,0,0,...q(1,0,.34),...q(.62,.42,.22))}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(v.length/3*2),2));g.computeVertexNormals();g.isPlant=true;return g})()
 const petal=new T.SphereGeometry(1,8,5);bloom.isPlant=true
 // Farmland trees beyond the walls, so the site does not sit on an empty plain.
-for(let i=0;i<64;i++){const a=i*2.4,r=62+i*1.9+rand()*14,x=50+r*1.25*Math.cos(a),z=r*Math.sin(a);if(Math.abs(z)>46||x<-42||x>144)tree(x,z,2.2+rand()*2.2)}
+for(let i=0;i<64;i++){const a=i*2.4,r=62+i*1.9+rand()*14,x=40+r*1.35*Math.cos(a),z=-12+r*1.1*Math.sin(a);if(z>44||z<backLine(x)-6||x<-80||x>146)tree(x,z,2.2+rand()*2.2)}
 for(let z=-36;z<17;z+=6.5){tree(-36-rand()*6,z+rand()*3,2.3+rand()*1.5);tree(138+rand()*6,z+rand()*3,2.3+rand()*1.5)}
 const pinkTrim=(x,y,z,w,h,d)=>box(x,y,z,w,h,d,pinkS)
+// Shade trees on the lawns behind and beside the buildings.
+for(const [x,z,r] of [[-32,8,2.6],[-40,-3,3],[-34,-13,2.4],[-50,10,2.8],[-55,-6,2.5],[-44,-16,2.2],[4,-33,1.9],[24,-35,2.2],[70,-45,2.5],[84,-48,2.8],[98,-44.5,2.4],[112,-50,3],[126,-46,2.5],[120,-58,2.6],[104,-54,2.6]]){tree(x,z,r,1);stop(x,z,.8,.8)}
 // A tuft of short grass. Tufts are scattered over every lawn so it reads as planted ground.
 const tuft=(()=>{const v=[],n=[];for(let i=0;i<11;i++){const a=i*2.4,r=.10+.9*(i%7)/7,x=r*Math.cos(a),z=r*Math.sin(a),b=a*1.7,w=.075,h=.75+.5*((i*5)%7)/7;v.push(x-w*Math.cos(b),0,z-w*Math.sin(b),x+w*Math.cos(b),0,z+w*Math.sin(b),x+.35*Math.cos(b+1),h,z+.35*Math.sin(b+1));n.push(0,1,0,0,1,0,0,1,0)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(v.length/3*2),2));g.isPlant=true;return g})()
 function blades(x0,z0,x1,z1,y,skip=()=>false,density=13){
@@ -36,7 +38,7 @@ const turf=(w,d)=>(m=>{m.color.multiplyScalar(3.9);return m})(finish('grass_grou
 function hedge(x,z,w,d,h=.42){
  const n=Math.max(1,Math.round(Math.max(w,d)/.42))
  for(let i=0;i<n;i++){const t=(i+.5)/n-.5,u=x+(w>d?t*w:0),v=z+(w>d?0:t*d)
-  if(x>85&&onWalk(u,v))continue
+  if(x>85&&(onWalk(u,v)||atWay(u,v)))continue
   if(i%2===0)instance(plants[i/2%4],foliage,u,.02,v,h*1.6,h*1.15,h*1.6,rand()*6);for(let e=0;e<6;e++)instance(spray,leafCards[e%3],u+(rand()-.5)*.4,.02,v+(rand()-.5)*.4,h*.95,h*.95,h*.95,rand()*6,rand()*.8-.4)}
 }
 // Ashoka: the narrow, drooping tree planted along temple approaches.
@@ -95,16 +97,16 @@ function planter(x,y,z,w,d,mats){
  box(x,y+.24,z,w,.48,d,velaP);box(x,y+.51,z,w+.12,.07,d+.12,trim);box(x,y+.55,z,w-.12,.02,d-.12,oak)
  const n=Math.round(w*d*48);for(let i=0;i<n;i++){const u=x+(rand()-.5)*(w-.2),v=z+(rand()-.5)*(d-.2);instance(spray,leafCards[i%3],u,y+.54,v,.34,.34,.34,rand()*6);instance(bloom,mats[i%mats.length],u,y+.74+rand()*.16,v,.042,.032,.042)}
 }
-// ---- The ship's basin: exactly the 150 x 60 ft reservation on the drawing
+// ---- The ship's basin: exactly the 150 x 60 ft reservation on the drawing, measured over its stone rim
 const basin={x0:0,x1:45.72,z:9.144}
 {
- const w=45.72,cx=w/2,z=9.144
+ const E=.42,w=45.72-2*E,cx=45.72/2,z=9.144-E,hx=w/2
  water(cx,.26,0,w,2*z)
  for(const s of [-1,1]){
-  box(cx,.2,s*(z+.12),w+.4,.4,.24,velaP);box(cx,.43,s*(z+.12),w+.4,.08,.42,trim)
-  box(cx+s*(cx+.12),.2,0,.24,.4,2*z+.48,velaP);box(cx+s*(cx+.12),.43,0,.42,.08,2*z+.66,trim)
+  box(cx,.2,s*(z+.12),w+.4,.4,.24,velaP);box(cx,.43,s*(z+.21),w+.84,.08,.42,trim)
+  box(cx+s*(hx+.12),.2,0,.24,.4,2*z+.48,velaP);box(cx+s*(hx+.21),.43,0,.42,.08,2*z+.84,trim)
  }
- for(const [x,zz,s] of [[1.6,7.6,.62],[3,8.3,.5],[1.1,5.8,.46],[1.5,-7.5,.6],[3.6,-8.3,.5],[.9,-5.5,.42],[43.9,7.7,.6],[42.1,8.4,.5],[44.8,6,.46],[44.2,-7.5,.62],[42.4,-8.3,.46],[44.9,-5.6,.42],[9,8.5,.44],[19,8.6,.42],[36.5,8.6,.44]])lotus(x,.265,zz,s,rand()<.35?jasmine:rosePink)
+ for(const [x,zz,s] of [[1.6,7.6,.62],[3,7.9,.5],[1.1,5.8,.46],[1.5,-7.5,.6],[3.6,-7.9,.5],[1.2,-5.5,.42],[43.9,7.7,.6],[42.1,7.9,.5],[44.8,6,.46],[44.2,-7.5,.62],[42.4,-8,.46],[44.5,-5.6,.42],[9,8.1,.4],[20.5,8.1,.4],[36.5,8.1,.4]])lotus(x,.265,zz,s,rand()<.35?jasmine:rosePink)
 }
 // ---- Hull ornament: carved strakes, stem posts, marble balustrade
 const giltV=surface(0xc18a45),giltG=surface(0xb67f3e);reliefs.push([giltV,'vela',{aspect:4,tile:.9}],[giltG,'gaja',{aspect:4,tile:1.2}])
@@ -165,14 +167,16 @@ stambha(GATE-3.9,13);stambha(GATE+3.9,13)
 // Planted strip outside the rear and side passages is left clear for the walk around the basin.
 
 // ---- Second court, laid out from the architect's plan (94 ft court, water body, diagonal walks)
-const px=([u,v])=>[88.5+(u-127)/1038*27,-23.5+(v-107)/1038*23]
+const px=([u,v])=>[89.77+(u-127)/1038*28.43,-26.91+(v-107)/1038*28.43],MID={x:103.98,z:-12.7}
 const court={t0:px([497,474]),t1:px([783,774]),p0:px([553,532]),p1:px([738,712])}
 const walks=[[[619,131],[149,594],2],[[671,131],[808,268],1.7],[[790,268],[960,268],1.3],[[950,262],[950,520],1.35],[[944,505],[1050,606],1.35],[[1040,606],[1160,606],1.1],[[1100,640],[772,968],1.1],[[866,874],[1135,1140],1.1],[[553,742],[772,962],1.3],[[560,742],[165,1137],1.3],[[125,628],[402,898],1.9],[[150,110],[345,300],1.1],[[1139,110],[960,280],1.1],[[646,1150],[646,836],1.9],[[646,480],[646,150],1.3]]
+// Ground in front of the steps into the court stays clear.
+const atWay=(x,z)=>courtWays.some(([n,q])=>n%2?Math.abs(z-q)<1.7&&(n===1?x<92:x>116):Math.abs(x-q)<1.7&&(n===0?z<-24.7:z>-.7))
 const courtTrees=[],onWalk=(x,z,r=.3)=>walks.some(([a,b,w])=>{const [p,q]=px(a),[u,v]=px(b),t=Math.max(0,Math.min(1,((x-p)*(u-p)+(z-q)*(v-q))/((u-p)**2+(v-q)**2)));return Math.hypot(x-p-t*(u-p),z-q-t*(v-q))<w/2+r})||x>court.t0[0]-.8&&x<court.t1[0]+.8&&z>court.t0[1]-.8&&z<court.t1[1]+.8
 {
- box(102,.02,-12,27,.05,23,turf(27,23))
+ box(MID.x,.02,MID.z,28.1,.05,28.1,turf(28.1,28.1))
  // A stone margin closes the gap between the lawn and the galleries.
- for(const q of [-1,1]){box(102,.02,-12+q*11.76,28.2,.05,.6,trim);box(102+q*13.8,.02,-12,.62,.05,24.1,trim)}
+ for(const q of [-1,1]){box(MID.x,.03,MID.z+q*14.03,28.7,.05,.66,trim);box(MID.x+q*14.03,.03,MID.z,.66,.05,28.7,trim)}
  for(const [a,b,w] of walks){
   const [x,z]=px(a),[u,v]=px(b),l=Math.hypot(u-x,v-z),t=-Math.atan2(v-z,u-x)
   box((x+u)/2,.052,(z+v)/2,l+w*.5-.2,.05,w+.22,pinkS,t)
@@ -187,6 +191,8 @@ const courtTrees=[],onWalk=(x,z,r=.3)=>walks.some(([a,b,w])=>{const [p,q]=px(a),
  slab(x0,z0,x1,b0);slab(x0,b1,x1,z1);slab(x0,b0,a0,b1);slab(a1,b0,x1,b1)
  for(const [x,z,w,d] of [[pcx,b0,a1-a0+.4,.2],[pcx,b1,a1-a0+.4,.2],[a0,pcz,.2,b1-b0+.4],[a1,pcz,.2,b1-b0+.4]]){box(x,.34,z,w,.1,d,pinkS)}
  water(pcx,.2,pcz,a1-a0,b1-b0)
+ // One corner of the water is cut off, as on the drawing.
+ {const s=new T.Shape([[0,0],[1.78,0],[0,1.79]].map(([x,y])=>new T.Vector2(x,y))),g=new T.ExtrudeGeometry(s,{depth:.3,bevelEnabled:false});g.rotateX(-pi/2);g.translate(a0,0,b1);g.rotatedUp=g.shown=true;const o=new T.Mesh(g,trim);o.castShadow=o.receiveShadow=true;scene.add(o)}
  // A small marble canopy stands in the water over a lotus seat, after the water shrine at Pawapuri.
  instance(tier,trim,pcx,.1,pcz,1.12,.26,1.12);instance(tier,pinkS,pcx,.34,pcz,.96,.16,.96);chhatri(pcx,.5,pcz,.78,1.75)
  for(let i=0;i<12;i++){const a=i*pi/6;instance(smooth,trim,pcx+.27*Math.cos(a),.66,pcz-.27*Math.sin(a),.16,.05,.075,a,.5)}
@@ -198,18 +204,18 @@ const courtTrees=[],onWalk=(x,z,r=.3)=>walks.some(([a,b,w])=>{const [p,q]=px(a),
  for(const [u,v,r] of [[165,190,1.5],[300,345,1.4],[200,455,1.3],[270,140,1.3],[395,215,1.3],[915,200,1.4],[1075,150,1.5],[1125,330,1.5],[1130,700,1.4],[1090,960,1.5],[300,1085,1.4],[480,1100,1.3],[850,1090,1.4],[1000,1010,1.3],[210,960,1.3]]){const [x,z]=px([u,v]);tree(x,z,r+rand()*.3,1.15);treeRing(x,z,u%2?[jasmine,rosePink]:[marigold,saffron]);courtTrees.push([x,z])}
  for(const [u,v,r] of [[500,330,1.35],[330,540,1.5],[865,390,1.35],[930,690,1.2],[790,840,1.3],[330,725,1.35]]){const [x,z]=px([u,v]);champa(x,z,r,.9);treeRing(x,z,[jasmine,rosePink]);courtTrees.push([x,z])}
  // Every walk is edged with a low hedge and a ribbon of flowers, as the drawing plants them.
- const inside=(x,z)=>x>89.4&&x<114.6&&z>-22.7&&z<-1.3
+ const inside=(x,z)=>x>90.5&&x<117.5&&z>-26.2&&z<.8
  walks.forEach(([a,b,w],k)=>{
   const [x,z]=px(a),[u,v]=px(b),l=Math.hypot(u-x,v-z),dx=(u-x)/l,dz=(v-z)/l,n=Math.round(l/.5),m=[[marigold,saffron],[jasmine,rosePink],[saffron,marigold]][k%3]
   for(const q of [-1,1])for(let i=0;i<=n;i++){
    const t=l*i/n,o=q*(w/2+.42),X=x+dx*t-dz*o,Z=z+dz*t+dx*o
-   if(!inside(X,Z)||onWalk(X,Z,.22))continue
+   if(!inside(X,Z)||onWalk(X,Z,.22)||atWay(X,Z))continue
    if(i%4===0)instance(plants[i/4%4],foliage,X,.02,Z,.72,.46+rand()*.1,.72,rand()*6);for(let e=0;e<5;e++)instance(spray,leafCards[e%3],X+(rand()-.5)*.55*dx-dz*(rand()-.5)*.2,.02,Z+(rand()-.5)*.55*dz+dx*(rand()-.5)*.2,.40,.36,.40,rand()*6,rand()*.8-.4)
    for(let e=0;e<12;e++){const U=X-dz*q*(.34+rand()*.3)+(rand()-.5)*.5*dx,V=Z+dx*q*(.34+rand()*.3)+(rand()-.5)*.5*dz,M=m[e%2];if(M===jasmine||M===rosePink)instance(star,M,U,.19+rand()*.1,V,.055,.055,.055,rand()*6,rand()*.5-.25);else instance(bud,M,U,.13+rand()*.1,V,.05,.04,.05,rand()*6);if(e%2===0)instance(spray,leafCards[e%3],U,.01,V,.36,.27,.36,rand()*6)}
   }
  })
- for(const [u,v,w,d] of [[385,1128,12,.5],[900,1128,12,.5],[1152,820,.5,12],[1152,360,.5,8],[140,360,.5,8],[140,850,.5,8]]){const [x,z]=px([u,v]);const q=Math.min(w,w<1?w:Math.abs(x-102)*2-3);hedge(x,z,q,d,.4)}
- blades(88.6,-23.4,115.4,-.6,.045,(x,z)=>onWalk(x,z,.12)||courtTrees.some(([a,b])=>Math.hypot(x-a,z-b)<.8))
+ for(const [u,v,w,d] of [[385,1128,12,.5],[900,1128,12,.5],[1146,860,.5,8],[1146,330,.5,8],[146,360,.5,6],[146,850,.5,8]]){const [x,z]=px([u,v]);const q=Math.min(w,w<1?w:Math.abs(x-MID.x)*2-3);hedge(x,z,q,d,.4)}
+ blades(90.1,-26.6,117.9,1.2,.045,(x,z)=>onWalk(x,z,.12)||courtTrees.some(([a,b])=>Math.hypot(x-a,z-b)<.8))
  // Low stone lamps light the walks at dusk.
  for(const [u,v] of [[545,430],[735,430],[545,810],[745,810],[215,600],[1010,560]]){const [x,z]=px([u,v]);if(onWalk(x,z,.2))continue
   box(x,.1,z,.5,.2,.5,trim);box(x,.42,z,.34,.46,.34,janghaP);box(x,.68,z,.44,.07,.44,trim);instance(shaft,trim,x,.7,z,.62,.42,.62);box(x,1.47,z,.4,.06,.4,pinkS);chhatri(x,1.5,z,.21,.34);instance(bowl,brass,x,1.58,z,.42,.42,.42);oval(x,1.7,z,.022,.055,.022,flame);stop(x,z,.5,.5)}

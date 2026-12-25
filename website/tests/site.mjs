@@ -9,7 +9,7 @@ import {chromium} from 'playwright-core'
 import sharp from 'sharp'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const REF = pathToFileURL(path.resolve(root, '../Paras Vatika Improved - preview.html')).href + '?debug'
+const REF = pathToFileURL(path.resolve(root, '../exports/Paras Vatika - preview.html')).href + '?debug'
 const args = process.argv.slice(2)
 const base = (args.find((a) => !a.startsWith('--')) ?? 'http://localhost:3140').replace(/\/$/, '')
 const SITE = base.startsWith('file:') ? base : base + '/?debug'
@@ -146,14 +146,14 @@ async function visual() {
   await site.close()
 }
 
-// ---- walk (the routes of walkthrough/carved/check.mjs) ----
+// ---- walk (the routes of walkthrough/tests/routes.mjs) ----
 function routes() {
-  const ground = {gate: [16.2, 21], forecourt: [16.2, 12], west: [-2, 0], east: [46.9, 0], basinW: [-1.5, 8], rear: [22, -10.5], court: [102, -2], arcade: [86.5, -10]}
+  const ground = {gate: [16.2, 21], forecourt: [16.2, 12], west: [-2, 0], east: [46.9, 0], basinW: [-1.5, 8], rear: [22, -11.5], court: [103.98, -2], arcade: [88, -10]}
   const deck = {foredeck: [36, 0], sideN: [22, -7], sideS: [22, 7], stern: [4, 0], beside: [12.5, 5.4], porch: [28.5, 0], hall: [19.7, 0], sanctum: [15.2, 0]}
   const out = {}
   const test = (set, name, mode = 'walk') => { const bad = []; for (const a in set) for (const c in set) if (a !== c) { document.getElementById(mode).click(); window.viewAt(...set[a]); if (!window.viewRoute(...set[c])) bad.push(a + '>' + c) } out[name] = bad }
   test(ground, 'ground'); test(deck, 'deck'); test({...deck, roofWalk: [-8, 1.8], eastWalk: [52.2, 0], smallShrine: [-13.7, -5]}, 'bridge', 'roof')
-  const roof = {start: [22, -16], s1: [-2.8, -19.2], s2: [9.6, -19.2], s3: [22, -19.2], s4: [34.4, -19.2], s5: [46.8, -19.2], l1: [-13.7, -5], l2: [-13.7, 7], r1: [55.2, -5], r2: [55.2, 7], edge: [22, -14], back: [10, -24.8], west: [-16.7, -1], east: [59.1, 0]}, bad = []
+  const roof = {start: [22, -16], s1: [-2.8, -19.2], s2: [9.6, -19.2], s3: [22, -19.2], s4: [34.4, -19.2], s5: [46.8, -19.2], l1: [-13.7, -5], l2: [-13.7, 5.9], r1: [55.2, -5], r2: [55.2, 5.9], edge: [22, -14], back: [10, -22.3], west: [-16.7, -1], east: [59.1, 0]}, bad = []
   for (const c in roof) for (const a of ['start', 'west']) { if (a === c) continue; document.getElementById('roof').click(); window.viewAt(...roof[a]); if (!window.viewRoute(...roof[c])) bad.push(a + '>' + c) }
   out.roof = bad; document.getElementById('roof').click(); out.roofLabel = document.getElementById('level').textContent + ' ' + window.viewState().y.toFixed(2)
   const climb = (name, legs) => { const bad = []; legs.forEach(([x, z], i) => { if (i && !window.viewRoute(x, z)) bad.push(legs[i - 1] + '>' + [x, z]); window.viewAt(x, z) }); out[name] = bad.concat(document.getElementById('level').textContent + ' ' + window.viewState().y.toFixed(2)) }

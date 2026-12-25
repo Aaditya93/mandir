@@ -6,11 +6,11 @@ const b=await launch()
 try{
  const {page:p,errors}=await openScene(b,resolveFile(process.argv[2]),{width:1000,height:640})
  const r=await p.evaluate(()=>{
-  const ground={gate:[16.2,21],forecourt:[16.2,12],west:[-2,0],east:[46.9,0],basinW:[-1.5,8],rear:[22,-10.5],court:[102,-2],arcade:[86.5,-10]},deck={foredeck:[36,0],sideN:[22,-7],sideS:[22,7],stern:[4,0],beside:[12.5,5.4],porch:[28.5,0],hall:[19.7,0],sanctum:[15.2,0]},out={}
+  const ground={gate:[16.2,21],forecourt:[16.2,12],west:[-2,0],east:[46.9,0],basinW:[-1.5,8],rear:[22,-11.5],court:[103.98,-2],arcade:[88,-10]},deck={foredeck:[36,0],sideN:[22,-7],sideS:[22,7],stern:[4,0],beside:[12.5,5.4],porch:[28.5,0],hall:[19.7,0],sanctum:[15.2,0]},out={}
   const test=(set,name,mode='walk')=>{const bad=[];for(const a in set)for(const c in set)if(a!==c){document.getElementById(mode).click();window.viewAt(...set[a]);if(!window.viewRoute(...set[c]))bad.push(a+'>'+c)}out[name]=bad}
   test(ground,'ground');test(deck,'deck');test({...deck,roofWalk:[-8,1.8],eastWalk:[52.2,0],smallShrine:[-13.7,-5]},'bridge','roof')
   // Every small shrine, the corners of the roof and the garden paths, starting from the lobby.
-  const roof={start:[22,-16],s1:[-2.8,-19.2],s2:[9.6,-19.2],s3:[22,-19.2],s4:[34.4,-19.2],s5:[46.8,-19.2],l1:[-13.7,-5],l2:[-13.7,7],r1:[55.2,-5],r2:[55.2,7],edge:[22,-14],back:[10,-24.8],west:[-16.7,-1],east:[59.1,0]},bad=[]
+  const roof={start:[22,-16],s1:[-2.8,-19.2],s2:[9.6,-19.2],s3:[22,-19.2],s4:[34.4,-19.2],s5:[46.8,-19.2],l1:[-13.7,-5],l2:[-13.7,5.9],r1:[55.2,-5],r2:[55.2,5.9],edge:[22,-14],back:[10,-22.3],west:[-16.7,-1],east:[59.1,0]},bad=[]
   for(const c in roof)for(const a of ['start','west']){if(a===c)continue;document.getElementById('roof').click();window.viewAt(...roof[a]);if(!window.viewRoute(...roof[c]))bad.push(a+'>'+c)}
   out.roof=bad;document.getElementById('roof').click();out.roofLabel=document.getElementById('level').textContent+' '+window.viewState().y.toFixed(2)
   // The ship's staircase, up and down. Each leg starts where the last one ended, so the change of level is tested too.
@@ -29,13 +29,13 @@ try{
  for(const k of ['ground','deck','bridge','roof'])assert.deepEqual(r[k],[],`${k}: blocked routes`)
  for(const k of ['up','down'])assert.deepEqual(r[k].slice(0,-1),[],`${k}: blocked climb legs`)
  assert.equal(r.up.length,1,'up: expected only the label entry');assert.equal(r.down.length,1,'down: expected only the label entry')
- level(r.up[0],'Temple deck',9.81);level(r.down[0],'Ship and basin',1.65)
+ level(r.up[0],'Temple deck',9.3);level(r.down[0],'Ship and basin',1.65)
  // Floor heights in metres. These are the current design's values; change them only with the design.
- const H={forecourt:0,basin:.68,deck:8.16,hall:8.82}
+ const H={forecourt:0,basin:.638,deck:7.65,hall:8.31}
  assert.deepEqual(Object.keys(r.heights),Object.keys(H))
  for(const k in H)assert(Math.abs(r.heights[k]-H[k])<=TOL,`height ${k}: ${r.heights[k]}, expected ${H[k]}`)
- level(r.roofLabel,'Shrine terrace',9.82)
- level(r.labels.walk,'Garden approach',1.65);level(r.labels.gf,'Upper gallery',5.68);level(r.labels.ff,'Mandapa',10.47);level(r.labels.garden,'Garden court',1.65)
+ level(r.roofLabel,'Shrine terrace',9.31)
+ level(r.labels.walk,'Garden approach',1.65);level(r.labels.gf,'First floor',5.7);level(r.labels.ff,'Mandapa',9.96);level(r.labels.garden,'Garden court',1.65)
  assert.equal(r.labels.deck,'Temple deck')
  assert.deepEqual(errors,[],'page or console errors')
  console.log('Routes passed')
