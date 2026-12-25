@@ -72,7 +72,7 @@ const ripple=(()=>{
 const waters=[]
 function water(x,y,z,w,d,tone=0x5fb9e0){
  const n=ripple.clone();n.repeat.set(w/3.2,d/3.2);n.needsUpdate=true
- const m=new T.MeshStandardMaterial({color:tone,roughness:.07,normalMap:n,normalScale:new T.Vector2(.16,.16),transparent:true,opacity:.93});m.userData.water=true
+ const m=new T.MeshStandardMaterial({color:tone,roughness:.07,normalMap:n,normalScale:new T.Vector2(.16,.16),transparent:true,opacity:.93,depthWrite:false});m.userData.water=true
  const o=plane(scene,x,y,z,w,d,m);o.castShadow=false;waters.push({x,y,z,w,d})
 }
 // ---- Small stone structures

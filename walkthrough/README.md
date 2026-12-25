@@ -82,3 +82,10 @@ Blender runs through `~/.local/bin/one-blender` so it waits its turn with other 
 Try a change without touching the finished file: `OUT_HTML=/path/dev.html LIGHT=/path/light.jpg node campus-build.mjs --carved`. Never build without `--carved`; that overwrites the earlier version.
 
 - The mandir's platform follows the walls (`P` in `carved/marble.js`), so the deck around it stays free. Only the open porch has a rail.
+
+## Steady picture and website (25 December 2026)
+
+- `carved/steady.js` decides what is drawn each frame: nothing smaller than a pixel, lighter shapes in the distance, plants that thin out leaf by leaf, and a depth range that follows the camera. `carved/settle.js` keeps box faces at least 6 mm apart.
+- To look for flicker: `OUT_HTML=/tmp/p.html node campus-build.mjs --carved --profile`, then `node carved/flicker.mjs /tmp/p.html list`. "fighting" should stay near zero.
+- The bake works in 6 strips (`STRIPS`) and peaks at about 5.9 GB.
+- `../website` is the Next.js site. After a design change run `pnpm assets && pnpm build && pnpm test` there (with `pnpm start -p 3140` running), then `vercel deploy --prod`.

@@ -109,8 +109,9 @@ const VIEWS = [
   ['idol', 'roof', [13.2, 0, 1.57, 0.05]], ['staircase', 'walk', [16.2, 8.3], [6.4, 4.6, -1.9, 0.1]],
   ['orbit', 'orbit'], ['campus', 'campus'], ['plan', 'plan'],
 ]
-// Desktop thresholds. The reference against itself gives mean <= 0.05, p99 <= 1 (printed by every run).
-const LIMIT = {mean: 0.9, p99: 12, block: 7}
+// The reference against itself gives 0 (printed by every run); the re-encoded textures give mean <= 0.2, p99 1,
+// worst block <= 0.6. A missing or shifted texture is far above these.
+const LIMIT = {mean: 0.6, p99: 4, block: 3}
 async function views(page, list) {
   const out = {}
   for (const [name, button, ...at] of list) {
@@ -127,14 +128,15 @@ async function views(page, list) {
   return out
 }
 async function visual() {
-  const ref = await open(REF)
-  const a = await views(ref.page, VIEWS)
-  const again = await views(ref.page, [VIEWS[1], VIEWS[7]])
+  // The two pages render side by side: nothing here is timed.
+  const [ref, site] = await Promise.all([open(REF), open(SITE)])
+  await site.page.waitForLoadState('networkidle')
+  const [[a, again], b] = await Promise.all([
+    views(ref.page, VIEWS).then(async (a) => [a, await views(ref.page, [VIEWS[1], VIEWS[7]])]),
+    views(site.page, VIEWS),
+  ])
   await ref.close()
   for (const [n, png] of Object.entries(again)) note(`noise (reference vs itself) ${n}: ${fmt(await compare(a[n], png))}`)
-  const site = await open(SITE)
-  await site.page.waitForLoadState('networkidle')
-  const b = await views(site.page, VIEWS)
   for (const [name] of VIEWS) {
     const d = await compare(a[name], b[name])
     const ok = check(`visual ${name}`, d.mean <= LIMIT.mean && d.p99 <= LIMIT.p99 && d.block <= LIMIT.block, fmt(d))
@@ -163,14 +165,12 @@ function routes() {
   return out
 }
 async function walk() {
-  const result = []
-  for (const url of [REF, SITE]) {
-    const p = await open(url)
-    result.push(await p.page.evaluate(routes))
-    if (url === SITE) check('walk: no page errors', !p.errors.length, p.errors.slice(0, 3).join(' | '))
+  const [a, b] = await Promise.all([REF, SITE].map(async (url, i) => {
+    const p = await open(url), result = await p.page.evaluate(routes)
+    if (i) check('walk: no page errors', !p.errors.length, p.errors.slice(0, 3).join(' | '))
     await p.close()
-  }
-  const [a, b] = result
+    return result
+  }))
   for (const key of Object.keys(a)) check(`walk ${key} identical to reference`, JSON.stringify(a[key]) === JSON.stringify(b[key]),
     JSON.stringify(a[key]) === JSON.stringify(b[key]) ? JSON.stringify(a[key]) : `reference ${JSON.stringify(a[key])} site ${JSON.stringify(b[key])}`)
 }
@@ -202,14 +202,9 @@ async function drive({page}) {
     if (!await click(id)) continue
     const opened = await page.evaluate((d) => document.querySelector(d).open, dialog)
     const picture = dialog === '#map' ? await page.evaluate(() => { const i = document.querySelector('#map img'); return i.decode().then(() => `${i.naturalWidth}x${i.naturalHeight}`, () => 'broken') }) : ''
-    await page.click(dialog + ' button', {timeout: 2500}).catch(() => {})
+    await page.click(dialog + ' button', {timeout: 1500}).catch(() => {})
     r['dialog ' + dialog] = {opened, picture, closed: !await page.evaluate((d) => document.querySelector(d).open, dialog)}
-  }
-  await click('walk')
-  if (await click('mouselook')) {
-    r.mouselook = await page.evaluate(() => !!document.pointerLockElement)
-    await page.evaluate(() => document.exitPointerLock())
-    await sleep(200)
+    await page.evaluate((d) => document.querySelector(d).close(), dialog)
   }
   // Keys: direction of the change, from the same starting pose.
   const at = () => page.evaluate(() => { document.getElementById('walk').click(); window.viewAt(16.2, 14, 0, 0) })
@@ -254,20 +249,35 @@ async function drive({page}) {
   await page.mouse.move(5, 5)
   return r
 }
+async function lock(page) {
+  await page.bringToFront()
+  await press(page, 'walk')
+  await page.click('#mouselook', {timeout: 2500}).catch(() => {})
+  await sleep(250)
+  const locked = await page.evaluate(() => !!document.pointerLockElement)
+  await page.evaluate(() => document.exitPointerLock())
+  return locked
+}
 async function ui() {
-  const ref = await open(REF)
-  const a = await drive(ref)
-  await ref.close()
-  const site = await open(SITE)
+  const [ref, site] = await Promise.all([open(REF), open(SITE)])
   const counts = await site.page.evaluate(([ids, keys]) => ({
     ids: ids.filter((i) => document.querySelectorAll(`[id="${i}"]`).length !== 1),
     keys: keys.filter((k) => document.querySelectorAll(`[data-key="${k}"]`).length !== 1),
   }), [ALL_IDS, KEYS])
   check('ui: every id and data-key of shell.html exists exactly once', !counts.ids.length && !counts.keys.length, [...counts.ids, ...counts.keys].join(' '))
-  const b = await drive(site)
+  // Pointer lock belongs to one window at a time, so it is tried afterwards, one page after the other.
+  const [a, b] = await Promise.all([drive(ref), drive(site)])
+  for (const [page, r] of [[ref.page, a], [site.page, b]]) r.mouselook = await lock(page)
+  await ref.close()
   for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
     const x = JSON.stringify(a[key]), y = JSON.stringify(b[key])
-    check(`ui ${key}`, x === y && !key.startsWith('click #'), x === y ? '' : `reference ${x} site ${y}`)
+    // Dialogs are judged on the site alone: in the single-file version the notes' close button cannot be clicked.
+    if (key.startsWith('dialog')) {
+      check(`ui ${key} opens and closes`, !!(b[key]?.opened && b[key]?.closed && b[key]?.picture !== 'broken'), x === y ? '' : `(differs from reference: ${x} site ${y})`)
+      continue
+    }
+    const broken = key.startsWith('click #')
+    check(`ui ${key}`, !broken && x === y, broken || x !== y ? `reference ${x} site ${y}` : '')
   }
   check('ui: no page errors, console errors or failed requests', !site.errors.length, site.errors.slice(0, 5).join(' | '))
   await site.close()
@@ -277,15 +287,18 @@ async function ui() {
 const {mobile} = await import('./mobile.mjs')
 
 const parts = {visual, walk, ui, mobile: () => mobile({open, ready, settle, state, shoot, compare, sideBySide, fmt, check, note, sleep, press, assets, base, SITE, PLACES})}
+const run = async (name) => {
+  if (only && !only.includes(name)) return
+  const start = Date.now()
+  console.log(`\n== ${name}`)
+  await parts[name]().catch((e) => check(`${name}: stopped`, false, e.message.split('\n').slice(0, 3).join(' ')))
+  note(`${name}: ${((Date.now() - start) / 1000).toFixed(0)} s`)
+}
 try {
-  for (const [name, run] of Object.entries(parts)) {
-    if (only && !only.includes(name)) continue
-    const start = Date.now()
-    console.log(`\n== ${name}`)
-    await run().catch((e) => check(`${name}: stopped`, false, e.message.split('\n').slice(0, 3).join(' ')))
-    for (const c of browser.contexts()) await c.close()
-    note(`${((Date.now() - start) / 1000).toFixed(0)} s`)
-  }
+  // visual and walk do not depend on timing, so they share the wait. The others run alone.
+  await Promise.all([run('visual'), run('walk')])
+  await run('ui')
+  await run('mobile')
 } finally {
   await browser.close()
 }

@@ -5,7 +5,7 @@ from pathlib import Path
 root=Path(__file__).parent;src=Path(os.getenv('BAKE_DIR','/tmp/pvtrace/bake'))
 meta=json.loads((src/'meta.json').read_text());N=meta['size'];H=min(N,(int(meta.get('used',N))+15)//8*8)
 # The used rows are baked in strips, so Cycles never holds the whole atlas in memory.
-STRIPS=int(os.getenv('STRIPS','4'));R=-(-H//STRIPS)
+STRIPS=int(os.getenv('STRIPS','6'));R=-(-H//STRIPS)
 SPP=int(os.getenv('SPP','64'));RANGE=2.5
 b.ops.wm.read_factory_settings(use_empty=True)
 s=b.context.scene;s.render.engine='CYCLES'

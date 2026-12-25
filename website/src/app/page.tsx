@@ -5,7 +5,6 @@ import { Mark } from '@/components/mark'
 import { PageBehaviour } from '@/components/page-behaviour'
 import { Places } from '@/components/places'
 import { ShareButton } from '@/components/share-button'
-import { TouchHint } from '@/components/touch-hint'
 import { assets } from '@/engine/assets'
 
 // The markup follows model-src/shell.html. The engine finds these ids and binds them itself,
@@ -54,7 +53,6 @@ export default function Page() {
       <button data-key="KeyD">→</button>
       </div>
       <Joystick />
-      <TouchHint />
       <dialog id="notes"><form method="dialog">
       <button aria-label="Close">✕</button>
       </form><small>Model scope</small><h2>The ship on the garden's water</h2><p>The drawing gives two facts this design is built on: a <b>Jain Derasar</b> of 150 × 60 ft, and a <b>water body</b> at the centre of the second courtyard. Here the reservation itself becomes a basin, and the temple floats on it as a ship. You can walk all the way round it.</p>

@@ -1,8 +1,8 @@
 // No two box faces may share a plane: the graphics card cannot order them, and they flicker in patches.
-// Faces are placed in order (carving first, then the larger one). A later face that would coincide steps back 3 mm.
+// Faces are placed in order (carving first, then the larger one). A later face that would coincide steps back 6 mm.
 {
  scene.updateMatrixWorld(true)
- const STEP=.003,carvedStone=new Set(temple.materials.reliefs.map(r=>r[0])),boxes=[],faces=new Map(),m=new T.Matrix4()
+ const STEP=.006,carvedStone=new Set(temple.materials.reliefs.map(r=>r[0])),boxes=[],faces=new Map(),m=new T.Matrix4()
  scene.traverse(o=>{
   if(!o.isMesh||o.geometry.type!=='BoxGeometry')return
   for(let i=0;i<(o.isInstancedMesh?o.count:0);i++){
@@ -26,7 +26,7 @@
  }
  let moved=0
  for(const list of faces.values()){
-  list.sort((a,b)=>b.rank-a.rank);const placed=new Map(),slot=v=>Math.floor(v/.004)
+  list.sort((a,b)=>b.rank-a.rank);const placed=new Map(),slot=v=>Math.floor(v/.007)
   for(const f of list){
    let off=f.off
    for(let tries=0;tries<7;tries++){

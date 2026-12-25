@@ -1,7 +1,7 @@
 // ---- Staircase inside the ship: a walkway from the main gate, a carved door in the hull, two flights in a timber hall, a railed opening on the deck.
 // Sizes shared with the hull and the walking rules are in WELL (carve.mjs). 44 risers of 17 cm join the entrance floor and the deck.
 // A flat plate of any outline, given on the ship's own x and z.
-const plate=(line,y,h,m)=>{const g=new T.ExtrudeGeometry(new T.Shape(line.map(([x,z])=>new T.Vector2(x-22.7,-z))),{depth:h,bevelEnabled:false});g.rotateX(-pi/2);g.translate(22.7,y,0);g.rotatedUp=true;const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;scene.add(o)}
+const plate=(line,y,h,m)=>{const g=new T.ExtrudeGeometry(new T.Shape(line.map(([x,z])=>new T.Vector2(x-22.7,-z))),{depth:h,bevelEnabled:false});g.rotateX(-pi/2);g.translate(22.7,y,0);g.rotatedUp=g.shown=true;const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;scene.add(o)}
 // A smooth curved face between two lines of [x,y,z] points with the same count. It faces the way of `out`.
 const sheet=(low,high,out,m)=>{
  const n=low.length,at=[0];for(let i=1;i<n;i++)at.push(at[i-1]+Math.hypot(...low[i].map((v,k)=>v-low[i-1][k])))
@@ -57,7 +57,7 @@ const handrail=(points,m,r=.024)=>{const line=points.map(p=>new T.Vector3(...p))
  {const p=W-X1,q=meet-.03,i=x=>stepSide(x)+.02,o=x=>hallSide(x)-.02,y=x=>cope(x)+.03,u=x=>cope(x)-.02;sheet(line(p,q,o,y),line(p,q,i,y),[0,1,0],trim);sheet(line(p,q,i,u),line(p,q,i,y),[0,0,1],trim);sheet(line(p,q,o,u),line(p,q,o,y),[0,0,-1],trim)}
  slab(X1-.02,X1+.16,4.2,MID+1.12,d-.09,d+.07,wall);slab(X1-.04,X1+.18,MID+1.12,MID+1.18,d-.11,d+.09,trim)
  plate([[W-X1,d-.08],[foot,d-.08],...line(W-X1,foot,x=>stepSide(x)-.02,flat(0)).map(([x,,z])=>[x,Math.max(z,d-.04)]).reverse()],4.23,.05,mar)
- plate([[WELL.x0,c],[WELL.x1,c],[WELL.x1,d],[WELL.foot,d],...along(WELL.o1,WELL.foot,WELL.wide).reverse(),...along(WELL.x0,WELL.o1,-.03).reverse()],top-.05,.05,timber)
+ plate([[WELL.x0,c],[WELL.x1,c],[WELL.x1,d],[WELL.foot,d],...along(WELL.o1,WELL.foot,WELL.wide+.012).reverse(),...along(WELL.x0,WELL.o1,-.03).reverse()],top-.05,.05,timber)
  for(const x of [a+.12,18.4,21.2,24,b-.12]){slab(x-.09,x+.09,.6,top,c+.05,c+.17,mar);slab(x-.09,x+.09,top-.24,top-.04,c,x>o1?zo(x):x>X0?zi(x):d,timber)}
  slab(a,X0,1.62,1.9,c+.06,c+.12,velaW);slab(a,X0,1.56,1.62,c+.06,c+.16,brass);slab(a,X0,1.9,1.96,c+.06,c+.16,brass)
  for(const y of [6.95])for(const [p,q] of [[c+.05,c+.13]]){slab(a,b,y,y+.36,p,q,velaW);slab(a,b,y-.05,y,p,q+.05,brass);slab(a,b,y+.36,y+.41,p,q+.05,brass)}
@@ -77,7 +77,7 @@ const handrail=(points,m,r=.024)=>{const line=points.map(p=>new T.Vector3(...p))
  // ---- Opening on the deck: it leans on the ship's own rail, so only the mandir side and the stern end need one. Open towards the porch
  face(WELL.o1,foot,stepSide,flat(top),flat(deck+.012),[0,0,1],trim)
  slab(X0-.012,X0+.012,deck-.2,deck+.009,zi(X0)-.02,zo(X0)+.03,mar)
- slab(o1-.01,o1+.02,top-.05,deck+.01,zi(o1),zo(o1),trim)
+ slab(o1-.01,o1+.02,top-.058,deck+.01,zi(o1),zo(o1),trim)
  lift=deck
  const guard=(x0,z0,x1,z1,n)=>{
   const at=i=>[x0+(x1-x0)*i/n,z0+(z1-z0)*i/n],post=(x,z)=>{box(x,.46,z,.14,.92,.14,trim);instance(smooth,trim,x,.98,z,.08,.08,.08)}

@@ -51,6 +51,7 @@ body.dragging #stage>canvas{cursor:grabbing!important}
 }
 #hint{transition:opacity .35s}
 body.hidehint #hint{opacity:0}
+#hint:empty{display:none}
 body:not(.walk) #mouselook{display:none}
 
 *{box-sizing:border-box}
@@ -135,9 +136,11 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 #stage{position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh;overflow:hidden}
 button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 dialog form{display:contents}
+/* Keeps the close button above the dialog text (the faded small label would otherwise cover it). */
+dialog button{position:relative;z-index:1}
 
 /* Loading screen, in the server's HTML so it shows at once. */
-#loader{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 90% at 50% 35%,#1d473f,var(--deep) 70%);color:var(--marble);text-align:center}
+#loader{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;overflow:auto;background:radial-gradient(120% 90% at 50% 35%,#1d473f,var(--deep) 70%);color:var(--marble);text-align:center}
 body:not(.loading) #loader:not([data-failed]){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s,visibility 0s .6s}
 .splash{width:min(320px,100%);display:grid;justify-items:center}
 .splash p{margin:0}
@@ -153,6 +156,9 @@ body:not(.loading) #loader:not([data-failed]){opacity:0;visibility:hidden;pointe
 .splash-error button,.page-error button{margin-top:16px;min-height:44px;padding:12px 22px;justify-content:center;background:var(--marble);color:var(--deep)}
 .page-error{position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;padding:24px;background:var(--deep);color:var(--marble);text-align:center}
 
+/* Short screens: landscape phones. */
+@media(max-height:500px){.splash-mark{width:44px;height:48px}.splash .splash-title{margin-top:12px;font-size:30px}.splash-progress,.splash-error{min-height:112px;margin-top:20px}}
+
 /* Share */
 .toast{position:fixed;z-index:8;left:50%;top:calc(var(--sat) + 88px);transform:translateX(-50%);width:max-content;max-width:min(88vw,420px);margin:0;padding:9px 16px;border-radius:20px;background:#1b302be8;color:#fff;font-size:13px;overflow-wrap:anywhere;opacity:0;pointer-events:none;transition:opacity .2s;text-shadow:none;user-select:text}
 .toast[data-shown]{opacity:1}
@@ -162,12 +168,13 @@ body:not(.loading) #loader:not([data-failed]){opacity:0;visibility:hidden;pointe
 .places-toggle,.map-toggle,#modes #campus svg{display:none}
 #modes #campus{gap:0}
 #places-list button{white-space:nowrap}
-#stick,.touch-hint{display:none}
+#stick{display:none}
 
 @media(pointer:coarse){
-  header,footer,aside,#pad,#minimap,#stick,.map-toggle,#stage,.touch-hint{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  header,footer,aside,#pad,#minimap,#stick,.map-toggle,#stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
   body{touch-action:none}
   dialog{touch-action:pan-y}
+  header nav button,footer button,aside button{min-width:44px;min-height:44px;justify-content:center}
   button:hover:not(.active){background:none}
 
   /* The stick replaces the arrow pad. Specific enough to beat the pad rules above. */
@@ -176,8 +183,6 @@ body:not(.loading) #loader:not([data-failed]){opacity:0;visibility:hidden;pointe
   #stick>div{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#fbfcfaf0;box-shadow:0 2px 8px #0006;pointer-events:none}
   #stick[data-active]{background:#14332f66}
   body.loading #stick,body.tour #stick{display:none}
-  .touch-hint{display:block;position:fixed;z-index:4;left:50%;bottom:calc(var(--sab) + 302px);transform:translateX(-50%);width:max-content;max-width:min(280px,86vw);margin:0;padding:10px 16px;border-radius:14px;background:#1b302be8;color:#fff;font-size:13px;line-height:1.45;text-align:center;text-wrap:balance;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
-  .touch-hint[data-shown]{opacity:1;visibility:visible;transition:opacity .3s}
 }
 
 /* Tablets keep the desktop layout; the map moves out of the stick's corner. */
@@ -195,15 +200,18 @@ body:not(.loading) #loader:not([data-failed]){opacity:0;visibility:hidden;pointe
   header nav button{width:44px;height:44px;padding:0;justify-content:center}
   header nav button span{display:none}
 
-  footer#dock{left:max(8px,var(--sal));right:max(8px,var(--sar));bottom:calc(var(--sab) + 8px);width:auto;height:auto;margin-inline:auto;max-width:440px;padding:4px;gap:0;justify-content:stretch;align-items:stretch;border-radius:16px;background:#fbfcfaf5;box-shadow:0 3px 16px #1d2a2638;pointer-events:auto}
+  #mark{display:none}
+  /* Above the stick, so the places sheet is never covered. */
+  footer#dock{z-index:5;left:max(8px,var(--sal));right:max(8px,var(--sar));bottom:calc(var(--sab) + 8px);width:auto;height:auto;margin-inline:auto;max-width:440px;padding:4px;gap:0;justify-content:stretch;align-items:stretch;border-radius:16px;background:#fbfcfaf5;box-shadow:0 3px 16px #1d2a2638;pointer-events:auto}
   #dock #modes{position:static;transform:none;flex:4;min-width:0;padding:0;background:none;box-shadow:none;border-radius:0}
   #dock .places{display:flex;flex:1;min-width:0}
   #dock #modes button,#dock .places-toggle{display:flex;flex:1;min-width:0;min-height:52px;flex-direction:column;justify-content:center;gap:3px;padding:5px 2px;border-radius:12px;font-size:11px}
   #dock #modes button svg,#dock .places-toggle svg{display:block;width:21px;height:21px}
   #dock .places-toggle[aria-expanded="true"]{background:#e2e8e1}
-  #dock:has(#places-list .active) .places-toggle{background:var(--green);color:#fff}
+  #dock:has(#places-list .active) .places-toggle{background:#dbe6de;color:var(--green)}
 
-  /* The places sheet. */
+  /* The places sheet. The stick steps aside while it is open. */
+  body:has(.places[data-open]) #stick{opacity:0;pointer-events:none}
   #places-list{position:absolute;right:0;bottom:calc(100% + 8px);width:min(264px,100%);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px;border-radius:16px;box-shadow:0 6px 24px #1d2a2645;visibility:hidden;opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s,visibility 0s .15s}
   .places[data-open] #places-list{visibility:visible;opacity:1;transform:none;transition:opacity .15s,transform .15s}
   #places-list button{display:flex;justify-content:center;min-height:52px;padding:8px;font-size:14px;background:#eef0ea}
@@ -215,7 +223,7 @@ body:not(.loading) #loader:not([data-failed]){opacity:0;visibility:hidden;pointe
   #status small{display:none}
 
   /* Zoom is a pinch here, so only reset stays. */
-  aside{top:calc(var(--sat) + 66px);right:max(8px,var(--sar));padding:0}
+  aside.panel{top:calc(var(--sat) + 66px);right:max(8px,var(--sar));padding:0}
   aside button{width:44px;height:44px;padding:0;justify-content:center}
   #plus,#minus,#mouselook{display:none}
 
@@ -225,7 +233,6 @@ body:not(.loading) #loader:not([data-failed]){opacity:0;visibility:hidden;pointe
   .map-wrap[data-collapsed] #minimap{display:none}
 
   #stick{bottom:calc(var(--sab) + 84px)}
-  .touch-hint{bottom:calc(var(--sab) + 214px)}
   .toast{top:calc(var(--sat) + 124px)}
 
   dialog{max-width:calc(100vw - 20px);max-height:calc(100dvh - 24px - var(--sat) - var(--sab));padding:20px;overflow:auto;overscroll-behavior:contain}
@@ -244,12 +251,11 @@ body:not(.loading) #loader:not([data-failed]){opacity:0;visibility:hidden;pointe
   #dock #modes button svg,#dock .places-toggle svg{width:18px;height:18px}
   #places-list{width:264px}
   #dock #status{top:calc(var(--sat) + 62px)}
-  aside{top:calc(var(--sat) + 60px)}
+  aside.panel{top:calc(var(--sat) + 60px)}
   body.walk .map-toggle{top:calc(var(--sat) + 60px)}
   #minimap{top:calc(var(--sat) + 112px)}
   #stick{left:max(20px,var(--sal));bottom:calc(var(--sab) + 14px)}
-  .touch-hint{bottom:calc(var(--sab) + 72px);max-width:240px}
   .toast{top:calc(var(--sat) + 64px)}
 }
 
-@media(prefers-reduced-motion:reduce){#loader,.splash-bar i,#places-list,.touch-hint,.toast{transition:none!important}}
+@media(prefers-reduced-motion:reduce){#loader,.splash-bar i,#places-list,.toast{transition:none!important}}

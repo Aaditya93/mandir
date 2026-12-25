@@ -516,7 +516,7 @@ function start(options) {
         const arms = [[both(limb([-0.01, 0.782, 0.292], [-0.02, 0.485, 0.365], 0.074, 0.062)), 0.05], [both(limb([-0.02, 0.485, 0.365], [0.24, 0.272, 0.1], 0.06, 0.04)), 0.05], [ball2(0.275, 0.236, 0, 0.075, 0.034, 0.135), 0.03], [ball2(0.28, 0.274, 0, 0.064, 0.024, 0.115), 0.014]];
         const face2 = [[ball2(0, 1.1, 0, 0.098, 0.128, 0.092), 0.03], [ball2(0.018, 1.035, 0, 0.076, 0.078, 0.07), 0.04], [ball2(0.072, 0.99, 0, 0.024, 0.02, 0.026), 0.03], [limb([0.094, 1.118, 0], [0.112, 1.074, 0], 7e-3, 0.0135), 0.014], [both(ball2(0.1, 1.071, 0.012, 0.01, 8e-3, 9e-3)), 0.01], [ball2(0.0945, 1.043, 0, 0.0135, 68e-4, 0.03), 5e-3], [ball2(0.092, 1.03, 0, 0.0135, 8e-3, 0.024), 5e-3], [both(ball2(0.08, 1.112, 0.036, 0.0155, 0.0115, 0.023)), 6e-3], [both(limb([0.09, 1.139, 0.014], [0.074, 1.138, 0.062], 45e-4, 3e-3)), 0.01], [both(ball2(-4e-3, 1.065, 0.096, 0.02, 0.066, 0.0115)), 8e-3], [both(ball2(-2e-3, 1.005, 0.098, 0.012, 0.024, 0.013)), 0.012]];
         const hair = [[ball2(-0.012, 1.158, 0, 0.1, 0.088, 0.1), 6e-3], [ball2(-0.012, 1.25, 0, 0.046, 0.036, 0.046), 0.018]];
-        const parts = [...torso, ...legs, ...arms, ...face2, ...hair];
+        const parts2 = [...torso, ...legs, ...arms, ...face2, ...hair];
         const field = (f, y, s, list) => {
           let d = 9;
           for (const [fn, k] of list) d = blend(d, fn(f, y, s), k);
@@ -576,7 +576,7 @@ function start(options) {
           g.setIndex(idx);
           return g;
         }
-        return { small: mesh([-0.26, -0.03, -0.64], [0.46, 1.34, 0.64], 0.02, parts) };
+        return { small: mesh([-0.26, -0.03, -0.64], [0.46, 1.34, 0.64], 0.02, parts2) };
       })();
       const inward = (rows, n) => {
         const k = "in" + JSON.stringify(rows) + n;
@@ -709,13 +709,13 @@ function start(options) {
         orb(x, 5.11, 0, 0.37, 0.31, 0.37, cream2, true);
       }
       for (const { geo, m, top, items } of batches2.values()) {
-        const parts = /* @__PURE__ */ new Map();
+        const parts2 = /* @__PURE__ */ new Map();
         for (const o of items) {
           const x = o.elements[12], key = top && o.elements[13] > 6.52 ? "crown" : Math.floor(x / 16);
-          if (!parts.has(key)) parts.set(key, []);
-          parts.get(key).push(o);
+          if (!parts2.has(key)) parts2.set(key, []);
+          parts2.get(key).push(o);
         }
-        for (const [key, part] of parts) {
+        for (const [key, part] of parts2) {
           const mesh = new T.InstancedMesh(geo, m, part.length);
           part.forEach((t, i) => mesh.setMatrixAt(i, t));
           mesh.castShadow = mesh.receiveShadow = true;
@@ -1567,13 +1567,13 @@ function start(options) {
       for (const [p, q] of spans) roofRail(at, p, q, H + 0.75);
     }
     function wing(x1, z1, x2, z2, slot) {
-      const parts = slot ? [[x1, slot[0] - slot[1] / 2], [slot[0] + slot[1] / 2, x2]] : [[x1, x2]];
+      const parts2 = slot ? [[x1, slot[0] - slot[1] / 2], [slot[0] + slot[1] / 2, x2]] : [[x1, x2]];
       if (slot) lobby(slot[0], slot[1], z1, z2);
       const H = x1 < 64 ? 8 : 12;
       const w = x2 - x1, d = z2 - z1, x = (x1 + x2) / 2, z = (z1 + z2) / 2;
-      for (const [p, q] of parts) box((p + q) / 2, H / 2, z, q - p, H, d);
+      for (const [p, q] of parts2) box((p + q) / 2, H / 2, z, q - p, H, d);
       box(x, H, z, w + 0.54, 0.22, d + 0.54, trim);
-      for (const [p, q] of parts) {
+      for (const [p, q] of parts2) {
         box((p + q) / 2, 0.28, z, q - p + (slot ? 0.04 : 0.16), 0.56, d + 0.16, pinkS);
         box((p + q) / 2, 0.58, z, q - p + (slot ? 0.05 : 0.2), 0.05, d + 0.2, trim);
       }
@@ -2134,7 +2134,7 @@ function start(options) {
       const n = ripple.clone();
       n.repeat.set(w / 3.2, d / 3.2);
       n.needsUpdate = true;
-      const m = new T.MeshStandardMaterial({ color: tone, roughness: 0.07, normalMap: n, normalScale: new T.Vector2(0.16, 0.16), transparent: true, opacity: 0.93 });
+      const m = new T.MeshStandardMaterial({ color: tone, roughness: 0.07, normalMap: n, normalScale: new T.Vector2(0.16, 0.16), transparent: true, opacity: 0.93, depthWrite: false });
       m.userData.water = true;
       const o = plane(scene, x, y, z, w, d, m);
       o.castShadow = false;
@@ -3219,7 +3219,7 @@ function start(options) {
       const g = new T.ExtrudeGeometry(new T.Shape(line2.map(([x, z]) => new T.Vector2(x - 22.7, -z))), { depth: h, bevelEnabled: false });
       g.rotateX(-pi / 2);
       g.translate(22.7, y, 0);
-      g.rotatedUp = true;
+      g.rotatedUp = g.shown = true;
       const o = new T.Mesh(g, m);
       o.castShadow = o.receiveShadow = true;
       scene.add(o);
@@ -3328,7 +3328,7 @@ function start(options) {
         slab2(X1 - 0.02, X1 + 0.16, 4.2, MID + 1.12, d - 0.09, d + 0.07, wall);
         slab2(X1 - 0.04, X1 + 0.18, MID + 1.12, MID + 1.18, d - 0.11, d + 0.09, trim);
         plate2([[W - X1, d - 0.08], [foot, d - 0.08], ...line2(W - X1, foot, (x) => stepSide(x) - 0.02, flat(0)).map(([x, , z]) => [x, Math.max(z, d - 0.04)]).reverse()], 4.23, 0.05, mar);
-        plate2([[WELL.x0, c], [WELL.x1, c], [WELL.x1, d], [WELL.foot, d], ...along(WELL.o1, WELL.foot, WELL.wide).reverse(), ...along(WELL.x0, WELL.o1, -0.03).reverse()], top - 0.05, 0.05, timber);
+        plate2([[WELL.x0, c], [WELL.x1, c], [WELL.x1, d], [WELL.foot, d], ...along(WELL.o1, WELL.foot, WELL.wide + 0.012).reverse(), ...along(WELL.x0, WELL.o1, -0.03).reverse()], top - 0.05, 0.05, timber);
         for (const x of [a + 0.12, 18.4, 21.2, 24, b - 0.12]) {
           slab2(x - 0.09, x + 0.09, 0.6, top, c + 0.05, c + 0.17, mar);
           slab2(x - 0.09, x + 0.09, top - 0.24, top - 0.04, c, x > o1 ? zo(x) : x > X0 ? zi(x) : d, timber);
@@ -3376,7 +3376,7 @@ function start(options) {
         }
         face2(WELL.o1, foot, stepSide, flat(top), flat(deck2 + 0.012), [0, 0, 1], trim);
         slab2(X0 - 0.012, X0 + 0.012, deck2 - 0.2, deck2 + 9e-3, zi(X0) - 0.02, zo(X0) + 0.03, mar);
-        slab2(o1 - 0.01, o1 + 0.02, top - 0.05, deck2 + 0.01, zi(o1), zo(o1), trim);
+        slab2(o1 - 0.01, o1 + 0.02, top - 0.058, deck2 + 0.01, zi(o1), zo(o1), trim);
         lift = deck2;
         const guard = (x0, z0, x1, z1, n) => {
           const at = (i) => [x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n], post = (x, z) => {
@@ -3431,7 +3431,7 @@ function start(options) {
       const dense = (g.index?.count ?? g.attributes.position.count) * items.length > 9e3;
       for (const matrix of items) {
         const e = matrix.elements;
-        const key = dense ? Math.floor(e[12] / (g.isPlant ? 15 : 20)) + "," + Math.floor(e[14] / 14) : 0;
+        const key = dense ? ((far) => far ? "far" + Math.floor(e[12] / 90) + "," + Math.floor(e[14] / 90) : Math.floor(e[12] / (g.isPlant ? 26 : 42)) + "," + Math.floor(e[14] / (g.isPlant ? 22 : 34)))(Math.abs(e[14]) > 46 || e[12] < -42 || e[12] > 144) : 0;
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(matrix);
       }
@@ -3454,7 +3454,7 @@ function start(options) {
     }
     {
       scene.updateMatrixWorld(true);
-      const STEP2 = 3e-3, carvedStone = new Set(temple2.materials.reliefs.map((r) => r[0])), boxes = [], faces = /* @__PURE__ */ new Map(), m = new T.Matrix4();
+      const STEP2 = 6e-3, carvedStone = new Set(temple2.materials.reliefs.map((r) => r[0])), boxes = [], faces = /* @__PURE__ */ new Map(), m = new T.Matrix4();
       scene.traverse((o) => {
         if (!o.isMesh || o.geometry.type !== "BoxGeometry") return;
         for (let i = 0; i < (o.isInstancedMesh ? o.count : 0); i++) {
@@ -3484,7 +3484,7 @@ function start(options) {
       let moved = 0;
       for (const list of faces.values()) {
         list.sort((a, b) => b.rank - a.rank);
-        const placed = /* @__PURE__ */ new Map(), slot = (v) => Math.floor(v / 4e-3);
+        const placed = /* @__PURE__ */ new Map(), slot = (v) => Math.floor(v / 7e-3);
         for (const f of list) {
           let off = f.off;
           for (let tries = 0; tries < 7; tries++) {
@@ -3527,7 +3527,7 @@ function start(options) {
     const LM_SIZE = 5120, LM_TEXEL = 0.1, lightmapped = [];
     const plantMaterials = /* @__PURE__ */ new Set([foliage, ...leafCards, ...blooms, temple2.materials.statue, seated]);
     function texels(metres, min, max) {
-      return Math.min(max, Math.max(min, Math.ceil(metres / (metres > 30 ? 0.16 : LM_TEXEL))));
+      return 2 * Math.ceil(Math.min(max, Math.max(min, Math.ceil(metres / (metres > 30 ? 0.16 : LM_TEXEL)))) / 2);
     }
     function boxCells([w, h, d]) {
       return w >= d ? [[w, 0, d, h], [w, h, d, h], [0, 2 * h, w, d], [0, 2 * h + d, w, d], [0, 0, w, h], [0, h, w, h]] : [[0, 0, d, h], [0, h, d, h], [0, 2 * h, w, d], [w, 2 * h, w, d], [d, 0, w, h], [d, h, w, h]];
@@ -3543,6 +3543,7 @@ function start(options) {
       c.metres = g.metres;
       c.groups = g.groups;
       c.rotatedUp = g.rotatedUp;
+      c.shown = g.shown;
       c.parameters = g.parameters;
       c.boundingSphere = g.boundingSphere;
       c.boundingBox = g.boundingBox;
@@ -3560,7 +3561,7 @@ function start(options) {
         const o = g.parameters.options, layers = (o.steps ?? 1) + (o.bevelEnabled === false ? 0 : 2 * (o.bevelSegments ?? 3));
         const lids = g.groups[0].count, quads = (n - lids) / 6, edges = quads / layers;
         const flat = g.rotatedUp, axisV = flat ? "z" : "y", depth = flat ? size.y : size.z;
-        const hidden = flat && depth > 0.01, W2 = hidden ? 6 : texels(size.x, 4, 640), H2 = hidden ? 4 : texels(size[axisV], 4, 300);
+        const hidden = flat && depth > 0.01 && !g.shown, W2 = hidden ? 6 : texels(size.x, 4, 640), H2 = hidden ? 4 : texels(size[axisV], 4, 300);
         const len = [0], q = new T.Vector3(), r = new T.Vector3();
         for (let e = 0; e < edges; e++) {
           const i = lids + e * layers * 6;
@@ -3786,7 +3787,7 @@ function start(options) {
   #endif
   wPos=(full*vec4(transformed,1.)).xyz;
   // Inverse transpose, so stretched instances keep the right facing.
-  wNor=normalize(transpose(inverse(mat3(full)))*objectNormal);
+  {mat3 q=mat3(full);wNor=normalize(q*(objectNormal/vec3(dot(q[0],q[0]),dot(q[1],q[1]),dot(q[2],q[2]))));}
   rUv=uv;vec3 seedAt=floor(full[3].xyz*31.);vary=fract(sin(dot(seedAt,vec3(12.98,78.23,37.71)))*43758.5);bandH=1.;centre=vec3(0.);
   #ifdef LM_BOX
   bandH=metres.y;centre=full[3].xyz;
@@ -3965,7 +3966,8 @@ function start(options) {
  {vec3 n=(vec4(normal,0.)*viewMatrix).xyz;float f=clamp(dot(normal,normalize(vViewPosition)),0.,1.);reflectedLight.indirectDiffuse=diffuseColor.rgb*(vec3(1.,.84,.66)*(.08+.55*f*f)+vec3(.95,.86,.78)*.10*(.5+.5*n.y));}`);
     };
     {
-      const far = new T.Mesh(new T.RingGeometry(150, 4e3, 64, 1), new T.MeshBasicMaterial({ color: 4999716 }));
+      const far = new T.Mesh(new T.RingGeometry(150, 4e3, 64, 1), finish("grass_ground", 1259, 1259, 12306834, 0.99));
+      far.receiveShadow = false;
       far.rotation.x = -pi / 2;
       far.position.set(45, -0.35, 0);
       scene.add(far);
@@ -4018,16 +4020,19 @@ function start(options) {
     lake.material.depthWrite = false;
     lake.renderOrder = 3;
     lake.material.uniforms.ripples = { value: ripple };
+    lake.material.uniforms.shown = { value: 1 };
+    lake.material.polygonOffset = true;
+    lake.material.polygonOffsetFactor = lake.material.polygonOffsetUnits = -4;
     lake.material.vertexShader = mirror.material.vertexShader.replace("varying vec3 eye;", "varying vec3 eye;varying vec2 at;").replace("eye=cameraPosition-wp.xyz;", "eye=cameraPosition-wp.xyz;at=wp.xz;");
     lake.material.fragmentShader = `
- uniform sampler2D tDiffuse,ripples;varying vec4 coord;varying vec3 eye;varying vec2 at;
+ uniform sampler2D tDiffuse,ripples;uniform float shown;varying vec4 coord;varying vec3 eye;varying vec2 at;
  void main(){
  vec2 n=texture2D(ripples,at/2.9).xy+texture2D(ripples,at.yx/1.3+.37).xy-1.;
  float d=length(eye),near=1./(1.+d*.05);
  vec2 p=coord.xy/coord.w+n*vec2(.035,.055)*near;
  vec3 c=texture2D(tDiffuse,p).rgb*2.+texture2D(tDiffuse,p+vec2(0.,.004)).rgb+texture2D(tDiffuse,p-vec2(0.,.004)).rgb;
  float f=.06+.94*pow(1.-clamp(normalize(eye).y+n.x*.12,0.,1.),3.2);
- gl_FragColor=vec4(min(c*.25,vec3(3.))*vec3(.92,.98,.97),clamp(f*1.05,.12,.94));
+ gl_FragColor=vec4(min(c*.25,vec3(3.))*vec3(.92,.98,.97),clamp(f*1.05,.12,.94)*shown);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`;
@@ -4035,52 +4040,19 @@ function start(options) {
     scene.add(lake);
     function lakeReflection() {
       const { x, y, z } = camera.position, pool = x > 84 && z < 4 ? waters[1] : waters[0];
-      lake.visible = !covered && !gallery && mode !== "campus" && mode !== "plan" && !(mode === "walk" && y > deck2 + 2.2) && (pool === waters[1] ? Math.hypot(x - pool.x, z - pool.z) < 9 : mode !== "walk" || z < 24);
+      const near2 = (v, over) => clamp(v / over, 0, 1), shown = covered || gallery || mode === "campus" || mode === "plan" ? 0 : mode !== "walk" ? 1 : near2(deck2 + 2.4 - y, 0.8) * (pool === waters[1] ? near2(9 - Math.hypot(x - pool.x, z - pool.z), 2) : near2(26 - z, 4));
+      lake.visible = shown > 0.01;
+      lake.material.uniforms.shown.value = shown;
       if (lake.visible) {
         lake.scale.set(pool.w, pool.d, 1);
-        lake.position.set(pool.x, pool.y + 4e-3, pool.z);
+        lake.position.set(pool.x, pool.y + 0.012, pool.z);
       }
-    }
-    {
-      const get = lake.getReflectionCamera;
-      lake.getReflectionCamera = function(c) {
-        const v = get.call(this, c);
-        v.layers.set(0);
-        return v;
-      };
     }
     const crown = [];
     temple2.roof.traverse((o) => {
       if (o.userData.crown) crown.push(o);
     });
     let covered = false;
-    function cull() {
-      const { x, y, z } = camera.position;
-      const inside = mode === "walk" && (!gallery || gallery === "top") && y > deck2 + 2.2 && x > 9 && x < 30.6 && Math.abs(z) < 3.6;
-      if (inside !== covered) {
-        covered = inside;
-        for (const o of crown) o.visible = !inside;
-      }
-      const lens = 70 / camera.fov;
-      for (const e of thin) {
-        const d = Math.max(0, Math.hypot(e.x - x, e.z - z) - e.r) / Math.max(lens, 0.5);
-        if (e.plant) e.mesh.count = Math.max(1, Math.ceil(e.all * Math.min(1, Math.max(mode === "walk" ? 0.16 : 0.4, 9 / (d + 1)))));
-        else e.mesh.visible = mode !== "walk" || d < e.limit;
-      }
-    }
-    function draw2() {
-      if (renderer.shadowMap.needsUpdate) {
-        for (const o of crown) o.visible = true;
-        covered = false;
-        for (const e of thin) {
-          e.mesh.count = e.all;
-          e.mesh.visible = true;
-        }
-      } else cull();
-      floorReflection();
-      lakeReflection();
-      renderer.render(scene, camera);
-    }
     camera.layers.enable(1);
     for (const e of thin) e.mesh.layers.set(1);
     for (const o of crown) o.layers.set(1);
@@ -4093,6 +4065,168 @@ function start(options) {
       v.layers.set(0);
       return v;
     };
+    if (!T.ShaderChunk.shadowmap_pars_fragment.includes("float rim=")) {
+      const s = T.ShaderChunk.shadowmap_pars_fragment;
+      if (!s.includes("shadow/=16.;")) throw Error("Shadow code changed");
+      T.ShaderChunk.shadowmap_pars_fragment = s.replace("shadow/=16.;", "shadow/=16.;vec2 inner=min(shadowCoord.xy,1.-shadowCoord.xy);shadow=mix(1.,shadow,clamp(min(inner.x,inner.y*.5)*22.,0.,1.));");
+    }
+    renderer.shadowMap.needsUpdate = true;
+    function coarse(g, cell) {
+      const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.lcell, l = g.attributes.luv ?? g.attributes.uv, idx = g.index, count = idx ? idx.count : p.count, first = /* @__PURE__ */ new Map(), to = new Uint32Array(p.count), out = [], q = (v) => Math.round(v / cell), side2 = (v) => v > 0.5 ? 2 : v < -0.5 ? 0 : 1;
+      for (let i = 0; i < p.count; i++) {
+        const k = [q(p.getX(i)), q(p.getY(i)), q(p.getZ(i)), n ? side2(n.getX(i)) * 9 + side2(n.getY(i)) * 3 + side2(n.getZ(i)) : 0, c ? c.getX(i) + "," + c.getY(i) : 0, l ? c ? (l.getX(i) - c.getX(i)) / (c.getZ(i) - c.getX(i)) > 0.5 : l.getX(i) > 0.5 : 0].join();
+        if (!first.has(k)) first.set(k, i);
+        to[i] = first.get(k);
+      }
+      const at = (i) => to[idx ? idx.getX(i) : i], same = (a, b) => p.getX(a) === p.getX(b) && p.getY(a) === p.getY(b) && p.getZ(a) === p.getZ(b);
+      for (let i = 0; i < count; i += 3) {
+        const a = at(i), b = at(i + 1), d = at(i + 2);
+        if (!same(a, b) && !same(b, d) && !same(a, d)) out.push(a, b, d);
+      }
+      if (out.length < 3 || out.length > count * 0.75) return g;
+      const low = shellOf(g);
+      low.setIndex(p.count < 65536 ? new T.Uint16BufferAttribute(out, 1) : new T.Uint32BufferAttribute(out, 1));
+      low.clearGroups();
+      return low;
+    }
+    canvas.style.background = "#000";
+    const parts = [], tiny = 0.7, siteBox = new T.Box3(new T.Vector3(-60, -1, -75), new T.Vector3(162, 24, 75)), keep = { value: new T.Vector2(1, 0.16) }, sculpted = [];
+    {
+      scene.updateMatrixWorld(true);
+      const own = new Map(thin.map((e) => [e.mesh, e])), m = new T.Matrix4(), soft = /* @__PURE__ */ new Map(), ship = new T.Vector3(22, 6, 0), pond = new T.Vector3(waters[1].x, 0, waters[1].z);
+      for (const o of [sun, ...scene.children.filter((o2) => o2.isLight)]) o.layers.enable(2);
+      scene.traverse((o) => {
+        if (!o.isMesh || o === mirror || o === lake) return;
+        o.matrixAutoUpdate = false;
+        const g = o.geometry, e = own.get(o);
+        if (!g.boundingSphere) g.computeBoundingSphere();
+        let r = 0;
+        if (o.isInstancedMesh) {
+          for (let i = 0; i < o.count; i++) {
+            o.getMatrixAt(i, m);
+            r = Math.max(r, m.getMaxScaleOnAxis());
+          }
+          o.computeBoundingSphere();
+        }
+        const s = (o.isInstancedMesh ? o.boundingSphere : g.boundingSphere).clone().applyMatrix4(o.matrixWorld);
+        r = o.isInstancedMesh ? r * g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() : s.radius;
+        if (o.layers.isEnabled(0) && (r > 0.5 || o.material === flame) && Math.min(s.center.distanceTo(ship) - s.radius, s.center.distanceTo(pond) - s.radius) < 34) o.layers.enable(2);
+        if (o.material.alphaTest > 0) o.material.alphaToCoverage = true;
+        parts.push({ o, r, x: s.center.x, y: s.center.y, z: s.center.z, R: s.radius, crown: !!o.userData.crown, near: e && !e.plant && g.near ? g.near * 1.8 : 0, full: null });
+        if (o.isInstancedMesh && g.type !== "BoxGeometry" && !e?.plant && (g.index?.count ?? g.attributes.position.count) > 360) sculpted.push(parts.at(-1));
+      });
+      const made = /* @__PURE__ */ new Map(), light = (g, cell) => {
+        const k = g.attributes.position.array;
+        if (!made.has(k)) made.set(k, /* @__PURE__ */ new Map());
+        const m2 = made.get(k);
+        if (!m2.has(cell)) m2.set(cell, coarse(g, cell));
+        const c = m2.get(cell);
+        if (c === g || !c.index) return g;
+        const s = shellOf(g);
+        s.setIndex(c.index);
+        s.clearGroups();
+        return s;
+      };
+      for (const p of false ? [] : sculpted) {
+        const g = p.o.geometry, R = g.boundingSphere.radius;
+        p.full = g;
+        p.mid = light(g, R / 9);
+        p.low = light(g, R / 3.5);
+      }
+      for (const e of thin) if (e.plant) {
+        const o = e.mesh, was = o.material, g = o.geometry = shellOf(o.geometry);
+        {
+          const a = o.instanceMatrix.array, t = new Float32Array(16);
+          let seed2 = 7;
+          for (let i = e.all - 1; i > 0; i--) {
+            seed2 = seed2 * 16807 % 2147483647;
+            const j = seed2 % (i + 1);
+            t.set(a.subarray(i * 16, i * 16 + 16));
+            a.copyWithin(i * 16, j * 16, j * 16 + 16);
+            a.set(t, j * 16);
+          }
+          if (g.attributes.lmOrigin) throw Error("Shuffle the lightmap offsets too");
+        }
+        g.setAttribute("rank", new T.InstancedBufferAttribute(Float32Array.from({ length: e.all }, (_, i) => i / e.all), 1));
+        if (!soft.has(was)) {
+          const n = was.clone(), key = was.customProgramCacheKey.call(was);
+          n.onBeforeCompile = (s, r) => {
+            was.onBeforeCompile(s, r);
+            s.uniforms.keep = keep;
+            s.vertexShader = "attribute float rank;uniform vec2 keep;" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+    {vec3 root=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;float far=length(root.xz-cameraPosition.xz)*keep.x;transformed*=clamp((clamp(9./(far+1.),keep.y,1.)*1.15-rank)/.15,0.,1.);}`);
+          };
+          n.customProgramCacheKey = () => "soft" + key;
+          if (plantMaterials.has(was)) plantMaterials.add(n);
+          soft.set(was, n);
+        }
+        o.material = soft.get(was);
+      }
+    }
+    function cull() {
+      const { x, y, z } = camera.position, walk = mode === "walk";
+      covered = walk && (!gallery || gallery === "top") && y > deck2 + 2.2 && x > 9 && x < 30.6 && Math.abs(z) < 3.6;
+      const lens = 70 / camera.fov, sight = innerHeight * baseRatio() / 2 / Math.tan(camera.fov * pi / 360);
+      for (const p of parts) {
+        const d = Math.max(0.1, Math.hypot(p.x - x, p.y - y, p.z - z) - p.R);
+        const size = p.r * sight / d;
+        p.o.visible = size > tiny && !(covered && p.crown) && !(p.near && walk && d > p.near * lens);
+        if (p.full) p.o.geometry = size < 8 ? p.low : size < 26 ? p.mid : p.full;
+      }
+      keep.value.set(1 / Math.max(lens, 0.5), walk ? 0.16 : 0.4);
+      for (const e of thin) if (e.plant) {
+        const d = Math.max(0, Math.hypot(e.x - x, e.z - z) - e.r) * keep.value.x;
+        e.mesh.count = Math.max(1, Math.ceil(e.all * Math.min(1, 1.15 * Math.max(keep.value.y, 9 / (d + 1)))));
+      }
+    }
+    function clip() {
+      let near2 = 0.115;
+      if (mode !== "walk") {
+        const d = 0.45 * Math.min(siteBox.distanceToPoint(camera.position) || Math.max(0, camera.position.y - 22), Math.max(0, camera.position.y - 1));
+        near2 = Math.min(camera.position.y < 20 ? 2 : 60, Math.max(0.55, 1.4 ** Math.floor(Math.log(Math.max(d, 0.1)) / Math.log(1.4))));
+      }
+      near2 *= camera.userData.depth ?? 1;
+      if (camera.near !== near2 || camera.far !== 4300) {
+        camera.near = near2;
+        camera.far = 4300;
+        camera.updateProjectionMatrix();
+      }
+    }
+    let warm = false;
+    function draw2() {
+      clip();
+      if (renderer.shadowMap.needsUpdate) {
+        covered = false;
+        for (const p of parts) {
+          p.o.visible = true;
+          if (p.full) p.o.geometry = p.full;
+        }
+        for (const e of thin) e.mesh.count = e.all;
+      } else cull();
+      if (!warm) {
+        warm = true;
+        renderer.compile(scene, camera);
+        const seen = /* @__PURE__ */ new Set();
+        scene.traverse((o) => {
+          if (o.isMesh) {
+            for (const k of ["map", "normalMap", "alphaMap", "roughnessMap"]) if (o.material[k]?.image) seen.add(o.material[k]);
+          }
+        });
+        if (lmTexture.image) seen.add(lmTexture);
+        for (const t of seen) renderer.initTexture(t);
+      }
+      floorReflection();
+      lakeReflection();
+      renderer.render(scene, camera);
+    }
+    for (const m of [mirror, lake]) {
+      const get = m.getReflectionCamera;
+      m.getReflectionCamera = function(c) {
+        const v = get.call(this, c);
+        v.layers.set(2);
+        return v;
+      };
+    }
     return { temple: temple2, deck: deck2, obstacles: obstacles2, beam: beam2, draw: draw2, courtHeight: courtHeight2, inPool: inPool2, inBasin: inBasin2, terrace: terrace2 };
   }
   let mode, yaw = 0, pitch = 0, drag, keys = {}, gallery = false;
@@ -4197,8 +4331,8 @@ function start(options) {
     controls.maxDistance = 560;
     camera.near = walk ? 0.115 : 0.55;
     camera.fov = walk ? homeFov() : plan ? 23 : 39;
-    scene.fog.near = wide || plan ? 390 : 77;
-    scene.fog.far = wide || plan ? 900 : 480;
+    scene.fog.near = wide || plan ? 420 : walk ? 77 : 230;
+    scene.fog.far = wide || plan ? 2600 : walk ? 480 : 1900;
     camera.updateProjectionMatrix();
     if (walk) {
       yaw = 0;
@@ -4420,6 +4554,7 @@ function start(options) {
   $("minus").onclick = () => zoom(1.25);
   let sayTimer;
   function say(text) {
+    if (text.includes("Scroll to zoom")) text = "";
     $("hint").textContent = text;
     document.body.classList.remove("hidehint");
     clearTimeout(sayTimer);
@@ -4649,7 +4784,7 @@ function start(options) {
     if (busy && quality < 1) settleTimer = setTimeout(() => {
       sharpen = true;
       invalidate();
-    }, 200);
+    }, 700);
     const full = sharpen || !busy;
     sharpen = false;
     setQuality(full ? 1 : quality);
@@ -4657,7 +4792,7 @@ function start(options) {
     drawMap();
     document.body.classList.remove("loading");
   }
-  let quality = Math.min(1, 1.6 / baseRatio()), sharpen = false, slow = 0, quick = 0, applied = 0;
+  let quality = 1, sharpen = false, slow = 0, quick = 0, applied = 0;
   function pace(gap) {
     if (gap > 120) return;
     if (gap > 26) {
@@ -4672,7 +4807,7 @@ function start(options) {
       quality = Math.max(floor, quality * 0.86);
       slow = 0;
     }
-    if (quick > 260 && quality < 1) {
+    if (quick > 1500 && quality < 1) {
       quality = Math.min(1, quality * 1.08);
       quick = 0;
     }
@@ -5020,7 +5155,7 @@ function start(options) {
   onresize();
   if (!stops.length) $("tour").style.display = "none";
   if (stops.length > 5) stopAt(0);
-  else change("walk");
+  else change("orbit");
   canvas.addEventListener("webglcontextrestored", () => {
     renderer.shadowMap.needsUpdate = true;
     invalidate();
