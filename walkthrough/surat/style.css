@@ -1,0 +1,4 @@
+#chart{width:150px;height:185px}#stops button{white-space:nowrap}
+@media(max-width:1300px){footer{height:164px;align-items:flex-start;padding-top:18px}footer #modes{position:fixed;left:50%;right:auto;bottom:12px;transform:translateX(-50%);margin:0}#stops{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);margin:0}footer #status{position:fixed;left:3%;bottom:12px}#hint{bottom:146px!important}#minimap{bottom:92px}}
+@media(max-width:900px){footer #status{bottom:142px}#minimap{bottom:222px}#hint{bottom:auto!important;top:96px}}
+@media(max-width:640px){#minimap{top:78px;bottom:auto;left:3%;right:auto}#hint{top:222px}#pad{bottom:212px!important}#chart{width:90px;height:111px}#stops{width:94vw;justify-content:space-between}#stops button{font-size:12px;padding:10px 6px}}

@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+.next/
+.next-*/
+*.tsbuildinfo
+__pycache__/
+.env*
+.vercel
+
+# client source documents (kept local: this repo is public)
+/PARAS VATIKA 7TH NOVEMBER 2026*

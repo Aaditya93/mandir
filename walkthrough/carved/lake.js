@@ -1,0 +1,25 @@
+
+// Water mirrors the ship from the banks and the deck. It is drawn only while water is close, and never when nothing moves.
+const lake=new Reflector(new T.PlaneGeometry(1,1),{textureWidth:1024,textureHeight:640,multisample:0,clipBias:.0001})
+lake.rotation.x=-Math.PI/2;lake.material.transparent=true;lake.material.depthWrite=false;lake.renderOrder=3
+lake.material.uniforms.ripples={value:ripple}
+lake.material.vertexShader=mirror.material.vertexShader.replace('varying vec3 eye;','varying vec3 eye;varying vec2 at;').replace('eye=cameraPosition-wp.xyz;','eye=cameraPosition-wp.xyz;at=wp.xz;')
+lake.material.fragmentShader=`
+ uniform sampler2D tDiffuse,ripples;varying vec4 coord;varying vec3 eye;varying vec2 at;
+ void main(){
+ vec2 n=texture2D(ripples,at/2.9).xy+texture2D(ripples,at.yx/1.3+.37).xy-1.;
+ float d=length(eye),near=1./(1.+d*.05);
+ vec2 p=coord.xy/coord.w+n*vec2(.035,.055)*near;
+ vec3 c=texture2D(tDiffuse,p).rgb*2.+texture2D(tDiffuse,p+vec2(0.,.004)).rgb+texture2D(tDiffuse,p-vec2(0.,.004)).rgb;
+ float f=.06+.94*pow(1.-clamp(normalize(eye).y+n.x*.12,0.,1.),3.2);
+ gl_FragColor=vec4(min(c*.25,vec3(3.))*vec3(.92,.98,.97),clamp(f*1.05,.12,.94));
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`
+lake.visible=false;scene.add(lake)
+function lakeReflection(){
+ const {x,y,z}=camera.position,pool=x>84&&z<4?waters[1]:waters[0]
+ lake.visible=!covered&&!gallery&&mode!=='campus'&&mode!=='plan'&&!(mode==='walk'&&y>deck+2.2)&&(pool===waters[1]?Math.hypot(x-pool.x,z-pool.z)<9:mode!=='walk'||z<24)
+ if(lake.visible){lake.scale.set(pool.w,pool.d,1);lake.position.set(pool.x,pool.y+.004,pool.z)}
+}
+{const get=lake.getReflectionCamera;lake.getReflectionCamera=function(c){const v=get.call(this,c);v.layers.set(0);return v}}

@@ -1,0 +1,255 @@
+/* Carried over from model-src/shell.html. Additions for this site follow below. */
+#spots,#continue,body.tour #tour,body.tour #modes,body.tour footer>nav:last-child,body.tour #sun{display:none}
+body.tour #spots,body.tour #continue{display:flex}
+#spots{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+#continue{pointer-events:auto;background:#184b41;color:white;box-shadow:0 3px 14px #2117;padding:16px 20px}
+body.tour #level{font:26px Georgia}
+body.tour #hint{background:#211f1c88}
+@media(max-width:1150px){body.tour footer{height:148px;align-items:start;padding-top:20px}
+#spots{bottom:15px}
+body.tour #hint{bottom:150px}
+}
+@media(max-width:640px){#spots{width:95%;overflow:auto}
+#spots button{font-size:12px;padding:11px 9px}
+body.tour #level{font-size:20px}
+body.tour #status{padding:0;max-width:50%}
+body.tour #status small{display:block}
+#continue{font-size:13px;padding:14px}
+}
+#tour{white-space:nowrap}
+body.tour footer #spots button.active{background:#714922;color:#fff}
+body.tour #continue{background:#f7f2e8;color:#332319;border:1px solid #fff8}
+body.tour #hint{transition:opacity .35s}
+body.tour.hidehint #hint{opacity:0}
+body.tour #spots{max-width:calc(100vw - 30px)}
+@media(max-width:500px){#tour{padding:9px;font-size:12px}
+body.tour #spots{justify-content:flex-start}
+body.tour #continue{padding:12px}
+body.tour footer{padding:25px 15px}
+body.tour #status{padding:2px}
+}
+
+#minimap{position:fixed;left:3%;bottom:104px;padding:7px;line-height:0;transition:opacity .25s;display:none}
+body.walk #minimap{display:block}
+#minimap.off{display:none!important}
+#chart{width:234px;height:108px;border-radius:8px;cursor:crosshair}
+#fade{position:fixed;inset:0;background:#efe6d6;opacity:0;pointer-events:none}
+#fade.run{animation:fade .42s ease-out}
+@keyframes fade{from{opacity:.95}
+to{opacity:0}
+}
+
+canvas{touch-action:none}
+body.walk #stage>canvas,body.tour #stage>canvas{cursor:grab}
+body.dragging #stage>canvas{cursor:grabbing!important}
+@media(max-width:1050px){#minimap{bottom:170px}
+}
+@media(max-width:560px){#chart{width:156px;height:72px}
+#minimap{left:auto;right:3%;bottom:178px}
+}
+@media(prefers-reduced-motion:reduce){#fade.run{animation:none}
+}
+#hint{transition:opacity .35s}
+body.hidehint #hint{opacity:0}
+body:not(.walk) #mouselook{display:none}
+
+*{box-sizing:border-box}
+body{margin:0;color:#253e39;font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#ebe7dc}
+canvas{display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+header,footer,nav,button,.row{display:flex;align-items:center}
+header,footer{position:fixed;left:0;width:100%;justify-content:space-between;padding:24px 3%;pointer-events:none}
+header{top:0;}
+footer{bottom:0;padding-top:56px}
+button,nav,aside{pointer-events:auto}
+button{gap:8px;border:0;background:none;color:inherit;padding:12px 16px;border-radius:9px;font:inherit;font-weight:500;cursor:pointer}
+button:hover{background:#e6e6d9}
+button.active{background:#174d46;color:white}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+nav,.panel{background:#fffdf6ef;border:1px solid #fff9;box-shadow:0 3px 18px #34271918,0 1px 3px #42392012;border-radius:13px;padding:5px}
+h1{margin:0;font:32px Georgia;letter-spacing:-1px}
+small{display:block;font-size:10px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;margin-top:5px}
+.row{gap:12px}
+#mark{width:44px;height:48px;stroke-width:1.2}
+#modes{position:absolute;left:50%;transform:translateX(-50%)}
+aside{position:fixed;right:3%;top:45%;display:grid}
+aside button{padding:12px}
+#hint{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);padding:9px 15px;color:white;background:#1b302bd9;border-radius:20px;font-size:12px;pointer-events:none;white-space:nowrap}
+dialog{max-width:min(92vw,540px);border:none;padding:30px;border-radius:16px;background:#fffdf6;color:inherit;line-height:1.55}
+dialog::backdrop{background:#11282177}
+dialog button{float:right}
+h2{font:27px Georgia;margin:6px 0 20px}
+#map{max-width:94vw}
+img{max-width:84vw;max-height:68vh}
+#pad{display:none}
+#level{font:18px Georgia}
+#status{background:#fdfbf2db;padding:11px 15px;border-radius:10px}
+#scale{border:solid currentColor;border-width:0 1px 2px;text-align:center;font-size:11px;padding-bottom:4px}
+@media(max-width:840px){#modes{bottom:12px}
+footer{height:155px;align-items:start;padding-top:18px}
+#hint{bottom:148px}
+header{padding-top:14px}
+button{padding:10px}
+#level{font-size:15px}
+h1{font-size:24px}
+#mark{display:none}
+small{font-size:9px;letter-spacing:1px}
+header span{display:none}
+aside button{padding:9px}
+}
+@media(pointer:coarse){body.walk #pad{display:grid;position:fixed;left:20px;bottom:185px;grid-template-columns:repeat(3,44px);touch-action:none}
+#pad button{background:#fff9;justify-content:center;font-size:20px}
+#hint{display:none}
+}
+
+@media(max-width:1050px){footer #modes{bottom:12px}
+footer{height:155px;align-items:start;padding-top:18px}
+#hint{bottom:148px}
+}
+@media(max-width:560px){footer #status small{display:none}
+footer #status{padding:8px;max-width:112px}
+footer button{padding:10px 8px}
+#modes button{padding:11px 9px}
+#modes svg{display:none}
+}
+body:not(.tour):not(.walk) #pad{display:grid;position:fixed;left:20px;bottom:110px;grid-template-columns:repeat(3,44px);touch-action:none}
+#pad button{background:#fbfcfae6}
+small{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;opacity:.86}
+body.tour footer #spots button.active{background:#174d46}
+.panel,nav,#continue{box-shadow:0 2px 10px #1d2a2622}
+nav,.panel{border:0;background:#fbfcfaf2}
+#status{background:#fbfcfaf0}
+dialog{background:#fbfcfa}
+@media(max-width:840px){small{font-size:12px;letter-spacing:0}
+}
+
+/* ---- Site additions ------------------------------------------------------ */
+
+/* No fades behind the header or footer. The title sits on the same light panel as the controls. */
+header>.row{background:#fbfcfaf2;border-radius:13px;box-shadow:0 2px 10px #1d2a2622;padding:9px 16px 9px 12px}
+
+:root{--deep:#12302b;--green:#174d46;--marble:#f3f4ee;--brass:#cfae6d;
+--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+/* The canvas is sized from innerWidth and innerHeight, so its host fills the visible viewport. */
+#stage{position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh;overflow:hidden}
+button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+dialog form{display:contents}
+
+/* Loading screen, in the server's HTML so it shows at once. */
+#loader{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 90% at 50% 35%,#1d473f,var(--deep) 70%);color:var(--marble);text-align:center}
+body:not(.loading) #loader:not([data-failed]){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s,visibility 0s .6s}
+.splash{width:min(320px,100%);display:grid;justify-items:center}
+.splash p{margin:0}
+.splash-mark{width:66px;height:72px;stroke:var(--brass);stroke-width:1}
+.splash .splash-title{margin-top:22px;font:38px/1.1 Georgia,serif;letter-spacing:-.8px}
+.splash .splash-place{margin-top:8px;font-size:13px;opacity:.72}
+/* Both states take the same height, so nothing moves if loading fails. */
+.splash-progress,.splash-error{width:100%;min-height:132px;margin-top:34px;align-content:start;display:grid;justify-items:center}
+.splash-bar{width:100%;height:2px;background:#f3f4ee2b;overflow:hidden}
+.splash-bar i{display:block;height:100%;background:var(--brass);transform:scaleX(0);transform-origin:left;transition:transform .25s linear}
+.splash .splash-status{width:100%;display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-size:12px;font-variant-numeric:tabular-nums;opacity:.72}
+.splash-error p{line-height:1.55}
+.splash-error button,.page-error button{margin-top:16px;min-height:44px;padding:12px 22px;justify-content:center;background:var(--marble);color:var(--deep)}
+.page-error{position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;padding:24px;background:var(--deep);color:var(--marble);text-align:center}
+
+/* Share */
+.toast{position:fixed;z-index:8;left:50%;top:calc(var(--sat) + 88px);transform:translateX(-50%);width:max-content;max-width:min(88vw,420px);margin:0;padding:9px 16px;border-radius:20px;background:#1b302be8;color:#fff;font-size:13px;overflow-wrap:anywhere;opacity:0;pointer-events:none;transition:opacity .2s;text-shadow:none;user-select:text}
+.toast[data-shown]{opacity:1}
+
+/* Touch-only and phone-only pieces stay out of the desktop layout. */
+.places,.map-wrap{display:contents}
+.places-toggle,.map-toggle,#modes #campus svg{display:none}
+#modes #campus{gap:0}
+#places-list button{white-space:nowrap}
+#stick,.touch-hint{display:none}
+
+@media(pointer:coarse){
+  header,footer,aside,#pad,#minimap,#stick,.map-toggle,#stage,.touch-hint{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  body{touch-action:none}
+  dialog{touch-action:pan-y}
+  button:hover:not(.active){background:none}
+
+  /* The stick replaces the arrow pad. Specific enough to beat the pad rules above. */
+  body #pad#pad{display:none}
+  #stick{display:block;position:fixed;z-index:3;left:max(18px,var(--sal));bottom:calc(var(--sab) + 172px);width:116px;height:116px;border-radius:50%;background:#14332f45;border:1.5px solid #ffffffb8;box-shadow:0 2px 14px #0003,inset 0 0 18px #0000001f;touch-action:none}
+  #stick>div{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#fbfcfaf0;box-shadow:0 2px 8px #0006;pointer-events:none}
+  #stick[data-active]{background:#14332f66}
+  body.loading #stick,body.tour #stick{display:none}
+  .touch-hint{display:block;position:fixed;z-index:4;left:50%;bottom:calc(var(--sab) + 302px);transform:translateX(-50%);width:max-content;max-width:min(280px,86vw);margin:0;padding:10px 16px;border-radius:14px;background:#1b302be8;color:#fff;font-size:13px;line-height:1.45;text-align:center;text-wrap:balance;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+  .touch-hint[data-shown]{opacity:1;visibility:visible;transition:opacity .3s}
+}
+
+/* Tablets keep the desktop layout; the map moves out of the stick's corner. */
+@media(pointer:coarse) and (min-width:601px) and (min-height:501px){
+  #minimap{left:auto;right:3%;top:104px;bottom:auto}
+}
+
+/* Phones, portrait and landscape. */
+@media(pointer:coarse) and (max-width:600px),(pointer:coarse) and (max-height:500px){
+  header{padding:calc(var(--sat) + 8px) max(8px,var(--sar)) 0 max(8px,var(--sal));gap:8px}
+  header>.row{min-width:0;gap:0;padding:5px 10px}
+  h1{font-size:17px;letter-spacing:-.2px;white-space:nowrap}
+  header small{font-size:10.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header nav{flex:none;padding:2px}
+  header nav button{width:44px;height:44px;padding:0;justify-content:center}
+  header nav button span{display:none}
+
+  footer#dock{left:max(8px,var(--sal));right:max(8px,var(--sar));bottom:calc(var(--sab) + 8px);width:auto;height:auto;margin-inline:auto;max-width:440px;padding:4px;gap:0;justify-content:stretch;align-items:stretch;border-radius:16px;background:#fbfcfaf5;box-shadow:0 3px 16px #1d2a2638;pointer-events:auto}
+  #dock #modes{position:static;transform:none;flex:4;min-width:0;padding:0;background:none;box-shadow:none;border-radius:0}
+  #dock .places{display:flex;flex:1;min-width:0}
+  #dock #modes button,#dock .places-toggle{display:flex;flex:1;min-width:0;min-height:52px;flex-direction:column;justify-content:center;gap:3px;padding:5px 2px;border-radius:12px;font-size:11px}
+  #dock #modes button svg,#dock .places-toggle svg{display:block;width:21px;height:21px}
+  #dock .places-toggle[aria-expanded="true"]{background:#e2e8e1}
+  #dock:has(#places-list .active) .places-toggle{background:var(--green);color:#fff}
+
+  /* The places sheet. */
+  #places-list{position:absolute;right:0;bottom:calc(100% + 8px);width:min(264px,100%);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px;border-radius:16px;box-shadow:0 6px 24px #1d2a2645;visibility:hidden;opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s,visibility 0s .15s}
+  .places[data-open] #places-list{visibility:visible;opacity:1;transform:none;transition:opacity .15s,transform .15s}
+  #places-list button{display:flex;justify-content:center;min-height:52px;padding:8px;font-size:14px;background:#eef0ea}
+  #places-list button.active{background:var(--green)}
+
+  /* Location chip, top left. */
+  #dock #status{position:fixed;left:max(10px,var(--sal));top:calc(var(--sat) + 68px);max-width:46vw;padding:7px 11px;text-shadow:none;pointer-events:none}
+  #status #level{font-size:14px}
+  #status small{display:none}
+
+  /* Zoom is a pinch here, so only reset stays. */
+  aside{top:calc(var(--sat) + 66px);right:max(8px,var(--sar));padding:0}
+  aside button{width:44px;height:44px;padding:0;justify-content:center}
+  #plus,#minus,#mouselook{display:none}
+
+  body.walk .map-toggle{display:flex;position:fixed;right:calc(max(8px,var(--sar)) + 52px);top:calc(var(--sat) + 66px);height:44px;min-width:52px;justify-content:center;padding:0 12px;background:#fbfcfaf2;box-shadow:0 2px 10px #1d2a2622;border-radius:13px;font-size:12px}
+  #minimap{left:auto;right:max(8px,var(--sar));top:calc(var(--sat) + 118px);bottom:auto;padding:4px}
+  #chart{width:138px;height:64px}
+  .map-wrap[data-collapsed] #minimap{display:none}
+
+  #stick{bottom:calc(var(--sab) + 84px)}
+  .touch-hint{bottom:calc(var(--sab) + 214px)}
+  .toast{top:calc(var(--sat) + 124px)}
+
+  dialog{max-width:calc(100vw - 20px);max-height:calc(100dvh - 24px - var(--sat) - var(--sab));padding:20px;overflow:auto;overscroll-behavior:contain}
+  dialog button{position:sticky;top:0;z-index:1;width:44px;height:44px;justify-content:center;margin:-8px -8px 8px 8px;background:#eef0ea}
+  dialog button:hover:not(.active){background:#eef0ea}
+  dialog h2{font-size:22px;margin-bottom:14px}
+  #map{max-width:calc(100vw - 20px)}
+  #map img{display:block;clear:both;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 190px);margin-inline:auto}
+}
+
+/* Landscape phones: one short bar in the middle, the stick beside it, the scene left clear. */
+@media(pointer:coarse) and (max-height:500px) and (orientation:landscape){
+  header{padding-top:calc(var(--sat) + 6px);padding-bottom:10px}
+  footer#dock{bottom:calc(var(--sab) + 6px);max-width:min(430px,calc(100vw - 300px - var(--sal) - var(--sar)));min-width:320px}
+  #dock #modes button,#dock .places-toggle{min-height:46px;gap:2px}
+  #dock #modes button svg,#dock .places-toggle svg{width:18px;height:18px}
+  #places-list{width:264px}
+  #dock #status{top:calc(var(--sat) + 62px)}
+  aside{top:calc(var(--sat) + 60px)}
+  body.walk .map-toggle{top:calc(var(--sat) + 60px)}
+  #minimap{top:calc(var(--sat) + 112px)}
+  #stick{left:max(20px,var(--sal));bottom:calc(var(--sab) + 14px)}
+  .touch-hint{bottom:calc(var(--sab) + 72px);max-width:240px}
+  .toast{top:calc(var(--sat) + 64px)}
+}
+
+@media(prefers-reduced-motion:reduce){#loader,.splash-bar i,#places-list,.touch-hint,.toast{transition:none!important}}
