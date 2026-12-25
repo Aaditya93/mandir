@@ -1,0 +1,10 @@
+* text=auto eol=lf
+
+*.jpg binary
+*.png binary
+*.webp binary
+*.hdr binary
+*.bin binary
+
+website/src/engine/** linguist-generated
+website/public/model/** linguist-generated

@@ -1,5 +1,6 @@
 // Turns model-src/ into the files the site serves: public/model/<name>.<hash>.<ext> and src/engine/assets.ts.
-// Two tiers: `full` looks the same as the originals, `low` is for phones. Run: node scripts/assets.mjs
+// Two tiers: `full` looks the same as the originals, `low` is for phones.
+// Run `pnpm assets` here. It first runs `build:web` in ../walkthrough, which writes src/engine/walkthrough.js and model-src/; this script then reads them.
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'

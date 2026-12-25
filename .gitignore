@@ -1,11 +1,29 @@
+# system and editors
 .DS_Store
+.idea/
+.vscode/
+
+# dependencies and build output
 node_modules/
 .next/
 .next-*/
 *.tsbuildinfo
 __pycache__/
+/walkthrough/render/trace.html
+
+# finished HTML files: large and generated, see docs/workflow.md
+/exports/
+
+# written by `pnpm site:assets`
+/website/model-src/
+
+# secrets and deployment links
 .env*
 .vercel
 
 # client source documents (kept local: this repo is public)
+/reference/
 /PARAS VATIKA 7TH NOVEMBER 2026*
+
+# local agent tooling (skills and hooks, not part of this project)
+.agents/

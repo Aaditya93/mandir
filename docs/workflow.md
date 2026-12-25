@@ -1,0 +1,148 @@
+# Workflow
+
+Steps for changing the design, building the preview and tour, checking the viewer, and updating the website. Run every command from the repo root. How the build works is in [architecture.md](architecture.md). The design is in [design.md](design.md).
+
+## Setup
+
+```sh
+pnpm setup
+```
+
+This installs the walkthrough and website packages. Use Node 24 (`.nvmrc`) and pnpm 12.30.1 (pinned in `package.json`).
+
+## Change the design
+
+1. Edit the carved source in `walkthrough/src/carved/`, or the edits in `carve.mjs`. Refine the existing design on its footprint. Do not reformat `walkthrough/src/` (see [architecture.md](architecture.md#why-nothing-in-src-may-be-reformatted)).
+2. Decide whether the light changes:
+   - Surface pattern only, such as `court-floor.glsl`: no bake. Run `pnpm build`.
+   - Geometry, material colour, lamps, the sun, or the order in which surfaces are created: bake. The atlas layout follows scene order, so an old `lightmap.jpg` no longer fits.
+
+## Draft and preview
+
+While the design is still changing, use a draft light:
+
+```sh
+pnpm bake:draft        # 10 samples, about 75 s; ends by writing the preview
+```
+
+Open `exports/Paras Vatika - preview.html` in a WebGL 2 browser. Walk the gate, the hall, the deck and the roof terrace. Then run `pnpm test`.
+
+A draft bake replaces `walkthrough/assets/lightmap.jpg`, because that is the default `LIGHTMAP`. Before you commit, run a full `pnpm bake`, or set `LIGHTMAP` to a scratch file while you draft.
+
+## Final quality
+
+Use the full bake and the 360 tour only when the design is approved.
+
+1. Run the full bake:
+
+   ```sh
+   pnpm bake
+   ```
+
+   It takes several minutes at the default 192 samples. Peak memory is about 5.9 GB. Blender runs through `~/.local/bin/one-blender` (see [Blender and memory](#blender-and-memory)).
+
+2. Delete the old panoramas, because `tour.sh` skips views that already exist:
+
+   ```sh
+   rm walkthrough/assets/panoramas/*.jpg
+   ```
+
+3. Render the six 360 views and build the tour file:
+
+   ```sh
+   pnpm tour
+   ```
+
+   This renders ship, hall, gallery, boat, court and garden. Each view runs in its own Blender job, then `exports/Paras Vatika.html` is built. An interrupted render can simply be started again. The views that finished are kept. Set `REUSE=1` to reuse the scene from the last run instead of exporting it again. The header of `walkthrough/render/tour.py` lists the other settings (`SPP`, `WIDTH`, `DETAIL`, `KINDS`, `GPUCLEAN`, `KEEP`).
+
+4. Check the tour: open `exports/Paras Vatika.html`, use the "360° tour" button, and visit each stop.
+
+Before the tour render, check the known gaps in [design.md](design.md#known-gaps). The murti's images are not yet drawn in `tour.py`. If the deck height changes, update the `DECK` copy in `walkthrough/render/tour.py`.
+
+## Light bake
+
+`pnpm bake` runs `walkthrough/render/bake.sh`. Its steps are described in [architecture.md](architecture.md#baked-light). The environment variables are:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SPP` | 192 | Samples per pixel. `SPP=10` is the draft. Earlier notes say `SPP=96` is enough for a final bake. |
+| `STRIPS` | 6 | Atlas strips baked one at a time. More strips use less memory. |
+| `LIGHTMAP` | `walkthrough/assets/lightmap.jpg` | Output file. The final build reads it. |
+| `BAKE_DIR` | `/tmp/carved-bake` | Scratch folder for the bake. |
+| `BLENDER` | `~/.local/bin/one-blender` | Blender launcher. |
+
+## Website
+
+After a design change, the website must show the same design as the approved preview.
+
+```sh
+pnpm site:assets       # runs build --web, then writes public/model and src/engine/assets.ts
+pnpm site:build        # production build; writes next-env.d.ts
+pnpm site:typecheck    # run after the build, because tsc reads next-env.d.ts
+pnpm site:start        # in its own terminal, serves port 3140 and keeps running
+pnpm site:test         # needs site:start running; tests http://localhost:3140
+pnpm site:deploy       # vercel deploy --prod from the website folder
+```
+
+Commit `website/src/engine/` and `website/public/model/`. Vercel uses them as they are, and `.vercelignore` leaves out `model-src/` and `tests/`. The page asks search engines not to index it, but anyone with the link can open it.
+
+## Tests
+
+- `pnpm test` runs `walkthrough/tests/routes.mjs` on the preview (walking routes, floor heights and labels), then `walkthrough/tests/navigation.mjs` (pointer, routing and map). Both use Chrome through `playwright-core`, with `channel: 'chrome'`.
+- `pnpm test:fps` measures frame pacing while walking, turning and zooming at 1440 × 900 with Retina pixel density. Run it with nothing else on the GPU.
+- `node walkthrough/tests/perf.mjs` measures load and idle figures. Run it with nothing else on the GPU.
+- Test the website with `pnpm site:test` (see [Website](#website)).
+
+### Flicker check
+
+Flicker tests need a profiled build. Use `OUT_HTML` so the preview is not overwritten:
+
+```sh
+OUT_HTML=/tmp/paras-profile.html node walkthrough/build.mjs --profile
+node walkthrough/tests/flicker.mjs /tmp/paras-profile.html list
+```
+
+"fighting" counts pixels where two surfaces fight for the same place. It should stay near zero. "flicker" also counts thin edges that shimmer when the camera moves a hair. Fix the faces that fight. `src/carved/settle.js` already steps coincident faces back by 6 mm.
+
+## Blender and memory
+
+- Run Blender only through `~/.local/bin/one-blender`. The bake and tour scripts already do. It waits its turn with other jobs on this Mac, and it frees the turn when Blender exits. Blender 5.2 is at `/Applications/Blender.app`.
+- A bake peaks at about 5.9 GB with the default six strips. Do not start a second large Blender job while one is running.
+- Each tour view runs in its own Blender job, so memory is released between views.
+- Use one browser at a time for screenshots and tests.
+- Do not run `test:fps`, `perf.mjs` or a browser screenshot while a bake or tour render is using the GPU.
+
+## Recover an old design
+
+The commit `6bed704` holds the earlier designs and their sources. Nothing was lost from git. The working tree removed these files, so restore them from that commit. Do not restore them into the working tree unless you mean to.
+
+| Design | File at `6bed704` | What it is |
+| --- | --- | --- |
+| First site study | `Paras Vatika.html` | The site study ("Site study" in its title). |
+| Mandir concept | `Mandir Concept.html` | The mandir concept on its own. |
+| Courtyard | `Paras Vatika Courtyard.html` | The courtyard and mandir before the carved design. Its 360 panoramas were in `walkthrough/panoramas/`. |
+| Surat Mandir | `Surat Mandir.html` | A separate Māru-Gurjara temple. Its stone parts live on in `walkthrough/src/surat/`. |
+| Improved, with six 360 views | `Paras Vatika Improved.html` | The older improved version with six 360 views. |
+| Improved preview | `Paras Vatika Improved - preview.html` | The preview of the carved design, without the 360 views. |
+| Version 1 (domed mandir) | `Paras Vatika - Version 1 (domed mandir).html` | The earlier domed temple. The finished file is kept in `exports/`. Its sources were in `walkthrough/carved/version1/`: `README.md`, `campus-build.mjs`, `carve.mjs`, `lightmap.jpg`, `site.js`, `temple-extra.js`, `terrace.js` and `tour.py`. |
+
+Save one HTML file to a scratch path:
+
+```sh
+git show 6bed704:"Paras Vatika Improved.html" > /tmp/paras-improved.html
+```
+
+Extract the Version 1 sources into a scratch folder:
+
+```sh
+mkdir -p /tmp/version1-src && git archive 6bed704 walkthrough/carved/version1 | tar -x -C /tmp/version1-src
+```
+
+To run an old build with its own code, add one worktree and link the packages, instead of copying the repo:
+
+```sh
+git worktree add ../mandir-6bed704 6bed704
+ln -s "$PWD/walkthrough/node_modules" ../mandir-6bed704/walkthrough/node_modules
+```
+
+Remove the worktree when you are done: `git worktree remove ../mandir-6bed704`. The old commands (`campus-build.mjs`, `--carved`, `surat/bake.sh`) exist only in that commit.

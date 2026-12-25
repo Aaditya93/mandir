@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "assets": "cd ../walkthrough && node campus-build.mjs --carved --web && cd ../website && node scripts/assets.mjs",
+    "assets": "pnpm --dir ../walkthrough run build:web && node scripts/assets.mjs",
     "test": "node tests/site.mjs",
     "typecheck": "tsc --noEmit"
   },

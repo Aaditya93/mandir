@@ -1,1 +1,19 @@
-{"private":true,"type":"module","dependencies":{"esbuild":"^0.28.2","playwright-core":"^1.66.1","three":"^0.188.0"}}
+{
+  "name": "paras-vatika-walkthrough",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:tour": "node build.mjs --tour",
+    "build:web": "node build.mjs --web",
+    "bake": "zsh render/bake.sh",
+    "tour": "zsh render/tour.sh",
+    "test": "node tests/routes.mjs ../exports/'Paras Vatika - preview.html' && node tests/navigation.mjs",
+    "test:fps": "node tests/fps.mjs ../exports/'Paras Vatika - preview.html'"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.188.0"
+  }
+}
