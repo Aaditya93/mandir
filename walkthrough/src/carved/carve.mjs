@@ -1,4 +1,4 @@
-// Design upgrade for the Paras Vatika temple. Plan, footprint, pillar grid and wings are untouched. The deck is level with the roof terrace.
+// Design upgrade for the Paras Vatika temple. The buildings follow the architect's floor plans (building.js, plan.json). The deck is level with the roof terrace.
 // Each edit names the original line it refines, so a changed source fails loudly.
 import fs from 'node:fs'
 const read=f=>fs.readFileSync(new URL(f,import.meta.url),'utf8')
@@ -124,10 +124,12 @@ for(const s of [-1,1]){between(14.5,s*2.7,17.5,s*6);between(24.5,s*6,27.5,s*2.7)
 }
 export const returned=',pinkS,velaP,velaW,jalaW,janghaP,gajaP,padmaP,terraceP,reliefs,murti,statue,spireS:small,spireG:tall,loftG:loft,rectG:rect,amalakaG:amalaka,figureS:figure.small'
 // Entrance gate: same opening, height and nameplate, now pink stone with carved panels.
-// Top of the ship's deck: level with the tiled roof terrace of the two-storey building. The original is 3.4.
-export const DECK=8.16
+// Top of the ship's deck: level with the tiled roof terrace of the two-storey building, 7.65 m on the plan. The original is 3.4.
+// The ship's stair was laid out for a deck at 8.16; K scales its heights.
+export const DECK=7.65
 // Centre of the main entrance along the road wall. Wall, forecourt, garden beds and walking rules follow it. The original is 30.
 // The gate, the ship's door, portholes, beds, floor medallions and street trees share this centre line.
+const K=DECK/8.16
 export const GATE=16.2
 // Door in the hull: its middle and half its width.
 export const DOOR={x:GATE,half:1.2}
@@ -136,7 +138,7 @@ export const EDGE=(()=>{
  const beam=x=>8.48*Math.sqrt(Math.max(0,1-((x-22.7)/21.8)**4)),k=y=>.79+.21*Math.sin(Math.min(1,y/(DECK-.1))*Math.PI/2)**.85
  const hull=(x,y)=>beam(22.7+(x-22.7)/k(y))*k(y),posts=Array.from({length:57},(_,i)=>{const x=22.7-21.6*Math.cos(i*Math.PI/56);return [x,beam(x)*.985]})
  const rail=x=>{const i=posts.findIndex((p,i)=>p[0]<=x&&posts[i+1][0]>x),[a,b]=[posts[i],posts[i+1]];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])-.135}
- return [5.6,6.4,...Array.from({length:22},(_,i)=>7.22+.28*i),13.4].map(x=>[+x.toFixed(2),+Math.min(rail(x),hull(x,Math.max(4.3,4.42+(x-7.22)/.28*.17-.35))-.1).toFixed(3)])
+ return [5.6,6.4,...Array.from({length:22},(_,i)=>7.22+.28*i),13.4].map(x=>[+x.toFixed(2),+Math.min(rail(x),hull(x,K*Math.max(4.3,4.42+(x-7.22)/.28*.17-.35))-.1).toFixed(3)])
 })()
 export function carveCampus(s){
  const part=f=>read('./'+f)
@@ -150,11 +152,11 @@ const strakeAt=[0];for(let i=0;i<90;i++)strakeAt.push(strakeAt[i]+Math.hypot(per
 // The hull is built up from solid layers. Each one leaves out what the hall, its door and the deck opening need.
 function course(y,h,k,m){
  let line=perimeter.map(([x,z])=>[22.7+(x-22.7)*k,z*k]),hole
- const {x1,z0,z1,wide,o1,foot,top}=WELL,mid=y+h/2
+ const {x1,z0,z1,wide,o1,foot,top}=WELL,Y=y*8.16/deck,D=h*8.16/deck,mid=Y+D/2
  // Below the landing the hall is only as long as the steps, since the hull is narrower there.
- const x0=mid>4.23?WELL.x0:Math.max(WELL.x0,foot-((y+h-.68)/.17+1.5)*.28)
+ const x0=mid>4.23?WELL.x0:Math.max(WELL.x0,foot-((Y+D-.68)/.17+1.5)*.28)
  if(mid>top)hole=[...along(o1,foot,wide+.02),...along(o1,foot,-.03).reverse()]
- else if(mid>4.23){const end=Math.min(foot+.08,7.22+((y+h-4.42)/.17+1.5)*.28);hole=[[x0,z0],[x1,z0],[x1,z1],[foot+.04,z1],...(end<foot-.05?along(end,foot+.04,wide+.05).map(([x,z])=>[x,Math.max(z1,z)]).reverse():[]),...along(x0,end,-.05).reverse()]}
+ else if(mid>4.23){const end=Math.min(foot+.08,7.22+((Y+D-4.42)/.17+1.5)*.28);hole=[[x0,z0],[x1,z0],[x1,z1],[foot+.04,z1],...(end<foot-.05?along(end,foot+.04,wide+.05).map(([x,z])=>[x,Math.max(z1,z)]).reverse():[]),...along(x0,end,-.05).reverse()]}
  else if(mid>3.22)hole=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]
  else if(mid>.6){
   const i=line.findIndex(([x],i)=>i<90&&x<=DOOR.x-DOOR.half-.15&&line[i+1][0]>DOOR.x-DOOR.half-.15),j=line.findIndex(([x],i)=>i<90&&x<=DOOR.x+DOOR.half+.15&&line[i+1][0]>DOOR.x+DOOR.half+.15)
@@ -201,7 +203,6 @@ for(const o of [...shrine.children,...temple.roof.children])if(o.isMesh&&!o.isIn
 temple.solid.length=0;temple.roof=new T.Group();scene.add(temple.roof)
 `)
  s=cut(s,'for(let j=0;j<6;j++){\n const h=(j+1)*.1095','function flower(','')
- s=cut(s,' if(Math.abs(x-30)<1.3&&z>4.156',' if(Math.abs(x-30)<2.5&&z>8.1','')
  // The deck is level with the roof terrace. The outside stair is left out for now, so the rail and hull run on unbroken.
  s=swap(s,',deck=3.4,',`,deck=${DECK},`)
 
@@ -210,9 +211,6 @@ temple.solid.length=0;temple.roof=new T.Group();scene.add(temple.roof)
  s=swap(s,'course(3.3,.07,1.004,brass);course(3.37,.03,1,trim)','course(deck-.1,.07,1.004,brass);course(deck-.03,.03,1,trim)')
  s=swap(s,'course(3.4,.006,1,tileDeck)','course(deck,.006,1,tileDeck)')
  s=cut(s,'for(let i=0;i<20;i++){\n const h=(i+1)*.17','function flower(','')
- s=cut(s,' if(Math.abs(x-30)<2.5&&z>8.1',' if(Math.abs(z)>beam(x)||x<=.9','')
- s=cut(s,' if(z>8&&z<14.6&&Math.abs(Math.abs(x-30)-2.5)<.27)',' if(z>8.9&&z<15.5','')
- s=swap(s,'!(Math.abs(x-30)<2.22&&z>=7)&&','')
  s=swap(s,"y<5.04?'Processional stair':y<5.5?","y<deck+2.1?")
  s=swap(s,'plan?0:wide?2:6,','plan?0:wide?2:8.6,')
  s=swap(s,'25.74,5.707,0','23.9,deck+2.307,0')
@@ -221,95 +219,31 @@ temple.solid.length=0;temple.roof=new T.Group();scene.add(temple.roof)
  s=swap(s,'const key=g.uuid+m.uuid\n','const key=g.uuid+m.uuid+roofed\n')
  s=swap(s,'batches.set(key,{g,m,items:[]})','batches.set(key,{g,m,items:[],top:roofed})')
  s=swap(s,'o.position.set(x,y,z)','o.position.set(x,y+lift,z)')
- s=swap(s,'if(gallery)return 4.03',"if(gallery==='stair')return stairY(x,z)??0\n if(gallery)return gallery!=='top'?4.03:inWell(x,z)?stairY(x,z):onBridge(x,z)?deck+.05:aboard(x,z)?deck+.73*temple.height((34-x)/.59,9.144-z/.59):terrace.height(x,z)")
- s=swap(s,'function height(x,z){',"// The ship's staircase is a level of its own. It overlaps the forecourt at the walkway and the deck at the upper steps, where the levels hand over.\nconst gang=(x,z)=>Math.abs(x-DOOR.x)<(z>8.3?1.35:1.1)&&z>7.2&&z<10.45,astern=x=>DOOR.x*2-x,inWell=(x,z)=>astern(x)>19.3&&astern(x)<23.1&&z>edge(x)-1.675&&z<edge(x)-.06\nconst EDGE_LINE=EDGE_DATA\nfunction edge(x){let i=0;while(i<EDGE_LINE.length-2&&EDGE_LINE[i+1][0]<x)i++;const [a,b]=[EDGE_LINE[i],EDGE_LINE[i+1]];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}\nfunction stairY(x,z){\n if(gang(x,z))return .17*Math.min(4,1+Math.floor((10.45-z)/.3))\n if(Math.abs(x-DOOR.x)<1.1&&z>4.4&&z<7.3)return .68\n const out=edge(x)-.06\n x=astern(x)\n if(z>2.5&&z<4.82){if(x>14.4&&x<19.3)return .68;if(x>=19.3&&x<25.18)return .68+.17*(1+Math.floor((x-19.3)/.28));if(x>=25.18&&x<26.65)return 4.42}\n if(z>=4.82&&z<out&&x>=25.18&&x<26.65)return 4.42\n if(z>out-1.615&&z<out&&x>19.3&&x<25.18)return 4.42+.17*(1+Math.floor((25.18-x)/.28))\n return null\n}\nconst onStair=(x,z)=>[-.18,.18].every(a=>[-.18,.18].every(b=>stairY(x+a,z+b)!==null))\n// Roof, bridge and ship's deck are one walk.\nconst aboard=(x,z)=>x>.9&&x<44.5&&Math.abs(z)<=beam(x),onBridge=(x,z)=>Math.abs(z)<1.5&&(x>-4.5&&x<1.9||x>43.5&&x<48.5)\nfunction height(x,z){")
- s=swap(s,'if(gallery)return (x>-6.5',"if(gallery==='stair')return onStair(x,z)&&Math.abs(stairY(x,z)-(stairY(fx,fz)??stairY(x,z)))<=.21\n if(gallery==='top'){if(inWell(x,z))return z>edge(x)-1.515&&z<edge(x)-.22&&Math.abs(height(x,z)-height(fx,fz))<=.21;if(Math.abs(z)<1.12&&(x>-4.9&&x<1.95||x>43.45&&x<48.9))return Math.abs(height(x,z)-height(fx,fz))<=.21;if(!aboard(x,z))return terrace.free(x,z,fx,fz)}else if(gallery)return (x>-6.5")
- s=swap(s,"gallery?'Upper gallery'","gallery==='stair'?'Ship staircase':gallery==='top'&&onBridge(x,z)?'Bridge to the ship':gallery==='top'&&!aboard(x,z)?'Shrine terrace':gallery&&gallery!=='top'?'Upper gallery'")
- s=swap(s,' const {x,z,y}=camera.position\n'," const {x,z,y}=camera.position\n if(mode==='walk'&&!gallery&&y>deck&&aboard(x,z))gallery='top'\n if(mode==='walk'){\n  if(!gallery&&gang(x,z)&&z<8.6)gallery='stair'\n  else if(gallery==='stair'&&z>9)gallery=false\n  else if(gallery==='stair'&&y>deck-1.7+1.65&&z>5.5&&astern(x)>18.9&&astern(x)<21.3)gallery='top'\n  else if(gallery==='top'&&inWell(x,z)&&astern(x)>22.1)gallery='stair'\n }\n")
+ s=swap(s,"gallery?'Upper gallery'","gallery==='stair'?'Ship staircase':gallery==='top'&&onBridge(x,z)?'Bridge to the ship':climb.s?'Staircase':gallery==='top'&&!aboard(x,z)?'Shrine terrace':gallery==='high'?'Upper terrace':gallery===2?'Second floor':gallery&&gallery!=='top'?'First floor':!gallery&&houseOf(0,x,z)?'Ground floor'")
+ // Walking on the plan's floors, stairs, roofs and grounds is in walk.js.
+ s=cut(s,'function height(x,z){','function locationLabel(){',part('walk.js'))
+ s=swap(s,' const {x,z,y}=camera.position\n'," const {x,z,y}=camera.position\n if(mode==='walk'&&!gallery&&y>deck&&aboard(x,z))gallery='top'\n if(mode==='walk'){\n  if(!gallery&&gang(x,z)&&z<8.6)gallery='stair'\n  else if(gallery==='stair'&&z>9)gallery=false\n  else if(gallery==='stair'&&y>deck-1.6+1.65&&z>5.5&&astern(x)>18.9&&astern(x)<21.3)gallery='top'\n  else if(gallery==='top'&&inWell(x,z)&&astern(x)>22.1)gallery='stair'\n  changeLevel(x,z)\n }\n")
  s=swap(s,"'garden','gf','ff']","'garden','gf','ff','roof']")
  s=swap(s,"$('ff').onclick=","$('roof').onclick=()=>{fade();change('walk');gallery='top';camera.position.set(-2,terrace.y+1.65,-16.2);yaw=-1.5;pitch=.05;look();locationLabel();$('roof').classList.add('active')}\n$('ff').onclick=")
  s=swap(s,"'Drag to pan  ·  Scroll to zoom':'Drag to orbit  ·  Right-drag to pan  ·  Scroll to zoom'","'Drag or WASD to move  ·  Scroll to zoom':'Drag to turn  ·  WASD or arrow keys to move  ·  Q and E for down and up  ·  Scroll to zoom'")
- // The building round the ship has two storeys; the garden court keeps three.
- s=swap(s,'function facade(x,z,a,count,arcade){\n','function facade(x,z,a,count,arcade){\n const storeys=x<64?2:3,H=storeys*4\n')
- s=swap(s,' for(let f=0;f<3;f++){\n const y=f*4,L=count*4',' for(let f=0;f<storeys;f++){\n const y=f*4,L=count*4')
- s=swap(s,'at(count*2,12.34,-.14,count*4,.74,.34,lime)',"const spans=a&&(x===-4||x===48)?[[0,10.36],[13.64,24]]:[[0,count*4]];for(const [p,q] of spans)at((p+q)/2,H+.34,-.14,q-p,.74,.34,lime)")
- s=swap(s,'function wing(x1,z1,x2,z2){\n','function wing(x1,z1,x2,z2){\n const H=x1<64?8:12\n')
- s=swap(s,'box(x,6,z,w,12,d);box(x,12,z,','box(x,H/2,z,w,H,d);box(x,H,z,')
- s=swap(s,'box(x,12.34,z+s*d/2,w,.68,.24);box(x+s*w/2,12.34,z,.24,.68,d)','box(x,H+.34,z+s*d/2,w,.68,.24);box(x+s*w/2,H+.34,z,.24,.68,d)')
- s=swap(s,'box(x,H+.34,z+s*d/2,w,.68,.24);','if(x1<64)continue\n box(x,H+.34,z+s*d/2,w,.68,.24);')
+ s=swap(s,'mode=m;gallery=false','mode=m;gallery=false;climb.s=null')
+ s=swap(s,'gallery=true;camera.position.set(39,5.68,-13.32)','gallery=true;camera.position.set(39,LEVELS[1]+1.65,-11.5)')
+ s=swap(s,'camera.position.set(102,1.65,-2)','camera.position.set(103.98,1.65,.2)')
+ // Both buildings follow the architect's floor plans.
+ s=cut(s,'function facade(x,z,a,count,arcade){','// Vary the beam',part('arcade.js')+part('building.js').replace('PLAN_DATA',()=>part('plan.json')))
  // Planting, water and garden courts.
  s=cut(s,'for(let [x,z,w,d] of [[11,12.2,29,6.4]','for(let x=-30;x<147;x+=8)',"/* SITE */")
- s=swap(s,'for(let x=-30;x<147;x+=8){tree','for(let x=GATE-44;x<149;x+=8){tree')
+ s=swap(s,'for(let x=-30;x<147;x+=8){tree(x,-41-rand()*5','for(let x=GATE-84;x<149;x+=8){tree(x,backLine(x)-3.5-rand()*4')
  s=cut(s,'for(let a of [-.66,.66])box(102','const shadow=texture','')
  s=s.replace('/* SITE */',()=>part('site.js')+part('marble.js').replace('/* MURTI */',()=>part('murti.js'))+part('terrace.js')+part('bridge.js')+part('stair.js')+part('festival.js'))
  // Walking rules follow the new ground.
- s=swap(s,' if(Math.abs(z)>beam(x)||x<=.9||x>=44.5)return 0\n',' if(gang(x,z))return stairY(x,z)\n if(Math.abs(z)>beam(x)||x<=.9||x>=44.5)return x>85?courtHeight(x,z):0\n')
- s=swap(s,'if(z>8.9&&z<15.5&&(x<25.7||x>34.7)&&x>-3.6&&x<47.2)return false',"if(gang(x,z))return Math.abs(x-DOOR.x)<1.17\n if(h<deck&&inBasin(x,z,.6))return false\n if(z>10.55&&z<15.6&&(x>-1.5&&x<GATE-4.4||x>GATE+4.4&&x<45.9))return false")
  s=cut(s,'function gate(x){','gate(30);gate(64)',part('gate.js'))
  // Both gates have one more carved panel in their piers and a name plate of 16 x 4 ft.
- s=swap(s,'gate(30);gate(64)','gate(GATE,1,1.2192,4.8768);gate(64,1,1.2192,4.8768)')
- s=swap(s,'z<18.3&&Math.abs(x-30)>2.5','z<18.3&&Math.abs(x-GATE)>2.5')
- s=swap(s,'z<18.5&&Math.abs(x-30)>2.4','z<18.5&&Math.abs(x-GATE)>2.4')
+ s=swap(s,'gate(30);gate(64)','gate(GATE,1,1.2192,4.8768);gate(63.77,1,1.2192,4.8768)')
  s=swap(s,'camera.position.set(30,1.65,21.4)','camera.position.set(GATE,1.65,21.4)')
- s=swap(s,'x<47.55&&z>-8.81&&z<13','x<47.55&&z>-11.5&&z<13')
- s=swap(s,"y<1.7?'Garden approach'","y<1.7?(z<12.6&&inBasin(x,z,4)?'Ship and basin':'Garden approach')")
- // The ground-floor galleries round the second court open where a bay has no railing.
- s=swap(s,' const court=x>88.4&&x<115.6&&z>-23.6&&z<-.3\n',` const lawn=x>88.4&&x<115.6&&z>-23.6&&z<-.3,arcade=x>85.45&&x<118.55&&z>-26.55&&z<2.55&&!(x>87.6&&x<116.4&&z>-24.4&&z<.4)
- const bay=(q,...k)=>k.some(c=>Math.abs(q-c)<1.4),opening=(z<-23.5&&z>-24.5&&bay(x,98,114))||(z>-.4&&z<.5&&bay(x,106,90))||(x>87.5&&x<88.5&&bay(z,-10))||(x>115.5&&x<116.5&&bay(z,-14))
- const court=lawn||arcade||opening
-`)
- s=swap(s,'if(court&&[97,107].some(a=>[-17,-7].some(b=>Math.hypot(x-a,z-b)<2)))return false','if(court&&inPool(x,z,.42))return false')
- // Terraces: the courtyard's patterned marble, inside a pink stone border.
- s=swap(s,' box(x,.28,z,w+.26,.56,d+.26,shade)\n',` for(const [p,q] of parts){box((p+q)/2,.28,z,q-p+(slot?.04:.16),.56,d+.16,pinkS);box((p+q)/2,.58,z,q-p+(slot?.05:.2),.05,d+.2,trim)}
- if(x1>64){plane(scene,x,H+.13,z,w-.1,d-.1,temple.materials.pinkS);plane(scene,x,H+.16,z,w-1.5,d-1.5,temple.materials.terraceP)}
-`)
- s=swap(s,'function facade(x,z,a,count,arcade){\n',''+part('arcade.js').replace(/\$/g,'$$$$')+'\nfunction facade(x,z,a,count,arcade){\n')
+ s=swap(s,"y<1.7?'Garden approach'","y<2.2?(z<12.6&&inBasin(x,z,4)?'Ship and basin':'Garden approach')")
  s=swap(s,'scene.fog.far=wide||plan?550:200','scene.fog.far=wide||plan?2600:walk?480:1900')
  s=swap(s,'scene.fog.near=wide||plan?390:77','scene.fog.near=wide||plan?420:walk?77:230')
- // Gallery bays: faceted columns with bracket figures, a deep eave, and a finished back wall.
- s=cut(s," for(const k of [u-2,...j===count-1?[u+2]:[]]){\n at(k,y+1.8,0,.28",' if(f||(j%4!==2',` for(const k of [u-2,...j===count-1?[u+2]:[]]){
- if(pierAt(x+k*co,z-k*si)){pier(at,k,y);continue}
- at(k,y+.23,0,.48,.46,.48,trim);at(k,y+.48,0,.42,.06,.42,pinkS);at(k,y+.5,0,1,1,1,trim,shaft)
- at(k,y+2.29,0,.42,.09,.42,pinkS);at(k,y+2.41,0,.56,.16,.56,trim);at(k,y+3.05,0,.36,1.14,.38,trim)
- for(const q of [-1,1]){at(k,y+2.99,q*.22,.44,.84,.08,janghaP);at(k,y+2.53,q*.25,.52,.07,.2,pinkS);at(k,y+3.45,q*.25,.52,.07,.2,pinkS)}
- }
- instance(eave,pinkS,x+(u+2)*co+.16*si,y+3.62,z-(u+2)*si+.16*co,1,1,1,a-pi/2)
-`)
- s=swap(s," if(!f&&x===116&&z===0&&j===3)continue\n at(u,y+1.28",` if(!f&&x===116&&z===0&&j===3)continue
- for(const q of [-1,1]){at(u+q*1.4,y+.45,-2.96,1.2,.8,.07,sand);at(u+q*1.4,y+.9,-2.94,1.2,.13,.11,velaP)}
- at(u,y+2.84,-2.86,1.86,.14,.32,pinkS);at(u,y+2.97,-2.88,1.3,.13,.26,trim);at(u,y+3.09,-2.9,.7,.12,.2,pinkS)
- at(u,y+3.45,-2.95,4,.26,.08,velaP);at(u-2,y+3.65,-1.5,.24,.28,2.9,trim)
- if(!pierAt(x+(u-2)*co,z-(u-2)*si)){at(u-2,y+1.95,-2.95,.62,1.1,.08,trim);at(u-2,y+1.95,-2.9,.46,.92,.05,janghaP);at(u-2,y+2.54,-2.92,.74,.09,.16,pinkS);at(u-2,y+1.36,-2.9,.7,.08,.22,pinkS)}
- if((j+f)%2===0){at(u,y+3.4,-1.45,.018,.8,.018,bronze);at(u,y+2.95,-1.45,1,1,1,brass,bowl);at(u,y+3.12,-1.45,.03,.075,.03,flame,smooth);lanterns.push([x+u*co-1.45*si,y+2.9,z-u*si-1.45*co,11])}
- at(u,y+1.28`)
- s=swap(s,'if(x===100&&f===0){','if(x===100&&f===0){pier(at,0,y);pier(at,4,y);')
- s=swap(s,'at(L/2,y+3.58,.14,L,.06,.32,sand)','if(f===storeys-1)at(L/2,y+3.945,-1.45,L+.2,.03,3.8,trim)')
- s=swap(s,'at(L/2,y+3.51,.12,L,.045,.27,trim)','if(x!==100||f)at(L/2,y+3.5,.04,L,.045,.27,trim)')
- s=swap(s,"for(const edge of [-.34,-2.58])at(","if(x!==100||f)for(const edge of [-.34,-2.58])at(")
- // The gallery corners were open to the sky.
- s=swap(s,'facade(88,-24,0,7,true);',`for(const [x,z] of [[86.5,-25.5],[117.5,-25.5],[86.5,1.5],[117.5,1.5]])for(let f=0;f<3;f++){box(x,f*4+3.91,z,3.1,.24,3.1,trim);box(x,f*4+.04,z,3,.022,3,corridor);if(f===2)box(x,11.945,z,3.3,.03,3.3,trim)}
-facade(88,-24,0,7,true);`)
- s=swap(s,'at(L/2,y+3.91,-1.45,L+.26,.24,3.85,trim)','at(L/2,y+3.91,-1.45,L+(arcade?.26:.95),.24,3.85,trim)')
- // Every floor line carries a carved stone band.
- s=swap(s,'at(L/2,y+3.72,.34,L+.18,.1,.26,sand)','at(L/2,y+3.72,.33,L+(arcade?.18:.94),.1,.28,pinkS);if(!arcade)at(L/2,y+3.5,.08,L+.1,.34,.16,velaP)')
- // Outer walls: carved pilasters mark the bays and each window becomes a small stone jharokha.
- s=cut(s,' at(u,y+1.94,.04,1.5,1.66,.14,shade)',' }\n }\n }\n const spans',` const way=!a&&z===12&&passages.find(q=>q[0]===x+u)
- if(way)openBay(at,way[1]-x,y,f,way[2]);else bay(at,u,y)
- for(const k of [u-2,...j===count-1?[u+2]:[]]){
- if(pierAt(x+k*co,z-k*si))continue
- const foot=f?.02:.7
- at(k,y+(foot+3.49)/2,.07,.46,3.49-foot,.16,trim);at(k,y+2.02,.13,.3,2.02,.1,velaP)
- at(k,y+foot+.14,.11,.56,.28,.26,trim);at(k,y+foot+.31,.12,.6,.08,.3,pinkS);at(k,y+3.2,.13,.54,.13,.26,pinkS)
- }
- if(!f&&!j)footing(at,count*2,count*4)
-`)
- // The plan runs these lobbies through to the front of the building.
- s=swap(s,'wing(-24,-15,-7,12);wing(51,-15,60,12)','wing(-24,-15,-7,12,[-14,2.0]);wing(51,-15,60,12,[58,1.9])')
- // A wing with a lobby is two blocks with the corridor between them.
- s=swap(s,'function wing(x1,z1,x2,z2){','function wing(x1,z1,x2,z2,slot){\n const parts=slot?[[x1,slot[0]-slot[1]/2],[slot[0]+slot[1]/2,x2]]:[[x1,x2]];if(slot)lobby(slot[0],slot[1],z1,z2)')
- s=swap(s,'box(x,H/2,z,w,H,d);box(x,H,z','for(const [p,q] of parts)box((p+q)/2,H/2,z,q-p,H,d);box(x,H,z')
- // Parapet: carved band, stone coping and a pierced marble railing. Its top is 1.3 m above the roof floor.
- s=swap(s,'at(count*2,12.68,-.1,count*4,.09,.42,bronze)','for(const [p,q] of spans){at((p+q)/2,H+.34,.05,q-p,.4,.08,velaP);at((p+q)/2,H+.7,-.1,q-p+.1,.1,.46,pinkS)}for(const [p,q] of spans)roofRail(at,p,q,H+.75)')
  // Carved lotus rosettes replace the loose petals.
  s=cut(s,'function flower(x,y,z,r,m){','const nameplate=',`function flower(x,y,z,r,m,a=0){box(x,y,z,2*r,2*r,.07,padmaP,a)}
 `)
@@ -330,38 +264,20 @@ facade(88,-24,0,7,true);`)
   }
  }
 }
-for(const [a,b] of [[-31,GATE-4],[GATE+4,60],[68,133]])boundary(a,18,b-a,0)
-boundary(-31,18,56,pi/2);boundary(133,18,56,pi/2);boundary(-31,-38,164,0)
+const wallTo=(x0,z0,x1,z1)=>boundary(x0,z0,Math.hypot(x1-x0,z1-z0),Math.atan2(z0-z1,x1-x0))
+// The compound follows the site line on the drawing: straight along the road, slanting at the back and slightly at the sides.
+const SITE=[[-63.9,18],[136.2,18],[133.7,-6.85],[136.6,backLine(136.6)],[-69.27,backLine(-69.27)]]
+for(const [a,b] of [[-63.9,GATE-4],[GATE+4,59.77],[67.77,136.2]])boundary(a,18,b-a,0)
+for(const i of [1,2,3,4])wallTo(...SITE[i],...SITE[(i+1)%5])
 `)
- // Paving: patterned marble over the whole plot, from the kerb to the back wall.
- s=swap(s,'plane(scene,50,-.012,0,165,37,tiles(0xe0d1bd,44,10))','const paving=surface(0xd2bea2);plane(scene,51,-.012,-9.575,164,56.85,paving)')
+ // Paving over the whole plot, inside the site line. The ground behind and beside the buildings is lawn.
+ s=swap(s,'plane(scene,50,-.012,0,165,37,tiles(0xe0d1bd,44,10))',`const backLine=x=>-15.62-.23905*(x+78.23)
+const paving=surface(0xd2bea2),field=(points,y,m)=>{const g=new T.ShapeGeometry(new T.Shape(points.map(([x,z])=>new T.Vector2(x,-z)))),p=g.attributes.position,uv=g.attributes.uv;g.computeBoundingBox();const b=g.boundingBox;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)-b.min.x)/(b.max.x-b.min.x),(p.getY(i)-b.min.y)/(b.max.y-b.min.y));g.type='PlaneGeometry';const o=new T.Mesh(g,m);o.rotation.x=-pi/2;o.position.y=y;o.receiveShadow=true;scene.add(o)}
+field([[-27,18.9],[136.3,18.9],[133.7,-6.85],[136,-42],[64,-42],[44,-37.5],[36,-32],[20,-28],[-10,-26.5],[-27,-21.5]],-.012,paving)
+field([[-63.9,18],[-27,18],[-27,-21.5],[-10,-26.5],[20,-28],[36,-32],[44,-37.5],[64,-42],[136,-42],[136.6,backLine(136.6)],[-69.27,backLine(-69.27)]],-.02,(m=>{m.color.multiplyScalar(2.6);m.color.r*=.72;return m})(finish('grass_ground',80,35,0x98ba74,.98,.8)))`)
  s=swap(s,"plane(scene,50,.002,24,190,10,finish('clean_asphalt',54,3,0x989898,.86))","plane(scene,50,.002,24,520,10,finish('clean_asphalt',148,3,0x989898,.86))")
  s=swap(s,'for(let i=-43;i<144;i+=5)','for(let i=-208;i<310;i+=5)')
  s=swap(s,'box(50,.04,z,190,.1,.3,trim)','box(50,.04,z,520,.1,.3,trim)')
- // Street front: real balconies with doors, pierced railings and canopies.
- s=cut(s,'for(let x of [76,94,118]){','for(let [x,z] of [[-17,5]',`for(const x of [74,94,118]){
- const at=(u,y,v,w,h,d,m)=>box(x+u,y,13.03+v,w,h,d,m)
- box(x,6.5,12.48,3.44,13,1.1,lime);stop(x,12.7,4,1.4)
- for(const s of [-1,1])at(s*1.56,6.5,-.5,.36,13,1.1,trim)
- at(0,.07,-.5,4.16,.14,1.72,trim);at(0,.17,-.5,4,.06,1.56,pinkS);at(0,.40,-.5,3.84,.42,1.4,gajaP);at(0,.63,-.5,4,.06,1.56,pinkS);at(0,.69,-.5,3.9,.06,1.46,trim)
- bay(at,0,0)
- for(const y of [4,8]){
-  at(0,y+1.42,.02,1.62,2.56,.1,pinkS);at(0,y+1.4,.05,1.3,2.36,.1,pane);at(0,y+1.4,.11,.06,2.36,.05,oak);for(const h of [.95,1.9])at(0,y+h,.108,1.3,.055,.046,oak)
-  for(const s of [-1,1]){at(s*.74,y+1.4,.08,.16,2.5,.2,trim);at(s*.74,y+2.55,.09,.24,.12,.26,pinkS)}
-  at(0,y+.16,.44,3,.1,1.04,trim);at(0,y+.02,.42,2.8,.2,.94,velaP);at(0,y-.1,.40,2.5,.06,.8,trim)
-  for(const s of [-1,1]){at(s*.95,y-.24,.3,.24,.24,.56,pinkS);at(s*.95,y-.42,.17,.2,.16,.32,trim)}
-  at(0,y+.62,.88,2.62,.66,.07,jalaW);at(0,y+.99,.88,2.96,.09,.18,trim);at(0,y+.27,.88,2.9,.07,.14,pinkS)
-  for(const s of [-1,1]){
-   at(s*1.38,y+.62,.44,.07,.66,.8,jalaW);at(s*1.38,y+.99,.42,.18,.09,.86,trim);at(s*1.38,y+.27,.42,.14,.07,.86,pinkS)
-   at(s*1.38,y+.66,.88,.2,.92,.2,trim);at(s*1.38,y+1.8,.88,.12,1.6,.12,trim);at(s*1.38,y+2.52,.88,.26,.14,.26,pinkS)
-  }
-  at(0,y+2.66,.46,2.94,.16,1.02,velaP);at(0,y+2.79,.52,3.3,.1,1.24,pinkS);at(0,y+2.87,.48,3,.07,1.08,trim);at(0,y+2.97,.4,2.3,.14,.84,pinkS);at(0,y+3.1,.32,1.5,.12,.62,trim)
- }
- at(0,12.4,-.5,3.6,.42,1.24,velaP);at(0,12.66,-.5,3.9,.1,1.5,pinkS);at(0,12.75,-.5,3.7,.09,1.34,trim);at(0,13.02,-.5,3.6,.12,1.24,pinkS);for(const s of [-1,0,1])instance(finialG,trim,x+s*1.5,13.08,12.53,.8,.8,.8)
-}
-`)
- // The plain roof rooms give way to stair and lift rooms placed as on the plan (terrace.js).
- s=cut(s,'for(let [x,z] of [[-17,5]','// Vary the beam','')
  return s
 }
 // Court trees stand on a clear trunk, so nobody walks through the leaves.
@@ -394,12 +310,14 @@ kind(paving,'marble_01',.3,.36,new T.Color(0xeee6d8),.45);Object.assign(kinds.ge
 // The roof terraces, the ship's deck and the mandir share the courtyard's floor.
 kind(temple.materials.terraceP,'marble_01',.3,.36,new T.Color(0xeee6d8),.45);Object.assign(kinds.get(temple.materials.terraceP),{joint:'court'})
 kind(tileDeck,'marble_01',.3,.36,new T.Color(0xeee6d8),.45);Object.assign(kinds.get(tileDeck),{joint:'court'})
+// Smooth lime paint on the walls of the plan, inside and out.
+kind(wallM,'white_plaster_02',.4,.16,new T.Color(0xf1e8d6).multiplyScalar(.9),.7)
 kind(corridor,'marble_01',.35,.5,new T.Color(0xe2d8c8),.3);Object.assign(kinds.get(corridor),{joint:'floor'})
 lamps.push(...lanterns,[12.7,deck+3.1,-.95,20],[12.7,deck+3.1,.95,20])
 for(const k of kinds.values())k.hue??=k.type.startsWith('oak')?1:.22
-`+paintable(swap(swap(swap(rest.slice(i).replace("m.bumpMap=null\n","m.bumpMap=null;m.userData.kind=k\n"),"${k.joint?`{","${k.joint==='tile'?`{\n   vec2 q=wPos.xz/.6,id=floor(q),e=(.5-abs(fract(q)-.5))*.6;float px=max(length(fwidth(wPos.xz))*.7,.0005),h=fract(sin(dot(id,vec2(41.3,289.1)))*4375.5);\n   // Joints narrower than a pixel keep their average brightness, so distant roofs still read as tiled.\n   float d=min(e.x,e.y),joint=(1.-smoothstep(.011,.011+px,d))*clamp(.034/px,0.,1.);\n   diffuseColor.rgb*=mix(1.,.80+.40*h,clamp(.3/px,0.,1.));\n   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.54,.45),joint*.85);\n  }`:k.joint==='court'?`"+read('./court-floor.glsl')+"`:k.joint?`{"),"{HUB:''}","{CARD:''}"),"'q.x=rUv.x*6.;'","'q.x=rUv.x*'+(k.turns??6).toFixed(1)+';'").replace('k.tile,k.joint]','k.tile,k.joint,k.turns]'))
+`+paintable(swap(swap(swap(rest.slice(i).replace("m.bumpMap=null\n","m.bumpMap=null;m.userData.kind=k\n"),"${k.joint?`{","${k.joint==='tile'?`{\n   vec2 q=wPos.xz/.6,id=floor(q),e=(.5-abs(fract(q)-.5))*.6;float px=max(length(fwidth(wPos.xz))*.7,.0005),h=fract(sin(dot(id,vec2(41.3,289.1)))*4375.5);\n   // Joints narrower than a pixel keep their average brightness, so distant roofs still read as tiled.\n   float d=min(e.x,e.y),joint=(1.-smoothstep(.011,.011+px,d))*clamp(.034/px,0.,1.);\n   diffuseColor.rgb*=mix(1.,.80+.40*h,clamp(.3/px,0.,1.));\n   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.54,.45),joint*.85);\n  }`:k.joint==='court'?`if(wNor.y<-.4)diffuseColor.rgb=vec3(.84,.82,.77);else if(wNor.y>.4)"+read('./court-floor.glsl')+"`:k.joint?`${k.joint==='floor'?'if(wNor.y<-.4)diffuseColor.rgb=vec3(.84,.82,.77);else if(wNor.y>.4)':''}{"),"{HUB:''}","{CARD:''}"),"'q.x=rUv.x*6.;'","'q.x=rUv.x*'+(k.turns??6).toFixed(1)+';'").replace('k.tile,k.joint]','k.tile,k.joint,k.turns]'))
  .replace('wNor=normalize(transpose(inverse(mat3(full)))*objectNormal);','{mat3 q=mat3(full);wNor=normalize(q*(objectNormal/vec3(dot(q[0],q[0]),dot(q[1],q[1]),dot(q[2],q[2]))));}')
- .replace('baked*=baked*${RANGE.toFixed(1)};','baked=.004*exp(baked*6.6201);{float q=dot(baked,vec3(.2126,.7152,.0722)),k=smoothstep(.02,.45,q);baked=mix(vec3(q),baked,mix(.5,.86,k))*mix(1.3,1.,k);}\n  // The hall on the ship: warmer, and a little deeper towards the dome, so the white marble does not wash out to grey.\n  if(wPos.x>14.&&wPos.x<31.&&abs(wPos.z)<4.7&&wPos.y>8.6&&wPos.y<18.)baked*=vec3(1.07,.97,.86);')
+ .replace('baked*=baked*${RANGE.toFixed(1)};','baked=.004*exp(baked*6.6201);{float q=dot(baked,vec3(.2126,.7152,.0722)),k=smoothstep(.02,.45,q);baked=mix(vec3(q),baked,mix(.5,.86,k))*mix(1.3,1.,k);}\n  // The hall on the ship: warmer, and a little deeper towards the dome, so the white marble does not wash out to grey.\n  if(wPos.x>14.&&wPos.x<31.&&abs(wPos.z)<4.7&&wPos.y>'+(DECK+.44).toFixed(2)+'&&wPos.y<18.)baked*=vec3(1.07,.97,.86);')
  +'\nscene.children.filter(o=>o.material===contact).forEach(o=>scene.remove(o))\n'
  +`// The idol is lit by its lamps, evenly and without lightmap seams.
 {

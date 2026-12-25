@@ -36,7 +36,7 @@ function festoon(out,a,b,n,d,l,r=.055){
 }
 {
  // Both gates, front and back.
- for(const x of [GATE,64]){const o=fabric();for(const z of [19.0,17.0]){festoon(o,[x-2.6,7.06,z],[x+2.6,7.06,z],5,.5,.75,.085);for(const s of [-1,1])for(const k of [-.5,0,.5])tassel(o,[x+s*3.44+k,7.4,z+(z>18?.02:-.02)],1.9-Math.abs(k)*1.4,.075)}o.done()}
+ for(const x of [GATE,63.77]){const o=fabric();for(const z of [19.0,17.0]){festoon(o,[x-2.6,7.06,z],[x+2.6,7.06,z],5,.5,.75,.085);for(const s of [-1,1])for(const k of [-.5,0,.5])tassel(o,[x+s*3.44+k,7.4,z+(z>18?.02:-.02)],1.9-Math.abs(k)*1.4,.075)}o.done()}
  // Across the forecourt, from the gate to the lamp pillars.
  const o=fabric();for(const s of [-1,1])rope(o,sag([GATE+s*3.44,7.5,17.1],[GATE+s*3.9,5.35,13],.9,12),.07)
  festoon(o,[GATE-3.5,5.3,13],[GATE+3.5,5.3,13],3,.75,.55,.075);o.done()
@@ -68,12 +68,12 @@ function palm(x,z,h){
  for(let i=0;i<30;i++){const t=i/30,l=(2.5+.6*chance())*(1-.25*t);instance(frond,i<4?frondDry:frondGreen,x,h-.12+.3*t,z,l,l,l,i*2.4,-.75+1.75*t)}
 }
 for(let x=GATE-40;x<149;x+=8)if(Math.abs(x-GATE)>3)palm(x+1+chance(),30.6+chance()*.8,6.2+chance()*2.2)
-for(let x=-24;x<131;x+=12)palm(x+chance()*3,-41-chance()*2,8.5+chance()*2.6)
-for(const z of [-30,-18,-6,8])for(const x of [-34,136])palm(x,z+chance()*3,7+chance()*2)
+for(let x=-24;x<131;x+=12)palm(x+chance()*3,backLine(x)-2.6-chance()*2,8.5+chance()*2.6)
+for(const z of [-13,-5,3,11])for(const x of [-67,139])palm(x,z+chance()*3,7+chance()*2)
 // ---- Water: more lotus, lamps set afloat, and arching jets
-for(const [x,z,s] of [[5.2,7.9,.5],[7.2,8.4,.36],[11.8,8.55,.36],[21.6,8.5,.38],[27.5,8.5,.42],[31.5,8.6,.36],[39.6,8.3,.52],[2.6,5.4,.5],[43.2,5.2,.5],[12,-8.5,.4],[20,-8.6,.4],[28,-8.6,.4],[36,-8.4,.46]])lotus(x,.265,z,s,chance()<.4?jasmine:rosePink)
+for(const [x,z,s] of [[5.2,7.9,.5],[7.2,8.4,.36],[11.8,8.55,.36],[21.6,8.5,.38],[27.5,8.5,.42],[31.5,8.6,.36],[39.6,8.3,.52],[2.6,5.4,.5],[43.2,5.2,.5],[12,-8.5,.4],[20,-8.6,.4],[28,-8.6,.4],[36,-8.4,.46]])lotus(x,.265,z*.955,s*.92,chance()<.4?jasmine:rosePink)
 for(let i=0;i<34;i++){
- const x=1+chance()*43.6,z=(chance()<.75?1:-1)*(7.7+chance()*1.1);if(Math.abs(x-GATE)<1.9)continue
+ const x=1+chance()*43.6,z=(chance()<.75?1:-1)*(7.5+chance()*.95);if(Math.abs(x-GATE)<1.9)continue
  instance(pad,padGreen,x,.275,z,.17,1,.17,chance()*6);for(let k=0;k<6;k++)instance(bud,k%2?marigold:saffron,x+.10*Math.cos(k*pi/3),.295,z+.10*Math.sin(k*pi/3),.038,.03,.038);instance(smooth,flame,x,.35,z,.022,.055,.022)
 }
 {
@@ -86,7 +86,7 @@ for(let i=0;i<34;i++){
  const rippleRing=new T.RingGeometry(.86,1,28);rippleRing.rotateX(-pi/2)
  const throwJet=(x,z,l,h,a,y=.3)=>{instance(jet,spout,x,y,z,l,h,1.1,a);splash(x+l*Math.cos(a),y-.03,z-l*Math.sin(a),.2)}
  // A row along the front and back of the basin, arching in towards the hull.
- for(let x=2.2;x<44.5;x+=2.1)for(const s of [-1,1]){if(s>0&&Math.abs(x-GATE)<2.6)continue;throwJet(x,s*8.95,1.15,1.25,s*pi/2)}
+ for(let x=2.2;x<44.5;x+=2.1)for(const s of [-1,1]){if(s>0&&Math.abs(x-GATE)<2.6)continue;throwJet(x,s*8.6,1.05,1.25,s*pi/2)}
  // A crown of jets in each corner, where the water is widest.
  for(const x of [2.7,42.9])for(const z of [-6.7,6.7]){for(let i=0;i<12;i++)throwJet(x,z,1.05,2.2,i*pi/6);for(let i=0;i<6;i++)throwJet(x,z,.35,3.5,i*pi/3)}
  // The garden pool: four low jets from the corners towards the canopy.
@@ -117,18 +117,18 @@ for(const m of [timber,timberLight])m.userData.paint='{'+pigments+`
  {float t=abs(fract(s/.42)-.5)*2.,h=(y-3.58)/.4,e=px/.4;float row=step(0.,h)*step(h,1.);float tooth=smoothstep(-e*2.,e*2.,h-t);c=mix(c,mix(VER,LIM,tooth)*wood,row);}
  c=mix(c,GLD*wood,LINE(3.5,3.58));
  // The painted wale: gold lotuses on indigo, with a vermilion lozenge between them.
- float band=LINE(6.28,7.42);
+ float band=LINE(WALE0,WALE1);
  if(band>0.){
-  vec2 q=vec2((fract(s/1.7)-.5)*1.7,y-6.85),k=vec2((fract(s/1.7+.5)-.5)*1.7,y-6.85);
+  float z=(WALE1-WALE0)/1.14,S=s/z,Y=(y-.5*(WALE0+WALE1))/z;px/=z;vec2 q=vec2((fract(S/1.7)-.5)*1.7,Y),k=vec2((fract(S/1.7+.5)-.5)*1.7,Y);
   vec3 w=IND;w=mix(w,GLD,petals(q,8.,.10,.43,.62,px));w=mix(w,VER,petals(q,8.,.15,.36,.34,px));w=mix(w,LIM,disc(q,.10,px));w=mix(w,VER,disc(q,.055,px));
   w=mix(w,GLD,1.-smoothstep(-px,px,abs(abs(length(q)-.465))-.012));
   float d=abs(k.x)*.75+abs(k.y);w=mix(w,GLD,1.-smoothstep(-px,px,d-.27));w=mix(w,VER,1.-smoothstep(-px,px,d-.21));w=mix(w,LIM,1.-smoothstep(-px,px,d-.07));
-  w=mix(w,LIM,LINE(6.28,6.33)+LINE(7.37,7.42));
+  px*=z;w=mix(w,LIM,LINE(WALE0,WALE0+.045)+LINE(WALE1-.045,WALE1));
   c=mix(c,w*wood,band);
  }
  diffuseColor.rgb=c;
  #undef LINE
-}`
+}`.replaceAll('WALE0','6.09').replaceAll('WALE1',(deck-.75).toFixed(2))
 // The marble of the temple: only the hall's ceilings are painted, and its carved bands gilded. Walls and pillars stay white.
 const indoors='wPos.x>14.62&&wPos.x<24.79&&abs(wPos.z)<3.99&&wPos.y>'+(deck+.66).toFixed(2)
 const HALL=(deck+4.4).toFixed(2),DOME=(deck+4.6).toFixed(2)
@@ -153,7 +153,7 @@ mar.userData.paint='if(wPos.y>'+HALL+'&&wPos.y<'+(deck+6.4).toFixed(2)+'&&abs(wP
 for(const m of [vineM,danceM,eleM])m.userData.paint='if('+indoors+'){diffuseColor.rgb=vec3(.74,.43,.13);gild=.7;}'
 figM.userData.paint='if('+indoors+'&&wPos.y>'+(deck+1.3).toFixed(2)+'&&wPos.y<'+(deck+3.4).toFixed(2)+'){ground=vec3(.10,.02,.02);}'
 // Doors in peacock green, as in the old towns of Kutch, picked out in ochre. The soil in the planters stays brown.
-oak.userData.paint='if(abs(wNor.y)<.6){float v=clamp(dot(diffuseColor.rgb,vec3(.33))/.09,.7,1.35);diffuseColor.rgb=vec3(.012,.155,.165)*v;}'
+oak.userData.paint='if(abs(wNor.y)<.6&&!(wPos.y<1.6&&wPos.x>46.&&wPos.x<58.&&wPos.z>-26.&&wPos.z<0.)){float v=clamp(dot(diffuseColor.rgb,vec3(.33))/.09,.7,1.35);diffuseColor.rgb=vec3(.012,.155,.165)*v;}'
 // Tiled dado along the galleries: indigo flowers on white, with an ochre edge.
 sand.userData.paint='if(abs(wNor.y)<.5){'+pigments+`
  vec3 t=normalize(cross(vec3(0.,1.,0.),wNor));float px=max(length(fwidth(wPos)),.0008);vec2 p=vec2(dot(wPos,t),wPos.y-.05)/.2,q=(fract(p)-.5)*.2,k=(fract(p+.5)-.5)*.2;
@@ -186,6 +186,6 @@ scene.children.find(o=>o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.geometry.p
  float rows=.5+.5*sin((h2<.5?p.x:p.y)*(h<.55?5.2:3.7));k*=1.+(h<.78?.28:.08)*(rows-.5)*clamp(.45/px-.2,0.,1.);
  float edge=min(e.x,e.y)+.5*wob;k=mix(k,vec3(.55,.66,.36),1.-smoothstep(.35,.8+px,edge));
  // The strip beside the walls stays plain, so the site sits quietly.
- float near=length(max(abs(wPos.xz-vec2(51.,-10.))-vec2(84.,30.),0.));k=mix(vec3(1.15,1.02,.78),k,smoothstep(3.,8.,near));
+ float near=length(max(abs(wPos.xz-vec2(36.,-20.))-vec2(103.,46.),0.));k=mix(vec3(1.15,1.02,.78),k,smoothstep(3.,8.,near));
  diffuseColor.rgb*=k*(.92+.16*h2);
 }`

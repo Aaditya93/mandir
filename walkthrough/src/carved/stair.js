@@ -1,17 +1,23 @@
 // ---- Staircase inside the ship: a walkway from the main gate, a carved door in the hull, two flights in a timber hall, a railed opening on the deck.
-// Sizes shared with the hull and the walking rules are in WELL (carve.mjs). 44 risers of 17 cm join the entrance floor and the deck.
+// Sizes shared with the hull and the walking rules are in WELL (carve.mjs). Heights here are for a deck at 8.16 m with risers of 17 cm; K scales them
+// to the real deck, so 48 risers of 15.9 cm join the ground and the deck. Rails on the deck itself are not scaled.
+let K=deck/8.16
 // A flat plate of any outline, given on the ship's own x and z.
-const plate=(line,y,h,m)=>{const g=new T.ExtrudeGeometry(new T.Shape(line.map(([x,z])=>new T.Vector2(x-22.7,-z))),{depth:h,bevelEnabled:false});g.rotateX(-pi/2);g.translate(22.7,y,0);g.rotatedUp=g.shown=true;const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;scene.add(o)}
+const plate=(line,y,h,m)=>{const g=new T.ExtrudeGeometry(new T.Shape(line.map(([x,z])=>new T.Vector2(x-22.7,-z))),{depth:h*K,bevelEnabled:false});g.rotateX(-pi/2);g.translate(22.7,y*K,0);g.rotatedUp=g.shown=true;const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;scene.add(o)}
 // A smooth curved face between two lines of [x,y,z] points with the same count. It faces the way of `out`.
 const sheet=(low,high,out,m)=>{
+ [low,high]=[low,high].map(l=>l.map(([x,y,z])=>[x,y*K,z]))
  const n=low.length,at=[0];for(let i=1;i<n;i++)at.push(at[i-1]+Math.hypot(...low[i].map((v,k)=>v-low[i-1][k])))
  const L=at[n-1],g=new T.BufferGeometry(),face=[],a=new T.Vector3(...low[1]).sub(new T.Vector3(...low[0])),b=new T.Vector3(...high[1]).sub(new T.Vector3(...low[1])),turn=a.cross(b).dot(new T.Vector3(...out))<0
  for(let i=0;i<n-1;i++){const [p,q,r,t]=[i,i+1,n+i,n+i+1];face.push(...(turn?[p,r,q,q,r,t]:[p,q,r,q,t,r]))}
  g.setAttribute('position',new T.Float32BufferAttribute([...low,...high].flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute([...at.map(v=>[v/L,0]),...at.map(v=>[v/L,1])].flat(),2));g.setIndex(face);g.computeVertexNormals()
  g.type='LoftGeometry';g.metres=[L,Math.max(...low.map((p,i)=>Math.hypot(...p.map((v,k)=>v-high[i][k]))))];const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;scene.add(o)}
 // A round handrail through the given points, closed by a ball at both ends.
-const handrail=(points,m,r=.024)=>{const line=points.map(p=>new T.Vector3(...p)),c=new T.CatmullRomCurve3(line,false,'centripetal'),o=new T.Mesh(new T.TubeGeometry(c,Math.ceil(c.getLength()/.09),r,10),m);o.castShadow=o.receiveShadow=true;scene.add(o);for(const p of [line[0],line.at(-1)])instance(smooth,m,p.x,p.y,p.z,r*1.35,r*1.35,r*1.35)}
+const handrail=(points,m,r=.024)=>{const line=points.map(([x,y,z])=>new T.Vector3(x,y*K,z)),c=new T.CatmullRomCurve3(line,false,'centripetal'),o=new T.Mesh(new T.TubeGeometry(c,Math.ceil(c.getLength()/.09),r,10),m);o.castShadow=o.receiveShadow=true;scene.add(o);for(const p of [line[0],line.at(-1)])instance(smooth,m,p.x,p.y,p.z,r*1.35,r*1.35,r*1.35)}
 {
+ const main={box,instance},deckLevel=deck
+{
+ const deck=8.16,box=(x,y,z,w,h,d,...k)=>main.box(x,y*K,z,w,h*K,d,...k),instance=(g,m,x,y,z,w=1,h=1,d=1,...k)=>main.instance(g,m,x,y*K,z,w,h*K,d,...k)
  const G=DOOR.x,H=DOOR.half,d=WELL.z1,F=.68,R=.17,T=.28,[X0,X1]=[19.3,25.18],MID=F+22*R,tilt=Math.atan(R/T)
  const slab=(x0,x1,y0,y1,z0,z1,m)=>box((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,m)
  const tread=(x0,x1,y,z0,z1,m=trim)=>slab(x0,x1,y-.04,y,z0,z1,m)
@@ -78,7 +84,7 @@ const handrail=(points,m,r=.024)=>{const line=points.map(p=>new T.Vector3(...p))
  face(WELL.o1,foot,stepSide,flat(top),flat(deck+.012),[0,0,1],trim)
  slab(X0-.012,X0+.012,deck-.2,deck+.009,zi(X0)-.02,zo(X0)+.03,mar)
  slab(o1-.01,o1+.02,top-.058,deck+.01,zi(o1),zo(o1),trim)
- lift=deck
+ lift=deckLevel;K=1
  const guard=(x0,z0,x1,z1,n)=>{
   const at=i=>[x0+(x1-x0)*i/n,z0+(z1-z0)*i/n],post=(x,z)=>{box(x,.46,z,.14,.92,.14,trim);instance(smooth,trim,x,.98,z,.08,.08,.08)}
   bar([x0,.09,z0],[x1,.09,z1],.18,.13,pinkS);bar([x0,.46,z0],[x1,.46,z1],.56,.06,jalaW);bar([x0,.79,z0],[x1,.79,z1],.1,.14,trim);bar([x0,1.02,z0],[x1,1.02,z1],.05,.06,brass)
@@ -87,9 +93,10 @@ const handrail=(points,m,r=.024)=>{const line=points.map(p=>new T.Vector3(...p))
  }
  for(const [x,X] of [[X0+.05,X0+4.5*T],[X0+4.5*T,X0+9*T],[X0+9*T,o1+.08]])guard(x,zi(x)-.08,X,zi(X)-.08,1)
  guard(o1+.08,zi(o1)-.08,o1+.08,zo(o1),1)
- lift=0
+ lift=0;K=deckLevel/8.16
  // Lamps
- for(const [x,y,z,p] of [[G,4.6,3.6,46],[22.1,5.9,3.6,46],[25.6,6.6,4.2,46]]){box(x,(y+top)/2,z,.018,top-y,.018,brass);instance(bowl,brass,x,y,z,1.35,1.35,1.35);instance(smooth,flame,x,y+.2,z,.035,.085,.035);lanterns.push([W-x,y-.25,z,p*1.15,1,.93,.85])}
+ for(const [x,y,z,p] of [[G,4.6,3.6,46],[22.1,5.9,3.6,46],[25.6,6.6,4.2,46]]){box(x,(y+top)/2,z,.018,top-y,.018,brass);instance(bowl,brass,x,y,z,1.35,1.35,1.35);instance(smooth,flame,x,y+.2,z,.035,.085,.035);lanterns.push([W-x,(y-.25)*K,z,p*1.15,1,.93,.85])}
  }
  lanterns.push([G,2.9,7.3,10,1,.93,.85],[G,1.9,9.0,5])
+}
 }

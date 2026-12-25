@@ -7,7 +7,7 @@
     "node": ">=20.9"
   },
   "scripts": {
-    "setup": "pnpm --dir walkthrough install && pnpm --dir website install",
+    "bootstrap": "pnpm --dir walkthrough install && pnpm --dir website install",
     "build": "pnpm --dir walkthrough run build",
     "build:tour": "pnpm --dir walkthrough run build:tour",
     "bake": "pnpm --dir walkthrough run bake",

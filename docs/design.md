@@ -6,25 +6,30 @@ The design of the current study, the dimensions it uses, the constants that must
 
 The client's drawing marks a 150 × 60 ft reservation for a Jain Derasar. The site is in Moti Khakhar, Kutch. The Hindu temple, the accommodation façades, the elevations, the finishes, the circulation and the ornament are speculative. This is a visual study. The architecture has not been checked for structure, accessibility, fire safety or ritual suitability.
 
-The current design is built on two facts from the drawing: a Jain Derasar on a 150 × 60 ft plot, and a water body at the centre of the second court. Everything else follows from those.
+The current design is built on two facts from the drawing: a Jain Derasar on a 150 × 60 ft plot, and a water body at the centre of the second court. The rest of the design is speculative, as above.
 
-The current design keeps the plan, the footprint, the pillar grid and the wings of the earlier courtyard scene. It refines them rather than replacing them. The edits are in `walkthrough/src/carved/carve.mjs`.
+The buildings follow the architect's floor plans. The ship, its temple, the gates and the roof terrace are design changes made since, at the client's request. The edits to the earlier scene are in `walkthrough/src/carved/carve.mjs`.
 
 ## Site and footprint
 
 - The plot is 45.72 × 18.288 m (150 × 60 ft). `W` and `D` in `walkthrough/build.mjs` set it.
 - The ship stands in a basin that fills the reservation (`src/carved/site.js`). The water mirrors the ship from the banks and the deck (`src/carved/lake.js`).
-- The second court is 27 × 23 m (`src/carved/site.js`). It follows the architect's drawing: diagonal walks, a central water body, planted edges. Its ground-floor galleries can be walked.
+- The garden court is 28.4 m square, as drawn (`src/carved/site.js`). It has the diagonal walks, the central water body and the planted edges of the drawing.
+- The rear boundary wall follows the sloping site line (`backLine` in `src/carved/carve.mjs`).
 - The main gate stands at `GATE` (16.2 m along the road wall). The original was at 30 m. The wall opening, the forecourt, the garden beds and the walking rules follow it. A second gate stands at x = 64 m. Both gates are drawn by `src/carved/gate.js` at the same size, and each has a name plate of 16 × 4 ft (4.8768 × 1.2192 m).
 - The trees and flower rings in the garden beds are placed by hand in `src/carved/site.js`.
-- Four lobby and passage ends stay open on both floors. They are listed as `passages` in `src/carved/arcade.js`.
-- Outer walls share one plinth (`footing`), one window (`bay`) and one corner pier (`pier`), all in `src/carved/arcade.js`.
 
 ## Buildings round the ship
 
-- The buildings round the ship have two storeys (8 m). The garden court has three storeys. `storeys` in `facade` and `H` in `wing` (both in `src/carved/carve.mjs`) set these heights.
-- A deep sloping eave (chhajja) shades the colonnade.
-- The roof is a frame with two openings, so the domes can be seen from below.
+The walls, doors, windows, staircases, lifts, balconies and ducts are read from the architect's drawing. `src/carved/plan.json` holds them in metres, floor by floor. `src/carved/building.js` draws them, and `src/carved/walk.js` uses the same numbers for the walking rules, so what is drawn and what can be walked always agree.
+
+- The building round the ship has two storeys. The garden building has three. The client asked for the lower building.
+- The levels are `LEVELS` in `src/carved/carve.mjs`: ground floor .45 m, then 4.05, 7.65 and 11.25 m. Each storey is 3.6 m, with a 15 cm slab and 3.45 m clear height.
+- Every staircase has two flights of 12 risers. A riser is 15 cm and a tread is 25 cm. There are two staircases in the building round the ship and four in the garden building. All of them reach the roof.
+- The plinth is 45 cm. Steps and ramps lead up to it at the entrances.
+- Arcade rails are 1.1 m high.
+- Sill and head heights (90 cm and 2.4 m), door height, finishes and ornament are not in the drawing. They are design choices.
+- The west part of the garden building's upper floors is reached only from the forecourt staircase and lift, as the plan draws it.
 
 ## The hall
 
@@ -34,7 +39,7 @@ The current design keeps the plan, the footprint, the pillar grid and the wings 
 
 ## The ship and its deck
 
-- The deck is at `DECK`, 8.16 m. The original was 3.4 m. The deck is level with the roof terrace of the two-storey building. The hull, the rail and the trims follow it.
+- The deck is at `DECK`, 7.65 m (25 ft 1 in), level with the roof terrace of the two-storey building. The hull, the rail and the trims follow it.
 - The door in the hull is on the gate's centre line (`DOOR`), 2.4 m wide.
 - The hull is built from solid layers. Each layer leaves out what the hall, the door and the deck opening need.
 - The platform of the ship follows the walls (`P` in `src/carved/marble.js`), so the deck around it stays free. Only the open porch has a rail.
@@ -46,6 +51,7 @@ The current design keeps the plan, the footprint, the pillar grid and the wings 
 `src/carved/stair.js` is the staircase inside the ship. It has a walkway over the water, a door in the hull, two flights and a railed opening on the deck.
 
 - The curved wall and the parapet are single sheet faces. The handrails are tubes. Nothing is jointed along the curve.
+- It has 48 risers of 15.9 cm. The stair is drawn for a deck of 8.16 m and scaled to `DECK` by `K`.
 - `WELL` and `DOOR` in `carve.mjs` set its plan. `EDGE` is the curve of its outer wall, worked out from the ship's rail and hull.
 - The hull layers, the walking rules (`stairY`, level `'stair'`) and the foot of the steps (`WELL.foot`) must stay in step with these.
 
@@ -102,7 +108,7 @@ Each row is a value that appears in more than one place. Change the value in the
 | --- | --- | --- |
 | `W` 45.72, `D` 18.288 (m) | `walkthrough/build.mjs` | The 150 × 60 ft reservation and the basin in `site.js`. |
 | `GATE` 16.2 (m) | `src/carved/carve.mjs` | `gate.js`, wall opening, forecourt and beds in `site.js`, walking rules, the ship's door, portholes, floor medallions and street trees. |
-| `DECK` 8.16 (m) | `src/carved/carve.mjs` | The hull, rail and trims; the `raise` edits in `build.mjs`; the copy in `walkthrough/render/tour.py`. |
+| `DECK` 7.65 (m), equal to `LEVELS[2]` | `src/carved/carve.mjs` | The hull, rail and trims; the `raise` edits in `build.mjs`; the copy in `walkthrough/render/tour.py`. |
 | `DOOR` (x = `GATE`, half 1.2 m) | `src/carved/carve.mjs` | The stair door in the hull and the deck opening. |
 | `WELL`, `EDGE` | `src/carved/carve.mjs` | `stair.js`, the hull layers, `stairY`, and `WELL.foot`. |
 | Name plate 16 × 4 ft | The `gate(...)` call in `src/carved/carve.mjs` | `src/carved/gate.js`. |
@@ -111,7 +117,7 @@ Each row is a value that appears in more than one place. Change the value in the
 | `DROP` .5 | `src/carved/murti.js` | The murti's height. |
 | `LM_SIZE` 4096 or 5120 | `src/base/lightmap.js`, `build.mjs` | The atlas. Changing it needs a re-bake. |
 | Settle gap 6 mm | `src/carved/settle.js` | Box faces that would coincide. |
-| Wing height 8 m or 12 m | `src/carved/carve.mjs` | Elevations on either side of x = 64. |
+| `LEVELS` 0, .45, 4.05, 7.65, 11.25 (m) | `src/carved/carve.mjs` | `building.js`, `terrace.js`, `walk.js`, the first-floor view in `build.mjs` and `render/tour.py`, and `tests/building.mjs`. |
 
 ## Assets and licences
 
@@ -122,7 +128,7 @@ Each row is a value that appears in more than one place. Change the value in the
 
 ## Known gaps
 
-- Not checked by an engineer: spans, roof and terrace loads, and the dome supports.
+- Not checked by an engineer: the spans, and the roof and terrace loads.
 - Not checked for accessibility, fire safety or ritual suitability.
 - Placeholder figures: the dome interiors and bracket figures (`src/carved/temple-extra.js`), and the seated figure of the small shrines (`src/carved/idol.js`). Both wait for the sculptor's work.
 - The murti is not drawn in `walkthrough/render/tour.py` yet. Add its images before the next 360 render.

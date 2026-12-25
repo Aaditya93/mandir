@@ -56,8 +56,9 @@ export default function Page() {
       <dialog id="notes"><form method="dialog">
       <button aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </form><h2>The ship on the garden's water</h2><p>The drawing gives two facts this design is built on: a <b>Jain Derasar</b> of 150 × 60 ft, and a <b>water body</b> at the centre of the second courtyard. Here the reservation itself becomes a basin, and the temple floats on it as a ship. You can walk all the way round it.</p>
-      <p>The second courtyard follows the architect's plan: the pool, its raised terrace, the diagonal walks and the planted edges. It is fitted to the 27 × 23 m court of this model. The small canopy in the water is a proposal, after the water shrine at Pawapuri.</p>
+      <p>The second courtyard follows the architect's plan: the pool, its raised terrace, the diagonal walks and the planted edges. Like the drawing, it is about 28.5 m square. The small canopy in the water is a proposal, after the water shrine at Pawapuri.</p>
       <p>In the hall, 24 pillars replace 36. Eight of them ring the main dome, so the nave is clear from the entrance to the sanctum. Parshvanath sits beneath the seven-hooded canopy. The image, friezes and bracket figures are placeholders for a Sompura sthapati to carve. Spans, structure, fire routes and step-free access have not been engineered.</p>
+      <p>The buildings follow the architect&apos;s floor plans: a 45 cm plinth, storeys of 3.6 m, and the walls, doors, windows, staircases, lifts and balconies where they are drawn. Every room can be entered and every staircase climbed.</p>
       <p>The walkthrough is interactive WebGL, with sky, bounce and lamp light baked in Cycles and simplified relief details.</p>
       <h3>Getting around</h3>
       <p>Click any floor to walk there, or use the map to jump. Walk straight ahead over the small walkway and through the door in the ship. The staircase inside climbs to the deck. Follow the front path to the opening at the second block to enter its garden.</p>

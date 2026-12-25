@@ -8,7 +8,7 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "grass_ground_n.jpg": "/model/grass_ground_n.7000e2cc.jpg",
     "jala.jpg": "/model/jala.3ab5bc73.jpg",
     "jangha.jpg": "/model/jangha.8e015755.jpg",
-    "lightmap.jpg": "/model/lightmap.9238cac2.jpg",
+    "lightmap.jpg": "/model/lightmap.5cf0fe25.jpg",
     "marble_01.jpg": "/model/marble_01.5f08e595.webp",
     "marble_01_n.jpg": "/model/marble_01_n.77c2a9b5.jpg",
     "murti-back.jpg": "/model/murti-back.f9ba02ae.jpg",
@@ -35,7 +35,7 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "grass_ground_n.jpg": "/model/grass_ground_n.7951e391.jpg",
     "jala.jpg": "/model/jala.e2102220.jpg",
     "jangha.jpg": "/model/jangha.6deeeb61.jpg",
-    "lightmap.jpg": "/model/lightmap.8246e8ec.jpg",
+    "lightmap.jpg": "/model/lightmap.e3ffda82.jpg",
     "marble_01.jpg": "/model/marble_01.e26c64df.webp",
     "marble_01_n.jpg": "/model/marble_01_n.01935699.jpg",
     "murti-back.jpg": "/model/murti-back.e13df53a.webp",
@@ -61,7 +61,7 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "murti-sides.json"
   ],
   "bytes": {
-    "full": 15737779,
-    "low": 5148978
+    "full": 16411996,
+    "low": 5475117
   }
 }
