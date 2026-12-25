@@ -26,6 +26,8 @@ Shared inputs live in `walkthrough/assets/`: finishes, relief carvings, the murt
 5. `raise()` in `build.mjs` does the same for the few heights in shared files that move with the deck (`DECK`). It throws in the same way.
 6. The result is bundled with esbuild. For the HTML build, the assets are embedded as base64 and the file is written to `exports/`.
 
+The buildings are the exception. `plan.json` holds the measured floor plans, `building.js` draws them, and `walk.js` holds all the walking rules. They replace the base wings instead of editing them.
+
 Each carved edit names the original line it refines. When a base file changes, the build fails and points at the line that no longer matches. Fix the edit to the new text. Do not work around it.
 
 ## Why nothing in `src/` may be reformatted
@@ -41,7 +43,7 @@ For the same reason:
 
 ### Baked light
 
-`src/base/lightmap.js` gives every opaque surface a rectangle in one square atlas. The atlas size is `LM_SIZE`: 4096 pixels in the base scene, and 5120 in the current design (`build.mjs` changes it for the carved build). Rectangles are packed on shelves, tallest first.
+`src/base/lightmap.js` gives every opaque surface a rectangle in one square atlas. The atlas size is `LM_SIZE`: 4096 pixels in the base scene. `build.mjs` sets it to 5120 for the current design. Rectangles are packed on shelves, tallest first.
 
 Each rectangle is tied to the surface's place in the scene order. Any change to geometry, materials, the sun, or the order in which surfaces are created moves the layout. An old `lightmap.jpg` then no longer lines up with the model. Re-bake after any of these changes.
 

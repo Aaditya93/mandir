@@ -5,7 +5,7 @@
 #   REUSE     skip the bake export and reuse the scene in /tmp/carved-tour from the last run
 #   BLENDER   Blender launcher, default ~/.local/bin/one-blender
 #   SPP, WIDTH, DETAIL, KINDS, GPUCLEAN, KEEP   read by tour.py (see its header)
-# Typical time: SPP=10 draft about 75 s; full several minutes. Peak memory about 5.9 GB.
+# Slow: two images per view at full size, one Blender run per view. Use it only when the design is final.
 set -euo pipefail
 here=${0:A:h}
 root=${here:h}

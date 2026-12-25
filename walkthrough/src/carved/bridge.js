@@ -1,12 +1,12 @@
 // ---- Bridges on the ship's centre line: stern to the west roof, bow to the east roof.
-for(const [d,edge,rail,end] of [[1,-4.1,1.1,1.9],[-1,48.1,44.16,43.5]]){
+for(const [d,edge,rail,end] of [[1,-3.2,1.1,1.9],[-1,45.8,44.16,43.5]]){
  const Y=TERRACE+.05,x0=edge-d*.4,cx=(x0+end)/2,L=Math.abs(end-x0),W=1.5
  box(cx,Y-.13,0,L,.2,2*W+.1,trim);box(cx,Y-.02,0,L-.02,.04,2*W-.2,courtP)
  for(const x of [x0+d*.12,end-d*.12])box(x,Y-.015,0,.24,.04,2*W-.2,pinkS)
  // One rising half-arch carries it: deep where it springs from the hull, slim where it meets the roof.
  const s=new T.Shape(),h=end-d*.15;s.moveTo(edge,-.2);s.lineTo(h,-.2);s.lineTo(h,-1.3);s.quadraticCurveTo((edge+h)/2,-.42,edge,-.46);s.closePath()
  instance(new T.ExtrudeGeometry(s,{depth:2*W-.4,bevelEnabled:false,curveSegments:24}),trim,0,Y,.2-W)
- const a=edge-d*.14,X=(a+rail)/2,l=Math.abs(rail-a),n=d>0?5:4,mid=X,k=l-.3
+ const a=edge-d*.14,X=(a+rail)/2,l=Math.abs(rail-a),n=d>0?4:2,mid=X,k=l-.3
  for(const q of [-1,1]){
   const Z=q*W
   box(mid,Y-.14,q*(W+.07),k,.2,.06,velaP);box(mid,Y-.01,q*(W+.06),k,.06,.14,pinkS);box(mid,Y-.27,q*(W+.02),k,.06,.12,pinkS)

@@ -22,10 +22,10 @@ try{
  // W walks forward and returns a zoomed lens to its normal field of view.
  await p.keyboard.down('w');await p.waitForTimeout(900);await p.keyboard.up('w');await p.waitForTimeout(500);let w=await state()
  console.log('W walked',Math.hypot(w.x-z.x,w.z-z.z).toFixed(2),'m');assert(Math.hypot(w.x-z.x,w.z-z.z)>.5);assert(Math.abs(w.fov-70)<14)
- // Routes on the ground from the gate (16.2, 21): to the garden court (102, -2), and around the shrine to the rear (22, -10.5).
+ // Routes on the ground from the gate (16.2, 21): to the garden court (103.98, -2), and around the shrine to the rear (22, -11.5).
  await p.click('#walk');await p.waitForTimeout(300);await p.evaluate(()=>window.viewAt(16.2,21));await p.waitForTimeout(300)
- const t=await p.evaluate(()=>{const t=performance.now(),r=window.viewRoute(102,-2);return {n:r?.length,ms:performance.now()-t}});console.log('route to garden',t);assert(t.n)
- const u=await p.evaluate(()=>{const t=performance.now(),r=window.viewRoute(22,-10.5);return {n:r?.length,ms:performance.now()-t}});console.log('route around shrine',u);assert(u.n)
+ const t=await p.evaluate(()=>{const t=performance.now(),r=window.viewRoute(103.98,-2);return {n:r?.length,ms:performance.now()-t}});console.log('route to garden',t);assert(t.n)
+ const u=await p.evaluate(()=>{const t=performance.now(),r=window.viewRoute(22,-11.5);return {n:r?.length,ms:performance.now()-t}});console.log('route around shrine',u);assert(u.n)
  // On the deck, from the foredeck (36, 0) to the mandapa (19.7, 0). A single route from the ground is not expected: the ship stair is climbed leg by leg (routes.mjs).
  await p.click('#walk');await p.waitForTimeout(300);await p.evaluate(()=>window.viewAt(36,0));await p.waitForTimeout(300)
  const v=await p.evaluate(()=>{const t=performance.now(),r=window.viewRoute(19.7,0);return {n:r?.length,ms:performance.now()-t}});console.log('route on deck to mandapa',v);assert(v.n)

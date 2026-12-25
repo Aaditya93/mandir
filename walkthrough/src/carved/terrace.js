@@ -1,24 +1,14 @@
-// ---- Roof terrace: nine small shrines on the U-shaped roof, on one open marble floor.
+// ---- Roof terrace: nine small shrines on the U-shaped roof, on one open marble floor (laid in building.js).
 // Positions follow the client's sketch: five along the back, two on each side. They were first drawn at 9 x 6 ft (2.743 x 1.829 m); BIG enlarges them to 13.5 x 9 ft and TALL raises walls and spire.
 // Everything here is drawn from the terrace floor up, so `lift` raises it as one piece.
-const TERRACE=8.16,{figureS}=temple.materials,saffronGilt=surface(0xd9a552)
+const TERRACE=LEVELS[2],{figureS}=temple.materials,saffronGilt=surface(0xd9a552)
 const seated=new T.MeshStandardMaterial({color:0xf6f2ea,roughness:.36,vertexColors:true});seated.userData.statue=true;figureS.near=26
 const porches=[],STEP=1.15/7,TREAD=.28,BIG=1.5,TALL=1.4,FRONT=BIG*1.829/2+.11
 const roofStops=[],roofStop=(x,z,w,d)=>roofStops.push([x-w/2,z-d/2,x+w/2,z+d/2])
 // The pair behind the ship's stern stands 8 ft further back than the rest.
 const SETBACK=2.5
-const shrines=[...[-2.8,9.6,22,34.4,46.8].map(x=>[x,-12,0]),...[-5,7].map(z=>[-4-SETBACK,z,pi/2]),...[-5,7].map(z=>[48,z,-pi/2])]
-// The gallery floors met only at a corner point; close both corners on each storey.
-for(const x of [-5.5,49.5])for(let f=0;f<2;f++){box(x,f*4+3.91,-13.5,3.1,.24,3.1,trim);box(x,f*4+.04,-13.5,3,.022,3,corridor)}
+const shrines=[...[-2.8,9.6,22,34.4,46.8].map(x=>[x,-12,0]),...[-5,5.9].map(z=>[-4-SETBACK,z,pi/2]),...[-5,5.9].map(z=>[48,z,-pi/2])]
 lift=TERRACE
-{
- // One continuous floor, with a parapet only where the roof ends.
- for(const [a,b,c,d] of [[-24,60,-26,-12.1],[-24,-4.1,-12.1,12],[48.1,60,-12.1,12]]){
-  box((a+b)/2,-.08,(c+d)/2,b-a,.1,d-c,pinkS)
- }
- for(const [a,b,c,d] of [[-23.55,59.55,-25.7,-12.4],[-23.55,-4.4,-12.4,11.7],[48.4,59.55,-12.4,11.7]])plane(scene,(a+b)/2,TERRACE,(c+d)/2,b-a,d-c,temple.materials.terraceP)
- for(const x of [-23.86,59.86]){box(x,.18,-25,.34,.74,2,lime);box(x,.54,-25,.46,.1,2,pinkS);roofRail((u,y,v,w,h,d,m)=>box(x+v,y,-25+u,w,h,d,m,pi/2),-1,1,.59,0)}
-}
 function shrine9x6(x,z,a){
  const co=Math.cos(a),si=Math.sin(a),V=8.36,W=2.743,D=1.829,cx=x-V*si,cz=z-V*co
  // Local frame at the middle of the shrine: positive v faces the lobby.
@@ -74,9 +64,8 @@ for(const s of shrines)shrine9x6(...s)
 // Stone benches. The whole terrace is one open marble floor, patterned like the courtyard.
 function bench(x,z,a){for(const s of [-1,1])box(x+s*.62*Math.cos(a),.2,z-s*.62*Math.sin(a),.18,.4,.4,pinkS,a);box(x,.43,z,1.7,.07,.48,trim,a);roofStop(x,z,a?.5:1.7,a?1.7:.5)}
 for(const x of [3.4,15.8,28.2,40.6])bench(x,-18.45,0)
-bench(-10.45,1,pi/2);bench(54.45,1,pi/2)
-// Stair and lift rooms, where the architect's plan draws them: [x0,z0,x1,z1, direction the door faces, lift room].
-// The plan's back wall steps out further on the right than this model's straight one, so that pair sits 2.4 m forward.
+bench(-10.45,.45,pi/2);bench(54.45,.45,pi/2)
+// Lift rooms stand over their shafts, and every staircase ends in a room with an open door onto the roof.
 function roofRoom(x0,z0,x1,z1,a,hoist){
  const x=(x0+x1)/2,z=(z0+z1)/2,turned=Math.abs(Math.sin(a))>.5,w=turned?z1-z0:x1-x0,d=turned?x1-x0:z1-z0,h=hoist?3.3:2.7,co=Math.cos(a),si=Math.sin(a)
  const at=(u,y,v,W,H,D,m,g=cube)=>instance(g,m,x+u*co+v*si,y,z-u*si+v*co,W,H,D,a)
@@ -88,16 +77,33 @@ function roofRoom(x0,z0,x1,z1,a,hoist){
  if(!hoist)for(const s of [-1,1]){for(const y of [.6,1.55])at(s*.32,y,f+.11,.46,.78,.04,oak);at(s*.09,1.05,f+.14,.03,.2,.03,brass)}
  for(const s of [-1,1])if(d>3){at(s*(w/2+.02),1.5,0,.08,.9,1.5,jalaW);at(s*(w/2+.05),2.0,0,.16,.08,1.7,pinkS);at(s*(w/2+.05),1.0,0,.16,.08,1.7,trim)}
 }
-const rooms=[[-14.4,-22,-11.1,-17.5,0],[-16.6,-20.5,-14.4,-17.6,0,1],[40.55,-25.5,43.95,-21.05,0],[38.35,-24.1,40.55,-21.15,0,1]]
-for(const r of rooms){roofRoom(...r);roofStop((r[0]+r[2])/2,(r[1]+r[3])/2,r[2]-r[0]+.2,r[3]-r[1]+.2)}
-// The second block has one pair in the middle of each side of its court.
-lift=12.17
-for(const r of [[100.3,-35.4,103.7,-30.9,0],[102,-30.5,104,-28,0,1],[100.3,6.8,103.7,11.3,pi],[99.9,3.9,101.9,6.4,pi,1],[122.9,-13.6,127.4,-10.2,-pi/2],[120,-11.9,122.5,-9.9,-pi/2,1],[80,-10.8,84.5,-7.4,pi/2],[82,-7,84.5,-5,pi/2,1]])roofRoom(...r)
+// Walls 20 cm thick round the stairwell, with a doorway 1.3 m wide on side n and a canopy over it.
+function headRoom(b,[x0,z0,x1,z1],n){
+ const H=2.7,t=.2,W=1.3,x=(x0+x1)/2,z=(z0+z1)/2,{at,L}=frameOf(n,n===0?z1:n===2?z0:n===1?x1:x0,n%2?z0:x0,n%2?z1:x1),D=n%2?x1-x0:z1-z0,list=roofSolids[b],m=L/2
+ for(const s of [0,1])at(s?L-t/2:t/2,H/2,-D/2,t,H,D,lime);at(m,H/2,-D+t/2,L-.02,H,t,lime)
+ for(const s of [-1,1])at(m+s*(W/2+(L-W)/4),H/2,-t/2,(L-W)/2,H,t,lime);at(m,(DOOR_TOP+H)/2,-t/2,W,H-DOOR_TOP,t,lime)
+ for(const s of [-1,1]){at(m+s*(W/2-.03),DOOR_TOP/2,-.08,.07,DOOR_TOP,.3,pinkS);at(m+s*(W/2-.02),DOOR_TOP/2,.42,.05,DOOR_TOP-.06,.66,oak);for(const h of [.6,1.5])at(m+s*(W/2-.02),h,.42,.07,.6,.44,honey)}
+ at(m,DOOR_TOP+.05,-.02,W+.4,.12,.4,pinkS);at(m,DOOR_TOP+.14,.25,W+.7,.07,.8,trim)
+ box(x,H+.06,z,x1-x0+.4,.12,z1-z0+.4,trim);box(x,H-.1,z,x1-x0+.14,.22,z1-z0+.14,velaP);box(x,H+.17,z,x1-x0+.24,.1,z1-z0+.24,pinkS)
+ // A pierced opening on each long side gives the landing daylight and air.
+ for(const s of [0,1]){const u=s?L-t/2:t/2;at(u,1.7,-D*.55,t+.06,.8,1.4,jalaW);at(u,2.14,-D*.55,t+.12,.08,1.6,pinkS);at(u,1.26,-D*.55,t+.12,.08,1.6,trim)}
+ for(const p of [x0+.2,x1-.2])for(const q of [z0+.2,z1-.2])instance(finialG,trim,p,H+.22,q,.5,.5,.5)
+ instance(bowl,brass,x,H-.6,z);instance(smooth,flame,x,H-.44,z,.03,.075,.03);lanterns.push([x,lift+H-.7,z,8])
+ // Walls for walking, with the doorway left out.
+ list.push([x0,z0,x0+t,z1],[x1-t,z0,x1,z1],[x0,z0,x1,z0+t],[x0,z1-t,x1,z1])
+ const k=list.length-(n===0?1:n===2?2:n===3?4:3),[a,c,d,e]=list[k];list.splice(k,1,...(n%2?[[a,c,d,(c+e)/2-W/2],[a,(c+e)/2+W/2,d,e]]:[[a,c,(a+d)/2-W/2,e],[(a+d)/2+W/2,c,d,e]]))
+}
+for(const b of ['w','e']){
+ lift=LEVELS[floorsOf(b)]
+ for(const s of STAIRS)if(s.b===b)headRoom(b,s.head,s.door)
+ for(const [q,x0,z0,x1,z1,n] of PLAN.lifts)if(q===b){roofRoom(x0,z0,x1,z1,[0,pi/2,pi,-pi/2][n],1);roofSolids[b].push([x0-.1,z0-.1,x1+.1,z1+.1])}
+}
 lift=0
 // Height above the terrace: the steps of each shrine, then its floor.
 const rise=(x,z)=>{for(const [cx,cz,co,si] of porches){const dx=x-cx,dz=z-cz,u=dx*co-dz*si,v=dx*si+dz*co;if(Math.abs(u)<1.1&&v>0&&v<FRONT+6*TREAD)return v<FRONT?1.15:STEP*(6-Math.floor((v-FRONT)/TREAD))}return .01}
+// The railing keeps people 45 cm from the roof's edge.
+const onRoof=(b,x,z,m=.5)=>[-m,m].every(p=>[-m,m].every(q=>within(PLAN[b].plan,x+p,z+q)))
 const terrace={y:TERRACE+.01,height:(x,z)=>TERRACE+rise(x,z),free(x,z,fx=x,fz=z,p=.28){
  if(Math.abs(rise(x,z)-rise(fx,fz))>.21)return false
- const back=x>-23.4&&x<59.4&&z>-25.4&&z<-12.6,left=x>-23.4&&x<-4.6&&z>-25.4&&z<11.4,right=x>48.6&&x<59.4&&z>-25.4&&z<11.4
- return (back||left||right)&&!roofStops.some(([a,b,c,d])=>x>a-p&&x<c+p&&z>b-p&&z<d+p)
+ return onRoof('w',x,z)&&!roofStops.some(([a,b,c,d])=>x>a-p&&x<c+p&&z>b-p&&z<d+p)&&!roofSolids.w.some(([a,b,c,d])=>x>a-.2&&x<c+.2&&z>b-.2&&z<d+.2)
 }}
