@@ -72,6 +72,16 @@ The earlier temple's code still runs. `add()` in `src/base/temple.js` draws only
 
 It is a surface pattern, so a change to it needs no new light bake.
 
+## Colour, flowers and cloth
+
+`src/carved/festival.js` holds the decoration that sits on top of the architecture. It takes no place in the light atlas, so it can change without a new bake.
+
+- Paint is a pattern in the surface's shader. Set `material.userData.paint` to shader text. `paintable` in `carve.mjs` adds it. The text can change the colour, set `gild` for gold leaf, or set `ground` for the hollows of a carving.
+- Painted parts: the bands on the hull, the ceilings and gilded bands of the hall, the gallery doors and tiled dado, the forecourt rangoli and the fields around the site. The walls and pillars of the temple stay white.
+- The banners and pennants use the five colours of the Jain flag.
+- Garlands hang on both gates, the porch and the nine shrines. Bougainvillea grows on the railings and the road wall. Some court trees are gulmohar. Date palms line the road.
+- The basin has jets, lotus and floating lamps. The jets do not move, because the viewer draws only when the view changes.
+
 ## Carving, figures and the murti
 
 - The stone reliefs (vase, lotus and petal carvings) come from `tools/relief-base.py`, then `tools/relief.py`. `relief.py` overrides the Surat carvings of the same name. The relief images are in `assets/relief/`.

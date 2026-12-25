@@ -70,7 +70,7 @@ const ripple=(()=>{
  g.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=6;return t
 })()
 const waters=[]
-function water(x,y,z,w,d,tone=0x5fb9e0){
+function water(x,y,z,w,d,tone=0x2fa3a6){
  const n=ripple.clone();n.repeat.set(w/3.2,d/3.2);n.needsUpdate=true
  const m=new T.MeshStandardMaterial({color:tone,roughness:.07,normalMap:n,normalScale:new T.Vector2(.16,.16),transparent:true,opacity:.93,depthWrite:false});m.userData.water=true
  const o=plane(scene,x,y,z,w,d,m);o.castShadow=false;waters.push({x,y,z,w,d})

@@ -146,6 +146,7 @@ const WELL={x0:5.65,x1:18.1,z0:2.4,z1:4.9,wide:1.715,o1:9.3,foot:13.1,top:7.85}
 const EDGE_LINE=EDGE_DATA,edge=x=>{let i=0;while(i<EDGE_LINE.length-2&&EDGE_LINE[i+1][0]<x)i++;const [a,b]=[EDGE_LINE[i],EDGE_LINE[i+1]];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}
 // Points along that wall from p to q, moved in by d.
 const along=(p,q,d)=>[p,...EDGE_LINE.map(e=>e[0]).filter(x=>x>p+.02&&x<q-.02),q].map(x=>[x,edge(x)-d])
+const strakeAt=[0];for(let i=0;i<90;i++)strakeAt.push(strakeAt[i]+Math.hypot(perimeter[i+1][0]-perimeter[i][0],perimeter[i+1][1]-perimeter[i][1]))
 // The hull is built up from solid layers. Each one leaves out what the hall, its door and the deck opening need.
 function course(y,h,k,m){
  let line=perimeter.map(([x,z])=>[22.7+(x-22.7)*k,z*k]),hole
@@ -163,6 +164,8 @@ function course(y,h,k,m){
  const flat=l=>l.map(([x,z])=>new T.Vector2(x-22.7,-z)),shape=new T.Shape(flat(line));if(hole)shape.holes.push(new T.Path(flat(hole)))
  const g=new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false})
  g.rotateX(-pi/2);g.translate(22.7,y,0);g.rotatedUp=true
+ // uv.x is the distance along the hull from the stern, so painted bands follow the curve.
+ {const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const x=22.7+(p.getX(i)-22.7)/k;let j=0;while(j<89&&perimeter[j+1][0]<x)j++;const [a,b]=perimeter[j],[c,d]=perimeter[j+1];const half=strakeAt[90]/2;uv.setX(i,half+k*(strakeAt[j]+Math.hypot(c-a,d-b)*Math.min(1,Math.max(0,(x-a)/(c-a||1)))-half))}}
  const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;scene.add(o)
 }
 `)
@@ -238,7 +241,7 @@ temple.solid.length=0;temple.roof=new T.Group();scene.add(temple.roof)
  s=cut(s,'for(let [x,z,w,d] of [[11,12.2,29,6.4]','for(let x=-30;x<147;x+=8)',"/* SITE */")
  s=swap(s,'for(let x=-30;x<147;x+=8){tree','for(let x=GATE-44;x<149;x+=8){tree')
  s=cut(s,'for(let a of [-.66,.66])box(102','const shadow=texture','')
- s=s.replace('/* SITE */',()=>part('site.js')+part('marble.js').replace('/* MURTI */',()=>part('murti.js'))+part('terrace.js')+part('bridge.js')+part('stair.js'))
+ s=s.replace('/* SITE */',()=>part('site.js')+part('marble.js').replace('/* MURTI */',()=>part('murti.js'))+part('terrace.js')+part('bridge.js')+part('stair.js')+part('festival.js'))
  // Walking rules follow the new ground.
  s=swap(s,' if(Math.abs(z)>beam(x)||x<=.9||x>=44.5)return 0\n',' if(gang(x,z))return stairY(x,z)\n if(Math.abs(z)>beam(x)||x<=.9||x>=44.5)return x>85?courtHeight(x,z):0\n')
  s=swap(s,'if(z>8.9&&z<15.5&&(x<25.7||x>34.7)&&x>-3.6&&x<47.2)return false',"if(gang(x,z))return Math.abs(x-DOOR.x)<1.17\n if(h<deck&&inBasin(x,z,.6))return false\n if(z>10.55&&z<15.6&&(x>-1.5&&x<GATE-4.4||x>GATE+4.4&&x<45.9))return false")
@@ -370,6 +373,15 @@ function tree(x,z,r,up=0){
  if(up)setPlant(branches,bark,x,up/2+.02,z,.142*r,up+.08,.142*r)
 `)
 }
+// Lets any surface carry a painted pattern: material.userData.paint is shader text that may change the colour, set `gild` for gold leaf,
+// or set `ground`, the colour in the hollows of a carving. See festival.js.
+function paintable(s){
+ s=swap(s,"'#include <map_fragment>')\n  .replace('#include <normal_fragment_begin>'","'#include <map_fragment>')\n  .replace('#include <normal_fragment_begin>',()=>(m.userData.paint??'')+'\\nmetalnessFactor=mix(metalnessFactor,.8,gild);roughnessFactor=mix(roughnessFactor,.34,gild);\\n#include <normal_fragment_begin>').replace('#include <normal_fragment_begin>'")
+ s=swap(s,"float cavity=1.;","float cavity=1.,gild=0.;vec3 ground=vec3(-1.);\n  // n petals round the origin between two radii, and a plain disc. Edges are one pixel soft.\n  float petals(vec2 p,float n,float r0,float r1,float w,float px){float r=length(p),t=clamp((r-r0)/(r1-r0),0.,1.),u=abs(fract(atan(p.y,p.x)*n/6.28318)-.5)*2.,e=px*n/(3.14*max(r,.01));return (1.-smoothstep(-e,e,u-w*pow(sin(3.14159*pow(t,.75)),.8)))*step(r0,r)*step(r,r1);}\n  float disc(vec2 p,float r,float px){return 1.-smoothstep(-px,px,length(p)-r);}")
+ s=swap(s,"diffuseColor.rgb*=mix(1.,.5+.5*cavity,.8);","diffuseColor.rgb*=mix(1.,.5+.5*cavity,.8);if(ground.r>=0.)diffuseColor.rgb=mix(ground,diffuseColor.rgb,smoothstep(.45,.92,cavity));")
+ s=swap(s,"m.customProgramCacheKey=()=>'surat'+mode+","m.customProgramCacheKey=()=>'surat'+mode+(m.userData.paint??'')+")
+ return s
+}
 export function carveLight(original){
  // A leaf card seen edge-on smears into a dark streak, so it is dropped before that happens.
  const rest=swap(read('../surat/baked.js'),"'varying vec4 fromHub;\\n'+s.fragmentShader","'varying vec4 fromHub;\\n'+s.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>\n  #ifdef CARD\n  if(abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),normalize(vViewPosition)))<.30)discard;\n  #endif`)"),i=rest.indexOf('const prepared=')
@@ -385,9 +397,9 @@ kind(tileDeck,'marble_01',.3,.36,new T.Color(0xeee6d8),.45);Object.assign(kinds.
 kind(corridor,'marble_01',.35,.5,new T.Color(0xe2d8c8),.3);Object.assign(kinds.get(corridor),{joint:'floor'})
 lamps.push(...lanterns,[12.7,deck+3.1,-.95,20],[12.7,deck+3.1,.95,20])
 for(const k of kinds.values())k.hue??=k.type.startsWith('oak')?1:.22
-`+swap(swap(swap(rest.slice(i).replace("m.bumpMap=null\n","m.bumpMap=null;m.userData.kind=k\n"),"${k.joint?`{","${k.joint==='tile'?`{\n   vec2 q=wPos.xz/.6,id=floor(q),e=(.5-abs(fract(q)-.5))*.6;float px=max(length(fwidth(wPos.xz))*.7,.0005),h=fract(sin(dot(id,vec2(41.3,289.1)))*4375.5);\n   // Joints narrower than a pixel keep their average brightness, so distant roofs still read as tiled.\n   float d=min(e.x,e.y),joint=(1.-smoothstep(.011,.011+px,d))*clamp(.034/px,0.,1.);\n   diffuseColor.rgb*=mix(1.,.80+.40*h,clamp(.3/px,0.,1.));\n   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.54,.45),joint*.85);\n  }`:k.joint==='court'?`"+read('./court-floor.glsl')+"`:k.joint?`{"),"{HUB:''}","{CARD:''}"),"'q.x=rUv.x*6.;'","'q.x=rUv.x*'+(k.turns??6).toFixed(1)+';'").replace('k.tile,k.joint]','k.tile,k.joint,k.turns]')
+`+paintable(swap(swap(swap(rest.slice(i).replace("m.bumpMap=null\n","m.bumpMap=null;m.userData.kind=k\n"),"${k.joint?`{","${k.joint==='tile'?`{\n   vec2 q=wPos.xz/.6,id=floor(q),e=(.5-abs(fract(q)-.5))*.6;float px=max(length(fwidth(wPos.xz))*.7,.0005),h=fract(sin(dot(id,vec2(41.3,289.1)))*4375.5);\n   // Joints narrower than a pixel keep their average brightness, so distant roofs still read as tiled.\n   float d=min(e.x,e.y),joint=(1.-smoothstep(.011,.011+px,d))*clamp(.034/px,0.,1.);\n   diffuseColor.rgb*=mix(1.,.80+.40*h,clamp(.3/px,0.,1.));\n   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.54,.45),joint*.85);\n  }`:k.joint==='court'?`"+read('./court-floor.glsl')+"`:k.joint?`{"),"{HUB:''}","{CARD:''}"),"'q.x=rUv.x*6.;'","'q.x=rUv.x*'+(k.turns??6).toFixed(1)+';'").replace('k.tile,k.joint]','k.tile,k.joint,k.turns]'))
  .replace('wNor=normalize(transpose(inverse(mat3(full)))*objectNormal);','{mat3 q=mat3(full);wNor=normalize(q*(objectNormal/vec3(dot(q[0],q[0]),dot(q[1],q[1]),dot(q[2],q[2]))));}')
- .replace('baked*=baked*${RANGE.toFixed(1)};','baked=.004*exp(baked*6.6201);{float q=dot(baked,vec3(.2126,.7152,.0722)),k=smoothstep(.02,.45,q);baked=mix(vec3(q),baked,mix(.5,.86,k))*mix(1.3,1.,k);}\n  // The hall on the ship: warmer, and a little deeper towards the dome, so the white marble does not wash out to grey.\n  if(wPos.x>14.&&wPos.x<31.&&abs(wPos.z)<4.7&&wPos.y>8.6&&wPos.y<18.)baked*=vec3(1.09,.95,.76)*mix(1.,.84,smoothstep(10.5,14.,wPos.y));')
+ .replace('baked*=baked*${RANGE.toFixed(1)};','baked=.004*exp(baked*6.6201);{float q=dot(baked,vec3(.2126,.7152,.0722)),k=smoothstep(.02,.45,q);baked=mix(vec3(q),baked,mix(.5,.86,k))*mix(1.3,1.,k);}\n  // The hall on the ship: warmer, and a little deeper towards the dome, so the white marble does not wash out to grey.\n  if(wPos.x>14.&&wPos.x<31.&&abs(wPos.z)<4.7&&wPos.y>8.6&&wPos.y<18.)baked*=vec3(1.07,.97,.86);')
  +'\nscene.children.filter(o=>o.material===contact).forEach(o=>scene.remove(o))\n'
  +`// The idol is lit by its lamps, evenly and without lightmap seams.
 {
