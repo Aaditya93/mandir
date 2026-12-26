@@ -9,7 +9,16 @@ const EDGE_LINE=EDGE_DATA
 function edge(x){let i=0;while(i<EDGE_LINE.length-2&&EDGE_LINE[i+1][0]<x)i++;const [a,b]=[EDGE_LINE[i],EDGE_LINE[i+1]];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}
 // Heights of the stair as laid out for a deck at 8.16 m, scaled to the real one.
 const stairY=(x,z)=>{const y=stairLevel(x,z);return y===null?null:y*deck/8.16}
+// The lower mandir opens off the stair hall. Its outline and pillars are HOLD in carve.mjs; the steps before the idols and the open doors are in lower.js.
+const HOLD=HOLD_DATA
+const inRoom=(x,z)=>{let odd=false;const l=HOLD.room;for(let i=0;i<l.length;i++){const [a,b]=l[i],[c,d]=l[(i+1)%l.length];if((b>z)!==(d>z)&&x<a+(c-a)*(z-b)/(d-b))odd=!odd;const t=Math.min(1,Math.max(0,((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2)));if(Math.hypot(x-a-t*(c-a),z-b-t*(d-b))<.24)return false}return odd}
+const inHold=(x,z)=>{
+ const u=Math.abs(x-DOOR.x),v=z-HOLD.axis;if(z>1.6&&z<2.6&&u<1.03)return true
+ if(x<7||x>37||Math.abs(z)>6.4||x<18.7&&z>1.75)return false
+ return inRoom(x,z)&&!(x<HOLD.room[0][0]+2.05&&Math.abs(v)<3.4)&&!(Math.abs(Math.abs(v)-HOLD.row)<.42&&HOLD.posts.some(p=>Math.abs(p-x)<.42))&&!(z>.85&&u<1.2&&u>1.03)
+}
 function stairLevel(x,z){
+ if(inHold(x,z))return .68
  if(gang(x,z))return .17*Math.min(4,1+Math.floor((10.45-z)/.3))
  if(Math.abs(x-DOOR.x)<1.1&&z>4.4&&z<7.3)return .68
  const out=edge(x)-.06

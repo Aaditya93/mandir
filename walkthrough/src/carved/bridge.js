@@ -16,20 +16,4 @@ for(const [d,edge,rail,end] of [[1,-3.2,1.1,1.9],[-1,45.72,44.16,43.5]]){
  }
  lanterns.push([edge,Y+1.7,0,6],[rail,Y+1.7,0,6])
 }
-// ---- Carved horns: a pair at each end of the ship, one on either side of the bridge, rising out of the hull.
-{
- // Distance out from the deck's edge, height above the ground.
- const curve=new T.CatmullRomCurve3([[-1.1,-3.5],[-.5,-2.6],[-.12,-1.75],[.2,-.8],[.42,0],[.7,.8],[1.02,1.7],[.88,2.5],[.4,2.85],[-.05,2.62],[-.07,2.22],[.22,2.04]].map(([r,y])=>new T.Vector3(r,deck+y,0))),n=60,L=[],R=[]
- const width=t=>.38*(1-.7*t)+.04
- for(let i=0;i<=n;i++){const t=i/n,p=curve.getPoint(t),q=curve.getTangent(t),w=width(t);L.push([p.x-q.y*w,p.y+q.x*w]);R.push([p.x+q.y*w,p.y-q.x*w])}
- const s=new T.Shape();[...L,...R.reverse()].forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath()
- const horn=new T.ExtrudeGeometry(s,{depth:.4,bevelSize:.03,bevelThickness:.04,bevelSegments:2}),Z=2.14
- for(const d of [-1,1])for(const q of [-1,1]){
-  // Where the deck's edge reaches this distance from the centre line.
-  let x=22.7+d*20;while(beam(x+d*.01)>Z)x+=d*.01
-  const a=Math.atan2(-q*.3,d),co=Math.cos(a),si=Math.sin(a),at=(r,y,v)=>[x+r*co+v*si,y,q*Z-r*si+v*co]
-  instance(horn,timberLight,...at(0,0,-.2),1,1,1,a)
-  for(let i=20;i<=n;i+=2){const p=curve.getPoint(i/n);for(const v of [-.25,.25])instance(smooth,brass,...at(p.x,p.y,v),.045,.045,.03)}
-  const e=curve.getPoint(1);for(const v of [-.24,.24])instance(smooth,brass,...at(e.x,e.y,v),.15,.15,.07)
- }
-}
+// The swans at the bow and the swept stern on either side of the bridges are in ship.js.

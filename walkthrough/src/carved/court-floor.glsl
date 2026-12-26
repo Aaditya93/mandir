@@ -16,5 +16,6 @@
    float d=(n.x+n.y)*.6364;
    col=mix(col,line,mix(.012,1.-smoothstep(.118,.118+px,d),near));
    col=mix(col,rose,mix(.026,1.-smoothstep(.104-px,.104,d),near));
-   diffuseColor.rgb=col;
+   // The client asked for slightly darker tiles. The same .78 is in festival.js for the galleries and the garden.
+   diffuseColor.rgb=col*.78;
   }

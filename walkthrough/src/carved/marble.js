@@ -14,13 +14,18 @@ const doorM=surface(0xd19a7a);reliefs.push([doorM,'padma',{aspect:1,tile:1}])
 const kalashG=lathe([[.34,0],[.38,.06],[.2,.13],[.16,.2],[.33,.34],[.36,.47],[.24,.64],[.12,.72],[.17,.79],[.07,.88],[.012,1.3]],24)
 const bellG=lathe([[1,0],[1.03,.1],[.97,.22],[.84,.5],[.58,.82],[.3,.97],[.2,1.02],[.3,1.12],[.24,1.22],[.09,1.32],[0,1.42]],12)
 const blockM=(x0,x1,y0,y1,z0,z1,m=mar)=>box((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,m)
-// Obstacles are kept in the temple's own units.
-const keepOut=(x0,z0,x1,z1)=>temple.solid.push([(34-x1)/.59,9.144-z1/.59,(34-x0)/.59,9.144-z0/.59])
+// The client had 1 ft (.3048 m) taken off the length and the width of the mandir. Every number in this file is the first size, 24.14 x 9.44 m over
+// the platform; SLIM brings it to 23.835 x 9.135 m about its own middle. Heights stay. slimX and slimZ give the finished place of a point.
+const AMID=20.13,SLIM={x:1-.3048/24.14,z:1-.3048/9.44},slimX=x=>AMID+(x-AMID)*SLIM.x,slimZ=z=>z*SLIM.z
+const squeeze0=squeeze=new T.Matrix4().makeScale(SLIM.x,1,SLIM.z).setPosition(AMID*(1-SLIM.x),0,0)
+// Obstacles are kept in the temple's own units. While the mandir is drawn they follow its finished size; afterwards they are plain metres.
+const keepOut=(x0,z0,x1,z1)=>{if(squeeze)[x0,z0,x1,z1]=[slimX(x0),slimZ(z0),slimX(x1),slimZ(z1)];temple.solid.push([(34-x1)/.59,9.144-z1/.59,(34-x0)/.59,9.144-z0/.59])}
 // The platform ends where the walls do: z half as wide as the hall from xs on, zs beside the sanctum.
 // It stays flush with the foot of the walls, so no strip of floor shows outside them.
 const P={x0:8.06,xs:13.8,x1:32.2,z:4.72,zs:3.62},step=(d)=>FLOOR*(3-Math.floor(d/.35))/4
 temple.height=(u,v)=>{
- const x=34-u*.59,z=Math.abs(.59*(9.144-v)),h=x>=P.x0&&x<=P.x1&&z<=(x<P.xs?P.zs:P.z)?FLOOR:x>P.x1&&x<P.x1+1.05&&z<3?step(x-P.x1):z>P.z&&z<P.z+1.05&&x>26.3&&x<30.5?step(z-P.z):0
+ const X=34-u*.59,Z=Math.abs(.59*(9.144-v))
+ const x=AMID+(X-AMID)/SLIM.x,z=Z/SLIM.z,h=(x>=P.x0&&x<=P.x1&&z<=(x<P.xs?P.zs:P.z)?FLOOR:x>P.x1&&x<P.x1+1.05&&z<3?step(x-P.x1):z>P.z&&z<P.z+1.05&&x>26.3&&x<30.5?step(z-P.z):0)
  return h/.73
 }
 lift=deck
@@ -134,7 +139,7 @@ for(const s of [-1,1]){
  for(const x of [10.1,11.5,12.9])box(x,2.45,s*2.46,1,1.9,.08,figM)
 }
 blockM(13.75,14.6,3.35,TOP,-1.3,1.3);box(14.68,3.46,0,.26,.22,3.2,vineM);box(14.7,3.62,0,.36,.09,3.4,mar);box(14.72,3.46,0,.2,.05,2.7,brass)
-{const o=scene.children.find(o=>o.geometry?.type==='CircleGeometry'&&o.geometry.parameters.radius===2.7);for(const [x,k] of [[19.7,.86],[28.5,.6]]){const c=o.clone();c.position.set(x,deck+FLOOR+.012,0);c.scale.setScalar(k);scene.add(c)}}
+{const o=scene.children.find(o=>o.geometry?.type==='CircleGeometry'&&o.geometry.parameters.segments===72);for(const [x,k] of [[19.7,.86],[28.5,.6]]){const c=o.clone();c.position.set(slimX(x),deck+FLOOR+.012,0);c.scale.setScalar(k*2.7/o.geometry.parameters.radius);scene.add(c)}}
 /* MURTI */
 // ---- Ceilings. `roofed` puts a piece in the roof, which the plan view lifts off: 1 is hidden from indoors, 2 is the ceiling itself.
 roofed=2
@@ -213,4 +218,5 @@ for(const [x,z] of [[17.7,0],[21.7,0],[28.5,0],[12.9,-1.4],[12.9,1.4]]){const y=
 lift=0
 // The first temple's hall lamps go. These burn paler, so the marble reads white indoors.
 {shrine.updateMatrixWorld(true);const old=[];shrine.traverse(o=>{if(o.isPointLight&&o.getWorldPosition(new T.Vector3()).x>14)old.push(o)});for(const o of old)o.removeFromParent()}
-for(const [x,z,p] of [[17.7,0,60],[21.7,0,60],[28.5,0,16],[19.7,2.9,34],[19.7,-2.9,34],[12.2,0,24]])lanterns.push([x,deck+3.35,z,p,1,.8,.58])
+for(const [x,z,p] of [[17.7,0,60],[21.7,0,60],[28.5,0,16],[19.7,2.9,34],[19.7,-2.9,34],[12.2,0,24]])lanterns.push([slimX(x),deck+3.35,slimZ(z),p,1,.8,.58])
+squeeze=null

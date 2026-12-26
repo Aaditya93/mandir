@@ -9,8 +9,8 @@ const bloomCard=(r,g,b)=>{const m=leafCards[0].clone();m.color.setRGB(r,g,b);lea
 const hue=h=>new T.Color(h).toArray()
 const YELLOW=hue(0xf6b012),WHITE=hue(0xf7f1e4),ORANGE=hue(0xf0690a),LEAF=hue(0x3d6b25)
 // Loose triangles with a colour each, gathered into one mesh per place.
-function fabric(){const p=[],c=[];return {tri(a,b,d,k){p.push(...a,...b,...d);c.push(...k,...k,...k)},quad(a,b,d,e,k){this.tri(a,b,d,k);this.tri(a,d,e,k)},done(){
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(p.length/3*2),2));g.computeVertexNormals()
+function fabric(){const p=[],c=[];return {tri(a,b,d,k){p.push(...a,...b,...d);c.push(...k,...k,...k)},quad(a,b,d,e,k){this.tri(a,b,d,k);this.tri(a,d,e,k)},done(M){
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(p.length/3*2),2));if(M)g.applyMatrix4(M);g.computeVertexNormals()
  const o=new T.Mesh(g,dyed);o.castShadow=o.receiveShadow=true;scene.add(o)}}}
 // ---- Marigold garlands: a ruffled rope of flower heads, orange and yellow with a white head now and then.
 function rope(out,line,r=.055){
@@ -42,9 +42,9 @@ function festoon(out,a,b,n,d,l,r=.055){
  festoon(o,[GATE-3.5,5.3,13],[GATE+3.5,5.3,13],3,.75,.55,.075);o.done()
  // The porch of the temple: front and both sides, under the eave.
  const q=fabric(),y=deck+4.28;festoon(q,[31.45,y,-4.4],[31.45,y,4.4],7,.42,.42);for(const s of [-1,1])festoon(q,[26,y,s*4.55],[31.2,y,s*4.55],4,.42,.42)
- for(const s of [-1,1])for(const x of [-2.7,2.7])festoon(q,[19.7+x-.95,deck+4.2,s*4.95],[19.7+x+.95,deck+4.2,s*4.95],2,.24,.3,.045);q.done()
+ for(const s of [-1,1])for(const x of [-2.7,2.7])festoon(q,[19.7+x-.95,y-.08,s*4.95],[19.7+x+.95,y-.08,s*4.95],2,.24,.3,.045);q.done(squeeze0)
  // Each shrine on the roof.
- for(const [cx,cz,co,si] of porches){const o=fabric(),at=(u,y,v)=>[cx+u*co+v*si,TERRACE+y,cz-u*si+v*co];festoon(o,at(-1.35,4.36,2.24),at(1.35,4.36,2.24),3,.34,.42,.055);o.done()}
+ for(const [cx,cz,co,si] of porches){const o=fabric(),at=(u,y,v)=>[cx+u*co+v*si,TERRACE+y,cz-u*si+v*co];festoon(o,at(-1.35,BASE5+3.25,2.24),at(1.35,BASE5+3.25,2.24),3,.34,.42,.055);o.done()}
 }
 // ---- Gulmohar: flame trees in the garden court and along the road, in place of plain green.
 for(const [i,[x,z]] of courtTrees.entries())if(i%4===1){
@@ -71,9 +71,9 @@ for(let x=GATE-40;x<149;x+=8)if(Math.abs(x-GATE)>3)palm(x+1+chance(),30.6+chance
 for(let x=-24;x<131;x+=12)palm(x+chance()*3,backLine(x)-2.6-chance()*2,8.5+chance()*2.6)
 for(const z of [-13,-5,3,11])for(const x of [-67,139])palm(x,z+chance()*3,7+chance()*2)
 // ---- Water: more lotus, lamps set afloat, and arching jets
-for(const [x,z,s] of [[5.2,7.9,.5],[7.2,8.4,.36],[11.8,8.55,.36],[21.6,8.5,.38],[27.5,8.5,.42],[31.5,8.6,.36],[39.6,8.3,.52],[2.6,5.4,.5],[43.2,5.2,.5],[12,-8.5,.4],[20,-8.6,.4],[28,-8.6,.4],[36,-8.4,.46]])lotus(x,.265,z*.955,s*.92,chance()<.4?jasmine:rosePink)
+for(const [x,z,s] of [[5.2,7.9,.5],[7.2,8.4,.36],[11.8,8.55,.36],[21.6,8.5,.38],[27.5,8.5,.42],[31.5,8.6,.36],[39.6,8.3,.52],[2.6,5.4,.5],[43.2,5.2,.5],[12,-8.5,.4],[20,-8.6,.4],[28,-8.6,.4],[36,-8.4,.46]])lotus(x,.265,Math.abs(z)>8?Math.sign(z)*8.28:z,s*.8,chance()<.4?jasmine:rosePink)
 for(let i=0;i<34;i++){
- const x=1+chance()*43.6,z=(chance()<.75?1:-1)*(7.5+chance()*.95);if(Math.abs(x-GATE)<1.9)continue
+ const x=1+chance()*43.6,z=(chance()<.75?1:-1)*(8.12+chance()*.42);if(Math.abs(x-GATE)<1.9)continue
  instance(pad,padGreen,x,.275,z,.17,1,.17,chance()*6);for(let k=0;k<6;k++)instance(bud,k%2?marigold:saffron,x+.10*Math.cos(k*pi/3),.295,z+.10*Math.sin(k*pi/3),.038,.03,.038);instance(smooth,flame,x,.35,z,.022,.055,.022)
 }
 {
@@ -86,7 +86,7 @@ for(let i=0;i<34;i++){
  const rippleRing=new T.RingGeometry(.86,1,28);rippleRing.rotateX(-pi/2)
  const throwJet=(x,z,l,h,a,y=.3)=>{instance(jet,spout,x,y,z,l,h,1.1,a);splash(x+l*Math.cos(a),y-.03,z-l*Math.sin(a),.2)}
  // A row along the front and back of the basin, arching in towards the hull.
- for(let x=2.2;x<44.5;x+=2.1)for(const s of [-1,1]){if(s>0&&Math.abs(x-GATE)<2.6)continue;throwJet(x,s*8.6,1.05,1.25,s*pi/2)}
+ for(let x=2.2;x<44.5;x+=2.1)for(const s of [-1,1]){if(s>0&&Math.abs(x-GATE)<2.6)continue;throwJet(x,s*8.64,.52,1.25,s*pi/2)}
  // A crown of jets in each corner, where the water is widest.
  for(const x of [2.7,42.9])for(const z of [-6.7,6.7]){for(let i=0;i<12;i++)throwJet(x,z,1.05,2.2,i*pi/6);for(let i=0;i<6;i++)throwJet(x,z,.35,3.5,i*pi/3)}
  // The garden pool: four low jets from the corners towards the canopy.
@@ -143,7 +143,7 @@ mar.userData.paint='if(wPos.y>'+HALL+'&&wPos.y<'+(deck+6.4).toFixed(2)+'&&abs(wP
   if(r>2.52||wPos.y<DOMEY||r<.42){v=GLD;gild=.6;}
  }else if(wNor.y<-.4){
   // Flat ceilings: lotus coffers in a red and gold frame.
-  bool porch=wPos.x>25.;vec2 o=porch?wPos.xz-vec2(28.5,0.):c;float cell=porch?1.1:1.06;vec2 q=(fract(o/cell+.5)-.5)*cell,id=floor(o/cell+.5);
+  bool porch=wPos.x>25.;vec2 o=porch?wPos.xz-vec2(28.394,0.):c;float cell=porch?1.1:1.06;vec2 q=(fract(o/cell+.5)-.5)*cell,id=floor(o/cell+.5);
   v=IND;v=mix(v,GLD,petals(q,8.,.08,.40,.62,px));v=mix(v,LIM,petals(q,8.,.12,.34,.36,px));v=mix(v,VER,disc(q,.09,px));
   float b=max(abs(q.x),abs(q.y));v=mix(v,MAD,smoothstep(-px,px,b-.445));v=mix(v,GLD,smoothstep(-px,px,b-cell*.5+.03));
   if(!porch&&r<3.8){float n=36.,e=px*n/(6.283*r),u=abs(fract(a*n/6.283)-.5)*2.,f=clamp((r-2.83)/.72,0.,1.),w=.9*pow(1.-f,.6);v=mix(IND,GLD,1.-smoothstep(-e*2.,e*2.,u-w));v=mix(v,MAD,1.-smoothstep(-e*2.,e*2.,u-w*.8));v=mix(v,GLD,1.-smoothstep(-e*2.,e*2.,u-w*.32));v=mix(v,GLD,smoothstep(3.62,3.62+px,r));}
@@ -163,6 +163,9 @@ sand.userData.paint='if(abs(wNor.y)<.5){'+pigments+`
 // The scrollwork of the outer bands: pale vine on a deep red ground.
 for(const m of [velaP])m.userData.paint='ground=vec3(.16,.022,.016);'
 janghaP.userData.paint='ground=vec3(.30,.085,.05);'
+// Slightly darker tiles, as the client asked: the gallery floors, and the flagstones and water terrace of the garden court.
+corridor.userData.paint='if(wNor.y>.4)diffuseColor.rgb*=.78;'
+trim.userData.paint=`if(wNor.y>.4&&wPos.y<.32&&wPos.x>${CE[0].toFixed(2)}&&wPos.x<${CE[2].toFixed(2)}&&wPos.z>${CE[1].toFixed(2)}&&wPos.z<${CE[3].toFixed(2)})diffuseColor.rgb*=.78;`
 // A rangoli laid in the forecourt, on the line from the gate to the ship.
 paving.userData.paint='{'+pigments+`
  vec2 c=wPos.xz-vec2(GATE,14.55);float r=length(c),px=max(length(fwidth(wPos.xz)),.0008);

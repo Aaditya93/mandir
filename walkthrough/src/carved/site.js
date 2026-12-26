@@ -108,39 +108,6 @@ const basin={x0:0,x1:45.72,z:9.144}
  }
  for(const [x,zz,s] of [[1.6,7.6,.62],[3,7.9,.5],[1.1,5.8,.46],[1.5,-7.5,.6],[3.6,-7.9,.5],[1.2,-5.5,.42],[43.9,7.7,.6],[42.1,7.9,.5],[44.8,6,.46],[44.2,-7.5,.62],[42.4,-8,.46],[44.5,-5.6,.42],[9,8.1,.4],[20.5,8.1,.4],[36.5,8.1,.4]])lotus(x,.265,zz,s,rand()<.35?jasmine:rosePink)
 }
-// ---- Hull ornament: carved strakes, stem posts, marble balustrade
-const giltV=surface(0xc18a45),giltG=surface(0xb67f3e);reliefs.push([giltV,'vela',{aspect:4,tile:.9}],[giltG,'gaja',{aspect:4,tile:1.2}])
-function strake(y,h,k,m,t=.07,step=3){
- // The hull flares outward, most of all at the tips, so each piece is thick enough to stand proud of the planks from its foot to its top.
- const top=hullK(y+h/2+.1),foot=hullK(y-h/2),mid=(top+foot)/2+k-hullK(y)
- // Short pieces follow the tight curve at bow and stern.
- for(let i=0,n;i<perimeter.length;i+=n){n=i%91<18||i%91>71?1:step;const [a,b]=perimeter[i],[c,d]=perimeter[(i+n)%perimeter.length],l=Math.hypot(c-a,d-b)
-  if(l<1e-6)continue
-  const out=Math.abs((a-22.7)*(d-b)-b*(c-a))/l
-  // Bands stop on either side of the door in the hull.
-  const p=22.7+(a-22.7)*mid,q=22.7+(c-22.7)*mid,D0=DOOR.x-DOOR.half-.65,D1=DOOR.x+DOOR.half+.65
-  for(const [u,v] of i<90&&y<3.4&&p<D1&&q>D0?[[p,D0],[D1,q]]:[[p,q]]){
-   if(i<90&&v-u<.01)continue
-   const f=u===p&&v===q?.5:((u+v)/2-p)/(q-p),w=u===p&&v===q?1:(v-u)/(q-p)
-   box(p+(q-p)*f,y,(b+(d-b)*f)*mid,l*mid*w+.02,h,t+(top-foot)*out,m,-Math.atan2(d-b,c-a))
-  }}
-}
-for(const [d,h,m,o,t] of [[.42,.46,giltG,.0022,.08],[.7,.06,brass,.003,.09],[.15,.06,brass,.003,.1]])strake(deck-d,h,hullK(deck-d)+o,m,t);for(const [y,h,m,o] of [[4.2,.3,giltV,.003],[4,.05,brass,.004],[4.4,.05,brass,.004]])strake(y,h,hullK(y)+o,m,.07+o)
-strake(1.02,.26,hullK(1.02)+.003,giltV,.07);strake(.84,.05,hullK(.84)+.004,brass,.08);strake(1.19,.05,hullK(1.19)+.004,brass,.08)
-{
- // Stem and stern posts rise to the deck and end under the bridges.
- const curve=new T.CatmullRomCurve3([[40,-.1],[40.95,.35],[42.35,1.05],[43.85,2.3],[44.6,3.63],[44.72,3.95]].map(([x,y])=>new T.Vector3(x,y<4.03?y*deck/4.03:y+deck-4.03,0))),n=60,L=[],R=[]
- for(let i=0;i<=n;i++){const t=i/n,p=curve.getPoint(t),q=curve.getTangent(t),w=.40*(1-.72*t)+.04;L.push([p.x-q.y*w,p.y+q.x*w]);R.push([p.x+q.y*w,p.y-q.x*w])}
- const s=new T.Shape();[...L,...R.reverse()].forEach(([x,y],i)=>i?s.lineTo(x-22.7,y):s.moveTo(x-22.7,y));s.closePath()
- const stem=new T.ExtrudeGeometry(s,{depth:.44,bevelSize:.03,bevelThickness:.04,bevelSegments:2})
- for(const q of [0,pi]){
-  instance(stem,timberLight,22.7,0,q?.22:-.22,1,1,1,q)
-  const c=Math.cos(q)
-  for(let i=8;i<=n;i+=2){const p=curve.getPoint(i/n);for(const v of [-.27,.27])instance(smooth,brass,22.7+c*(p.x-22.7),p.y,v,.05,.05,.03)}
-  // The painted eye that looks ahead of every Kutchi vessel.
-  for(const v of [-1,1]){const x=22.7+c*19.2,zz=v*beam(x)*hullK(5.6)*(1+.012);const t=-Math.atan2((beam(x+.3)-beam(x-.3))*v,.6);instance(smooth,trim,22.7+(x-22.7)*hullK(5.6),5.6,zz,.62,.3,.06,t);instance(smooth,shade,22.7+(x-22.7)*hullK(5.6),5.6,zz+v*.03,.19,.19,.06,t)}
- }
-}
 // ---- Foredeck: an inlaid mandala
 const deckStop=(x,z,w,d)=>{const u=(34-x)/.59,v=9.144-z/.59;temple.solid.push([u-w/1.18,v-d/1.18,u+w/1.18,v+d/1.18])}
 {
@@ -226,13 +193,15 @@ const courtTrees=[],onWalk=(x,z,r=.3)=>walks.some(([a,b,w])=>{const [p,q]=px(a),
  // Trees and shrub belts follow the drawing.
  for(const [u,v,r] of [[165,190,1.5],[300,345,1.4],[200,455,1.3],[270,140,1.3],[395,215,1.3],[915,200,1.4],[1041,136,1.5],[1125,330,1.5],[1130,700,1.4],[1090,960,1.5],[300,1085,1.4],[480,1100,1.3],[850,1090,1.4],[966,1042,1.3],[210,960,1.3]]){const [x,z]=px([u,v]);const y=bedAt(x,z);tree(x,z,r+rand()*.3,1.15+y);treeRing(x,z,u%2?[jasmine,rosePink]:[marigold,saffron],.78,y);courtTrees.push([x,z])}
  for(const [u,v,r] of [[506,336,1.35],[330,540,1.5],[865,390,1.35],[930,690,1.2],[790,840,1.3],[330,725,1.35]]){const [x,z]=px([u,v]);const y=bedAt(x,z);champa(x,z,r,.9+y);treeRing(x,z,[jasmine,rosePink],.78,y);courtTrees.push([x,z])}
+ // Eight stone benches along the walks, facing them: walk, side, metres from its start. The hedge leaves a gap for each.
+ const walkBenches=[[0,1,5.5],[1,-1,4.2],[3,-1,3.6],[6,-1,5],[7,-1,4],[8,1,4.6],[9,1,9.5],[10,1,6.4]]
  // Every walk is edged with a low hedge and a ribbon of flowers, as the drawing plants them.
  const inside=(x,z)=>x>90.5&&x<117.4&&z>-26.05&&z<.8
  walks.forEach(([a,b,w],k)=>{
   const [x,z]=px(a),[u,v]=px(b),l=Math.hypot(u-x,v-z),dx=(u-x)/l,dz=(v-z)/l,n=Math.round(l/.5),m=[[marigold,saffron],[jasmine,rosePink],[saffron,marigold]][k%3]
   for(const q of [-1,1])for(let i=0;i<=n;i++){
    const t=l*i/n,o=q*(w/2+.42),X=x+dx*t-dz*o,Z=z+dz*t+dx*o
-   if(!inside(X,Z)||onWalk(X,Z,.22)||atWay(X,Z))continue
+   if(!inside(X,Z)||onWalk(X,Z,.22)||atWay(X,Z)||walkBenches.some(([j,s,m])=>j===k&&s===q&&Math.abs(t-m)<1.15))continue
    const Y=bedAt(X,Z)
    if(i%4===0)instance(plants[i/4%4],foliage,X,Y+.02,Z,.72,.46+rand()*.1,.72,rand()*6);for(let e=0;e<5;e++)instance(spray,leafCards[e%3],X+(rand()-.5)*.55*dx-dz*(rand()-.5)*.2,Y+.02,Z+(rand()-.5)*.55*dz+dx*(rand()-.5)*.2,.40,.36,.40,rand()*6,rand()*.8-.4)
    for(let e=0;e<12;e++){const U=X-dz*q*(.34+rand()*.3)+(rand()-.5)*.5*dx,V=Z+dx*q*(.34+rand()*.3)+(rand()-.5)*.5*dz,M=m[e%2];if(M===jasmine||M===rosePink)instance(star,M,U,Y+.19+rand()*.1,V,.055,.055,.055,rand()*6,rand()*.5-.25);else instance(bud,M,U,Y+.13+rand()*.1,V,.05,.04,.05,rand()*6);if(e%2===0)instance(spray,leafCards[e%3],U,Y+.01,V,.36,.27,.36,rand()*6)}
@@ -246,6 +215,10 @@ const courtTrees=[],onWalk=(x,z,r=.3)=>walks.some(([a,b,w])=>{const [p,q]=px(a),
  for(const [x,z] of courtTrees)stop(x,z,.7,.7)
  // Stone benches face the water. The eastern one stands on the terrace, clear of the raised bed.
  for(const [x,z,y] of [[...px([470,560]),0],[...px([470,660]),0],[107.1,-14.5,.3]]){box(x,y+.44,z,1.5,.08,.46,trim,pi/2);for(const q of [-.55,.55])box(x,y+.22,z-q,.1,.4,.4,pinkS,pi/2);stop(x,z,.5,1.5)}
+ for(const [k,s,m] of walkBenches){
+  const [a,b,w]=walks[k],[x,z]=px(a),[u,v]=px(b),l=Math.hypot(u-x,v-z),dx=(u-x)/l,dz=(v-z)/l,o=s*(w/2+.5),X=x+dx*m-dz*o,Z=z+dz*m+dx*o,t=-Math.atan2(dz,dx)
+  box(X,.44,Z,1.5,.08,.46,trim,t);for(const q of [-.55,.55])box(X+dx*q,.22,Z+dz*q,.1,.4,.4,pinkS,t);for(const q of [-.5,0,.5])stop(X+dx*q,Z+dz*q,.5,.5)
+ }
  // In the passages beside the court the drawing has two planter strips with 45 degree ends and two benches in each.
  // They stand on the gallery floor. No height is printed; the planter walls are seat height.
  for(const [out,into,z0,z1,seats] of [[88.18,88.97,-9.73,.14,[[-7.95,-5.65],[-4,-1.72]]],[119.79,119,-25.53,-13.92,[[-22.88,-20.57],[-18.95,-16.65]]]]){

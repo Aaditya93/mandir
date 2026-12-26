@@ -140,18 +140,28 @@ export const EDGE=(()=>{
  const rail=x=>{const i=posts.findIndex((p,i)=>p[0]<=x&&posts[i+1][0]>x),[a,b]=[posts[i],posts[i+1]];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])-.135}
  return [5.6,6.4,...Array.from({length:22},(_,i)=>7.22+.28*i),13.4].map(x=>[+x.toFixed(2),+Math.min(rail(x),hull(x,K*Math.max(4.3,4.42+(x-7.22)/.28*.17-.35))-.1).toFixed(3)])
 })()
+// The lower mandir inside the hull (lower.js): its outline as pairs of x and z, from the stair hall's wall along the idols' wall, up the far side, round the bow and back;
+// the half width of its doorway, the line its idols and domes stand on, how far its two rows of pillars are from that line, their places along the ship,
+// and the height the hull is hollowed to. The outline stays 37 cm or more inside the hull at floor level.
+export const HOLD={room:[[8,1.95],[8,-4.8],[10.2,-5.7],[13.6,-6.4],[28.4,-6.4],[32.2,-5.6],[36.4,-4],[36.4,4],[32.2,5.6],[28.4,6.4],[18.5,6.4],[18.5,1.95]],door:1.1,axis:-1.42,row:2.35,posts:[13.85,18.55,23.25,27.95,32.65],top:6.9}
 export function carveCampus(s){
  const part=f=>read('./'+f)
  // Hull: finer strakes with real flare, so the ship is narrow at the water and full at the deck.
  s=cut(s,'function course(y,h,k,m){','const timber=',`// Stair hall inside the hull: plan x0-x1, z0-z1 for the lower flight; the upper flight is wide metres across and runs along edge(), ceiling at top. The steps start at foot; the deck opens from o1 to foot.
 const WELL={x0:5.65,x1:18.1,z0:2.4,z1:4.9,wide:1.715,o1:8.62,foot:13.1,top:7.85}
+const HOLD=${JSON.stringify(HOLD)}
 const EDGE_LINE=EDGE_DATA,edge=x=>{let i=0;while(i<EDGE_LINE.length-2&&EDGE_LINE[i+1][0]<x)i++;const [a,b]=[EDGE_LINE[i],EDGE_LINE[i+1]];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}
 // Points along that wall from p to q, moved in by d.
 const along=(p,q,d)=>[p,...EDGE_LINE.map(e=>e[0]).filter(x=>x>p+.02&&x<q-.02),q].map(x=>[x,edge(x)-d])
+// Veined white marble of the ship; its carving is in ship.js.
+const hullM=surface(0xe4ded3)
+// Its painted stone: peacock green as on the doors, for the niches and the carved sea, and the indigo of the temple's ceilings.
+const seaM=surface(0x1f7276),indigoM=surface(0x27336f)
 const strakeAt=[0];for(let i=0;i<90;i++)strakeAt.push(strakeAt[i]+Math.hypot(perimeter[i+1][0]-perimeter[i][0],perimeter[i+1][1]-perimeter[i][1]))
 // The hull is built up from solid layers. Each one leaves out what the hall, its door and the deck opening need.
 function course(y,h,k,m){
  let line=perimeter.map(([x,z])=>[22.7+(x-22.7)*k,z*k]),hole
+ const {door:q,room}=HOLD,gx=DOOR.x,d=room[0][1]
  const {x1,z0,z1,wide,o1,foot,top}=WELL,Y=y*8.16/deck,D=h*8.16/deck,mid=Y+D/2
  // Below the landing the hall is only as long as the steps, since the hull is narrower there.
  const x0=mid>4.23?WELL.x0:Math.max(WELL.x0,foot-((Y+D-.68)/.17+1.5)*.28)
@@ -161,9 +171,10 @@ function course(y,h,k,m){
  else if(mid>.6){
   const i=line.findIndex(([x],i)=>i<90&&x<=DOOR.x-DOOR.half-.15&&line[i+1][0]>DOOR.x-DOOR.half-.15),j=line.findIndex(([x],i)=>i<90&&x<=DOOR.x+DOOR.half+.15&&line[i+1][0]>DOOR.x+DOOR.half+.15)
   const at=(n,x)=>{const [p,q]=[line[n],line[n+1]];return [x,p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0])]}
-  line=[...line.slice(0,i+1),at(i,DOOR.x-DOOR.half-.15),[DOOR.x-DOOR.half-.15,z1],[x0,z1],[x0,z0],[x1,z0],[x1,z1],[DOOR.x+DOOR.half+.15,z1],at(j,DOOR.x+DOOR.half+.15),...line.slice(j+1)]
+  line=[...line.slice(0,i+1),at(i,DOOR.x-DOOR.half-.15),[DOOR.x-DOOR.half-.15,z1],[x0,z1],[x0,z0],[gx-q-.05,z0],[gx-q-.05,d],...room,[gx+q+.05,d],[gx+q+.05,z0],[x1,z0],[x1,z1],[DOOR.x+DOOR.half+.15,z1],at(j,DOOR.x+DOOR.half+.15),...line.slice(j+1)]
  }
  const flat=l=>l.map(([x,z])=>new T.Vector2(x-22.7,-z)),shape=new T.Shape(flat(line));if(hole)shape.holes.push(new T.Path(flat(hole)))
+ if(mid>3.22&&y<HOLD.top)shape.holes.push(new T.Path(flat(room)))
  const g=new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false})
  g.rotateX(-pi/2);g.translate(22.7,y,0);g.rotatedUp=true
  // uv.x is the distance along the hull from the stern, so painted bands follow the curve.
@@ -173,17 +184,9 @@ function course(y,h,k,m){
 `)
  s=cut(s,'for(let i=0;i<15;i++){\n const k=.902','course(3.3,.07',`const hullK=y=>.79+.21*Math.pow(Math.sin(Math.min(1,y/(deck-.1))*pi/2),.85)
 const planks=Math.round((deck-.1)/.2),plank=(deck-.1)/planks
-for(let i=0;i<planks;i++)course(i*plank,plank-.001,hullK((i+.6)*plank),i%4===3?timberLight:timber)
+for(let i=0;i<planks;i++)course(i*plank,plank-.001,hullK((i+.6)*plank),hullM)
 `)
- s=cut(s,' for(let x of [6,10,14,18,22,26,34,38]){','}\nfor(let i=0;i<20;i++){',` for(let x of [GATE-8,GATE-4,GATE,GATE+4,GATE+8,36]){
- for(const y of [2.7,5.75]){
- if(s>0&&x===GATE&&y<3)continue
- const k=hullK(y),z=s*beam(x)*k+s*.02
- oval(22.7+(x-22.7)*k,y,z,.27,.27,.09,glass,a0(x,s))
- instance(ring,brass,22.7+(x-22.7)*k,y,z+s*.05,1,1,1,a0(x,s))
- }
- }
- // Marble balustrade with pierced panels and a brass handrail.
+ s=cut(s,' for(let x of [6,10,14,18,22,26,34,38]){','}\nfor(let i=0;i<20;i++){',` // Marble balustrade with pierced panels and a brass handrail.
  let last
  for(let i=0;i<=56;i++){
  const x=22.7-21.6*Math.cos(i*pi/56),z=s*beam(x)*.985
@@ -208,20 +211,22 @@ temple.solid.length=0;temple.roof=new T.Group();scene.add(temple.roof)
 
  // The bow taper eases in, so no crease shows amidships.
  s=swap(s,'Math.max(0,(x-29)/15)','(x<25?0:x<33?(x-25)**2/16:x-29)/15')
- s=swap(s,'course(3.3,.07,1.004,brass);course(3.37,.03,1,trim)','course(deck-.1,.07,1.004,brass);course(deck-.03,.03,1,trim)')
+ s=swap(s,'course(3.3,.07,1.004,brass);course(3.37,.03,1,trim)','course(deck-.1,.07,1.004,hullM);course(deck-.03,.03,1,trim)')
  s=swap(s,'course(3.4,.006,1,tileDeck)','course(deck,.006,1,tileDeck)')
  s=cut(s,'for(let i=0;i<20;i++){\n const h=(i+1)*.17','function flower(','')
  s=swap(s,"y<5.04?'Processional stair':y<5.5?","y<deck+2.1?")
  s=swap(s,'plan?0:wide?2:6,','plan?0:wide?2:8.6,')
  s=swap(s,'25.74,5.707,0','23.9,deck+2.307,0')
  // Everything on the roof terrace is raised together, and has its own walking rules.
- s=swap(s,'function instance(g,m,','let lift=0,roofed=0\nfunction instance(g,m,')
+ s=swap(s,'function instance(g,m,','let lift=0,roofed=0,squeeze=null\nfunction instance(g,m,')
+ // The mandir is drawn at its first size; squeeze then trims its plan. See marble.js.
+ s=swap(s,'o.updateMatrix();batches','o.updateMatrix();if(squeeze)o.matrix.premultiply(squeeze);batches')
  s=swap(s,'const key=g.uuid+m.uuid\n','const key=g.uuid+m.uuid+roofed\n')
  s=swap(s,'batches.set(key,{g,m,items:[]})','batches.set(key,{g,m,items:[],top:roofed})')
  s=swap(s,'o.position.set(x,y,z)','o.position.set(x,y+lift,z)')
- s=swap(s,"gallery?'Upper gallery'","roomAt(x,z)?roomAt(x,z)[6]:gallery==='stair'?'Ship staircase':gallery==='top'&&onBridge(x,z)?'Bridge to the ship':climb.s?'Staircase':gallery==='top'&&!aboard(x,z)?'Shrine terrace':gallery==='high'?'Upper terrace':gallery===2?'Second floor':gallery&&gallery!=='top'?'First floor':!gallery&&houseOf(0,x,z)?'Ground floor'")
+ s=swap(s,"gallery?'Upper gallery'","roomAt(x,z)?roomAt(x,z)[6]:gallery==='stair'?(z<2.4||x>18.4?'Lower mandir':'Ship staircase'):gallery==='top'&&onBridge(x,z)?'Bridge to the ship':climb.s?'Staircase':gallery==='top'&&!aboard(x,z)?'Shrine terrace':gallery==='high'?'Upper terrace':gallery===2?'Second floor':gallery&&gallery!=='top'?'First floor':!gallery&&houseOf(0,x,z)?'Ground floor'")
  // Walking on the plan's floors, stairs, roofs and grounds is in walk.js.
- s=cut(s,'function height(x,z){','function locationLabel(){',part('walk.js'))
+ s=cut(s,'function height(x,z){','function locationLabel(){',part('walk.js').replace('HOLD_DATA',JSON.stringify(HOLD)))
  s=swap(s,' const {x,z,y}=camera.position\n'," const {x,z,y}=camera.position\n if(mode==='walk'&&!gallery&&y>deck&&aboard(x,z))gallery='top'\n if(mode==='walk'){\n  if(!gallery&&gang(x,z)&&z<8.6)gallery='stair'\n  else if(gallery==='stair'&&z>9)gallery=false\n  else if(gallery==='stair'&&y>deck-1.6+1.65&&z>5.5&&astern(x)>18.9&&astern(x)<21.3)gallery='top'\n  else if(gallery==='top'&&inWell(x,z)&&astern(x)>22.1)gallery='stair'\n  changeLevel(x,z)\n }\n")
  s=swap(s,"'garden','gf','ff']","'garden','gf','ff','roof']")
  s=swap(s,"$('ff').onclick=","$('roof').onclick=()=>{fade();change('walk');gallery='top';camera.position.set(-2,terrace.y+1.65,-16.2);yaw=-1.5;pitch=.05;look();locationLabel();$('roof').classList.add('active')}\n$('ff').onclick=")
@@ -235,7 +240,7 @@ temple.solid.length=0;temple.roof=new T.Group();scene.add(temple.roof)
  s=cut(s,'for(let [x,z,w,d] of [[11,12.2,29,6.4]','for(let x=-30;x<147;x+=8)',"/* SITE */")
  s=swap(s,'for(let x=-30;x<147;x+=8){tree(x,-41-rand()*5','for(let x=GATE-84;x<149;x+=8){tree(x,backLine(x)-3.5-rand()*4')
  s=cut(s,'for(let a of [-.66,.66])box(102','const shadow=texture','')
- s=s.replace('/* SITE */',()=>part('site.js')+part('marble.js').replace('/* MURTI */',()=>part('murti.js'))+part('terrace.js')+part('bridge.js')+part('stair.js')+part('festival.js')+roomSource())
+ s=s.replace('/* SITE */',()=>part('site.js')+part('marble.js').replace('/* MURTI */',()=>part('murti.js'))+part('terrace.js')+part('rayan.js')+part('bridge.js')+part('stair.js')+part('lower.js')+part('ship.js')+part('festival.js')+roomSource())
  // Walking rules follow the new ground.
  s=cut(s,'function gate(x){','gate(30);gate(64)',part('gate.js'))
  // Both gates have one more carved panel in their piers and a name plate of 16 x 4 ft.
@@ -316,10 +321,14 @@ kind(paving,'marble_01',.3,.36,new T.Color(0xeee6d8),.45);Object.assign(kinds.ge
 // The roof terraces, the ship's deck and the mandir share the courtyard's floor.
 kind(temple.materials.terraceP,'marble_01',.3,.36,new T.Color(0xeee6d8),.45);Object.assign(kinds.get(temple.materials.terraceP),{joint:'court'})
 kind(tileDeck,'marble_01',.3,.36,new T.Color(0xeee6d8),.45);Object.assign(kinds.get(tileDeck),{joint:'court'})
+// The ship is cut from veined white marble.
+kind(mortarM,'white_plaster_02',.7,.9,mortarM.color,.95)
+kind(hullM,'marble_01',.16,.42,hullM.color,.36)
+for(const m of [seaM,indigoM])kind(m,'marble_01',.16,.42,m.color,.34)
 // Smooth lime paint on the walls of the plan, inside and out.
 kind(wallM,'white_plaster_02',.4,.16,new T.Color(0xf1e8d6).multiplyScalar(.9),.7)
 kind(corridor,'marble_01',.35,.5,new T.Color(0xe2d8c8),.3);Object.assign(kinds.get(corridor),{joint:'floor'})
-lamps.push(...lanterns,[12.7,deck+3.1,-.95,20],[12.7,deck+3.1,.95,20])
+lamps.push(...lanterns,[12.79,deck+3.1,-.92,20],[12.79,deck+3.1,.92,20])
 for(const k of kinds.values())k.hue??=k.type.startsWith('oak')?1:.22
 `+paintable(swap(swap(swap(rest.slice(i).replace("m.bumpMap=null\n","m.bumpMap=null;m.userData.kind=k\n"),"${k.joint?`{","${k.joint==='tile'?`{\n   vec2 q=wPos.xz/.6,id=floor(q),e=(.5-abs(fract(q)-.5))*.6;float px=max(length(fwidth(wPos.xz))*.7,.0005),h=fract(sin(dot(id,vec2(41.3,289.1)))*4375.5);\n   // Joints narrower than a pixel keep their average brightness, so distant roofs still read as tiled.\n   float d=min(e.x,e.y),joint=(1.-smoothstep(.011,.011+px,d))*clamp(.034/px,0.,1.);\n   diffuseColor.rgb*=mix(1.,.80+.40*h,clamp(.3/px,0.,1.));\n   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.54,.45),joint*.85);\n  }`:k.joint==='court'?`if(wNor.y<-.4)diffuseColor.rgb=vec3(.84,.82,.77);else if(wNor.y>.4)"+read('./court-floor.glsl')+"`:k.joint?`${k.joint==='floor'?'if(wNor.y<-.4)diffuseColor.rgb=vec3(.84,.82,.77);else if(wNor.y>.4)':''}{"),"{HUB:''}","{CARD:''}"),"'q.x=rUv.x*6.;'","'q.x=rUv.x*'+(k.turns??6).toFixed(1)+';'").replace('k.tile,k.joint]','k.tile,k.joint,k.turns]'))
  .replace('wNor=normalize(transpose(inverse(mat3(full)))*objectNormal);','{mat3 q=mat3(full);wNor=normalize(q*(objectNormal/vec3(dot(q[0],q[0]),dot(q[1],q[1]),dot(q[2],q[2]))));}')

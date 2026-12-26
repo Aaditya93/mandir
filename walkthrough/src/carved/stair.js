@@ -40,6 +40,8 @@ const handrail=(points,m,r=.024)=>{const line=points.map(([x,y,z])=>new T.Vector
  }
  slab(G-H-.75,G+H+.75,3.24,3.5,d,8.1,mar);box(G,3.37,8.11,2*H+1.3,.17,.05,vineM);slab(G-H-.85,G+H+.85,3.5,3.58,7.4,8.2,mar)
  instance(gableG,mar,G,3.56,7.98,1.5*(H+.75)/1.55,.36,1.2);box(G,3.67,8.16,.2,.2,.05,rosetteM)
+ // White marble ceiling over the passage, under the layers of the hull, with a small cornice along both walls.
+ slab(G-H-.15,G+H+.15,3.148,3.25,d-.06,8.02,mar);for(const s of [-1,1])slab(G+s*(H+.11)-.04,G+s*(H+.11)+.04,3.08,3.148,d-.06,6.45,mar)
  const raw={box,instance}
  // ---- Stair hall: white marble steps and walls with marble pilasters, under a timber ceiling
  // Measured towards the stern from the door, mirrored in x: the steps start at X0 here, which is WELL.foot on the ship.
@@ -51,7 +53,8 @@ const handrail=(points,m,r=.024)=>{const line=points.map(([x,y,z])=>new T.Vector
  // A straight bar between two points, for walls and rails that follow the curve of the ship.
  const bar=([x,y,z],[X,Y,Z],h,t,m,more=.01)=>{const l=Math.hypot(X-x,Z-z);box((x+X)/2,(y+Y)/2,(z+Z)/2,Math.hypot(l,Y-y)+more,h,t,m,-Math.atan2(Z-z,X-x),Math.atan2(Y-y,l))}
  tread(a,X0,F,c,d,courtP);slab(a,X0+1,F-.09,F-.04,c,d,mar)
- slab(a,b,.6,top,c,c+.06,wall);slab(a,a+.06,.6,top,c,d,wall);slab(b-.06,b,3.5,4.23,c,d,wall);slab(b-.06,b,4.23,top,c,zo(b),wall)
+ // The wall opposite the door opens into the lower mandir (lower.js).
+ slab(a,G-HOLD.door,.6,top,c,c+.06,wall);slab(G+HOLD.door,b,.6,top,c,c+.06,wall);slab(G-HOLD.door,G+HOLD.door,3.2,top,c,c+.06,wall);slab(a,a+.06,.6,top,c,d,wall);slab(b-.06,b,3.5,4.23,c,d,wall);slab(b-.06,b,4.23,top,c,zo(b),wall)
  slab(a,G-H,.6,top,d-.06,d,wall);slab(G-H,X0,3.2,top,d-.06,d,wall);slab(G+H,X0,.6,3.2,d-.06,d,wall);for(const [p,q,y] of [[X0,21.1,.6],[21.1,23.1,1.6],[23.1,b,2.9]])slab(p,q,y,4.23,d-.06,d,wall)
  slab(X0-.08,X0,4.23,top,d-.06,zi(X0)+.1,wall)
  // Walls beside the upper flight, on the ship's own x. The hull wall is one smooth face; a marble parapet guards the inner side and meets the ceiling.
@@ -65,10 +68,8 @@ const handrail=(points,m,r=.024)=>{const line=points.map(([x,y,z])=>new T.Vector
  plate([[W-X1,d-.08],[foot,d-.08],...line(W-X1,foot,x=>stepSide(x)-.02,flat(0)).map(([x,,z])=>[x,Math.max(z,d-.04)]).reverse()],4.23,.05,mar)
  plate([[WELL.x0,c],[WELL.x1,c],[WELL.x1,d],[WELL.foot,d],...along(WELL.o1,WELL.foot,WELL.wide+.012).reverse(),...along(WELL.x0,WELL.o1,-.03).reverse()],top-.05,.05,timber)
  for(const x of [a+.12,18.4,21.2,24,b-.12]){slab(x-.09,x+.09,.6,top,c+.05,c+.17,mar);slab(x-.09,x+.09,top-.24,top-.04,c,x>o1?zo(x):x>X0?zi(x):d,timber)}
- slab(a,X0,1.62,1.9,c+.06,c+.12,velaW);slab(a,X0,1.56,1.62,c+.06,c+.16,brass);slab(a,X0,1.9,1.96,c+.06,c+.16,brass)
+ for(const [p,q] of [[a,G-HOLD.door-.3],[G+HOLD.door+.3,X0]]){slab(p,q,1.62,1.9,c+.06,c+.12,velaW);slab(p,q,1.56,1.62,c+.06,c+.16,brass);slab(p,q,1.9,1.96,c+.06,c+.16,brass)}
  for(const y of [6.95])for(const [p,q] of [[c+.05,c+.13]]){slab(a,b,y,y+.36,p,q,velaW);slab(a,b,y-.05,y,p,q+.05,brass);slab(a,b,y+.36,y+.41,p,q+.05,brass)}
- // Picture of the ship's mandala faces the door.
- for(const x of [G]){box(x,3.35,c+.1,1.7,1.7,.08,rosetteM);for(const s of [-1,1]){box(x+s*.9,3.35,c+.11,.1,1.9,.12,brass);box(x,3.35+s*.9,c+.11,1.9,.1,.12,brass)}}
  // First flight rises to the bow, the second returns above it along the hull.
  for(let n=1;n<22;n++){
   const x=X0+(n-1)*T,y=F+n*R;slab(x,x+T,Math.max(.6,y-1.1),y-.04,c+.05,d-.05,mar);tread(x-.025,x+T,y,c+.05,d-.05,mar)
@@ -97,6 +98,6 @@ const handrail=(points,m,r=.024)=>{const line=points.map(([x,y,z])=>new T.Vector
  // Lamps
  for(const [x,y,z,p] of [[G,4.6,3.6,46],[22.1,5.9,3.6,46],[25.6,6.8,4.2,46]]){box(x,(y+top)/2,z,.018,top-y,.018,brass);instance(bowl,brass,x,y,z,1.35,1.35,1.35);instance(smooth,flame,x,y+.2,z,.035,.085,.035);lanterns.push([W-x,(y-.25)*K,z,p*1.15,1,.93,.85])}
  }
- lanterns.push([G,2.9,7.3,10,1,.93,.85],[G,1.9,9.0,5])
+ lanterns.push([G,2.05,6.2,14,1,.93,.85],[G,1.9,9.0,5])
 }
 }

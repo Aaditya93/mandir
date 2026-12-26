@@ -13,7 +13,7 @@
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals()
   // The picture already holds its own light.
   show(g,o)
- },show=(g,o)=>{const m=new T.Mesh(g,new T.MeshBasicMaterial({toneMapped:false,fog:false,...o}));m.position.y=deck;m.castShadow=false;scene.add(m)}
+ },show=(g,o)=>{const m=new T.Mesh(g,new T.MeshBasicMaterial({toneMapped:false,fog:false,...o}));m.position.set(slimX(FACE)-FACE,deck,0);m.castShadow=false;scene.add(m)}
  layer(326*336,60,{map:picture('murti-back.jpg','jpeg',true)},3.25,3.35)
  const front=picture('murti-front.jpg','jpeg',true)
  layer(0,0,{map:front,alphaMap:picture('murti-outline.png','png'),alphaTest:.5,alphaToCoverage:true},2,2)
@@ -48,5 +48,5 @@
  // Two standing lamps inside the rail.
  for(const s of [-1,1]){instance(kalashG,brass,10.84,FLOOR,s*1.0,.3,.34,.3);box(10.84,FLOOR+.5,s*1.0,.03,.5,.03,brass);instance(bowl,brass,10.84,FLOOR+.76,s*1.0,.4,.4,.4);instance(smooth,flame,10.84,FLOOR+.9,s*1.0,.022,.055,.022)}
  keepOut(9.2,-2.5,11.05,2.5);keepOut(11,-.8,11.32,.8)
- lanterns.push([11.0,deck+1.9,0,9,1,.8,.55])
+ lanterns.push([slimX(11),deck+1.9,0,9,1,.8,.55])
 }

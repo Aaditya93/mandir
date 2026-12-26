@@ -3,29 +3,77 @@
 // Everything here is drawn from the terrace floor up, so `lift` raises it as one piece.
 const TERRACE=LEVELS[2],{figureS}=temple.materials,saffronGilt=surface(0xd9a552)
 const seated=new T.MeshStandardMaterial({color:0xf6f2ea,roughness:.36,vertexColors:true});seated.userData.statue=true;figureS.near=26
-const porches=[],STEP=1.15/7,TREAD=.28,BIG=1.5,TALL=1.4,FRONT=BIG*1.829/2+.11
+// Each shrine stands on a mound of black rock, ROCK5 = 5 ft (1.524 m) high, after the client's photograph: rough boulders bedded in red-brown mortar,
+// with a slab of white marble on top, up to BASE5. STEPS steps and the threshold climb it.
+const ROCK5=1.524,BASE5=ROCK5+.114,STEPS=8,STEP=(BASE5+.04)/(STEPS+1),mortarM=surface(0x4a2d25)
+const boulders=(()=>{
+ let seed=4177;const chance=()=>(seed=seed*16807%2147483647)/2147483647
+ const hash=(i,j,k)=>{const v=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return v-Math.floor(v)},noise=(x,y,z)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),f=t=>t*t*(3-2*t),u=f(x-i),v=f(y-j),w=f(z-k);let r=0;for(const a of [0,1])for(const b of [0,1])for(const c of [0,1])r+=hash(i+a,j+b,k+c)*(a?u:1-u)*(b?v:1-v)*(c?w:1-w);return 2*r-1}
+ // Broken stone: a ball cut by a few flat planes, then roughened. The faces stay sharp, with paler edges and brown stains.
+ const shapes=Array.from({length:6},(_,n)=>{
+  const g=new T.IcosahedronGeometry(1,3),p=g.attributes.position,c=[],v=new T.Vector3(),cuts=[new T.Vector4(0,0,1,.62),...Array.from({length:9},()=>{const a=chance()*6.283,y=chance()*1.7-.85,r=Math.sqrt(1-y*y);return new T.Vector4(r*Math.cos(a),y,r*Math.sin(a),.55+.22*chance())})]
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);let k=1;for(const q of cuts){const d=v.x*q.x+v.y*q.y+v.z*q.z;if(d>0)k=Math.min(k,q.w/d)}const o=n*13,x=v.x*3+o;k*=1+.07*noise(x,v.y*3,v.z*3)+.045*noise(x*2.7,v.y*8,v.z*8);p.setXYZ(i,v.x*k,v.y*k,v.z*k)
+   const e=.78+.42*noise(v.x*2.2+o,v.y*2.2,v.z*2.2)+.30*noise(v.x*9+o,v.y*9,v.z*9),b=Math.max(0,noise(v.x*1.5+o+5,v.y*1.5,v.z*1.5));c.push(e*(1+.5*b),e*(1+.22*b),e*(1-.1*b))}
+  g.setAttribute('color',new T.Float32BufferAttribute(c.map(t=>Math.max(.25,t)),3));g.computeVertexNormals();return g})
+ const tones=[0x37373a,0x2c2d31,0x45413c].map(c=>{const m=new T.MeshStandardMaterial({color:c,roughness:.88,vertexColors:true});m.userData.rock=true;blooms.push(m);return m})
+ return {chance,noise,shapes,tones}
+})()
+mortarM.userData.rock=true
+// The mound round a shrine, in the shrine's own frame: a full circle, as the client asked, cut only where the steps come in.
+// `tight` is for the back row, whose railing is 74 cm behind the slab: its back half is flattened to leave the way past.
+// s runs once round it, t from the foot (0) to the top (1).
+const moundOf=tight=>{
+ const size=t=>2.5+.27*(1-t**2.2),power=(e,n)=>Math.sign(e)*Math.abs(e)**(2/n)
+ const at=(q,t,o=0)=>{const c=Math.cos(q),w=Math.sin(q),r=size(t)+o,flat=tight&&w<0,n=flat?4.5:2,u=r*power(c,n);let v=(flat?1.49+.2*(1-t**2.2)+o:r)*power(w,n);if(v>0&&Math.abs(u)<1.4)v=Math.min(v,1.44);return [u,t*ROCK5,v]}
+ // Angles at even distances round the foot.
+ const N=720,run=[0];for(let i=1;i<=N;i++){const p=at((i-1)/N*2*pi,.3),q=at(i/N*2*pi,.3);run.push(run[i-1]+Math.hypot(p[0]-q[0],p[2]-q[2]))}
+ const angle=s=>{const d=(s-Math.floor(s))*run[N];let i=1;while(run[i]<d)i++;return (i-1+(d-run[i-1])/(run[i]-run[i-1]||1))/N*2*pi}
+ return {at,angle,round:run[N]}
+}
+const mounds=[moundOf(true),moundOf(false)]
+const porches=[],TREAD=.28,BIG=1.5,TALL=1.4,FRONT=BIG*1.829/2+.11
 const roofStops=[],roofStop=(x,z,w,d)=>roofStops.push([x-w/2,z-d/2,x+w/2,z+d/2])
-// The row behind the ship's stern stands 8 ft further back than the rest.
-const SETBACK=2.5
+// The row behind the ship's stern stands 9 ft further back than the rest: 8 ft at first, then 1 ft more at the client's request.
+const SETBACK=2.5+.3048
 const shrines=[...[-2.8,5,12.8,20.6,28.4,36.2].map(x=>[x,-12,0]),...[-9.7,-1.9,5.9].map(z=>[-4-SETBACK,z,pi/2])]
 lift=TERRACE
 function shrine9x6(x,z,a){
  const co=Math.cos(a),si=Math.sin(a),V=8.36,W=2.743,D=1.829,cx=x-V*si,cz=z-V*co
  // Local frame at the middle of the shrine: positive v faces the lobby.
  const raw=(u,y,v,w,h,d,m,g=cube,b=0,t=0)=>instance(g,m,cx+u*co+v*si,y,cz-u*si+v*co,w,h,d,a+t,b)
- // The base and steps keep their height, so the climb stays easy; everything above grows.
- const at=(u,y,v,w,h,d,...k)=>raw(u*BIG,y<1.12?y:1.11+(y-1.11)*TALL,v*BIG,w*BIG,y<1.12?h:h*TALL,d*BIG,...k)
+ // Everything from the shrine's floor up is given at its first height, 1.11, and grows from the top of the base.
+ const at=(u,y,v,w,h,d,...k)=>raw(u*BIG,BASE5+(y-1.11)*TALL,v*BIG,w*BIG,h*TALL,d*BIG,...k)
  const block=(u,v,w,d)=>roofStop(cx+u*co+v*si,cz-u*si+v*co,a?d:w,a?w:d)
- for(const q of [-1,1]){block(q*1.03*BIG,0,.98*BIG,D*BIG+.3);block(q*1.2,FRONT+3*TREAD,.2,6*TREAD);block(q*1.95,FRONT+6*TREAD,.4,.4)}
+ for(const q of [-1,1]){block(q*1.36,a?-.1:.34,.5,a?4.7:3.72);block(q*1.9,a?0:.19,.6,a?3.8:3.42);block(q*2.4,0,.4,a?2.4:3.04);block(q*1.24,FRONT+STEPS/2*TREAD,.3,STEPS*TREAD);block(q*1.95,FRONT+STEPS*TREAD,.4,.4)}
+ if(a)block(0,-2.08,2.22,1.12)
  block(0,-.25*BIG,1.1*BIG,1.4*BIG);porches.push([cx,cz,co,si])
- // Moulded base, 2 ft higher than a single plinth: foot, elephant course, scroll course, cap.
- for(const [k,e,t,mm] of [[.1,.28,.12,trim],[.19,.2,.06,pinkS],[.42,.12,.4,gajaP],[.65,.2,.06,pinkS],[.83,.1,.3,velaP],[1.01,.18,.06,pinkS],[1.075,.26,.07,trim]])at(0,k,0,W+e,t,D+e-.04,mm)
- // Six steps and the threshold, between low carved side walls.
- for(let i=1;i<7;i++){const h=i*STEP,v=FRONT+(6.5-i)*TREAD;raw(0,h/2,v,2.2,h,TREAD,pinkS);raw(0,h-.02,v+.015,2.2,.04,TREAD+.03,trim)
-  for(const q of [-1,1]){raw(q*1.2,(h+.2)/2,v,.2,h+.2,TREAD,velaP);raw(q*1.2,h+.225,v,.26,.05,TREAD+.02,trim)}}
+ // The mound of rock: mortar first, then the boulders bedded in it, two rows of large ones, and the marble slab.
+ {
+  const {chance,noise,shapes,tones}=boulders,mound=mounds[a?1:0],place=(u,v)=>[cx+u*co+v*si,cz-u*si+v*co],NU=240,NV=12,pos=[],uv=[],idx=[],seed=cx*3.1+cz
+  for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const q=mound.angle(i/NU),b=.07*noise(Math.cos(q)*3+seed,j*.3,Math.sin(q)*3),[u,y,v]=mound.at(q,j/NV,j<NV?b:0),[X,Z]=place(u,v);pos.push(X,y+lift,Z);uv.push(i/NU,j/NV)}
+  for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const p=j*(NU+1)+i;idx.push(p,p+NU+1,p+1,p+1,p+NU+1,p+NU+2)}
+  // The top of the mound, round the slab.
+  {const m=pos.length/3,r=NV*(NU+1);pos.push(cx,ROCK5+lift,cz);uv.push(.5,1);for(let i=0;i<=NU;i++){pos.push(...pos.slice((r+i)*3,(r+i)*3+3));uv.push(i/NU,.9)}for(let i=0;i<NU;i++)idx.push(m+1+i,m,m+2+i)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.type='LoftGeometry';g.metres=[mound.round,1.7]
+  const o=new T.Mesh(g,mortarM);o.castShadow=o.receiveShadow=true;scene.add(o)
+  const stone=(u,y,v,w,h,d,yaw)=>raw(u,y,v,w,h,d,tones[Math.floor(chance()*3)],shapes[Math.floor(chance()*6)],(chance()-.5)*.5,yaw)
+  for(const [t,n,h] of [[.2,16,.48],[.7,15,.47]])for(let i=0;i<n;i++){
+   const s=(i+.5*(t>.5?1:0)+.22*(chance()-.5))/n,q=mound.angle(s),[u,y,v]=mound.at(q,t+.05*(chance()-.5)),[u1,,v1]=mound.at(mound.angle(s+.004),t),[u0,,v0]=mound.at(mound.angle(s-.004),t)
+   if(v>0&&Math.abs(u)<1.6)continue
+   const w=mound.round/n*.5*(1.32+.2*chance());stone(u,y,v,w,h*(.94+.16*chance()),.25+.07*chance(),Math.atan2(-(v1-v0),u1-u0)+pi)
+  }
+  // Flatter stones lie on the top of the mound, where the circle passes the slab.
+  for(const [u,v] of [[-1.72,1.78],[1.72,1.78],...(a?[[-1.55,-1.8],[-.55,-1.98],[.5,-2],[1.5,-1.82]]:[])])stone(u,ROCK5-.17,v,.62,.3,.44,0)
+  // Low walls of the same rock beside the steps.
+  for(const q of [-1,1])for(let i=0;i<4;i++){const v=FRONT+.42+i*.5,h=STEP*(STEPS-(v-FRONT)/TREAD)+.12;for(let y=.24;y<h-.04;y+=.48)stone(q*1.32,y,v+(chance()-.5)*.08,.33,Math.min(.29,(h-y+.1)*.8),.15,q*pi/2)}
+  raw(0,ROCK5+.057,0,(W+.26)*BIG,.114,(D+.22)*BIG,trim)
+ }
+ // Marble steps and the threshold, between low side walls of rock.
+ for(let i=1;i<=STEPS;i++){const h=i*STEP,v=FRONT+(STEPS+.5-i)*TREAD;raw(0,h/2,v,2.2,h,TREAD,trim);raw(0,h-.02,v+.015,2.2,.04,TREAD+.03,trim)
+  for(const q of [-1,1]){raw(q*1.22,(h+.2)/2,v,.24,h+.2,TREAD,mortarM);raw(q*1.2,h+.225,v,.3,.05,TREAD+.02,trim)}}
  at(0,1.13,D/2+.06,1.2,.04,.24,trim)
  // A stone lamp stands on each side of the steps.
- for(const q of [-1,1]){const u=q*1.95,v=FRONT+6*TREAD,at=raw;at(u,.14,v,.4,.2,.4,trim);at(u,.36,v,.32,.26,.32,velaP);at(u,.52,v,.4,.06,.4,pinkS);at(u,.54,v,.66,.42,.66,trim,shaft);at(u,1.28,v,.17,.08,.17,pinkS,tier);at(u,1.42,v,.85,.85,.85,brass,bowl);at(u,1.6,v,.03,.075,.03,flame,smooth);lanterns.push([cx+u*co+v*si,TERRACE+1.75,cz-u*si+v*co,5])}
+ for(const q of [-1,1]){const u=q*1.95,v=FRONT+STEPS*TREAD,at=raw;at(u,.14,v,.4,.2,.4,trim);at(u,.36,v,.32,.26,.32,velaP);at(u,.52,v,.4,.06,.4,pinkS);at(u,.54,v,.66,.42,.66,trim,shaft);at(u,1.28,v,.17,.08,.17,pinkS,tier);at(u,1.42,v,.85,.85,.85,brass,bowl);at(u,1.6,v,.03,.075,.03,flame,smooth);lanterns.push([cx+u*co+v*si,TERRACE+1.75,cz-u*si+v*co,5])}
  // Walls, open at the front.
  const y=1.11,h=2.3,m=y+h/2,lime=trim
  at(0,m,-D/2+.08,W,h,.16,lime);for(const s of [-1,1]){at(s*(W/2-.08),m,0,.16,h,D,lime);at(s*(W/2-.41),m,D/2-.09,.82,h,.18,lime)}
@@ -45,9 +93,9 @@ function shrine9x6(x,z,a){
  at(0,y+.14,-.36,1.3,.24,.74,velaP);at(0,y+.29,-.36,1.4,.06,.8,trim)
  for(let i=0;i<13;i++){const t=pi*i/12;at(.4*Math.cos(t),y+.4,-.36+.24*Math.sin(t),.1,.05,.07,trim,smooth,0,t)}
  at(0,y+1.05,-.74,1.36,1.5,.04,pinkS);at(0,y+1.22,-.70,.44,.44,.03,saffronGilt,smooth);at(0,y+1.22,-.70,1.55,1.55,1.1,brass,ring)
- instance(figureS,seated,cx-.36*BIG*si,y+.42*TALL,cz-.36*BIG*co,.59*.72*BIG,.73*.72*BIG,.59*.72*BIG,a+pi/2)
+ instance(figureS,seated,cx-.36*BIG*si,BASE5+.42*TALL,cz-.36*BIG*co,.59*.72*BIG,.73*.72*BIG,.59*.72*BIG,a+pi/2)
  at(0,y+2.12,.1,.014,.2,.014,bronze);at(0,y+2.0,.1,.5,.5,.5,brass,bowl);at(0,y+2.09,.1,.02,.045,.02,flame,smooth)
- lanterns.push([cx+.3*si,TERRACE+y+1.8*TALL,cz+.3*co,7])
+ lanterns.push([cx+.3*si,TERRACE+BASE5+1.8*TALL,cz+.3*co,7])
  // Curved tower with a smaller spire climbing its front and one on each shoulder.
  const tower=(u,Y,v,w,H,d=w)=>{
   at(u,Y,v,w,H,d,jalaW,spireS);const r=Math.min(w,d)*.185
@@ -58,13 +106,13 @@ function shrine9x6(x,z,a){
  tower(0,Y+.2,-.08,2.06,3.6,1.62);tower(0,Y+.2,.6,1.05,2.1,.62);tower(0,Y+.2,.78,.6,1.15,.34)
  for(const s of [-1,1]){tower(s*1.02,Y+.02,-.05,.66,1.9,.92);tower(s*1.1,Y+.02,.62,.4,.8,.42);tower(s*1.1,Y+.02,-.66,.4,.8,.42)}
  // The same curling flag as the main temple, at the scale of this spire.
- banner((u,y,v,w,h,d,m,g)=>raw(u-.36,y,v-.12,w,h,d,m,g),1.11+(Y+3.72-1.11)*TALL,.6)
+ banner((u,y,v,w,h,d,m,g)=>raw(u-.36,y,v-.12,w,h,d,m,g),BASE5+(Y+3.72-1.11)*TALL,.6)
 }
 for(const s of shrines)shrine9x6(...s)
 // Stone benches. The whole terrace is one open marble floor, patterned like the courtyard.
 function bench(x,z,a){for(const s of [-1,1])box(x+s*.62*Math.cos(a),.2,z-s*.62*Math.sin(a),.18,.4,.4,pinkS,a);box(x,.43,z,1.7,.07,.48,trim,a);roofStop(x,z,a?.5:1.7,a?1.7:.5)}
 for(const x of [1.1,8.9,24.5,32.3])bench(x,-18.45,0)
-for(const z of [-5.8,2])bench(-12.95,z,pi/2)
+for(const z of [-5.8,2])bench(-10.45-SETBACK,z,pi/2)
 // Lift rooms stand over their shafts, and every staircase ends in a room with an open door onto the roof.
 function roofRoom(x0,z0,x1,z1,a,hoist){
  const x=(x0+x1)/2,z=(z0+z1)/2,turned=Math.abs(Math.sin(a))>.5,w=turned?z1-z0:x1-x0,d=turned?x1-x0:z1-z0,h=hoist?3.3:2.7,co=Math.cos(a),si=Math.sin(a)
@@ -100,7 +148,7 @@ for(const b of ['w','e']){
 }
 lift=0
 // Height above the terrace: the steps of each shrine, then its floor.
-const rise=(x,z)=>{for(const [cx,cz,co,si] of porches){const dx=x-cx,dz=z-cz,u=dx*co-dz*si,v=dx*si+dz*co;if(Math.abs(u)<1.1&&v>0&&v<FRONT+6*TREAD)return v<FRONT?1.15:STEP*(6-Math.floor((v-FRONT)/TREAD))}return .01}
+const rise=(x,z)=>{for(const [cx,cz,co,si] of porches){const dx=x-cx,dz=z-cz,u=dx*co-dz*si,v=dx*si+dz*co;if(Math.abs(u)<1.1&&v>0&&v<FRONT+STEPS*TREAD)return v<FRONT?BASE5+.04:STEP*(STEPS-Math.floor((v-FRONT)/TREAD))}return .01}
 // The railing keeps people 45 cm from the roof's edge.
 const onRoof=(b,x,z,m=.5)=>[-m,m].every(p=>[-m,m].every(q=>within(PLAN[b].plan,x+p,z+q)))
 const terrace={y:TERRACE+.01,height:(x,z)=>TERRACE+rise(x,z),free(x,z,fx=x,fz=z,p=.28){
