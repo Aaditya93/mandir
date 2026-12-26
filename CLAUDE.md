@@ -2,6 +2,11 @@
 
 Paras Vatika is a public speculative design study with a Three.js walkthrough and a Next.js site. Read [docs/workflow.md](docs/workflow.md) before a build, bake or deploy, and [docs/architecture.md](docs/architecture.md) before changing code under `walkthrough/src/`.
 
+## Work on main
+
+- Work directly on `main`. Do not create branches or pull requests unless the user asks for one.
+- Commit and push to `main` when the user asks.
+
 ## Commands
 
 - Run everything from the repo root with `pnpm <script>`. The list is in `package.json` and README.md.
