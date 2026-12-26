@@ -18,7 +18,9 @@
   const order=[0,1,2,3].filter(i=>i!==gate).sort((i,j)=>walls[j][4]-walls[i][4]),[x,z,t]=walls[order[0]]
   for(const i of order)tiles(r,...walls[i].slice(0,4))
   if(kind==='wc'){r.wc(x,z,t);r.place(x,z,t,()=>{r.flare(M.plastic,-.36,0,.2,.2,.2);box(M.paper,.44,.8,.03,.12,.12,.06)})}
-  else{r.shower(x,z,t);r.place(x,z,t,()=>r.stool(-.3,.25,M.pale,.3))}
+  else{
+   // Clear of the stone frame round the small window.
+   const X1=x+.05*Math.sin(t),Z1=z+.05*Math.cos(t);r.shower(X1,Z1,t);r.place(X1,Z1,t,()=>r.stool(-.3,.25,M.pale,.3))}
  }
  for(const list of lots.values()){
   const f=+list[0][0][1],b=list[0][0][0],own=list.filter(([,kind,x0,z0,x1,z1])=>kind!=='wc'&&kind!=='bath'||!solids[f].some(([p,q,s,t])=>s-p<1.3&&t-q<1.3&&p>x0-.05&&s<x1+.05&&q>z0-.05&&t<z1+.05))

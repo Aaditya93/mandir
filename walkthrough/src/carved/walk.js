@@ -2,8 +2,9 @@
 // 'top' the shrine terrace, bridges and ship's deck, 'high' the garden building's roof, 'stair' the ship's staircase.
 const levelOf=()=>gallery===true?1:gallery===2||gallery==='top'?2:gallery==='high'?3:0
 const toLevel=(l,east)=>{gallery=[false,true,east?2:'top','high'][l]}
+// inWell is the deck opening: 23.78 is WELL.o1 of carve.mjs, mirrored about the door.
 // The ship's staircase is a level of its own. It overlaps the forecourt at the walkway and the deck at the upper steps, where the levels hand over.
-const gang=(x,z)=>Math.abs(x-DOOR.x)<(z>8.3?1.35:1.1)&&z>7.2&&z<10.45,astern=x=>DOOR.x*2-x,inWell=(x,z)=>astern(x)>19.3&&astern(x)<23.1&&z>edge(x)-1.675&&z<edge(x)-.06
+const gang=(x,z)=>Math.abs(x-DOOR.x)<(z>8.3?1.35:1.1)&&z>7.2&&z<10.45,astern=x=>DOOR.x*2-x,inWell=(x,z)=>astern(x)>19.3&&astern(x)<23.78&&z>edge(x)-1.675&&z<edge(x)-.06
 const EDGE_LINE=EDGE_DATA
 function edge(x){let i=0;while(i<EDGE_LINE.length-2&&EDGE_LINE[i+1][0]<x)i++;const [a,b]=[EDGE_LINE[i],EDGE_LINE[i+1]];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}
 // Heights of the stair as laid out for a deck at 8.16 m, scaled to the real one.

@@ -46,7 +46,7 @@
   bookcase(r,23.56,-26.2,pi/2,1.1,2);bookcase(r,23.56,-25.0,pi/2,1.1,5)
   r.cupboard(24.85,-26.62,0,1.1,1.95,.5)
   // Cupboards and low shelves along the walls.
-  bookcase(r,31.0,-26.68,0,1.1,3);bookcase(r,32.2,-26.68,0,1.1,7)
+  bookcase(r,31.02,-26.68,0,1.1,3);bookcase(r,32.2,-26.68,0,1.1,7)
   bookcase(r,36.0,-21.35,pi,1.2,4);r.cupboard(37.4,-21.43,pi,1.1,1.95,.46)
   // Globe on a table near the door.
   r.table(38.55,-26.45,0,.8,.55,.72)
@@ -94,8 +94,8 @@
   rod(M.iron,28.6,3.05,-19.75,.035,.4);r.soft(M.white,28.6,2.9,-19.75,.36,.15,.34,0,0,.03);rod(M.black,28.42,2.97,-19.75,.09,.03,0,pi/2)
   // Server cabinet, printer and shelves in the west corner.
   r.place(23.75,-16.9,pi/2,()=>{box(M.black,0,0,0,.6,1.75,.6);box(M.dark,0,.08,.305,.52,1.6,.012);for(let k=0;k<9;k++){box(M.iron,0,.2+k*.15,.316,.46,.1,.006);for(let j=0;j<4;j++)box(j%2?M.lamp:M.green,-.17+j*.045,.24+k*.15,.322,.012,.012,.004)}r.solid(0,0,.6,.6)})
-  r.table(24.6,-15.65,pi,1.1,.6,.68)
-  box(M.white,24.45,.68,-15.65,.48,.24,.4);box(M.dark,24.45,.92,-15.65,.44,.05,.34);box(M.paper,24.45,.75,-15.89,.3,.012,.14,0,-.15);box(M.paper,24.98,.68,-15.65,.22,.09,.3)
+  r.table(24.6,-15.65,pi,1.1,.6,.72)
+  box(M.white,24.45,.72,-15.65,.48,.24,.4);box(M.dark,24.45,.96,-15.65,.44,.05,.34);box(M.paper,24.45,.79,-15.89,.3,.012,.14,0,-.15);box(M.paper,24.98,.72,-15.65,.22,.09,.3)
   r.shelf(23.54,-15.85,pi/2,.8,1.7,.32,4,M.pale,(h,w,k)=>{if(k%2)r.books(-w/2,h,0,w,.24,k+3);else for(let j=0;j<2;j++)box(j?M.black:M.cream,-.18+j*.36,h,0,.28,.18,.24)})
   r.cupboard(26.75,-15.56,pi,1.1,1.9,.45,M.laminate,2,M.grey)
   // Walls.
@@ -234,7 +234,7 @@
   // Sleeping mats in the south bay.
   for(let k=0;k<4;k++){const x=-5.95+k*.7;soft(bright[(k+2)%7],x,.008,8.17,.58,.055,1.25,0,0,.025);soft(M.cotton,x,.063,8.6,.4,.09,.24,0,0,.04);soft(M.cream,x,.063,7.97,.56,.025,.6,0,0,.01)}
   r.solid(-4.9,8.17,2.75,1.3,false)
-  for(let k=0;k<5;k++){rod(bright[k],-3.95+(k%2)*.02,.09+(k>2?.17:0),8.78,.18,.01);rod(bright[(k+1)%7],-6.25+k*.36,.1,8.9,.18,.3,0,-pi/2)}
+  for(let k=0;k<5;k++){rod(bright[k],-3.95+(k%2)*.02,.09+k*.011,8.78,.18,.01);rod(bright[(k+1)%7],-6.25+k*.36,.1,8.9,.18,.3,0,-pi/2)}
   // Coat hooks with little bags.
   box(M.pale,-3.38,1.05,-4.35,.035,.12,2.1)
   for(let k=0;k<7;k++){const z=-5.25+k*.3;rod(M.brassy,-3.4,1.11,z,.022,.08,0,pi/2);if(k!==4){soft(bright[k],-3.45,.62,z,.12,.34,.24,0,0,.05);box(bright[k],-3.45,.95,z,.015,.17,.11)}}
@@ -268,7 +268,7 @@
   const gold=M.brassy,wine=r.stuff(0x6e1a28,{grain:'weave',rough:.9}),deep=r.stuff(0x55111f,{grain:'weave',rough:.95})
   // Stage platform with a panelled front and three steps at the west end.
   box(M.walnut,53.575,0,-24.28,9.0,.57,4.48);box(M.teak,53.575,.57,-24.26,9.01,.035,4.54);r.solid(53.575,-24.265,9.01,4.53,false)
-  for(let k=0;k<7;k++){const x=50.85+k*1.14;box(M.teak,x,.08,-22.028,.98,.42,.02);box(M.walnut,x,.13,-22.015,.82,.32,.012);ball(gold,x,.25,-22.012,.09,.09,.03)}
+  for(let k=0;k<7;k++){const x=50.82+k*1.125;box(M.teak,x,.08,-22.028,.98,.42,.02);box(M.walnut,x,.13,-22.015,.82,.32,.012);ball(gold,x,.25,-22.012,.09,.09,.03)}
   box(gold,54.1,.52,-21.995,7.9,.025,.018)
   for(let k=0;k<3;k++){const z=-21.29-k*.3;box(M.walnut,49.445,0,z-.0,.74,.15*(k+1)-.03,.3);box(M.teak,49.445,.15*(k+1)-.03,z+.005,.75,.03,.31)}
   r.solid(49.445,-21.55,.75,.92)
@@ -362,7 +362,7 @@
   const {M,box,rod,soft,ball,tube,turn}=r
   r.tiles(45.47,-32.01,0,.87,.9,'#e8efe0',.87);r.tiles(48.06,-32.01,0,.24,.9,'#e8efe0',.87)
   // Counter under the window with sink and two-burner stove.
-  box(M.teak,46.55,.08,-31.74,3.0,.74,.5);box(M.walnut,46.55,0,-31.76,2.94,.08,.46);box(M.dark,46.55,.82,-31.71,3.04,.045,.6);r.solid(46.55,-31.71,3.04,.6)
+  box(M.teak,46.55,.08,-31.71,3.0,.74,.44);box(M.walnut,46.55,0,-31.76,2.94,.08,.46);box(M.dark,46.55,.82,-31.66,3.04,.045,.54);r.solid(46.55,-31.71,3.04,.6)
   for(let k=0;k<6;k++){const x=45.3+k*.5;box(M.walnut,x,.12,-31.482,.46,.66,.015);rod(M.brassy,x+(k%2?-.17:.17),.55,-31.465,.016,.12)}
   box(M.steel,45.6,.866,-31.7,.62,.006,.44);box(M.iron,45.6,.873,-31.7,.5,.004,.34)
   rod(M.chrome,45.6,.866,-31.93,.035,.26);tube(M.chrome,[[45.6,1.11,-31.93],[45.6,1.17,-31.85],[45.6,1.08,-31.77]],.013)

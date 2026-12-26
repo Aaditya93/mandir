@@ -229,7 +229,7 @@
   // Cartons waiting to be unpacked.
   for(const [x,z,h,w,a] of [[83.2,5.95,0,.5,.1],[83.18,5.96,.32,.4,-.2],[83.65,6.05,0,.36,.3]]){box(M.jute,x,h,z,w,h?.26:.32,w*.8,a);box(M.paper,x,h+(h?.262:.322),z,.07,.003,w*.8,a)}
   r.solid(83.4,5.98,.9,.5)
-  r.stool(84.7,5.9,M.teak,.5)
+  r.stool(84.7,5.9,M.teak,.45)
   // Customer side: chairs, weighing scale, price board and the green cross.
   r.chair(82.34,2.35,pi/2,M.teal);r.chair(82.34,2.95,pi/2,M.teal)
   r.place(82.45,1.42,0,()=>{box(M.white,0,0,0,.4,.09,.46);box(M.black,0,.091,.03,.32,.006,.34);box(M.white,0,.09,-.19,.06,.95,.05);box(M.white,0,1.0,-.17,.22,.17,.07);box(M.screen,0,1.05,-.133,.14,.07,.004);r.solid(0,0,.4,.46)})

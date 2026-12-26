@@ -74,7 +74,7 @@ function furniture(r){
  return {
   legs,
   chair:(x,z,a=0,seat=M.maroon,frame=M.teak)=>r.place(x,z,a,()=>{legs(frame,.45,.45,.43);box(frame,0,.4,0,.45,.04,.45);soft(seat,0,.43,.01,.42,.05,.42,0,0,.02);for(const i of [-1,1])box(frame,i*.2,.43,-.2,.04,.48,.04,0,-.08);box(frame,0,.62,-.225,.38,.26,.025,0,-.08);r.solid(0,0,.4,.4)}),
-  officeChair:(x,z,a=0,seat=M.black)=>r.place(x,z,a,()=>{for(let i=0;i<5;i++){const t=i*pi*.4;box(M.dark,.14*Math.sin(t),.05,.14*Math.cos(t),.045,.03,.29,t);ball(M.black,.27*Math.sin(t),0,.27*Math.cos(t),.055)}rod(M.chrome,0,.07,0,.05,.36);soft(seat,0,.43,.02,.48,.09,.47);soft(seat,0,.58,-.23,.45,.52,.08,0,-.1);for(const i of [-1,1]){box(M.dark,i*.26,.64,.02,.05,.03,.26);box(M.dark,i*.26,.45,-.05,.03,.2,.03)}r.solid(0,0,.46,.46)}),
+  officeChair:(x,z,a=0,seat=M.black)=>r.place(x,z,a,()=>{for(let i=0;i<5;i++){const t=i*pi*.4;box(M.dark,.14*Math.sin(t),.05,.14*Math.cos(t),.045,.03,.29,t);ball(M.black,.27*Math.sin(t),0,.27*Math.cos(t),.055)}rod(M.chrome,0,.07,0,.05,.3);soft(seat,0,.37,.02,.48,.09,.47);soft(seat,0,.52,-.23,.45,.52,.08,0,-.1);for(const i of [-1,1]){box(M.dark,i*.26,.58,.02,.05,.03,.26);box(M.dark,i*.26,.39,-.05,.03,.2,.03)}r.solid(0,0,.46,.46)}),
   stool:(x,z,m=M.teak,h=.45)=>{r.place(x,z,0,()=>{legs(m,.34,.34,h-.03,.035);rod(m,0,h-.03,0,.36,.035);r.solid(0,0,.3,.3)})},
   bench:(x,z,a,w=1.5,m=M.teak)=>r.place(x,z,a,()=>{legs(m,w,.42,.41,.055);for(let i=0;i<4;i++)box(m,0,.41,-.155+i*.103,w,.035,.09);r.solid(0,0,w,.42)}),
   table:(x,z,a,w=1.4,d=.75,h=.75,top=M.teak,leg=top)=>r.place(x,z,a,()=>{legs(leg,w-.08,d-.08,h-.03,.055);box(leg,0,h-.11,0,w-.14,.08,d-.14);box(top,0,h-.035,0,w,.035,d);r.solid(0,0,w,d)}),

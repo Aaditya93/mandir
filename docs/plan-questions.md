@@ -28,11 +28,13 @@ The model follows the lines. `tests/architecture/rooms.json` holds the exact num
 - The eight OPD rooms are printed 13'2" × 9'9". They are drawn 4.01 × 3.50 m, which is 13'2" × 11'6".
 - The waiting hall is printed 36'3" square. It is drawn 11.06 × 16.91 m, which is 36'3" × 55'6".
 - The four garden toilets are printed 7'3" × 9'6". They are drawn 2.81 × 2.20 m.
-- The lobbies printed 6'0" wide are drawn 1.93 to 2.25 m wide. 6'0" is 1.83 m.
+- The lobbies printed 6'0" wide are drawn 1.49 to 2.25 m wide. 6'0" is 1.83 m.
 - The passages printed 2.6 m wide are drawn 2.47 to 2.87 m wide.
+- The toilets of the wellness rooms are printed 4'0" × 4'7" (1.40 m). They are drawn 1.45 m on the long side.
 
 ## Smaller points
 
+- Building round the ship: three pipe shafts do not line up between the ground and the first floor. Two have no shaft above them, and one is 14 cm narrower upstairs.
 - Garden building, first floor: two windows on the wall between the front part and the court are drawn twice, slightly shifted. The model keeps the copy that stands above the window below.
 - Garden building: the columns and the front edge of the ground floor lobbies stand 60 cm further out than the floors above.
 - Staircases: the drawing does not say whether the core between two flights is solid or open. The model has a solid core.

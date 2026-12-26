@@ -95,7 +95,7 @@ const handrail=(points,m,r=.024)=>{const line=points.map(([x,y,z])=>new T.Vector
  guard(o1+.08,zi(o1)-.08,o1+.08,zo(o1),1)
  lift=0;K=deckLevel/8.16
  // Lamps
- for(const [x,y,z,p] of [[G,4.6,3.6,46],[22.1,5.9,3.6,46],[25.6,6.6,4.2,46]]){box(x,(y+top)/2,z,.018,top-y,.018,brass);instance(bowl,brass,x,y,z,1.35,1.35,1.35);instance(smooth,flame,x,y+.2,z,.035,.085,.035);lanterns.push([W-x,(y-.25)*K,z,p*1.15,1,.93,.85])}
+ for(const [x,y,z,p] of [[G,4.6,3.6,46],[22.1,5.9,3.6,46],[25.6,6.8,4.2,46]]){box(x,(y+top)/2,z,.018,top-y,.018,brass);instance(bowl,brass,x,y,z,1.35,1.35,1.35);instance(smooth,flame,x,y+.2,z,.035,.085,.035);lanterns.push([W-x,(y-.25)*K,z,p*1.15,1,.93,.85])}
  }
  lanterns.push([G,2.9,7.3,10,1,.93,.85],[G,1.9,9.0,5])
 }

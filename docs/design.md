@@ -80,7 +80,7 @@ The titles on the plan mix English with Gujarati and Hindi words. They were read
 `src/carved/stair.js` is the staircase inside the ship. It has a walkway over the water, a door in the hull, two flights and a railed opening on the deck.
 
 - The curved wall and the parapet are single sheet faces. The handrails are tubes. Nothing is jointed along the curve.
-- It has 48 risers of 15.9 cm. The stair is drawn for a deck of 8.16 m and scaled to `DECK` by `K`.
+- It has 48 risers of 15.9 cm. Nothing over the steps is lower than 2.1 m. `WELL.o1` sets how far the deck opening reaches over the upper flight, and `inWell` in `walk.js` repeats it. The stair is drawn for a deck of 8.16 m and scaled to `DECK` by `K`.
 - `WELL` and `DOOR` in `carve.mjs` set its plan. `EDGE` is the curve of its outer wall, worked out from the ship's rail and hull.
 - The hull layers, the walking rules (`stairY`, level `'stair'`) and the foot of the steps (`WELL.foot`) must stay in step with these.
 

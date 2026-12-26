@@ -109,7 +109,7 @@ function storey(b,f){
   const c=(c0+c1)/2,t=c1-c0,L=hi-lo,{at}=frameOf(ax?1:0,c1,lo,hi)
   at(L/2,y+(DOOR_TOP+CLEAR)/2,-t/2,L,CLEAR-DOOR_TOP,t,wallM)
   for(const k of [.035,L-.035])at(k,y+DOOR_TOP/2,-t/2,.07,DOOR_TOP,t+.07,pinkS)
-  at(L/2,y+DOOR_TOP+.02,-t/2,L+.12,.1,t+.09,pinkS)
+  at(L/2,y+DOOR_TOP+.05,-t/2,L+.12,.1,t+.09,pinkS)
  }
  // Long blank walls beside a passage carry framed panels, one opposite each arch.
  for(const e of F.edges)if(e[5]){

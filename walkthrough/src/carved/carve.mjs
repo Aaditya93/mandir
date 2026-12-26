@@ -144,7 +144,7 @@ export function carveCampus(s){
  const part=f=>read('./'+f)
  // Hull: finer strakes with real flare, so the ship is narrow at the water and full at the deck.
  s=cut(s,'function course(y,h,k,m){','const timber=',`// Stair hall inside the hull: plan x0-x1, z0-z1 for the lower flight; the upper flight is wide metres across and runs along edge(), ceiling at top. The steps start at foot; the deck opens from o1 to foot.
-const WELL={x0:5.65,x1:18.1,z0:2.4,z1:4.9,wide:1.715,o1:9.3,foot:13.1,top:7.85}
+const WELL={x0:5.65,x1:18.1,z0:2.4,z1:4.9,wide:1.715,o1:8.62,foot:13.1,top:7.85}
 const EDGE_LINE=EDGE_DATA,edge=x=>{let i=0;while(i<EDGE_LINE.length-2&&EDGE_LINE[i+1][0]<x)i++;const [a,b]=[EDGE_LINE[i],EDGE_LINE[i+1]];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}
 // Points along that wall from p to q, moved in by d.
 const along=(p,q,d)=>[p,...EDGE_LINE.map(e=>e[0]).filter(x=>x>p+.02&&x<q-.02),q].map(x=>[x,edge(x)-d])

@@ -19,7 +19,10 @@ for(const [k,F] of Object.entries(floors)){
   const seen=new Set([x+','+z]),todo=[[x,z]];let through=false
   while(todo.length&&seen.size<1400&&!through){const [p,q]=todo.pop();for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){const t=(p+u)+','+(q+v);if(seen.has(t)||shut.has(t))continue;if(doorAt.has(t)){if(doorAt.get(t)!==i)through=true;continue}seen.add(t);todo.push([p+u,q+v])}}
   if(through||seen.size>=1400)continue
-  const P=[...seen].map(t=>t.split(',').map(Number)),X=P.map(p=>p[0]),Z=P.map(p=>p[1]),q=[Math.min(...X)*G,Math.min(...Z)*G,(Math.max(...X)+1)*G,(Math.max(...Z)+1)*G].map(n2),w=q[2]-q[0],h=q[3]-q[1],long=Math.max(w,h)
+  const P=[...seen].map(t=>t.split(',').map(Number)),X=P.map(p=>p[0]),Z=P.map(p=>p[1]),q=[Math.min(...X)*G,Math.min(...Z)*G,(Math.max(...X)+1)*G,(Math.max(...Z)+1)*G].map(n2)
+  // The grid is 5 cm. Move each side onto the wall face it stands for.
+  for(const i of [0,1,2,3]){const a=i%2,m=(q[a^1]+q[(a^1)+2])/2,f=[...F.walls.map(rect),...F.win.map(rect),...F.duct,...doors].filter(r=>r[a^1]<m&&r[(a^1)+2]>m).map(r=>r[i<2?a+2:a]).filter(v=>Math.abs(v-q[i])<.08);if(f.length)q[i]=n2(f.sort((u,v)=>i<2?v-u:u-v)[0])}
+  const w=q[2]-q[0],h=q[3]-q[1],long=Math.max(w,h)
   out.push([k,Math.min(w,h)<.65?'niche':long<1.55||long>2.15?'wc':'bath',...q,face,...D])
  }})
 }

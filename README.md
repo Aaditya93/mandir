@@ -42,7 +42,8 @@ Run from the repo root.
 | `pnpm bake` | Full light bake (192 samples by default). Uses Blender. |
 | `pnpm build:tour` | Writes `exports/Paras Vatika.html` with the 360 panoramas embedded. |
 | `pnpm tour` | Renders the six 360 views with Blender, then builds the tour HTML. |
-| `pnpm test` | Walking and navigation checks on the preview. Uses Chrome. |
+| `pnpm test:plan` | The plan against the architect's drawing: every room, wall, door, window, stair and lift. Takes seconds. |
+| `pnpm test` | The plan test, measurements of the finished 3D model, and walking and navigation checks on the preview. Uses Chrome. |
 | `pnpm test:fps` | Frame pacing check at Retina size. |
 | `pnpm site:assets` | Regenerates the website engine and model files from the walkthrough. |
 | `pnpm site:build` | Production build of the website. |

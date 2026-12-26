@@ -38,7 +38,7 @@
   },
   "w0.rooms": {
    "n": 125,
-   "sha256": "3bf749b377e849901dc30b80ad1c09dc4eec22749ec33bf6924b1867f4db1d3f"
+   "sha256": "b3d804c78de1aebbbcd9c798797cbe5e3b4f09735f42baeb1a9f3bf0afb9fdba"
   },
   "w1.walls": {
    "n": 188,
@@ -158,7 +158,7 @@
   },
   "e1.rooms": {
    "n": 140,
-   "sha256": "da7a0b9142d38044145be0f9cfce5df6aa01c05daf2a519c701b7606e5d3db41"
+   "sha256": "7b095f97e1b29101f3c28634d0fd3b1b78498cea62361f9fd0bc4de86e38d3b6"
   },
   "e2.walls": {
    "n": 252,
@@ -675,6 +675,10 @@
   {
    "date": "2026-12-26",
    "reason": "First approved copy: the plan as checked against the drawing, with one stand-in door at the garden building entrance"
+  },
+  {
+   "date": "2026-12-26",
+   "reason": "First approval: compared with the architect's drawing room by room, wall faces on the drawn lines"
   }
  ]
 }

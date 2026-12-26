@@ -155,7 +155,7 @@
   r.shelf(73.65,-37.72,0,3.4,.8,.34,2,M.pale,(h,w)=>{for(let i=0;i<9;i++){const x=-w/2+.2+i*(w-.4)/8;if((i*5+Math.round(h*7))%4){const m=[M.dark,M.maroon,M.blue,M.jute,M.walnut][(i+Math.round(h*10))%5];for(const s of [-1,1])soft(m,x+s*.065,h,0,.1,.05,.26,0,0,.025)}}})
   r.shelf(76.82,-35.3,-pi/2,2.2,1.8,.42,3,M.teak,(h,w,i)=>{for(let k=0;k<7;k++){const x=-w/2+.15+k*(w-.3)/6,m=[M.wool,M.teal,M.saffron,M.maroon][(k+i)%4];if(i<2){rod(m,x,h+.09,-.18,.18,.36,pi/2)}else r.turn(k%2?M.maroon:M.saffron,x,h,0,seat,.62)}})
   r.bench(74.9,-33.72,pi,1.6)
-  r.sign(73.66,1.75,-37.96,0,'Footwear and mats','Please leave shoes here',1.1)
+  r.sign(73.66,1.75,-37.93,0,'Footwear and mats','Please leave shoes here',1.1)
   r.rug(72.6,-35.6,2.4,1.5)
   r.fan(74.6,-35.7)
   r.tubeLight(76.0,2.7,-37.96,0)
@@ -267,7 +267,7 @@
    r.place(85.55,z,0,()=>{for(const i of [-1,1])for(const j of [-1,1])box(M.walnut,i*.82,0,j*.27,.07,.66,.07);box(M.walnut,0,.22,0,1.7,.04,.4);box(M.teak,0,.62,0,1.9,.07,.7);soft(M.teal,0,.69,0,1.88,.09,.68,0,0,.04);soft(M.cotton,.72,.775,0,.3,.09,.46,0,0,.04);soft(M.cotton,-.35,.77,0,.8,.035,.7,0,0,.015);r.solid(0,0,1.9,.7)})
    trolley(84.0,z-.62)
   }
-  screen(r,85.6,-31.1,0,2.3);screen(r,85.6,-28.7,0,2.3);screen(r,84.9,-26.3,0,3.7,M.sage)
+  screen(r,85.6,-31.1,0,2.3);screen(r,85.57,-28.7,0,2.3);screen(r,84.9,-26.3,0,3.7,M.sage)
   r.sign(86.82,1.95,-29.9,-pi/2,'Massage','Oil massage by trained helpers',1.3)
 
   // Hydrotherapy tub with a step.
@@ -351,7 +351,7 @@
    bowl(r,M.clayPot,.55,.875,-.08,.22)
    box(M.teak,0,1.5,-.11,1.4,.028,.2);for(let i=0;i<6;i++)rod(i%2?M.jute:M.copper,-.55+i*.22,1.53,-.11,.13,.17)})
   // Wardrobe in its niche beside the washing lobby.
-  r.cupboard(71.39,8.48,pi,1.5,2.3,.55,M.teak,3)
+  r.cupboard(71.435,8.48,pi,1.46,2.3,.55,M.teak,3)
   r.plant(67.75,1.4,1.2)
   r.plant(71.85,7.6,1.0)
   r.fan(70.6,4.4)
@@ -359,10 +359,10 @@
   r.tubeLight(72.18,2.7,3.0,-pi/2)
 
   // Basin in the washing lobby.
-  r.basin(70.15,10.2,pi,M.walnut)
-  mirror(r,69.0,1.15,9.55,pi/2,.5,.65)
+  r.basin(70.15,10.33,pi,M.walnut)
+  mirror(r,69.0,1.15,9.44,pi/2,.5,.65)
   r.towel(70.59,1.45,9.95,-pi/2)
-  turn(M.teal,70.36,.84,10.0,[[.001,0],[.032,0],[.032,.11],[.012,.13],[.012,.16],[.001,.16]])
+  turn(M.teal,70.36,.84,10.16,[[.001,0],[.032,0],[.032,.11],[.012,.13],[.012,.16],[.001,.16]])
   // Bath: shower, bucket, geyser and tiles.
   r.tiles(67.41,9.32,pi/2,2.08,2.0,'#d8e6ea')
   r.tiles(68.16,8.27,0,1.49,1.5,'#d8e6ea')

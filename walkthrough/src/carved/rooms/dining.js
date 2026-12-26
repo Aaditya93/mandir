@@ -251,7 +251,7 @@
    const hx=q<4?56.2:56.6
    r.wc(57.17,q,-pi/2)
    r.tiles(56.42,w0,0,1.48,1.55,tile);r.tiles(56.42,w1,pi,1.48,1.55,tile);r.tiles(57.17,q<4?3.26:4.12,-pi/2,q<4?.96:.36,1.55,tile)
-   const edge=q<4?w0+.2:w0+.22;r.bucket(56.95,edge)
+   const edge=q<4?w0+.2:w0+.22;r.bucket(56.89,edge)
    rod(M.chrome,hx,1.02,w0+.03,.02,.3,0,0);box(M.sky,hx,1.3,w0+.05,.3,.03,.08)
    r.tubeLight(56.4,2.6,w0,0,.6)
    r.sign(55.52,2.2,q<4?3.38:4.28,-pi/2,n,'',.6)
