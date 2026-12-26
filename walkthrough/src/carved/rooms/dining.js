@@ -43,7 +43,7 @@
   r.table(49.42,-23.2,pi/2,1.5,.6,.78,M.laminate,M.teak)
   for(const q of [-23.62,-23.08]){rod(M.steel,49.36,.8,q,.38,.5);r.dome(M.steel,49.36,1.3,q,.38,.07);r.ball(M.dark,49.36,1.36,q,.05);box(M.brassy,49.57,.87,q,.08,.035,.035);rod(M.steel,49.62,.781,q,.075,.1)}
   for(let i=0;i<3;i++)for(let j=0;j<2;j++)rod(M.steel,49.34+j*.11,.781,-22.72+i*.1,.065,.11)
-  r.sign(49.07,1.75,-23.2,pi/2,'उकाला हुआ पानी','Boiled drinking water',1.5)
+  r.sign(49.07,1.75,-23.2,pi/2,'उबला हुआ पानी','Boiled drinking water',1.5)
   // Boards on the south wall between the two doors.
   r.frame(52.2,1.15,-.69,pi,1.5,1.05,words('#1f4a3f','#fbf3df',[['आज का भोजन',.14,.16],['Rotli, dal, rice',.09,.36],['Green vegetable, chaas',.09,.49],['Navkarsi  8:00 to 9:30',.08,.66],['Lunch  11:30 to 1:30',.08,.77],['Chauvihar  5:00 to sunset',.08,.88]]))
   r.frame(55.0,1.35,-.69,pi,1.5,.7,words('#f3e6c8','#7a2430',[['जय जिनेन्द्र',.27,.34],['Take only what you will eat',.12,.68],['Leave no food on the plate',.12,.84]],'#9c3b1c'))
@@ -97,7 +97,6 @@
   box(M.steel,53.85,.81,-31.66,1.3,.09,.56);box(M.iron,53.85,.9,-31.66,1.22,.03,.5)
   for(const [x,q] of [[53.45,-31.7],[53.85,-31.58],[54.22,-31.72]])disc(M.cream,x,.932,q,.22)
   for(const x of [53.4,53.85,54.3])rod(M.chrome,x,.84,-31.37,.045,.03,pi/2)
-  r.shelf(52.07,-31.84,0,1.1,.04,.3,0,M.steel)
   for(const h of [1.35,1.85]){box(M.steel,52.07,h,-31.84,1.16,.025,.3);for(const i of [-1,1])box(M.steel,52.07+i*.52,h-.16,-31.95,.025,.16,.09)}
   for(let i=0;i<5;i++)pot(r,51.66+i*.205,1.375,-31.84,.17,.14+(i%2)*.04,i%2?M.brassy:M.steel)
   for(let i=0;i<6;i++)jar(r,51.64+i*.173,1.875,-31.84,[M.red,M.yellow,M.clayPot,M.walnut,M.green,M.cream][i])
@@ -143,7 +142,7 @@
   // Big drums with lids.
   for(const [x,m] of [[47.15,M.plastic],[47.68,M.plastic],[48.21,M.steel]]){rod(m,x,0,-26.33,.48,.8);for(const h of [.22,.56])rod(m,x,h,-26.33,.5,.025);rod(M.dark,x,.8,-26.33,.44,.045);r.solid(x,-26.33,.5,.5)}
   // Tins of oil and ghee.
-  for(let i=0;i<4;i++)for(let j=0;j<2;j++){const x=47.05+i*.3;box(M.brassy,x,j*.36,-26.74,.25,.33,.25);box(M.yellow,x,j*.36+.07,-26.868,.2,.18,.004);rod(M.dark,x+.06,j*.36+.33,-26.72,.06,.022)}
+  for(let i=0;i<4;i++)for(let j=0;j<2;j++){const x=47.05+i*.3;box(M.brassy,x,j*.33,-26.74,.25,.33,.25);box(M.yellow,x,j*.33+.07,-26.868,.2,.18,.004);rod(M.dark,x+.06,j*.33+.33,-26.72,.06,.022)}
   r.solid(47.5,-26.74,1.16,.26)
   // Platform weighing scale with a part filled bag.
   r.place(48.45,-30.05,-pi/2,()=>{box(M.teal,0,0,0,.52,.11,.62);box(M.steel,0,.11,.02,.48,.02,.54);box(M.teal,0,.11,-.27,.07,.82,.06);box(M.laminate,0,.93,-.26,.32,.19,.09);box(M.screen,0,.98,-.212,.22,.09,.006);soft(M.jute,0,.13,.05,.34,.4,.28,0,0,.11);r.solid(0,0,.52,.62)})
@@ -186,7 +185,7 @@
   r.basin(55.87,-33.9,pi/2);glass(r,55.87,1.15,-33.9,pi/2,.42,.55)
   r.shower(58.07,-33.0,-pi/2)
   r.towel(55.87,1.6,-34.65,pi/2)
-  box(M.steel,56.0,1.02,-33.45,.12,.02,.2);box(M.sage,56.0,1.04,-33.45,.08,.035,.12)
+  box(M.steel,55.93,1.02,-33.45,.12,.02,.2);box(M.sage,55.93,1.04,-33.45,.08,.035,.12)
   disc(M.dark,57.45,.008,-33.3,.13)
   r.tubeLight(55.87,2.6,-33.4,pi/2,.6)
  })
@@ -209,7 +208,7 @@
    for(const u of [-.3,.26]){r.turn(M.clayPot,u,.535,0,[[.001,0],[.09,.01],[.18,.12],[.19,.2],[.13,.31],[.08,.34],[.095,.37],[.001,.37]]);flare(M.steel,u,.907,0,.12,.035)}
    rod(M.steel,.51,.535,.08,.07,.1)})
   r.frame(46.65,1.45,-25.85,0,1.3,.85,lotus('अहिंसा परमो धर्मः'))
-  r.frame(45.03,1.7,-21.6,pi/2,.9,.5,words('#f3e6c8','#7a2430',[['उकाला हुआ पानी',.25,.35],['Boiled water',.18,.7]],'#9c3b1c'))
+  r.frame(45.03,1.7,-21.6,pi/2,.9,.5,words('#f3e6c8','#7a2430',[['उबला हुआ पानी',.25,.35],['Boiled water',.18,.7]],'#9c3b1c'))
   r.frame(48.92,1.35,-22.6,-pi/2,1.0,.75,words('#1f4a3f','#fbf3df',[['ગોચરી',.3,.3],['Please keep vessels covered',.1,.64],['Do not touch the food',.1,.8]]))
   r.sign(46.9,2.45,-19.85,pi,'साधु संत गोचरी','Food offered to monks and nuns',1.5)
   r.plant(45.36,-25.45,1.0);r.plant(48.55,-20.25,.95)
@@ -249,10 +248,11 @@
   r.tubeLight(55.2,2.6,2.61,pi,.8)
   // Two small toilets.
   for(const [q,n,w0,w1] of [[3.26,'WC 1',2.76,3.76],[4.55,'WC 2',3.91,5.11]]){
+   const hx=q<4?56.2:56.6
    r.wc(57.17,q,-pi/2)
    r.tiles(56.42,w0,0,1.48,1.55,tile);r.tiles(56.42,w1,pi,1.48,1.55,tile);r.tiles(57.17,q<4?3.26:4.12,-pi/2,q<4?.96:.36,1.55,tile)
    const edge=q<4?w0+.2:w0+.22;r.bucket(56.95,edge)
-   rod(M.chrome,56.2,1.02,w0+.03,.02,.3,0,0);box(M.sky,56.2,1.3,w0+.05,.3,.03,.08)
+   rod(M.chrome,hx,1.02,w0+.03,.02,.3,0,0);box(M.sky,hx,1.3,w0+.05,.3,.03,.08)
    r.tubeLight(56.4,2.6,w0,0,.6)
    r.sign(55.52,2.2,q<4?3.38:4.28,-pi/2,n,'',.6)
   }
@@ -285,7 +285,7 @@
   flare(M.brassy,52.1,.921,5.55,.22,.12)
   r.table(53.35,5.6,0,1.0,.6,.74)
   box(M.laminate,53.35,.741,5.58,.52,.26,.4);box(M.dark,53.35,1.001,5.6,.5,.05,.36);box(M.paper,53.35,.85,5.86,.24,.008,.18);box(M.paper,53.35,1.05,5.48,.24,.2,.008,0,-.25)
-  for(let i=0;i<3;i++)box(M.paper,53.05+i*.3,.1,5.6,.24,.14+i*.04,.32)
+  for(let i=0;i<3;i++)box(M.paper,53.05+i*.3,0,5.6,.24,.14+i*.04,.32)
   // Shelf of account books.
   r.shelf(54.45,5.44,0,.95,1.9,.32,4,M.teak,(y,w,i)=>{if(i<3)r.books(-w/2+.02,y,0,w-.04,.3,i+3);else{box(M.walnut,0,y,0,.2,.05,.14);r.turn(M.brassy,0,y+.05,0,[[.001,0],[.07,.01],[.03,.05],[.05,.12],[.09,.16],[.001,.17]])}})
   r.frame(50.0,1.55,5.27,0,.7,.45,words('#f3e6c8','#7a2430',[['Office hours',.2,.3],['9:00 to 12:30',.17,.57],['3:00 to 6:00',.17,.8]],'#9c3b1c'))

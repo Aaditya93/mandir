@@ -94,7 +94,7 @@ function free(x,z,fx=camera.position.x,fz=camera.position.z){
  if(inBasin(x,z,.28))return false
  if(z>10.55&&z<15.6&&(x>-1.5&&x<GATE-4.4||x>GATE+4.4&&x<45.85))return false
  if(z>17.53&&z<18.5&&!gateway(x))return false
- const court=x>89.62&&x<118.35&&z>-27.06&&z<1.67
+ const court=x>89.62&&x<118.23&&z>-26.92&&z<1.67
  if(court&&inPool(x,z,.42))return false
  return (court||inSite(x,z,.5)||z>17.4&&z<21.7&&x>-60&&x<134)&&!obstacles.some(([a,b,c,d])=>x>a-.22&&x<c+.22&&z>b-.22&&z<d+.22)
 }
@@ -112,3 +112,5 @@ if(location.search==='?debug')window.viewReach=(points,box=[-62,-60,136,22],G=.1
  while(list.length){const k=list.pop(),i=k%W,j=(k-i)/W,x=x0+i*G,z=z0+j*G;for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=i+u,b=j+v,q=b*W+a;if(a<0||b<0||a>=W||b>=H||seen[q])continue;if(free(x0+a*G,z0+b*G,x,z)){seen[q]=1;list.push(q)}}}
  return points.filter(([x,z])=>{for(let a=-3;a<4;a++)for(let b=-3;b<4;b++)if(seen[(Math.round((z-z0)/G)+b)*W+Math.round((x-x0)/G)+a])return false;return true})
 }
+// For the tests: the finished model itself, so that tests/architecture/model.mjs can measure what is drawn. `rooms` are the groups that hold furniture.
+if(location.search==='?debug')window.viewModel=()=>{ensureScene();return {T,scene,renderer,rooms:roomList.map(o=>({id:o.id,b:o.b,f:o.f,rect:o.rect,plain:!!o.plain,name:o.name,stand:o.stand,group:o.group}))}}

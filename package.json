@@ -14,6 +14,8 @@
     "bake:draft": "SPP=10 pnpm --dir walkthrough run bake",
     "tour": "pnpm --dir walkthrough run tour",
     "test": "pnpm --dir walkthrough run test",
+    "test:plan": "pnpm --dir walkthrough run test:plan",
+    "test:model": "pnpm --dir walkthrough run test:model",
     "test:fps": "pnpm --dir walkthrough run test:fps",
     "site:assets": "pnpm --dir website run assets",
     "site:dev": "pnpm --dir website run dev",
@@ -21,6 +23,6 @@
     "site:start": "pnpm --dir website run start -p 3140",
     "site:typecheck": "pnpm --dir website run typecheck",
     "site:test": "pnpm --dir website run test",
-    "site:deploy": "pnpm --dir website exec vercel deploy --prod"
+    "site:deploy": "pnpm test:plan && pnpm --dir website exec vercel deploy --prod"
   }
 }

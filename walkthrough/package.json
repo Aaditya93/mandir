@@ -3,12 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs",
+    "build": "node tests/architecture/plan.mjs && node build.mjs",
     "build:tour": "node build.mjs --tour",
-    "build:web": "node build.mjs --web",
+    "build:web": "node tests/architecture/plan.mjs && node build.mjs --web",
     "bake": "zsh render/bake.sh",
     "tour": "zsh render/tour.sh",
-    "test": "node tests/routes.mjs && node tests/building.mjs && node tests/navigation.mjs",
+    "test": "pnpm run test:plan && pnpm run test:model && node tests/routes.mjs && node tests/building.mjs && node tests/navigation.mjs",
+    "test:plan": "node tests/architecture/plan.mjs && node tests/architecture/plan.mjs --self-test",
+    "test:model": "node tests/architecture/model.mjs && node tests/architecture/choices.mjs && node tests/architecture/furniture.mjs",
     "test:fps": "node tests/fps.mjs"
   },
   "dependencies": {

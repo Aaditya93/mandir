@@ -1,0 +1,680 @@
+{
+ "lock": {
+  "w0.walls": {
+   "n": 219,
+   "sha256": "db2df107864b33e6532a188a197a17e29920ec5ad2a3631991ed88e93bfc7a34"
+  },
+  "w0.doors": {
+   "n": 92,
+   "sha256": "8932061de817c27e2f1adc497bc467b5ca8e1a8cbfa3ec44a8237ee9b2f9609d"
+  },
+  "w0.windows": {
+   "n": 91,
+   "sha256": "80b4e5f6c623473a00c365a66a76e55a7e67a084420315288d349ee1f023e219"
+  },
+  "w0.shafts": {
+   "n": 11,
+   "sha256": "383e4733b64110a0cf487db64673773d6f97bbdd913c0700d3677bcd11f4eda9"
+  },
+  "w0.edges": {
+   "n": 27,
+   "sha256": "fbc1074633feb46a65ea4647a19edefed3b5d7f97d80ad68d429acf4957ce96b"
+  },
+  "w0.slab": {
+   "n": 12,
+   "sha256": "80f3ad23dd40fa32b0bfe2cdca8a6e9d86520a3cf0bf4568a49f4aca21d4487a"
+  },
+  "w0.leaves": {
+   "n": 87,
+   "sha256": "4a1b26b3c2b7a3f90fe35907bf8c569a63cddd9b8904d3d7d96a96b1bd46643e"
+  },
+  "w0.lamps": {
+   "n": 122,
+   "sha256": "4dcf559720a0ac24d734647ea8dfc7861059c62a4ca5849e2764d99719c61968"
+  },
+  "w0.outline": {
+   "n": 12,
+   "sha256": "80f3ad23dd40fa32b0bfe2cdca8a6e9d86520a3cf0bf4568a49f4aca21d4487a"
+  },
+  "w0.rooms": {
+   "n": 125,
+   "sha256": "3bf749b377e849901dc30b80ad1c09dc4eec22749ec33bf6924b1867f4db1d3f"
+  },
+  "w1.walls": {
+   "n": 188,
+   "sha256": "bcb14783b9128dd6814cb26171c484c8ea631ad8975714174d31bedde7667e40"
+  },
+  "w1.doors": {
+   "n": 83,
+   "sha256": "5f1fb93bc89936244c765876e959a4a99aeccb82dec66a5b03ed5c117f6e608a"
+  },
+  "w1.windows": {
+   "n": 74,
+   "sha256": "bdd2b5814fcb8609e90e8116da3a719b7a0380dcad9d64e7ab0ba5d3d4664d95"
+  },
+  "w1.shafts": {
+   "n": 9,
+   "sha256": "f17b4727b654619da885486063cd4c21a3dc4750a049be2113c96a95b5b2fac5"
+  },
+  "w1.edges": {
+   "n": 27,
+   "sha256": "fbc1074633feb46a65ea4647a19edefed3b5d7f97d80ad68d429acf4957ce96b"
+  },
+  "w1.slab": {
+   "n": 19,
+   "sha256": "4e379e2652efffcba3876ab87dc87b1e27fc0b584cdeb22137e9be1d1dcfb360"
+  },
+  "w1.leaves": {
+   "n": 81,
+   "sha256": "96639b2eca81bd0c6a8dd5df62ea5dc5cf70a25af1c4c70ba908be7192f7a2c3"
+  },
+  "w1.lamps": {
+   "n": 114,
+   "sha256": "c816041a7b88956f4df157d5704b1188ff326289dcc2822a70363d0d4bdfafd9"
+  },
+  "w1.outline": {
+   "n": 12,
+   "sha256": "80f3ad23dd40fa32b0bfe2cdca8a6e9d86520a3cf0bf4568a49f4aca21d4487a"
+  },
+  "w1.rooms": {
+   "n": 108,
+   "sha256": "1185dba45d7182be11aa4f41471fcd051c589076431ea49ffff23e5c87dda5e2"
+  },
+  "e0.walls": {
+   "n": 271,
+   "sha256": "a27163f7577641d0d686ae61851c778bfc6768277a3b49fbb1cc05c2e768184c"
+  },
+  "e0.doors": {
+   "n": 101,
+   "sha256": "5588f36967fbafa09a3af0980519b72decf36bb87188b949882f873a214d00bf"
+  },
+  "e0.windows": {
+   "n": 103,
+   "sha256": "387d538112af40ab86c8bfb60c90f01617cdda24350b41961181888e57d8e009"
+  },
+  "e0.shafts": {
+   "n": 29,
+   "sha256": "4c1f499a323012ea605aed8d46f97d2acaff36f37f839c92773104d394a69563"
+  },
+  "e0.edges": {
+   "n": 34,
+   "sha256": "e4ae14441ef79e42d4b1da2c32aa8f734aae7c837fef13dbbd95c391ecb04007"
+  },
+  "e0.slab": {
+   "n": 14,
+   "sha256": "13fd981c9d3c9d21e135e8f8b753e602da13d3c73f9b45dd9093ccef6d6cdfea"
+  },
+  "e0.leaves": {
+   "n": 111,
+   "sha256": "62aba187b707a2962b892d6231a32814cf994f23b4183a8ddf44c2eac0e1da82"
+  },
+  "e0.lamps": {
+   "n": 123,
+   "sha256": "bebbd6fad9be3751a674eeddc503e60491082c717ccb6f86b337cd40a882d87d"
+  },
+  "e0.outline": {
+   "n": 14,
+   "sha256": "13fd981c9d3c9d21e135e8f8b753e602da13d3c73f9b45dd9093ccef6d6cdfea"
+  },
+  "e0.rooms": {
+   "n": 148,
+   "sha256": "3580699fb09856b44ea52cf2a98c2670f58c56ef073c77734ed6bc7beac467bb"
+  },
+  "e1.walls": {
+   "n": 255,
+   "sha256": "59f5dab1ff4554195c6267a4ca134994f8a1a310fab8588b41916cf2c048f9bb"
+  },
+  "e1.doors": {
+   "n": 92,
+   "sha256": "ee18e719364137d431baa0ee4f302b7960525b8aad38f9b98b18bd7ab71a0ea4"
+  },
+  "e1.windows": {
+   "n": 102,
+   "sha256": "d36dd7d98307c73fee00b45d48e7fb0f80d4d7bc9a1ab90dccb2dc5758d3cad5"
+  },
+  "e1.shafts": {
+   "n": 29,
+   "sha256": "731c2e8d139adecf131e40e299ff7a74828d57087b0c3884e4e464c71df781b6"
+  },
+  "e1.edges": {
+   "n": 34,
+   "sha256": "4a09dd306b0eb98b5b342284bac427e5d75e2ca93c5372d35922cec1ccdb9d49"
+  },
+  "e1.slab": {
+   "n": 37,
+   "sha256": "6c1f8d8fb6dc0dfc9bab4cf8a68db92da0aa8dbc7aa4a8ab4d53b7cf52df1009"
+  },
+  "e1.leaves": {
+   "n": 105,
+   "sha256": "87ca135a7d2639ee6d60934224b4a5a56b71cfd80e3cda43107cdd3158fb906a"
+  },
+  "e1.lamps": {
+   "n": 117,
+   "sha256": "edfd49740adf348a2e55f13a0a6bf62cd5d4a013cc650e6cdb0a2d4340166780"
+  },
+  "e1.outline": {
+   "n": 14,
+   "sha256": "f84a3a2ede560502bfe85169801ef74514e8c8d6af50fbbdb77683eebe8a31ff"
+  },
+  "e1.rooms": {
+   "n": 140,
+   "sha256": "da7a0b9142d38044145be0f9cfce5df6aa01c05daf2a519c701b7606e5d3db41"
+  },
+  "e2.walls": {
+   "n": 252,
+   "sha256": "b75253dec44f86623cc652ad941d4b39c39fc2d7e7755668e19e498d9e485d24"
+  },
+  "e2.doors": {
+   "n": 91,
+   "sha256": "71e620fc312dba468eff65b8043592d1837f7c22314ae8cc89aa495aac8b940c"
+  },
+  "e2.windows": {
+   "n": 100,
+   "sha256": "f45af72597b7bdd190746471d9690a29c4443e6bd9e7f149251e62ef66e42f81"
+  },
+  "e2.shafts": {
+   "n": 29,
+   "sha256": "8e4c0fecf2756e7dee29e39b4a8999fbf3253bd0f10e91ecbf7e6d18318a56a8"
+  },
+  "e2.edges": {
+   "n": 34,
+   "sha256": "4a09dd306b0eb98b5b342284bac427e5d75e2ca93c5372d35922cec1ccdb9d49"
+  },
+  "e2.slab": {
+   "n": 37,
+   "sha256": "6c1f8d8fb6dc0dfc9bab4cf8a68db92da0aa8dbc7aa4a8ab4d53b7cf52df1009"
+  },
+  "e2.leaves": {
+   "n": 105,
+   "sha256": "36ceac0d0305010997bc7ff1885a8a2ab38c84892349be80a6bed10ffab17922"
+  },
+  "e2.lamps": {
+   "n": 122,
+   "sha256": "fe4bedf096cb957fddee74735760cb212c962c2fca6dc320edbd1c7f08fd2e9c"
+  },
+  "e2.outline": {
+   "n": 14,
+   "sha256": "f84a3a2ede560502bfe85169801ef74514e8c8d6af50fbbdb77683eebe8a31ff"
+  },
+  "e2.rooms": {
+   "n": 138,
+   "sha256": "9bb8667f7ef5c8f58babef4e7c47bb05cd4c10c85e068cc672a0363bfdf56ba7"
+  },
+  "w.plan": {
+   "n": 12,
+   "sha256": "80f3ad23dd40fa32b0bfe2cdca8a6e9d86520a3cf0bf4568a49f4aca21d4487a"
+  },
+  "w.roof": {
+   "n": 19,
+   "sha256": "4e379e2652efffcba3876ab87dc87b1e27fc0b584cdeb22137e9be1d1dcfb360"
+  },
+  "e.plan": {
+   "n": 14,
+   "sha256": "f84a3a2ede560502bfe85169801ef74514e8c8d6af50fbbdb77683eebe8a31ff"
+  },
+  "e.roof": {
+   "n": 37,
+   "sha256": "6c1f8d8fb6dc0dfc9bab4cf8a68db92da0aa8dbc7aa4a8ab4d53b7cf52df1009"
+  },
+  "all.stairs": {
+   "n": 6,
+   "sha256": "754be5be55b07ab477053ac7103b5b392c4194881a4803392c9e4b80bf9292ca"
+  },
+  "all.lifts": {
+   "n": 6,
+   "sha256": "ff0588314b2f85991c4a363e42d9893f4eda8428826c05d1eafec343eb8eb92c"
+  }
+ },
+ "noted": {
+  "w0-gochari-room-10": [
+   3.42,
+   4
+  ],
+  "w0-gochari-room-12": [
+   3.42,
+   4
+  ],
+  "w1-gyan-shala-1": [
+   13.41,
+   5.71
+  ],
+  "w1-computer-classroom-1": [
+   13.41,
+   5.72
+  ],
+  "w1-stage-1": [
+   9.01,
+   4.48
+  ],
+  "w1-vividhalakshi-hall-1": [
+   9.01,
+   23.01
+  ],
+  "w1-wc-4x4-middle-2": [
+   1.19,
+   1.29
+  ],
+  "w1-knitting-and-weaving-room-1": [
+   5.43,
+   13.41
+  ],
+  "w1-playschool-1": [
+   5.43,
+   13.41
+  ],
+  "w1-6-0-lobby-incl-open-south-end-1": [
+   1.93,
+   17.94
+  ],
+  "e0-w-c-north-1-1": [
+   1.21,
+   1.45
+  ],
+  "e0-w-c-south-1-1": [
+   1.21,
+   1.46
+  ],
+  "e0-w-c-north-2-1": [
+   1.2,
+   1.45
+  ],
+  "e0-w-c-south-2-1": [
+   1.2,
+   1.46
+  ],
+  "e0-w-c-north-3-1": [
+   1.2,
+   1.45
+  ],
+  "e0-w-c-south-3-1": [
+   1.2,
+   1.46
+  ],
+  "e0-w-c-north-4-1": [
+   1.2,
+   1.45
+  ],
+  "e0-w-c-south-4-1": [
+   1.2,
+   1.46
+  ],
+  "e0-w-c-north-5-1": [
+   1.2,
+   1.45
+  ],
+  "e0-w-c-south-5-1": [
+   1.2,
+   1.46
+  ],
+  "e0-w-c-north-6-1": [
+   1.2,
+   1.45
+  ],
+  "e0-w-c-south-6-1": [
+   1.2,
+   1.46
+  ],
+  "e0-w-c-east-1-1": [
+   1.45,
+   1.2
+  ],
+  "e0-w-c-east-2-1": [
+   1.45,
+   1.2
+  ],
+  "e0-w-c-east-3-1": [
+   1.45,
+   1.2
+  ],
+  "e0-w-c-east-4-1": [
+   1.45,
+   1.2
+  ],
+  "e0-w-c-east-5-1": [
+   1.45,
+   1.2
+  ],
+  "e0-w-c-east-6-1": [
+   1.45,
+   1.2
+  ],
+  "e0-south-pathway-1": [
+   34.03,
+   2.87
+  ],
+  "e0-w-c-nw-1": [
+   2.81,
+   2.2
+  ],
+  "e0-w-c-w-second-1": [
+   2.81,
+   2.15
+  ],
+  "e0-w-c-ne-1": [
+   2.81,
+   2.2
+  ],
+  "e0-w-c-e-second-1": [
+   2.81,
+   2.15
+  ],
+  "e0-opd-west-1-1": [
+   4.01,
+   3.5
+  ],
+  "e0-opd-east-1-1": [
+   4,
+   3.5
+  ],
+  "e0-opd-west-2-1": [
+   4.01,
+   3.5
+  ],
+  "e0-opd-east-2-1": [
+   4,
+   3.5
+  ],
+  "e0-opd-west-3-1": [
+   4.01,
+   3.5
+  ],
+  "e0-opd-east-3-1": [
+   4,
+   3.5
+  ],
+  "e0-opd-west-4-1": [
+   4.01,
+   3.5
+  ],
+  "e0-opd-east-4-1": [
+   4,
+   3.5
+  ],
+  "e0-waiting-1": [
+   11.06,
+   16.91
+  ],
+  "e0-north-lobby-1": [
+   13.36,
+   1.49
+  ],
+  "e0-south-lobby-1": [
+   19.52,
+   1.78
+  ],
+  "e0-female-treatment-1-basin-alcove-1": [
+   1.59,
+   1.52
+  ],
+  "e0-female-treatment-2-basin-alcove-1": [
+   1.59,
+   1.52
+  ],
+  "e0-female-treatment-3-basin-alcove-1": [
+   1.59,
+   1.52
+  ],
+  "e0-medical-shop-basin-alcove-1": [
+   1.58,
+   1.52
+  ],
+  "e1-w-c-north-west-1": [
+   2.81,
+   2.2
+  ],
+  "e1-w-c-north-west-2": [
+   2.81,
+   2.15
+  ],
+  "e1-w-c-north-west-3": [
+   2.8,
+   2.2
+  ],
+  "e1-w-c-north-west-4": [
+   2.8,
+   2.15
+  ],
+  "e1-upper-lobby-1": [
+   19.37,
+   1.94
+  ],
+  "e1-lower-lobby-1": [
+   19.41,
+   2.25
+  ],
+  "e1-bath-treatment-1-1": [
+   1.49,
+   2.08
+  ],
+  "e1-dressing-and-basin-treatment-1-1": [
+   1.59,
+   1.58
+  ],
+  "e1-bath-treatment-2-1": [
+   1.5,
+   2.08
+  ],
+  "e1-dressing-and-basin-treatment-2-1": [
+   1.59,
+   1.58
+  ],
+  "e1-bath-treatment-3-1": [
+   1.5,
+   2.08
+  ],
+  "e1-dressing-and-basin-treatment-3-1": [
+   1.59,
+   1.58
+  ],
+  "e1-bath-treatment-4-1": [
+   1.5,
+   2.08
+  ],
+  "e1-dressing-and-basin-treatment-4-1": [
+   1.58,
+   1.58
+  ],
+  "e1-w-c-north-1": [
+   1.2,
+   1.46
+  ],
+  "e1-w-c-north-2": [
+   1.2,
+   1.46
+  ],
+  "e1-w-c-north-3": [
+   1.2,
+   1.46
+  ],
+  "e1-w-c-north-4": [
+   1.21,
+   1.46
+  ],
+  "e1-w-c-north-5": [
+   1.2,
+   1.46
+  ],
+  "e1-w-c-north-6": [
+   1.2,
+   1.46
+  ],
+  "e1-w-c-south-1": [
+   1.2,
+   1.45
+  ],
+  "e1-w-c-south-2": [
+   1.2,
+   1.45
+  ],
+  "e1-w-c-south-3": [
+   1.2,
+   1.45
+  ],
+  "e1-w-c-south-4": [
+   1.21,
+   1.45
+  ],
+  "e1-w-c-south-5": [
+   1.2,
+   1.45
+  ],
+  "e1-w-c-south-6": [
+   1.2,
+   1.45
+  ],
+  "e1-w-c-east-1": [
+   1.45,
+   1.2
+  ],
+  "e1-w-c-east-2": [
+   1.45,
+   1.2
+  ],
+  "e1-w-c-east-3": [
+   1.45,
+   1.21
+  ],
+  "e1-w-c-east-4": [
+   1.45,
+   1.2
+  ],
+  "e1-w-c-east-5": [
+   1.45,
+   1.21
+  ],
+  "e1-w-c-east-6": [
+   1.45,
+   1.21
+  ],
+  "e1-south-passage-1": [
+   34.03,
+   2.87
+  ],
+  "e2-w-c-west-1": [
+   2.81,
+   2.2
+  ],
+  "e2-w-c-west-2": [
+   2.81,
+   2.15
+  ],
+  "e2-w-c-east-1": [
+   2.8,
+   2.2
+  ],
+  "e2-w-c-east-2": [
+   2.8,
+   2.15
+  ],
+  "e2-north-lobby-1": [
+   19.37,
+   1.94
+  ],
+  "e2-south-lobby-1": [
+   19.41,
+   2.24
+  ],
+  "e2-doctors-1-vestibule-1": [
+   1.59,
+   1.56
+  ],
+  "e2-doctors-2-vestibule-1": [
+   1.59,
+   1.56
+  ],
+  "e2-doctors-3-vestibule-1": [
+   1.59,
+   1.56
+  ],
+  "e2-doctors-4-vestibule-1": [
+   1.58,
+   1.56
+  ],
+  "e2-north-w-c-1-1": [
+   1.2,
+   1.46
+  ],
+  "e2-north-w-c-2-1": [
+   1.2,
+   1.46
+  ],
+  "e2-north-w-c-3-1": [
+   1.2,
+   1.46
+  ],
+  "e2-north-w-c-4-1": [
+   1.21,
+   1.46
+  ],
+  "e2-north-w-c-5-1": [
+   1.2,
+   1.46
+  ],
+  "e2-north-w-c-6-1": [
+   1.2,
+   1.46
+  ],
+  "e2-south-w-c-1-1": [
+   1.2,
+   1.45
+  ],
+  "e2-south-w-c-2-1": [
+   1.2,
+   1.45
+  ],
+  "e2-south-w-c-3-1": [
+   1.2,
+   1.45
+  ],
+  "e2-south-w-c-4-1": [
+   1.21,
+   1.45
+  ],
+  "e2-south-w-c-5-1": [
+   1.2,
+   1.45
+  ],
+  "e2-south-w-c-6-1": [
+   1.2,
+   1.45
+  ],
+  "e2-east-w-c-1-1": [
+   1.45,
+   1.2
+  ],
+  "e2-east-w-c-2-1": [
+   1.45,
+   1.2
+  ],
+  "e2-east-w-c-3-1": [
+   1.45,
+   1.2
+  ],
+  "e2-east-w-c-4-1": [
+   1.45,
+   1.2
+  ],
+  "e2-east-w-c-5-1": [
+   1.45,
+   1.2
+  ],
+  "e2-east-w-c-6-1": [
+   1.45,
+   1.2
+  ],
+  "e2-south-passage-1": [
+   34.03,
+   2.88
+  ],
+  "e2-east-passage-1": [
+   2.82,
+   28.59
+  ]
+ },
+ "history": [
+  {
+   "date": "2026-12-26",
+   "reason": "First approved copy: the plan as checked against the drawing, with one stand-in door at the garden building entrance"
+  }
+ ]
+}

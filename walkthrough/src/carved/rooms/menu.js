@@ -14,10 +14,10 @@ $('roomlist').onclick=()=>{
  ensureScene()
  const box=$('roomgrid')
  if(!box.children.length)for(const [b,f,title] of [['w',0,'Ship building, ground floor'],['w',1,'Ship building, first floor'],['e',0,'Garden building, ground floor'],['e',1,'Garden building, first floor'],['e',2,'Garden building, second floor']]){
-  const all=roomList.filter(o=>o.b===b&&o.f===f);if(!all.length)continue
+  const all=roomList.filter(o=>!o.plain&&o.b===b&&o.f===f);if(!all.length)continue
   const h=document.createElement('h3');h.textContent=title;box.append(h)
   for(const o of all){const k=document.createElement('button');k.innerHTML='<b></b><span></span>';k.children[0].textContent=o.name;k.children[1].textContent=o.english;k.onclick=()=>visitRoom(o);box.append(k)}
  }
  $('rooms').showModal()
 }
-if(location.search==='?debug'){window.viewRooms=()=>{ensureScene();return roomList.map(({id,b,f,rect,name})=>({id,b,f,rect,name}))};window.viewFree=(x,z)=>free(x,z,x,z);window.viewRoom=id=>visitRoom(roomList.find(o=>o.id===id))}
+if(location.search==='?debug'){window.viewRooms=()=>{ensureScene();return roomList.filter(o=>!o.plain).map(({id,b,f,rect,name})=>({id,b,f,rect,name}))};window.viewFree=(x,z)=>free(x,z,x,z);window.viewRoom=id=>visitRoom(roomList.find(o=>o.id===id))}

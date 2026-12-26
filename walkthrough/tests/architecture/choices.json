@@ -1,0 +1,21 @@
+{
+ "_": "What the client asked for on top of the architect's plan. Metres, unless a name says otherwise. A number must match within the choice's tolerance (default 0.02), [low, high] is a range, anything else must be equal. Change a value here only when the client changes the choice.",
+ "choices": [
+  {"id": "ship-footprint", "about": "The ship stays inside the 150 x 60 ft reservation (x 0 to 45.72, z -9.144 to 9.144)", "want": {"west": [0, 3], "east": [42.7, 45.72], "north": [-9.144, -7.5], "south": [7.5, 9.144]}},
+  {"id": "deck-level", "about": "The ship's deck is level with the roof of the two-storey building, at +7.65", "want": {"deck": 7.65, "roof": 7.65}},
+  {"id": "storeys", "about": "Two storeys round the ship and three in the garden building", "want": {"ringRoof": 7.65, "ringStoreys": 2, "gardenRoof": 11.25, "gardenStoreys": 3}},
+  {"id": "ship-stair", "about": "Stair inside the ship: 48 risers from the ground to the deck, at least 5 ft (1.524 m) clear, nothing lower than 2.1 m overhead", "want": {"risers": 48, "top": 7.65, "clearWidth": [1.51, 3], "headroom": [2.1, 99]}},
+  {"id": "hull-door", "about": "Door in the hull on the main gate's line, 2.4 m opening; the leaves stand open inside it", "want": {"clearWidth": [2.15, 2.4], "clearHeight": [2.3, 3.5]}},
+  {"id": "shrines", "about": "Nine small shrines on the roof, each 13.5 x 9 ft (4.115 x 2.743 m), with six steps up the plinth", "tolerance": 0.06, "want": {"count": 9, "width": 4.11, "depth": 2.74, "steps": 6, "plinth": 1.16}},
+  {"id": "temple", "about": "The main temple stands on the deck, with the idol inside, facing the porch", "tolerance": 0.1, "want": {"idolFound": true, "idolHeight": 2.77, "idolX": [9, 11], "idolZ": [-0.1, 0.1], "idolFoot": [0.9, 1.2], "wallsRound": 3, "spireAboveDeck": [17, 20]}},
+  {"id": "bridges", "about": "Two bridges on the ship's centre line, level with the roof and walkable from roof to deck", "want": {"walkable": 2, "highestAboveRoof": [0, 0.09], "lowestAboveRoof": [-0.03, 0.09], "clearWidth": [2.4, 3.2]}},
+  {"id": "open-passage", "about": "No roof over the ground round the ship: open sky all round the hull", "want": {"openShare": [0.99, 1]}},
+  {"id": "roof-railing", "about": "A railing runs all round both roofs", "want": {"ringCovered": [0.99, 1], "gardenCovered": [0.99, 1]}},
+  {"id": "no-gardens", "about": "No gardens or plants on the roofs or on the deck", "want": {"plants": 0}},
+  {"id": "gates", "about": "Two gates of the same design, the main one and the second one", "tolerance": 0.05, "want": {"count": 2, "mainX": 16.2, "secondX": 63.77, "mainClearWidth": 5.15, "secondClearWidth": 5.15, "mainClearHeight": 6.52, "secondClearHeight": 6.52, "difference": [0, 0.01]}},
+  {"id": "name-plates", "about": "A name plate of 16 x 4 ft (4.877 x 1.219 m) on each gate", "tolerance": 0.01, "want": {"count": 2, "width": 4.877, "height": 1.219}},
+  {"id": "basin-water", "about": "Blue water in the basin round the ship (hue in degrees)", "want": {"hue": [170, 240], "coversBasin": [0.95, 1.05]}},
+  {"id": "horns", "about": "A pair of carved horns at each end of the ship", "tolerance": 0.15, "want": {"west": 2, "east": 2, "topAboveDeck": 3.1}},
+  {"id": "first-view", "about": "The page opens in orbit view; walk mode starts on the road in front of the main gate at eye level", "want": {"opensInOrbit": true, "walkX": 16.2, "walkZ": 21.4, "eye": 1.65}}
+ ]
+}

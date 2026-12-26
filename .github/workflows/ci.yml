@@ -25,6 +25,9 @@ jobs:
           cache: pnpm
           cache-dependency-path: walkthrough/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      # The architect's plan: every room, wall, door, window, staircase and lift. Needs no browser.
+      - run: node tests/architecture/plan.mjs
+      - run: node tests/architecture/plan.mjs --self-test
       - run: node build.mjs
 
   website:

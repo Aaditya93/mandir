@@ -21,9 +21,9 @@ function blades(x0,z0,x1,z1,y,skip=()=>false,density=13){
 }
 // A stone ring round a tree, filled with flowers.
 const kerbRing=lathe([[1,0],[1,.8],[.96,1],[.84,1],[.84,.3]],32)
-function treeRing(x,z,mats,r=.78){
- instance(kerbRing,pinkS,x,.03,z,r,.24,r)
- for(let i=0;i<46;i++){const a=i*2.4,k=r*(.28+.52*Math.sqrt(i/46)),u=x+k*Math.cos(a),v=z+k*Math.sin(a),m=mats[i%mats.length];if(i%2)instance(spray,leafCards[i%3],u,.1,v,.28,.3,.28,a);if(m===jasmine||m===rosePink)instance(star,m,u,.36+rand()*.08,v,.065,.065,.065,a,.2);else instance(bud,m,u,.33+rand()*.08,v,.048,.038,.048,a)}
+function treeRing(x,z,mats,r=.78,y=0){
+ instance(kerbRing,pinkS,x,y+.03,z,r,.24,r)
+ for(let i=0;i<46;i++){const a=i*2.4,k=r*(.28+.52*Math.sqrt(i/46)),u=x+k*Math.cos(a),v=z+k*Math.sin(a),m=mats[i%mats.length];if(i%2)instance(spray,leafCards[i%3],u,y+.1,v,.28,.3,.28,a);if(m===jasmine||m===rosePink)instance(star,m,u,y+.36+rand()*.08,v,.065,.065,.065,a,.2);else instance(bud,m,u,y+.33+rand()*.08,v,.048,.038,.048,a)}
 }
 // A drift of flowers over low leaves. Order is random, so thinning with distance stays even.
 function drift(x,z,w,d,mats,density=30){
@@ -169,20 +169,43 @@ stambha(GATE-3.9,13);stambha(GATE+3.9,13)
 // ---- Second court, laid out from the architect's plan (94 ft court, water body, diagonal walks)
 const px=([u,v])=>[89.77+(u-127)/1038*28.43,-26.91+(v-107)/1038*28.43],MID={x:103.98,z:-12.7}
 const court={t0:px([497,474]),t1:px([783,774]),p0:px([553,532]),p1:px([738,712])}
-const walks=[[[619,131],[149,594],2],[[671,131],[808,268],1.7],[[790,268],[960,268],1.3],[[950,262],[950,520],1.35],[[944,505],[1050,606],1.35],[[1040,606],[1160,606],1.1],[[1100,640],[772,968],1.1],[[866,874],[1135,1140],1.1],[[553,742],[772,962],1.3],[[560,742],[165,1137],1.3],[[125,628],[402,898],1.9],[[150,110],[345,300],1.1],[[1139,110],[960,280],1.1],[[646,1150],[646,836],1.9],[[646,480],[646,150],1.3]]
+const walks=[[[619,131],[149,594],2],[[668,124],[811,265],2],[[790,268],[960,268],1.3],[[950,262],[950,520],1.35],[[944,505],[1050,606],1.35],[[1040,606],[1160,606],1],[[1100,620],[764,957],1],[[866,874],[1135,1140],1],[[553,756],[760,963],1.3],[[560,742],[165,1137],1.3],[[125,628],[402,898],2],[[150,110],[345,300],1],[[1139,110],[960,280],1]]
+// The court floor as drawn: x0, z0, x1, z1.
+const CE=[89.62,-26.92,118.23,1.67]
+// The two beds the drawing prints a height in: outline and height above the court floor. Both are planted, so nobody walks on them.
+const beds=[[[[97.55,-19.25],[103.99,-25.69],[107.6,-22],[107.6,-16.7],[100.17,-16.7]],.75],[[[107.6,-21.85],[111.57,-21.85],[111.57,-12.69],[113.52,-10.75],[107.19,-4.36],[102.75,-8.8],[107.6,-8.8]],.3]]
+const inRing=(q,x,z)=>q.reduce((o,[a,b],i)=>{const [c,d]=q[(i+1)%q.length];return (b>z)!==(d>z)&&x<a+(c-a)*(z-b)/(d-b)?!o:o},false)
+const bedAt=(x,z)=>beds.find(([q])=>inRing(q,x,z))?.[1]??0
+// An upright prism on a ground outline, from y up by h.
+function prism(q,y,h,m){
+ const g=new T.ExtrudeGeometry(new T.Shape(q.map(([x,z])=>new T.Vector2(x,-z))),{depth:h,bevelEnabled:false});g.rotateX(-pi/2);g.translate(0,y,0);g.rotatedUp=g.shown=true
+ const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;scene.add(o)
+}
 // Ground in front of the steps into the court stays clear.
 const atWay=(x,z)=>courtWays.some(([n,q])=>n%2?Math.abs(z-q)<1.7&&(n===1?x<92:x>116):Math.abs(x-q)<1.7&&(n===0?z<-24.7:z>-.7))
 const courtTrees=[],onWalk=(x,z,r=.3)=>walks.some(([a,b,w])=>{const [p,q]=px(a),[u,v]=px(b),t=Math.max(0,Math.min(1,((x-p)*(u-p)+(z-q)*(v-q))/((u-p)**2+(v-q)**2)));return Math.hypot(x-p-t*(u-p),z-q-t*(v-q))<w/2+r})||x>court.t0[0]-.8&&x<court.t1[0]+.8&&z>court.t0[1]-.8&&z<court.t1[1]+.8
 {
- box(MID.x,.02,MID.z,28.1,.05,28.1,turf(28.1,28.1))
+ const [ex0,ez0,ex1,ez1]=CE,ew=ex1-ex0,ed=ez1-ez0,ecx=(ex0+ex1)/2,ecz=(ez0+ez1)/2
+ box(ecx,.02,ecz,ew-.5,.05,ed-.5,turf(ew-.5,ed-.5))
  // A stone margin closes the gap between the lawn and the galleries.
- for(const q of [-1,1]){box(MID.x,.03,MID.z+q*14.03,28.7,.05,.66,trim);box(MID.x+q*14.03,.03,MID.z,.66,.05,28.7,trim)}
+ for(const z of [ez0+.3,ez1-.3])box(ecx,.03,z,ew,.05,.6,trim)
+ for(const x of [ex0+.3,ex1-.3])box(x,.03,ecz,.6,.05,ed,trim)
  for(const [a,b,w] of walks){
   const [x,z]=px(a),[u,v]=px(b),l=Math.hypot(u-x,v-z),t=-Math.atan2(v-z,u-x)
   box((x+u)/2,.052,(z+v)/2,l+w*.5-.2,.05,w+.22,pinkS,t)
   // Laid as separate flagstones with narrow joints.
   const len=l+w*.5-.16,count=Math.round(len/1.05),p=len/count,cx=(x+u)/2,cz=(z+v)/2
   for(let i=0;i<count;i++){const o=(i+.5)*p-len/2;box(cx+o*Math.cos(t),.062,cz-o*Math.sin(t),p-.014,.05,w,trim,t)}
+ }
+ // Raised beds: a stone retaining wall with a coping, turf on top. Walking is stopped row by row, inside the outline.
+ const soil=turf(1,1)
+ for(const [q,h] of beds){
+  prism(q,0,h-.02,pinkS);prism(q,h-.02,.025,soil)
+  q.forEach(([a,b],i)=>{const [c,d]=q[(i+1)%q.length],l=Math.hypot(c-a,d-b),nx=-(d-b)/l,nz=(c-a)/l,k=inRing(q,(a+c)/2+nx*.1,(b+d)/2+nz*.1)?.08:-.08;box((a+c)/2+nx*k,h+.02,(b+d)/2+nz*k,l,.06,.16,trim,-Math.atan2(d-b,c-a))})
+  const xs=q.map(p=>p[0]),zs=q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs)
+  const cross=z=>q.flatMap(([a,b],i)=>{const [c,d]=q[(i+1)%q.length];return (b>z)!==(d>z)?[a+(c-a)*(z-b)/(d-b)]:[]}).sort((u,v)=>u-v)
+  for(let z=z0;z<z1-.01;z+=.4){const Z=Math.min(z1,z+.4),A=cross(z+.001),B=cross(Z-.001);for(let i=0;i<A.length;i+=2){const u=Math.max(A[i],B[i]??A[i]),v=Math.min(A[i+1],B[i+1]??A[i+1]);if(v>u)stop((u+v)/2,(z+Z)/2,v-u,Z-z)}}
+  blades(x0,z0,x1,z1,h,(x,z)=>!inRing(q,x,z)||onWalk(x,z,.12),9)
  }
  // Raised terrace with two steps, then the water.
  const [x0,z0]=court.t0,[x1,z1]=court.t1,[a0,b0]=court.p0,[a1,b1]=court.p1,cx=(x0+x1)/2,cz=(z0+z1)/2,pcx=(a0+a1)/2,pcz=(b0+b1)/2
@@ -201,27 +224,42 @@ const courtTrees=[],onWalk=(x,z,r=.3)=>walks.some(([a,b,w])=>{const [p,q]=px(a),
  // Planters carry the row of palms drawn on the terrace edge.
  for(const [u,v,w,d] of [[572,494,2.6,.55],[690,755,3.1,.5],[768,640,.5,2.4]]){const [x,z]=px([u,v]);planter(x,.3,z,w,d,[marigold,jasmine]);stop(x,z,w+.1,d+.1)}
  // Trees and shrub belts follow the drawing.
- for(const [u,v,r] of [[165,190,1.5],[300,345,1.4],[200,455,1.3],[270,140,1.3],[395,215,1.3],[915,200,1.4],[1075,150,1.5],[1125,330,1.5],[1130,700,1.4],[1090,960,1.5],[300,1085,1.4],[480,1100,1.3],[850,1090,1.4],[1000,1010,1.3],[210,960,1.3]]){const [x,z]=px([u,v]);tree(x,z,r+rand()*.3,1.15);treeRing(x,z,u%2?[jasmine,rosePink]:[marigold,saffron]);courtTrees.push([x,z])}
- for(const [u,v,r] of [[500,330,1.35],[330,540,1.5],[865,390,1.35],[930,690,1.2],[790,840,1.3],[330,725,1.35]]){const [x,z]=px([u,v]);champa(x,z,r,.9);treeRing(x,z,[jasmine,rosePink]);courtTrees.push([x,z])}
+ for(const [u,v,r] of [[165,190,1.5],[300,345,1.4],[200,455,1.3],[270,140,1.3],[395,215,1.3],[915,200,1.4],[1041,136,1.5],[1125,330,1.5],[1130,700,1.4],[1090,960,1.5],[300,1085,1.4],[480,1100,1.3],[850,1090,1.4],[966,1042,1.3],[210,960,1.3]]){const [x,z]=px([u,v]);const y=bedAt(x,z);tree(x,z,r+rand()*.3,1.15+y);treeRing(x,z,u%2?[jasmine,rosePink]:[marigold,saffron],.78,y);courtTrees.push([x,z])}
+ for(const [u,v,r] of [[506,336,1.35],[330,540,1.5],[865,390,1.35],[930,690,1.2],[790,840,1.3],[330,725,1.35]]){const [x,z]=px([u,v]);const y=bedAt(x,z);champa(x,z,r,.9+y);treeRing(x,z,[jasmine,rosePink],.78,y);courtTrees.push([x,z])}
  // Every walk is edged with a low hedge and a ribbon of flowers, as the drawing plants them.
- const inside=(x,z)=>x>90.5&&x<117.5&&z>-26.2&&z<.8
+ const inside=(x,z)=>x>90.5&&x<117.4&&z>-26.05&&z<.8
  walks.forEach(([a,b,w],k)=>{
   const [x,z]=px(a),[u,v]=px(b),l=Math.hypot(u-x,v-z),dx=(u-x)/l,dz=(v-z)/l,n=Math.round(l/.5),m=[[marigold,saffron],[jasmine,rosePink],[saffron,marigold]][k%3]
   for(const q of [-1,1])for(let i=0;i<=n;i++){
    const t=l*i/n,o=q*(w/2+.42),X=x+dx*t-dz*o,Z=z+dz*t+dx*o
    if(!inside(X,Z)||onWalk(X,Z,.22)||atWay(X,Z))continue
-   if(i%4===0)instance(plants[i/4%4],foliage,X,.02,Z,.72,.46+rand()*.1,.72,rand()*6);for(let e=0;e<5;e++)instance(spray,leafCards[e%3],X+(rand()-.5)*.55*dx-dz*(rand()-.5)*.2,.02,Z+(rand()-.5)*.55*dz+dx*(rand()-.5)*.2,.40,.36,.40,rand()*6,rand()*.8-.4)
-   for(let e=0;e<12;e++){const U=X-dz*q*(.34+rand()*.3)+(rand()-.5)*.5*dx,V=Z+dx*q*(.34+rand()*.3)+(rand()-.5)*.5*dz,M=m[e%2];if(M===jasmine||M===rosePink)instance(star,M,U,.19+rand()*.1,V,.055,.055,.055,rand()*6,rand()*.5-.25);else instance(bud,M,U,.13+rand()*.1,V,.05,.04,.05,rand()*6);if(e%2===0)instance(spray,leafCards[e%3],U,.01,V,.36,.27,.36,rand()*6)}
+   const Y=bedAt(X,Z)
+   if(i%4===0)instance(plants[i/4%4],foliage,X,Y+.02,Z,.72,.46+rand()*.1,.72,rand()*6);for(let e=0;e<5;e++)instance(spray,leafCards[e%3],X+(rand()-.5)*.55*dx-dz*(rand()-.5)*.2,Y+.02,Z+(rand()-.5)*.55*dz+dx*(rand()-.5)*.2,.40,.36,.40,rand()*6,rand()*.8-.4)
+   for(let e=0;e<12;e++){const U=X-dz*q*(.34+rand()*.3)+(rand()-.5)*.5*dx,V=Z+dx*q*(.34+rand()*.3)+(rand()-.5)*.5*dz,M=m[e%2];if(M===jasmine||M===rosePink)instance(star,M,U,Y+.19+rand()*.1,V,.055,.055,.055,rand()*6,rand()*.5-.25);else instance(bud,M,U,Y+.13+rand()*.1,V,.05,.04,.05,rand()*6);if(e%2===0)instance(spray,leafCards[e%3],U,Y+.01,V,.36,.27,.36,rand()*6)}
   }
  })
  for(const [u,v,w,d] of [[385,1128,12,.5],[900,1128,12,.5],[1146,860,.5,8],[1146,330,.5,8],[146,360,.5,6],[146,850,.5,8]]){const [x,z]=px([u,v]);const q=Math.min(w,w<1?w:Math.abs(x-MID.x)*2-3);hedge(x,z,q,d,.4)}
- blades(90.1,-26.6,117.9,1.2,.045,(x,z)=>onWalk(x,z,.12)||courtTrees.some(([a,b])=>Math.hypot(x-a,z-b)<.8))
+ blades(90.1,-26.45,117.75,1.2,.045,(x,z)=>bedAt(x,z)||onWalk(x,z,.12)||courtTrees.some(([a,b])=>Math.hypot(x-a,z-b)<.8))
  // Low stone lamps light the walks at dusk.
  for(const [u,v] of [[545,430],[735,430],[545,810],[745,810],[215,600],[1010,560]]){const [x,z]=px([u,v]);if(onWalk(x,z,.2))continue
-  box(x,.1,z,.5,.2,.5,trim);box(x,.42,z,.34,.46,.34,janghaP);box(x,.68,z,.44,.07,.44,trim);instance(shaft,trim,x,.7,z,.62,.42,.62);box(x,1.47,z,.4,.06,.4,pinkS);chhatri(x,1.5,z,.21,.34);instance(bowl,brass,x,1.58,z,.42,.42,.42);oval(x,1.7,z,.022,.055,.022,flame);stop(x,z,.5,.5)}
- for(const [x,z] of courtTrees)stop(x,z,1.5,1.5)
- // Stone benches face the water.
- for(const [u,v,a] of [[470,560,pi/2],[470,660,pi/2],[812,560,pi/2]]){const [x,z]=px([u,v]);box(x,.44,z,1.5,.08,.46,trim,a);for(const q of [-.55,.55])box(x+q*Math.cos(a),.22,z-q*Math.sin(a),.1,.4,.4,pinkS,a);stop(x,z,.5,1.5)}
+  const y=bedAt(x,z);box(x,y+.1,z,.5,.2,.5,trim);box(x,y+.42,z,.34,.46,.34,janghaP);box(x,y+.68,z,.44,.07,.44,trim);instance(shaft,trim,x,y+.7,z,.62,.42,.62);box(x,y+1.47,z,.4,.06,.4,pinkS);chhatri(x,y+1.5,z,.21,.34);instance(bowl,brass,x,y+1.58,z,.42,.42,.42);oval(x,y+1.7,z,.022,.055,.022,flame);stop(x,z,.5,.5)}
+ for(const [x,z] of courtTrees)stop(x,z,.7,.7)
+ // Stone benches face the water. The eastern one stands on the terrace, clear of the raised bed.
+ for(const [x,z,y] of [[...px([470,560]),0],[...px([470,660]),0],[107.1,-14.5,.3]]){box(x,y+.44,z,1.5,.08,.46,trim,pi/2);for(const q of [-.55,.55])box(x,y+.22,z-q,.1,.4,.4,pinkS,pi/2);stop(x,z,.5,1.5)}
+ // In the passages beside the court the drawing has two planter strips with 45 degree ends and two benches in each.
+ // They stand on the gallery floor. No height is printed; the planter walls are seat height.
+ for(const [out,into,z0,z1,seats] of [[88.18,88.97,-9.73,.14,[[-7.95,-5.65],[-4,-1.72]]],[119.79,119,-25.53,-13.92,[[-22.88,-20.57],[-18.95,-16.65]]]]){
+  const y=LEVELS[0],d=into-out,w=Math.abs(d),cx=(out+into)/2
+  const at=(x,z)=>[x,Math.max(z0+Math.abs(x-out),Math.min(z1-Math.abs(x-out),z))]
+  for(const [a,b] of [[z0,seats[0][0]],[seats[0][1],seats[1][0]],[seats[1][1],z1]]){
+   const q=(i,k)=>[at(out+i*d/w,a+k),at(into-i*d/w,a+k),at(into-i*d/w,b-k),at(out+i*d/w,b-k)]
+   prism(q(0,0),y,.4,velaP);prism(q(.09,.09),y+.4,.015,oak)
+   const n=Math.round((b-a)*w*40)
+   for(let i=0;i<n;i++){const [u,v]=at(out+d*(.14+.72*rand()),a+.14+rand()*(b-a-.28)),m=[marigold,jasmine,saffron,rosePink][i%4];instance(spray,leafCards[i%3],u,y+.38,v,.26,.26,.26,rand()*6);instance(bloom,m,u,y+.56+rand()*.12,v,.04,.03,.04)}
+  }
+  for(const [a,b] of seats){box(cx,y+.44,(a+b)/2,w-.09,.08,b-a,trim);for(const v of [a+.3,b-.3])box(cx,y+.2,v,w-.2,.4,.14,pinkS)}
+  solids[0].push([Math.min(out,into),z0,Math.max(out,into),z1,1])
+ }
 }
 function courtHeight(x,z){
  const [x0,z0]=court.t0,[x1,z1]=court.t1

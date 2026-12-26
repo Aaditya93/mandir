@@ -302,7 +302,7 @@ function paintable(s){
 export const ROOM_FILES=['monks','dining','school','clinic','wellness']
 function roomSource(){
  const only=process.env.ROOMS?.split(',')
- return '\n'+read('./rooms/kit.js').replace('BAKING_ROOMS',String(process.argv.includes('--bake')))+ROOM_FILES.filter(f=>!only||only.includes(f)).map(f=>read('./rooms/'+f+'.js')).join('\n')
+ return '\n'+read('./rooms/kit.js').replace('BAKING_ROOMS',String(process.argv.includes('--bake')))+ROOM_FILES.filter(f=>!only||only.includes(f)).map(f=>read('./rooms/'+f+'.js')).join('\n')+'\n'+read('./rooms/fixtures.js').replace('CELLS',()=>read('./rooms/cells.json').trim())
 }
 export function carveLight(original){
  // A leaf card seen edge-on smears into a dark streak, so it is dropped before that happens.

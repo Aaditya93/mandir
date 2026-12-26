@@ -1,0 +1,76 @@
+{
+ "names": {"w0": "Building round the ship, ground floor", "w1": "Building round the ship, first floor", "e0": "Garden building, ground floor", "e1": "Garden building, first floor", "e2": "Garden building, second floor"},
+ "levels": [0.45, 4.05, 7.65, 11.25],
+ "clearHeight": 3.45,
+ "risers": 24,
+ "riser": 0.15,
+ "tread": 0.25,
+ "tolerance": 0.03,
+ "counters": [["w0", 48.92, 3.76]],
+ "closedDoors": [],
+ "reservation": [0, -9.144, 45.72, 9.144],
+ "outline": {"w": {"plan": [-24.15, -35.17, 60.16, 11.17], "roof": [-24.15, -35.17, 60.16, 11.17]}, "e": {"plan": [67.3, -38.43, 129.96, 13.45], "roof": [67.3, -38.43, 129.96, 13.45]}},
+ "stairs": [
+  {"b": "w", "ax": 1, "s": -1, "a": [-14.34, -13.14, -17.95], "d": [-12.42, -11.22, -17.95], "end": -21.91, "head": [-14.49, -22.06, -11.07, -16.6], "width": 1.2, "landing": 1.21},
+  {"b": "w", "ax": 1, "s": -1, "a": [41.43, 42.93, -24.15], "d": [43.38, 44.88, -23.9], "end": -28.41, "head": [41.28, -28.56, 45.03, -22.6], "width": 1.5, "landing": 1.51},
+  {"b": "e", "ax": 1, "s": -1, "a": [102.28, 103.79, -34.03], "d": [104.24, 105.74, -33.78], "end": -38.28, "head": [102.28, -38.29, 105.74, -32.45], "width": 1.51, "landing": 1.5},
+  {"b": "e", "ax": 1, "s": 1, "a": [104.24, 105.74, 9.04], "d": [102.28, 103.79, 8.79], "end": 13.3, "head": [102.28, 7.45, 105.74, 13.31], "width": 1.5, "landing": 1.51},
+  {"b": "e", "ax": 0, "s": 1, "a": [-14.22, -12.72, 125.56], "d": [-12.27, -10.77, 125.31], "end": 129.8, "head": [124.0, -14.22, 129.81, -10.77], "width": 1.5, "landing": 1.49},
+  {"b": "e", "ax": 0, "s": 1, "a": [-10.73, -9.23, 82.57], "d": [-8.79, -7.28, 82.32], "end": 86.82, "head": [81.0, -10.9, 86.97, -7.13], "width": 1.5, "landing": 1.5}
+ ],
+ "lifts": [
+  ["w", -16.59, -20.55, -14.34, -17.65, 0],
+  ["w", 39.18, -26.14, 41.43, -23.24, 0],
+  ["e", 103.99, -32.27, 105.89, -29.53, 0],
+  ["e", 102.13, 4.54, 104.04, 7.29, 2],
+  ["e", 121.05, -12.52, 123.81, -10.61, 3],
+  ["e", 84.07, -7.28, 86.97, -5.03, 3]
+ ],
+ "unreachable": [
+  {"rooms": ["w0-cupboard-closed-no-door-drawn-1", "w0-cupboard-closed-no-door-drawn-2", "w0-cupboard-closed-no-door-drawn-3", "w0-cupboard-closed-no-door-drawn-4", "w0-cupboard-1", "w0-cupboard-2", "w0-cupboard-3", "w0-cupboard-4"], "reason": "cupboards, drawn closed with no door"},
+  {"rooms": ["w0-washbasin-bay-1"], "reason": "drawn closed on all four sides; ask the architect where the way in is"}
+ ],
+ "slits": [],
+ "innerWindows": [
+  {"floor": "w0", "at": [53.2, -32.07], "reason": "window drawn between the two kitchens"}
+ ],
+ "loneShafts": [
+  {"floor": "w0", "at": [-8.9, -6.4], "reason": "the floor above is a classroom; the drawing carries no shaft up"},
+  {"floor": "w0", "at": [38.8, -21], "reason": "the floor above has classrooms; the drawing carries no shaft up"},
+  {"floor": "w0", "at": [57.8, 3], "reason": "same shaft above, drawn 14 cm narrower"},
+  {"floor": "w1", "at": [57.7, 3], "reason": "same shaft below, drawn 14 cm wider"}
+ ],
+ "notRooms": [
+  {"floor": "w0", "rect": [59.96, -32.01, 60.16, 9.43], "reason": "parapet strip outside the east lobby"},
+  {"floor": "w0", "rect": [-3.2, -10.14, 45.86, -9.99], "reason": "parapet strip along the common passage"},
+  {"floor": "w1", "rect": [59.96, -32.01, 60.16, 9.43], "reason": "parapet strip outside the east lobby"},
+  {"floor": "w1", "rect": [-3.2, -10.14, 45.86, -9.99], "reason": "parapet strip along the common passage"},
+  {"floor": "w0", "rect": [-10.79, 9.02, -7.01, 9.18], "reason": "ledge outside the shaft south of the hall"},
+  {"floor": "w0", "rect": [50.57, -26.0, 55.65, -25.85], "reason": "serving opening in the wall between kitchen and dining hall"},
+  {"floor": "w0", "rect": [48.92, -25.85, 49.07, -24.4], "reason": "opening in the wall between gochari table room and dining hall"},
+  {"floor": "w0", "rect": [54.07, 2.76, 54.22, 3.76], "reason": "doorless opening in the toilet wall"},
+  {"floor": "w1", "rect": [45.72, -9.99, 45.86, 9.26], "reason": "parapet strip along the west passage of the hall"},
+  {"floor": "w1", "rect": [-16.44, 11.0, -14.51, 11.17], "reason": "open south end of the lobby"},
+  {"floor": "e1", "rect": [67.3, -14.29, 86.82, -14.14], "reason": "parapet strip of the upper lobby"},
+  {"floor": "e1", "rect": [67.3, -1.59, 80.66, -1.45], "reason": "parapet strip of the lower lobby"},
+  {"floor": "e1", "rect": [67.3, -16.23, 67.45, -14.14], "reason": "ledge at the open end of the upper lobby"},
+  {"floor": "e1", "rect": [67.3, -1.45, 67.45, 0.8], "reason": "ledge at the open end of the lower lobby"},
+  {"floor": "e1", "rect": [80.66, -14.14, 80.81, -1.45], "reason": "parapet strip of the west gallery"},
+  {"floor": "e1", "rect": [89.62, -27.06, 118.23, -26.92], "reason": "parapet strip over the courtyard"},
+  {"floor": "e2", "rect": [67.3, -14.29, 86.82, -14.14], "reason": "parapet strip of the upper lobby"},
+  {"floor": "e2", "rect": [67.3, -1.59, 80.66, -1.45], "reason": "parapet strip of the lower lobby"},
+  {"floor": "e2", "rect": [67.3, -16.23, 67.45, -14.14], "reason": "ledge at the open end of the upper lobby"},
+  {"floor": "e2", "rect": [67.3, -1.45, 67.45, 0.8], "reason": "ledge at the open end of the lower lobby"},
+  {"floor": "e2", "rect": [80.66, -14.14, 80.81, -1.45], "reason": "parapet strip of the west gallery"},
+  {"floor": "e2", "rect": [89.62, -27.06, 118.23, -26.92], "reason": "parapet strip over the courtyard"},
+  {"floor": "w0", "rect": [45.72, -10.0, 45.87, 9.43], "reason": "parapet strip along the west passage of the dining hall"},
+  {"floor": "w1", "rect": [23.36, -23.74, 24.26, -23.23], "reason": "ledge behind the classroom toilet, beside the shaft"},
+  {"floor": "w1", "rect": [44.88, -23.9, 45.03, -23.24], "reason": "end of the stair wall"},
+  {"floor": "w0", "rect": [-14.34, -18.05, -13.14, -17.95], "reason": "foot of the west stair"},
+  {"floor": "w0", "rect": [-12.42, -18.05, -11.22, -17.95], "reason": "foot of the west stair"},
+  {"floor": "w1", "rect": [23.36, -18.8, 24.26, -18.44], "reason": "ledge behind the classroom toilet, beside the shaft"}
+ ],
+ "provisional": [
+  {"floor": "e0", "door": [1, 86.82, 86.97, -16.08, -14.88], "reason": "The drawing shows no way from the entrance lobbies to the garden court and the rooms round it. This opening stands in until the architect decides."}
+ ]
+}

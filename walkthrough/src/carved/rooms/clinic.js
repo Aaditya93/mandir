@@ -41,7 +41,7 @@
    for(let i=0;i<n;i++){const u=-w/2+(i+.5)*.56;box(M.plastic,u,.4,.02,.48,.045,.43);box(M.plastic,u,.55,-.23,.48,.34,.035,0,-.12);box(M.steel,u,.38,-.2,.05,.3,.025,0,-.12)}
    for(let i=0;i<=n;i++){const u=-w/2+i*.56;box(M.steel,u,.38,-.02,.025,.24,.03);box(M.dark,u,.62,.02,.05,.025,.3)}
    r.solid(0,0,w+.06,.52)})
-  for(let i=0;i<8;i++){const z=-30.0+i*1.3;bank(75.0,z,5);bank(79.2,z,5)}
+  for(let i=0;i<8;i++){const z=-30.0+i*1.32;bank(75.0,z,5);bank(79.2,z,5)}
   // Door numbers, counted from the entrance end.
   for(const [i,z] of [-21.7,-25.35,-29.0,-32.65].entries()){r.sign(71.61,2.45,z,pi/2,`OPD ${i+1}`,'Doctor',.9);r.sign(82.67,2.45,z,-pi/2,`OPD ${i+5}`,'Doctor',.9)}
   // Health posters between the doors.
@@ -72,19 +72,19 @@
   r.place(79.5,-33.05,0,()=>{box(M.white,0,0,0,.4,1.0,.38);box(M.grey,0,.72,.195,.28,.2,.012);for(const [u,m] of [[-.07,M.blue],[.07,M.red]]){box(M.chrome,u,.84,.22,.035,.05,.06);ball(m,u,.89,.21,.03)}box(M.steel,0,.66,.24,.3,.02,.14);turn(M.water,0,1.0,0,[[.001,0],[.05,0],[.06,.05],[.16,.1],[.16,.4],[.1,.45],[.001,.45]]);r.solid(0,0,.42,.42)})
   r.table(80.25,-33.02,0,.5,.4,.75,M.laminate,M.steel);for(let i=0;i<3;i++)r.flare(M.steel,80.12+i*.12,.75,-33.02,.075,.1)
   r.wheelchair=(x,z,a)=>r.place(x,z,a,()=>{for(const i of [-1,1]){ring(r,M.black,i*.31,.3,-.08,.29,.02,true);ring(r,M.chrome,i*.34,.3,-.08,.24,.008,true);for(let k=0;k<4;k++)box(M.chrome,i*.31,.295,-.08,.008,.01,.54,0,k*pi/4);rod(M.black,i*.22,0,.33,.11,.05);box(M.chrome,i*.24,.08,.3,.025,.42,.025);box(M.chrome,i*.25,.3,-.2,.025,.68,.025);box(M.dark,i*.26,.68,-.01,.05,.03,.34);box(M.black,i*.25,.97,-.25,.035,.035,.12);box(M.steel,i*.11,.1,.42,.14,.02,.14)}soft(M.blue,0,.48,0,.46,.06,.44);soft(M.blue,0,.55,-.21,.46,.42,.04);r.solid(0,.06,.68,.82)})
-  r.wheelchair(74.2,-32.75,0)
+  r.wheelchair(74.7,-32.75,0)
   r.table(77.1,-32.75,0,1.1,.55,.45,M.pale,M.walnut)
   for(let i=0;i<6;i++)box([M.saffron,M.teal,M.cream,M.maroon,M.blue,M.paper][i],76.72+i*.15,.45+i%3*.004,-32.78+(i%2)*.09,.2,.012,.27,(i%3-1)*.3)
   box(M.paper,76.75,.47,-32.68,.2,.03,.26,.2)
   r.frame(77.1,1.15,-33.3,0,1.5,.95,card('#f7efd9','#7a2430','अहिंसा परमो धर्मः',['Non violence is the highest duty','Care for every living being']))
   r.clock(75.2,2.35,-33.3,0)
   r.frame(78.9,1.45,-33.3,0,.7,.55,card('#e3f0ee','#174d46','Drinking water',['Boiled and filtered']))
-  r.plant(73.75,-32.95,1.15);r.plant(80.75,-32.3,1.0);r.plant(75.9,-32.95,.9)
+  r.plant(73.8,-32.85,1.15);r.plant(80.35,-31.5,1.0);r.plant(75.9,-32.95,.9)
   // By the south doors: donation box, plants and a second wheelchair.
   r.place(78.6,-16.7,pi,()=>{box(M.walnut,0,0,0,.34,.85,.3);box(M.teak,0,.85,0,.46,.38,.36);box(M.brassy,0,1.23,0,.5,.03,.4);box(M.black,0,1.262,0,.18,.006,.025);r.wall(r.picture(.38,.2,card('#f3e6c8','#7a2430','दान पेटी',[],(c,W,H)=>{c.font=`${H*.24}px Arial`;c.fillText('Donation box',W/2,H*.66,W*.9)})),0,.95,.182,.38,.2);r.solid(0,0,.46,.36)})
-  r.plant(73.95,-16.75,1.2);r.plant(80.2,-16.75,1.2)
+  r.plant(73.95,-16.9,1.2);r.plant(80.2,-16.9,1.2)
   r.wheelchair(75.4,-16.85,pi)
-  r.plant(71.95,-23.55,1.0);r.plant(82.3,-23.55,1.0);r.plant(71.95,-30.85,1.0);r.plant(82.3,-30.85,1.0)
+  r.plant(72.05,-23.55,1.0);r.plant(82.3,-23.55,1.0);r.plant(72.05,-30.85,1.0);r.plant(82.3,-30.85,1.0)
   bin(r,82.35,-27.15,M.green);bin(r,71.95,-27.15,M.blue)
   r.rug(77.1,-24.9,1.05,11.2,(c,W,H)=>{c.fillStyle='#8c3b30';c.fillRect(0,0,W,H);c.strokeStyle='#e0b25a';c.lineWidth=W*.05;c.strokeRect(W*.08,W*.08,W*.84,H-W*.16)})
   for(const x of [74.6,79.6])for(const z of [-30.6,-25.4,-20.2])r.fan(x,z)
@@ -96,7 +96,7 @@
   const {M,box,rod,ball,soft,turn,tube,stuff}=r
   // Desk by the west window, the doctor behind it and two seats for the patient and family.
   r.desk(68.5,-28.0,pi/2,1.25,.62)
-  r.officeChair(67.85,-28.0,pi/2)
+  r.chair(67.85,-28.0,pi/2,M.black)
   r.chair(69.2,-28.35,-pi/2,M.teal);r.chair(69.2,-27.65,-pi/2,M.teal)
   r.monitor(68.45,.755,-28.3,-pi/2,.42)
   box(M.paper,68.55,.757,-27.82,.24,.006,.3,.1);box(M.blue,68.6,.765,-27.8,.012,.012,.15,.5)
@@ -130,7 +130,7 @@
    box(M.white,0,0,.34,.34,.07,.34);box(M.black,0,.071,.34,.28,.006,.24);box(M.screen,0,.072,.47,.1,.006,.05);r.solid(0,.34,.34,.34)})
   r.frame(71.46,1.35,-26.7,-pi/2,.5,.4,card('#e3f0ee','#174d46','कृपया',['Keep your turn','Switch off your phone']))
   r.clock(71.46,2.55,-27.3,-pi/2)
-  r.plant(71.2,-26.95,.9)
+  r.plant(71.0,-27.05,.9)
   r.curtain(67.45,-28.7,pi/2,.3,.7,2.5,M.cream,false);r.curtain(67.45,-27.05,pi/2,.25,.7,2.5,M.cream,false)
   r.rug(69.9,-28.0,1.0,.8)
   r.fan(70.35,-27.5)
@@ -157,7 +157,7 @@
   r.bed(67.93,6.6,0,.85,1.95,M.sage,M.teak,.4)
   box(M.steel,68.15,2.36,5.35,1.5,.025,.03);for(const x of [67.6,68.85])rod(M.steel,x,2.38,5.35,.015,1.07)
   r.curtain(67.75,5.35,0,.6,.35,2.35,M.rose,false)
-  soft(M.teal,68.0,1.0,7.45,.6,.09,.09);rod(M.blue,67.55,.99,6.9,.12,.45,pi/2)
+  soft(M.teal,68.0,.625,7.35,.6,.09,.09);rod(M.blue,67.65,.685,6.8,.12,.45,pi/2)
   // Wall ladder and exercise ball.
   r.place(67.4,7.75,pi/2,()=>{for(const i of [-1,1])box(M.teak,i*.28,0,.04,.05,2.2,.05);for(let h=.25;h<2.2;h+=.22)rod(M.pale,.3,h,.08,.035,.6,0,pi/2)})
   // Steam box: a wooden cabinet with a round opening for the head and a small boiler beside it.
@@ -180,7 +180,7 @@
   for(const [x,z,a] of [[70.45,1.33,pi/2+.18],[70.45,1.95,pi/2-.18],[70.45,2.57,pi/2+.18]])r.place(x,z,a,()=>{for(const i of [-1,1])box(M.walnut,i*.29,0,0,.035,1.7,.035);for(const h of [.22,1.64])box(M.walnut,0,h,0,.6,.045,.03);box(M.cream,0,.26,0,.55,1.38,.012);box(M.maroon,0,1.5,.008,.55,.06,.004);r.solid(0,0,.6,.16)})
   // Towels, robes and a basin stand.
   r.shelf(67.58,4.95,pi/2,.6,1.0,.34,3,M.pale,(h,w,i)=>{for(const u of [-.13,.13])for(let k=0;k<2+(i%2);k++)soft([M.cotton,M.sky,M.cotton][(k+i)%3],u,h+k*.065,0,.23,.062,.26,0,0,.025)})
-  r.stool(71.75,1.9,M.teak,.45)
+  r.stool(71.75,1.95,M.teak,.45)
   r.towel(72.18,1.6,5.35,-pi/2,M.saffron)
   // Pictures, sign and clock.
   r.frame(67.4,1.35,3.6,pi/2,1.0,.7,card('#f7efd9','#7a2430','आरोग्यं परमं सुखम्',['Health is the','greatest happiness']))
@@ -188,7 +188,7 @@
   r.frame(72.18,1.9,5.0,-pi/2,.8,.5,card('#174d46','#fbf3df','पंचकर्म',['Please speak softly']))
   r.clock(67.4,2.5,5.0,pi/2)
   r.rug(69.85,3.6,.75,1.9);r.rug(69.1,6.6,.7,1.3)
-  r.plant(67.75,1.35,1.1);r.plant(72.0,2.3,.8,M.brassy)
+  r.plant(67.9,1.5,1.1);
   r.fan(70.1,5.5)
   r.tubeLight(67.4,2.75,6.4,pi/2);r.tubeLight(72.18,2.75,3.3,-pi/2)
   suite(r,67.4)
@@ -220,7 +220,7 @@
    r.solid(0,-.02,w+.04,.6)})
   r.officeChair(83.9,4.8,pi,M.dark)
   // Stock shelves round the back of the shop.
-  r.shelf(82.21,5.25,pi/2,1.5,2.4,.32,6,M.teak,stock(1));r.shelf(82.21,6.77,pi/2,1.5,2.4,.32,6,M.teak,stock(3))
+  r.shelf(82.21,5.2,pi/2,1.5,2.4,.32,6,M.teak,stock(1));r.shelf(82.21,6.72,pi/2,1.5,2.4,.32,6,M.teak,stock(3))
   r.shelf(86.65,5.3,-pi/2,1.5,2.4,.32,6,M.teak,stock(5));r.shelf(86.65,6.82,-pi/2,1.5,2.4,.32,6,M.teak,stock(8))
   // Store cupboard and medicine refrigerator.
   r.cupboard(82.55,7.86,pi,.6,2.1,.55,M.laminate,1,M.cream)

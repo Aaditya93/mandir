@@ -88,7 +88,25 @@ Commit `website/src/engine/` and `website/public/model/`. Vercel uses them as th
 
 ## Tests
 
-- `pnpm test` runs `walkthrough/tests/routes.mjs` (walking routes, floor heights and labels), `walkthrough/tests/building.mjs` (every staircase to the roof and back, and a way into every room of the floor plans), then `walkthrough/tests/navigation.mjs` (click-to-walk, drag and glide, zoom, the minimap and idle rendering). All three test the preview by default, in Chrome, through `playwright-core` with `channel: 'chrome'`.
+The architecture tests come first, because the design is meant to be built:
+
+| Command | What it checks | Time |
+| --- | --- | --- |
+| `pnpm test:plan` | `plan.json` against the drawing: the size printed in every room, doors, windows, wall joints, stairs, lifts, shafts, levels, a way into every room, and the approval lock. Then it breaks the plan on purpose in many ways and checks that each break is caught. No browser. | seconds |
+| `pnpm test:model` | The finished 3D model, by cutting through it. `model.mjs` measures every wall, door, window, room, stair and lift against the plan. `choices.mjs` measures what the client asked for, such as the ship at roof level, the stair in the ship, the nine shrines, the bridges and the gates. `furniture.mjs` checks that furniture keeps clear of walls and doors. | about a minute |
+
+`pnpm build`, `pnpm site:assets` and `pnpm site:deploy` run the plan test first and stop when it fails. GitHub runs it for every pull request.
+
+To change the approved plan, on the word of the client or the architect:
+
+1. Change `plan.json`, and `rooms.json` when a room changes.
+2. Run `node tests/architecture/plan.mjs` in `walkthrough/`. Read every problem it lists.
+3. When only the lock is left, run `node tests/architecture/plan.mjs --approve "reason"`. The reason and the date are kept in `approved.json`.
+4. Run `node tools/cells.mjs`, bake the light, and run `pnpm test`.
+
+`node tests/architecture/model.mjs --pictures <folder>` also draws a cut of every storey, with problems outlined in red.
+
+- `pnpm test` runs the tests above, `walkthrough/tests/routes.mjs` (walking routes, floor heights and labels), `walkthrough/tests/building.mjs` (every staircase to the roof and back, and a way into every room of the floor plans), then `walkthrough/tests/navigation.mjs` (click-to-walk, drag and glide, zoom, the minimap and idle rendering). These test the preview by default, in Chrome, through `playwright-core` with `channel: 'chrome'`.
 - `pnpm test:fps` runs `walkthrough/tests/fps.mjs`. It measures frame pacing while walking, turning and zooming at 1440 × 900 with Retina pixel density. It also reports load time, heap and idle draws. Run it with nothing else on the GPU.
 - Test the website with `pnpm site:test` (see [Website](#website)).
 

@@ -8,14 +8,14 @@
   r.bed(9.45,-17.55,0,.95,1.95,M.saffron)
   r.table(10.25,-18.43,0,.45,.42,.5)
   turn(M.copper,10.2,.5,-18.45,[[.001,0],[.07,.01],[.1,.09],[.085,.17],[.045,.21],[.055,.25],[.001,.25]]);r.flare(M.steel,10.36,.5,-18.36,.065,.09)
-  r.chair(10.95,-18.2,0,M.teal)
-  r.cupboard(13.35,-17.75,-pi/2,1.1,1.95,.5)
+  r.chair(10.9,-18.2,0,M.teal)
+  r.cupboard(13.35,-16.9,-pi/2,1.1,1.95,.5)
   r.bench(9.15,-15.75,pi/2,1.0)
-  box(M.white,9.0,1.35,-17.0,.16,.42,.4);box(M.red,9.085,1.5,-17.0,.01,.18,.06);box(M.red,9.085,1.56,-17.0,.01,.06,.18)
+  box(M.white,8.93,1.35,-17.0,.16,.42,.4);box(M.red,9.015,1.5,-17.0,.01,.18,.06);box(M.red,9.015,1.56,-17.0,.01,.06,.18)
   r.frame(9.45,1.4,-18.7,0,.8,.55,(c,W,H)=>{c.fillStyle='#f3e6c8';c.fillRect(0,0,W,H);c.fillStyle='#9c3b1c';c.textAlign='center';c.font=`600 ${H*.2}px Georgia`;c.fillText('परस्परोपग्रहो',W/2,H*.42);c.fillText('जीवानाम्',W/2,H*.68)})
   r.fan(11.27,-17.9)
   r.tubeLight(9.6,2.6,-18.7,0)
-  r.curtain(11.5,-15.1,pi,1.7,.75,2.5,M.cream)
+  for(const x of [9.9,11.82])r.curtain(x,-15.1,pi,.36,.75,2.5,M.cream)
  })
 
  // Things monks and nuns use, shared by the rooms below. They live on and near the floor.
@@ -67,7 +67,7 @@
   const n=Math.floor(w/.45);for(let i=0;i<n;i++){const u=-w/2+w/n*(i+.5),t=.42+(i*7%3)*.1;r.soft(i%3===1?M.cream:M.cotton,u,h+.014-t,.116,.3,t,.012,0,0,.005);r.soft(i%3===1?M.cream:M.cotton,u,h+.014-t*.7,.084,.3,t*.7,.012,0,0,.005);r.box(M.cotton,u,h+.008,.1,.3,.016,.04)}})
 
  // Two narrow curtains at the sides of a window of width w, on one rail, so the window stays clear.
- const drapes=(r,x,z,a,w,m)=>r.place(x,z,a,()=>{for(const i of [-1,1])r.curtain(i*(w/2+.1),0,0,.32,.8,2.53,m,false),r.ball(M.brassy,i*(w/2+.34),2.55,.055,.045);r.rod(M.brassy,w/2+.34,2.55,.055,.022,w+.68,0,pi/2)})
+ const drapes=(r,x,z,a,w,m)=>r.place(x,z,a,()=>{for(const i of [-1,1])r.curtain(i*(w/2+.1),0,0,.32,.8,2.53,m,false),r.ball(M.brassy,i*(w/2+.34),2.55,.055,.045);r.rod(M.brassy,0,2.55,.055,.022,w+.68,0,pi/2)})
 
  room({id:'gochari',name:'Gochari Room',english:'Where monks eat the food collected as alms',b:'w',f:0,rect:[8.85,-22.8,11.9,-18.85],stand:[11.35,-19.45],look:[9.6,-21.6],tilt:-.34,
   about:'Monks eat quietly here, seated on wool mats, from wooden bowls, and drink boiled water strained through cloth.'},r=>{
@@ -82,7 +82,7 @@
   clothLine(r,9.85,-18.85,pi,1.7)
   staffs(r,10.75,-19.02,pi,2)
   rajoharan(r,9.05,0,-19.75,1.6)
-  r.frame(11.9,2.25,-21.5,-pi/2,.7,.28,saying('मौन'))
+  r.frame(11.9,2.25,-20.1,-pi/2,.7,.28,saying('मौन'))
   r.fan(10.2,-19.8);r.tubeLight(8.85,2.6,-21.7,pi/2)
   // WC and bath strip on the east side.
   for(const [z,d] of [[-22.2,1.2],[-20.45,2]])r.tiles(13.25,z,-pi/2,d,1.55)
@@ -106,7 +106,7 @@
   bedPaat(r,-12.45,-2.22,0,0);bedPaat(r,-10.45,-2.22,0,1);bedPaat(r,-7.25,-2.22,0,2);bedPaat(r,-5.2,-2.22,0,3)
   // South wall: scriptures, staffs and water.
   library(r,-12.6,4.66,pi,1.4);library(r,-11.05,4.66,pi,1.4)
-  staffs(r,-9.95,4.7,pi,4)
+  staffs(r,-9.85,4.7,pi,4)
   water(r,-7.95,4.6,M.copper);water(r,-7.45,4.6,M.clayPot)
   library(r,-5.6,4.66,pi,1.3,1.2);pothi(r,-5.9,1.25,4.66,M.maroon);pothi(r,-5.4,1.25,4.66,M.saffron)
   r.frame(-6.75,1.45,4.87,pi,.8,.5,saying('अहिंसा परमो धर्मः'))
@@ -133,7 +133,7 @@
   const {box,rod,soft}=r
   // The teaching seat on the north wall, between the two windows.
   teach(r,31.67,-26.3,0,M.saffron)
-  r.frame(31.67,1.4,-26.88,0,1.5,1.05,navkar,M.teak)
+  r.frame(31.67,1.4,-26.88,0,1.15,1.05,navkar,M.teak)
   sthapana(r,31.67,-25.1)
   r.rug(31.67,-25.9,2.5,1.6,(c,W,H)=>{c.fillStyle='#b4672a';c.fillRect(0,0,W,H);c.strokeStyle='#f3e4c4';for(const [q,w] of [[.05,.02],[.1,.008]]){c.lineWidth=W*w;c.strokeRect(W*q,W*q,W*(1-2*q),H-2*W*q)}})
   // Listeners sit in three arcs, facing the seat, with a way through the middle.
@@ -149,7 +149,7 @@
   library(r,34.81,-25.15,-pi/2,1.3,1.2);pothi(r,34.81,1.25,-25.4,M.maroon);pothi(r,34.81,1.25,-24.9,M.teal)
   water(r,34.72,-23.95,M.copper);water(r,34.72,-23.45,M.clayPot)
   staffs(r,29.75,-15.56,pi,6)
-  clothLine(r,33.3,-15.38,pi,2.6,1.9)
+  clothLine(r,32.7,-15.38,pi,2.2,1.9)
   r.cupboard(32.85,-15.64,pi,1.2,1.0,.48);for(let i=0;i<4;i++)soft([M.cotton,M.wool][i%2],32.6,1.035+i*.04,-15.64,.34,.038,.28,0,0,.014);patra(r,33.05,1.035,-15.66,red,1.2);patra(r,33.3,1.035,-15.62,ink,1.1)
   r.frame(35.02,1.55,-24.2,-pi/2,.9,.55,saying('विनय','धर्म का मूल'))
   r.frame(27.52,2.15,-24.5,pi/2,.9,.45,saying('णमो लोए','सव्व साहूणं'))
@@ -159,7 +159,7 @@
   r.sign(31.25,2.5,-15.38,pi,'उपाश्रय','Silence please',1.0)
   for(const x of [29.4,33.2])for(const z of [-23.6,-18.4])r.fan(x,z)
   for(const z of [-23.9,-17.9]){r.tubeLight(27.52,2.65,z,pi/2);r.tubeLight(35.02,2.65,z,-pi/2)}
-  r.plant(28.2,-26.55,.9);r.plant(34.4,-26.55,.9)
+  r.plant(28.75,-25.7,.9);r.plant(33.0,-16.9,.9)
  })
 
  room({id:'lobby',name:'Lobby and Common Area',english:'Shared sitting space at the entrance to the rooms',b:'w',f:0,rect:[-14.36,-14.8,-3.35,-6.93],stand:[-5.0,-13.5],look:[-10.6,-8.4],tilt:-.17,
@@ -185,7 +185,7 @@
   r.frame(-7.9,1.05,-6.93,pi,1.4,1.0,(c,W,H)=>{c.fillStyle='#b98d55';c.fillRect(0,0,W,H);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fbf3df';c.fillRect(W*.2,H*.04,W*.6,H*.14);c.fillStyle='#7a1f12';c.font=`600 ${H*.09}px serif`;c.fillText('सूचना  Notices',W/2,H*.11,W*.56)
    for(const [x,y,w,h,t,u] of [[.05,.24,.42,.33,'Pravachan','Morning, 9 to 10'],[.53,.22,.42,.36,'Navkarshi','After sunrise'],[.07,.62,.4,.32,'चौविहार','Before sunset'],[.54,.64,.39,.3,'Please','keep silence']]){c.fillStyle='#fdfaf0';c.fillRect(W*x,H*y,W*w,H*h);c.fillStyle='#c0392b';c.beginPath();c.arc(W*(x+w/2),H*(y+.035),H*.016,0,7);c.fill();c.fillStyle='#22303a';c.font=`600 ${H*.075}px serif`;c.fillText(t,W*(x+w/2),H*(y+h*.42),W*w*.9);c.font=`${H*.055}px Arial`;c.fillText(u,W*(x+w/2),H*(y+h*.72),W*w*.9)}},M.teak)
   // Donation box on a stand by the north window.
-  r.place(-9.05,-14.68,0,()=>{box(M.walnut,0,0,0,.34,.75,.28);box(M.teak,0,.75,0,.46,.34,.36);box(M.brassy,0,1.09,0,.48,.03,.38);box(M.black,0,1.121,0,.18,.004,.025);r.wall(r.picture(.4,.2,saying('दान पेटी','Donation box')),0,.82,.182,.4,.2);r.solid(0,0,.46,.36)})
+  r.place(-7.8,-14.68,0,()=>{box(M.walnut,0,0,0,.34,.75,.28);box(M.teak,0,.75,0,.46,.34,.36);box(M.brassy,0,1.09,0,.48,.03,.38);box(M.black,0,1.121,0,.18,.004,.025);r.wall(r.picture(.4,.2,saying('दान पेटी','Donation box')),0,.82,.182,.4,.2);r.solid(0,0,.46,.36)})
   r.frame(-10.55,1.4,-14.95,0,.6,.75,saying('अहिंसा','परमो','धर्मः'))
   r.sign(-6.17,2.5,-14.95,0,'वैयावच्च केन्द्र','Vaiyavach Kendra',1.6)
   r.frame(-3.35,1.55,-12.2,-pi/2,.7,.45,saying('जय जिनेन्द्र'))

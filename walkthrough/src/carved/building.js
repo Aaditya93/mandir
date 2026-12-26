@@ -9,6 +9,8 @@ const solids=[[],[],[]],roofSolids={w:[],e:[]}
 // Pieces of ground that are neither level 0 nor floor: steps and ramps. Each has a rectangle and a height.
 const slopes=[]
 const wallM=plaster(0xf4e6ca)
+// Door leaves, frames and tables. tests/architecture/section.mjs tells them from the walls by this mark.
+oak.userData.joinery=honey.userData.joinery=true
 const clearGlass=new T.MeshStandardMaterial({color:0x24343a,roughness:.06,metalness:0,transparent:true,opacity:.3,depthWrite:false})
 // A wall frame. n is the side it faces: 0 +z, 1 +x, 2 -z, 3 -x. u runs along the wall, v points outward.
 function frameOf(n,c,lo,hi){
@@ -55,7 +57,8 @@ function stairs(s,y){
  const p=A+11*GOING;put(s.lo,s.hi,p,E,y+1.64,y+1.8,corridor)
  if(D<A-.01)put(s.d[0],s.d[1],D+11*GOING,p,y+1.64,y+1.8,corridor)
  // Brass handrails on the core side of each flight.
- for(const [l,start,up] of [[s.a[1]-.07,A,1],[s.d[0]+.07,D,-1]]){
+ const near=s.a[0]<s.d[0]
+ for(const [l,start,up] of [[near?s.a[1]-.07:s.a[0]+.07,A,1],[near?s.d[0]+.07:s.d[1]-.07,D,-1]]){
   const L=11*GOING,H=11*RISER,m=start+L/2,Y=y+(up>0?1.8/2+.08:3.6-.9-.08)+.95,tilt=Math.atan2(H,L)*up*s.s
   s.ax?box(l,Y,s.s*m,Math.hypot(L,H),.05,.05,brass,-pi/2,tilt):box(s.s*m,Y,l,Math.hypot(L,H),.05,.05,brass,0,tilt)
  }
@@ -126,7 +129,7 @@ function storey(b,f){
  // Shafts for pipes and air: a pierced screen closes every side that shows.
  for(const [x0,z0,x1,z1] of F.duct)for(const [n,c,p,q] of [[0,z1,x0,x1],[2,z0,x0,x1],[1,x1,z0,z1],[3,x0,z0,z1]]){
   const edge=F.edges.some(e=>e[4]===n&&Math.abs((n%2?e[0]:e[1])-c)<.2&&(n%2?e[1]:e[0])<p+.1&&(n%2?e[3]:e[2])>q-.1),passage=b==='w'?n===1&&Math.abs(c-39.33)<.05||n===2&&Math.abs(c+6.93)<.05:n===0&&Math.abs(c+29.53)<.05||n===2&&Math.abs(c-4.54)<.05||n===3&&Math.abs(c-121.05)<.05
-  if(!edge&&!passage)continue
+  if(!edge&&!passage||F.walls.some(w=>w[0]===n%2&&!w[5]&&w[1]<c+.03&&w[2]>c-.03&&w[3]<p+.1&&w[4]>q-.1))continue
   const {at,L}=frameOf(n,c,p,q);at(L/2,y+CLEAR/2,-.1,L,CLEAR,.06,jalaW);for(const h of [.05,1.2,2.3,3.38])at(L/2,y+h,-.1,L,.1,.14,h>3?trim:pinkS)
   S.push(n%2?[c-.2,p,c+.05,q]:[p,c-.2,q,c+.05])
  }
@@ -137,15 +140,25 @@ function storey(b,f){
   lanterns.push([x,y+CLEAR-.62,z,area>30?52:area>8?34:area>4?18:10,1,.84,.64])
  }
 }
-// ---- Arcades: open sides of passages. `open` lists the bays without a railing on the ground floor.
+// ---- Arcades: open sides of passages. The railing stands on the parapet line of the plan. `open` lists the bays without a railing on the ground floor.
+// The plan draws no columns, so they keep clear of every way in: [building, side, line, ends without a pier, how far the end piers step back on the ground floor].
+const arcadeEnds=[['w',0,-9.99,[1,0]],['w',1,60.16,[0,1]],['e',0,-14.74,[0,1]],['e',2,-.99,[1,0]],['e',3,80.66,[0,0],-.3]]
+function postsOf(b,n,c,L,U){
+ const even=(p,q)=>{const N=Math.max(1,Math.round((q-p)/4));return Array.from({length:N},(_,i)=>p+(q-p)*i/N)}
+ if(b!=='w'||n!==1||c!==60.16)return [...even(0,L),L]
+ // The east passage: one bay for each of its two flights of steps, even bays between them.
+ const stops=[0,...waysIn.filter(w=>w[0]===b&&w[1]===n&&w[2]===c).flatMap(w=>[U(w[4])-.24,U(w[3])+.24]).sort((p,q)=>p-q)];stops[stops.length-1]=L
+ return [...stops.slice(1).flatMap((q,i)=>even(stops[i],q)),L]
+}
 function arcadeSide(b,f,e,open=[]){
- const n=e[4],c=n%2?e[0]:e[1],lo=n%2?e[1]:e[0],hi=n%2?e[3]:e[2],F=frameOf(n,c,lo,hi),{L,U,X,Z,a}=F,y=LEVELS[f],N=Math.max(1,Math.round(L/4)),p=L/N,k=p/4,v0=-.17
+ const n=e[4],c=n%2?e[0]:e[1],lo=n%2?e[1]:e[0],hi=n%2?e[3]:e[2],F=frameOf(n,c,lo,hi),{L,U,X,Z,a}=F,y=LEVELS[f],posts=postsOf(b,n,c,L,U),N=posts.length-1,v0=-.075
+ const [,,,bare=[0,0],back=0]=arcadeEnds.find(q=>q[0]===b&&q[1]===n&&q[2]===c)??[]
  // Everything is drawn 10% lower than the 4 m bay it was designed for.
- const at=(u,h,v,w,d,t,m,g)=>F.at(u,y+h*.9,v+v0,w,d*.9,t,m,g),pushRect=(u0,u1,w,low)=>{const x=[X(u0,v0-w),X(u1,v0+w)],z=[Z(u0,v0-w),Z(u1,v0+w)];solids[f].push([Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z),low])}
+ const at=(u,h,v,w,d,t,m,g)=>F.at(u,y+h*.9,v+v0,w,d*.9,t,m,g),pushRect=(u0,u1,w,low,v=0)=>{const x=[X(u0,v0+v-w),X(u1,v0+v+w)],z=[Z(u0,v0+v-w),Z(u1,v0+v+w)];solids[f].push([Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z),low])}
  at(L/2,3.5,0,L,.06,.27,trim);F.at(L/2,y+3.43,v0,L,.06,.3,lime)
  for(let j=0;j<=N;j++){
-  const u=j*p
-  if(j===0||j===N){const q=u+(j?-.2:.2);pier((U,Y,V,...r)=>at(U,Y,V,...r),q,0);pushRect(q-.28,q+.28,.28)}
+  const u=posts[j],p=(posts[j+1]??0)-u,k=p/4
+  if(j===0||j===N){if(!bare[j?1:0]){const q=u+(j?-.2:.2),v=f?0:back;pier((U,Y,V,...r)=>at(U,Y,V+v,...r),q,0);pushRect(q-.28,q+.28,.28,0,v)}}
   else{
    at(u,.23,0,.48,.46,.48,trim);at(u,.48,0,.42,.06,.42,pinkS);at(u,.5,0,1,1,1,trim,shaft)
    at(u,2.29,0,.42,.09,.42,pinkS);at(u,2.41,0,.56,.16,.56,trim);at(u,3.05,0,.36,1.14,.38,trim)
@@ -157,11 +170,11 @@ function arcadeSide(b,f,e,open=[]){
   const m=u+p/2
   at(m,2.45,-.14,k,1,1,lime,arch);at(m,2.45,.162,k,1,1,trim,bead);at(m,2.45,-.17,k,1,1,trim,bead)
   instance(eave,pinkS,X(u+p,0),y+3.27,Z(u+p,0),1,1,k,a-pi/2)
-  const i0=u+(j?.2:.45),i1=u+p-(j===N-1?.45:.2)
+  const i0=u+(j?.2:bare[0]?0:.45),i1=u+p-(j<N-1?.2:bare[1]?0:.45)
   // A bay may be open over its whole width, or only over the part [from,to] the steps take.
   const gap=f?null:open.find(g=>g.x>u+.05&&g.x<u+p-.05)
   const runs=!gap?[[i0,i1]]:gap.w?[[i0,Math.max(i0,gap.x-gap.w/2)],[Math.min(i1,gap.x+gap.w/2),i1]]:[]
-  for(const [q,r] of runs)if(r-q>.12){guardRail(F.at,q,r,y,v0);pushRect(q,r,.11,1)}
+  for(const [q,r] of runs)if(r-q>.2){guardRail(F.at,q,r,y,v0);pushRect(q,r,.11,1)}
  }
 }
 // ---- Outer face: plinth, floor bands, pilasters between the windows, cornice and roof railing.
@@ -208,13 +221,13 @@ function rampUp(x0,x1,z0,z1,rails=[1,1]){
  slopes.push({r:[x0,Math.min(z0,z1),x1,Math.max(z0,z1)],h:(q,k)=>.45*Math.min(1,Math.max(0,(k-z0)/(z1-z0)))})
 }
 const courtP0=temple.materials.terraceP
-// The garden court is planned round one opening on each side, where its walks begin.
-const courtWays=[[0,103.98],[2,103.98],[1,-12.67],[3,-13.24]]
+// The garden court is entered where the drawn walks meet its passages: from the north, the west and the east. Third value: half the width of the walks there.
+const courtWays=[[0,103.985,1.445],[1,-12.695,1.445],[3,-13.215,.525]]
 const waysIn=[
- ['w',0,-10.14,-1.9,-.05],['w',1,60.16,-14.6,-12.2],['w',1,60.16,-31.3,-28.9],['w',0,9.43,45.95,48.9],['w',0,9.43,58.22,59.9],
- ['e',0,-14.74,67.32,79.48],['e',2,-.99,67.32,79.48],...courtWays.map(([n,q])=>['e',n,[-27.06,89.62,1.67,118.35][n],q-1.3,q+1.3])]
+ ['w',0,-9.99,-1.9,0],['w',1,60.16,-14.37,-11.37],['w',1,60.16,-32.01,-29.01],['w',0,9.43,45.87,48.92],['w',0,9.43,58.22,59.96],
+ ['e',0,-14.74,67.32,79.38],['e',2,-.99,67.32,79.38],...courtWays.map(([n,q,w])=>['e',n,[-26.92,89.62,1.67,118.23][n],q-w,q+w])]
 for(const [,n,c,lo,hi] of waysIn)stepsUp(n,c,lo,hi)
-rampUp(-3.2,-1.95,-5.6,-10.14,[0,1]);rampUp(79.5,80.62,-10.23,-14.74,[1,0]);rampUp(79.5,80.62,-5.5,-.99,[1,0])
+rampUp(-3.2,-1.9,-5.5,-9.99,[0,1]);rampUp(79.38,80.66,-10.23,-14.74,[1,0]);rampUp(79.38,80.66,-5.5,-.99,[1,0])
 for(const b of ['w','e']){
  const top=floorsOf(b)
  for(let f=0;f<top;f++){
@@ -222,17 +235,17 @@ for(const b of ['w','e']){
   for(const e of sheetOf(b,f).edges){
    const n=e[4],c=n%2?e[0]:e[1],lo=n%2?e[1]:e[0],hi=n%2?e[3]:e[2],{U}=frameOf(n,c,lo,hi)
    const ways=f?[]:waysIn.filter(w=>w[0]===b&&w[1]===n&&Math.abs(w[2]-c)<.02&&w[3]>=lo-.1&&w[4]<=hi+.1).map(w=>[U(w[3]),U(w[4])].sort((p,q)=>p-q))
-   dress(b,f,e,b==='w'&&n===0&&c===-10.14&&!f?[...ways,[0,1.3]]:ways)
+   dress(b,f,e,b==='w'&&n===0&&c===-9.99&&!f?[...ways,[0,1.3]]:ways)
    if(!e[5])continue
    // The forecourt's porches are open from end to end on the ground floor; elsewhere only the bay with the steps is.
    const N=Math.max(1,Math.round((hi-lo)/4)),wide=b==='e'&&Math.abs(c)<15&&!(n%2)&&c<0&&lo<70
-   const open=f?[]:wide?Array.from({length:N},(_,j)=>({x:(j+.5)*(hi-lo)/N})):ways.map(([p,q])=>({x:(p+q)/2,w:q-p})).concat(b==='w'&&n===0?[{x:.65,w:1.4}]:[])
+   const open=f?[]:wide?Array.from({length:N},(_,j)=>({x:(j+.5)*(hi-lo)/N})):b==='w'&&n===0?[{x:1.6,w:3.2}]:ways.map(([p,q])=>({x:(p+q)/2,w:q-p}))
    arcadeSide(b,f,e,open)
   }
  }
 }
 // Ends of the lobbies and passages, open under an arch: [building, storey, side, wall line, from, to, 1 with a railing].
-for(const [b,f,n,c,lo,hi,rail] of [['w',0,0,11.17,-16.44,-14.51,1],['w',1,0,11.17,-16.44,-14.51,1],['w',0,0,9.43,45.87,48.92],['w',0,0,9.43,58.22,59.96],...[0,1,2].flatMap(f=>[['e',f,3,67.3,-16.16,-14.29,1],['e',f,3,67.3,-1.44,.72,1]])]){
+for(const [b,f,n,c,lo,hi,rail] of [['w',1,0,11.17,-16.44,-14.51,1],['w',0,0,9.43,45.87,48.92],['w',0,0,9.43,58.22,59.96],...[0,1,2].flatMap(f=>[['e',f,3,67.3,-16.16,-14.29,1],['e',f,3,67.3,-1.44,.72,1]])]){
  const {at,L}=frameOf(n,c,lo,hi),y=LEVELS[f],s=L/3.8
  at(L/2,y+2.2,-.21,s,.86,.6,lime,arch);at(L/2,y+2.2,-.02,s,.86,.6,trim,bead);at(L/2,y+3.36,-.08,L+.02,.2,.17,lime)
  for(const k of [.08,L-.08]){at(k,y+1.1,-.08,.16,2.2,.26,trim);at(k,y+2.22,-.08,.28,.12,.36,pinkS);at(k,y+.12,-.08,.28,.24,.36,pinkS)}
@@ -253,6 +266,6 @@ for(const b of ['w','e']){
  const top=floorsOf(b),Y=LEVELS[top]
  for(const [x0,z0,x1,z1] of PLAN[b].roof)box((x0+x1)/2,Y-.075,(z0+z1)/2,x1-x0,.15,z1-z0,courtP0)
  for(const e of sheetOf(b,top-1).edges){
-  const [x0,z0,x1,z1,n]=e;crownOf(b,e,b==='w'&&(n===1&&x0===-3.2||n===3&&x0===45.8)?[[-1.62,1.62]]:[])
+  const [x0,z0,x1,z1,n]=e;crownOf(b,e,b==='w'&&(n===1&&x0===-3.2||n===3&&x0===45.72)?[[-1.62,1.62]]:[])
  }
 }

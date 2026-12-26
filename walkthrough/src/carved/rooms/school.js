@@ -66,7 +66,7 @@
   r.curtain(29.61,-26.88,0,1.75,.75,2.5,M.sage);r.curtain(33.94,-26.88,0,1.75,.75,2.5,M.sage)
   for(const x of [30.9,37.3])r.fan(x,-24.1);r.fan(26.8,-25.6)
   for(const x of [30.6,35.6]){r.tubeLight(x,2.95,-21.17,pi)}r.tubeLight(37.0,3.0,-26.88,0)
-  r.plant(38.75,-21.55,1.1)
+  r.plant(38.8,-23.4,1.1)
   // Small WC beside the room.
   r.wc(25.0,-21.17,pi);r.tiles(25.01,-21.17,pi,1.19,1.6);r.tiles(24.42,-22.2,pi/2,1.9,1.6);r.tiles(25.61,-22.2,-pi/2,1.9,1.6)
   r.basin(24.42,-22.55,pi/2);glass(r,25.61,1.15,-22.55,-pi/2);r.bucket(24.65,-21.5)
@@ -232,8 +232,8 @@
   r.flare(M.jute,-4.0,0,4.4,.6,.35);for(let i=0;i<6;i++)ball(bright[i],-4.0+Math.sin(i*1.1)*.15,.28+(i%2)*.06,4.4+Math.cos(i*1.1)*.15,.2);r.solid(-4.0,4.4,.6,.6)
   r.chair(-8.2,5.8,pi/2+.5,M.maroon);r.table(-7.3,6.25,0,.7,.45,.55,M.pale);for(let k=0;k<5;k++)box(bright[k],-7.4,.55+k*.022,6.25,.28,.02,.22,k*.1);r.flare(M.steel,-7.05,.55,6.25,.07,.12)
   // Sleeping mats in the south bay.
-  for(let k=0;k<4;k++){const x=-5.95+k*.7;soft(bright[(k+2)%7],x,.008,8.02,.58,.055,1.25,0,0,.025);soft(M.cotton,x,.063,8.45,.4,.09,.24,0,0,.04);soft(M.cream,x,.063,7.82,.56,.025,.6,0,0,.01)}
-  r.solid(-4.9,8.02,2.75,1.3,false)
+  for(let k=0;k<4;k++){const x=-5.95+k*.7;soft(bright[(k+2)%7],x,.008,8.17,.58,.055,1.25,0,0,.025);soft(M.cotton,x,.063,8.6,.4,.09,.24,0,0,.04);soft(M.cream,x,.063,7.97,.56,.025,.6,0,0,.01)}
+  r.solid(-4.9,8.17,2.75,1.3,false)
   for(let k=0;k<5;k++){rod(bright[k],-3.95+(k%2)*.02,.09+(k>2?.17:0),8.78,.18,.01);rod(bright[(k+1)%7],-6.25+k*.36,.1,8.9,.18,.3,0,-pi/2)}
   // Coat hooks with little bags.
   box(M.pale,-3.38,1.05,-4.35,.035,.12,2.1)
@@ -270,8 +270,8 @@
   box(M.walnut,53.575,0,-24.28,9.0,.57,4.48);box(M.teak,53.575,.57,-24.26,9.01,.035,4.54);r.solid(53.575,-24.265,9.01,4.53,false)
   for(let k=0;k<7;k++){const x=50.85+k*1.14;box(M.teak,x,.08,-22.028,.98,.42,.02);box(M.walnut,x,.13,-22.015,.82,.32,.012);ball(gold,x,.25,-22.012,.09,.09,.03)}
   box(gold,54.1,.52,-21.995,7.9,.025,.018)
-  for(let k=0;k<3;k++){const z=-21.15-k*.3;box(M.walnut,49.65,0,z-.0,1.16,.15*(k+1)-.03,.3);box(M.teak,49.65,.15*(k+1)-.03,z+.005,1.18,.03,.31)}
-  r.solid(49.65,-21.55,1.18,.92)
+  for(let k=0;k<3;k++){const z=-21.29-k*.3;box(M.walnut,49.445,0,z-.0,.74,.15*(k+1)-.03,.3);box(M.teak,49.445,.15*(k+1)-.03,z+.005,.75,.03,.31)}
+  r.solid(49.445,-21.55,.75,.92)
   // Proscenium: pelmet, side drapes and a scalloped valance.
   box(wine,53.575,2.92,-22.82,9.0,.52,.14);box(gold,53.575,2.92,-22.74,9.0,.04,.02);box(gold,53.575,3.36,-22.74,9.0,.04,.02)
   for(let k=0;k<12;k++){const x=49.45+k*.75;r.put(softShape(.76,.3,.09,.045),k%2?wine:deep,x,2.66,-22.76,1,1,1);ball(gold,x+.375,2.55,-22.72,.07,.12,.05)}
@@ -330,7 +330,7 @@
     box(M.walnut,0,.92,-.215,.72,.92,.02);box(M.mirror,0,.96,-.202,.6,.84,.008)
     for(const i of [-1,1])for(let j=0;j<5;j++)ball(M.lamp,i*.33,1.02+j*.17,-.19,.055);for(let j=-1;j<2;j++)ball(M.lamp,j*.18,1.82,-.19,.055)
     for(let j=0;j<4;j++)rod([M.rose,M.teal,M.white,M.saffron][(j+k)%4],-.35+j*.09,.77,-.08+(j%2)*.05,.045,.09+(j%3)*.025);box(M.maroon,.22,.77,.02,.2,.05,.14,.2);box(M.walnut,.05,.77,.1,.18,.015,.035,-.3);r.solid(0,0,1.02,.44)})
-   r.stool(52.55,z,M.teak,.46);soft([M.maroon,M.teal][k%2],52.55,.46,z,.34,.05,.34,0,0,.02)})
+   ;const sz=k?z:-30.95;r.stool(52.55,sz,M.teak,.46);soft([M.maroon,M.teal][k%2],52.55,.46,sz,.34,.05,.34,0,0,.02)})
   // Costume rail on the south wall.
   r.place(51.0,-26.98,pi,()=>{for(const i of [-1,1]){rod(M.chrome,i*.6,0,0,.03,1.72);box(M.chrome,i*.6,0,0,.05,.04,.42)}rod(M.chrome,-.62,1.71,0,.028,1.24,0,-pi/2)
    const c=[M.saffron,M.maroon,M.teal,M.rose,M.blue,M.yellow,M.sage,M.cream,M.red]
@@ -382,7 +382,7 @@
   r.place(48.55,-31.65,0,()=>{box(M.laminate,0,.04,0,.66,1.66,.66);box(M.grey,0,1.18,.335,.66,.012,.008);for(const y of [.75,1.28])box(M.chrome,-.25,y,.35,.03,.3,.03);box(M.black,0,0,0,.6,.04,.6);r.solid(0,0,.66,.66)})
   box(M.jute,48.55,1.7,-31.65,.42,.16,.34);r.bucket(46.25,-28.22)
   // A wall shelf, cloth and notices.
-  box(M.pale,45.55,1.75,-31.9,.9,.03,.2);for(let k=0;k<5;k++){rod([M.yellow,M.red,M.cream,M.green,M.soil][k],45.22+k*.165,1.78,-31.9,.1,.15);rod(M.steel,45.22+k*.165,1.93,-31.9,.11,.02)}
+  box(M.pale,45.5,1.75,-31.9,.8,.03,.2);for(let k=0;k<5;k++){rod([M.yellow,M.red,M.cream,M.green,M.soil][k],45.2+k*.15,1.78,-31.9,.1,.15);rod(M.steel,45.2+k*.15,1.93,-31.9,.11,.02)}
   r.towel(45.03,1.5,-29.2,pi/2,M.saffron)
   r.frame(46.3,1.45,-27.94,pi,1.1,.65,chart(['भोजन शुद्धि','पानी छान कर पिएँ']))
   r.sign(48.42,2.5,-27.78,0,'रसोई','Kitchen',.9)

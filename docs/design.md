@@ -14,7 +14,7 @@ The buildings follow the architect's floor plans. The ship, its temple, the gate
 
 - The plot is 45.72 × 18.288 m (150 × 60 ft). `W` and `D` in `walkthrough/build.mjs` set it.
 - The ship stands in a basin that fills the reservation (`src/carved/site.js`). The water mirrors the ship from the banks and the deck (`src/carved/lake.js`).
-- The garden court is 28.4 m square, as drawn (`src/carved/site.js`). It has the diagonal walks, the central water body and the planted edges of the drawing.
+- The garden court is 94 ft 3 in (28.7 m) square, as drawn (`src/carved/site.js`). It has the drawn diagonal walks, the central water body, two raised beds and the planted edges. Steps lead into it where the walks meet the passages: from the north, the west and the east. Two planter strips with benches stand in the passages beside it.
 - The rear boundary wall follows the sloping site line (`backLine` in `src/carved/carve.mjs`).
 - The main gate stands at `GATE` (16.2 m along the road wall). The original was at 30 m. The wall opening, the forecourt, the garden beds and the walking rules follow it. A second gate stands at x = 64 m. Both gates are drawn by `src/carved/gate.js` at the same size, and each has a name plate of 16 × 4 ft (4.8768 × 1.2192 m).
 - The trees and flower rings in the garden beds are placed by hand in `src/carved/site.js`.
@@ -30,6 +30,9 @@ The walls, doors, windows, staircases, lifts, balconies and ducts are read from 
 - Arcade rails are 1.1 m high.
 - Sill and head heights (90 cm and 2.4 m), door height, finishes and ornament are not in the drawing. They are design choices.
 - The west part of the garden building's upper floors is reached only from the forecourt staircase and lift, as the plan draws it.
+- On the ground floor the drawing shows no way from the entrance lobbies to the garden court. One doorway at the end of the north lobby stands in until the architect decides. It is the only opening that is not on the drawing.
+- The plan draws no columns. The arcade columns are a proposal. They keep clear of every ramp and flight of steps.
+- Open points in the drawing are listed in [plan-questions.md](plan-questions.md).
 
 ## Furnished rooms
 
@@ -53,6 +56,7 @@ The titles on the plan mix English with Gujarati and Hindi words. They were read
 - Each room gives its storey, its rectangle, where a visitor stands and what they look at. The Rooms list in the viewer is made from these.
 - `names.json` holds the name of every room on the plan, for the label at the bottom left.
 - Furniture takes no place in the light atlas (`light.js` lights it), so a change needs no new bake. It is drawn only near its room.
+- `fixtures.js` finishes the small spaces behind doorways in every room, furnished or not: niches are closed cupboards, pipe shafts have service doors, and toilets and baths have fittings. `node tools/cells.mjs` finds these spaces; run it again after `plan.json` changes.
 - `r.solid()` marks what people walk round. Keep doors clear. `node tools/room-plan.mjs` lists the doors, windows and lamps of a rectangle.
 - `node tools/room.mjs <file.html> <prefix> all` takes a picture of every furnished room.
 

@@ -8,6 +8,17 @@ Paras Vatika is a public speculative design study with a Three.js walkthrough an
 - `pnpm bake:draft` while the design changes. `pnpm bake` and `pnpm tour` only when the design is approved.
 - `pnpm test` before you report a walkthrough change done. Use `pnpm site:typecheck` and `pnpm site:test` for website changes.
 
+## The architect's plan is locked
+
+This building is meant to be built. The plan data must match the architect's drawing.
+
+- `walkthrough/src/carved/plan.json` and the files in `walkthrough/tests/architecture/` hold the approved plan, every room, and the changes the client asked for. Do not change them to make a test pass.
+- Move, add or remove a wall, door, window, room, staircase, lift or level only when the user asks for it. Say what the drawing shows first. Then run `node tests/architecture/plan.mjs --approve "who asked and why"` in `walkthrough/`.
+- `pnpm test:plan` takes seconds. Run it after every change under `walkthrough/src/carved/`. It also runs before each build and deploy.
+- `pnpm test:model` measures the finished 3D model against the plan. Run it before you report a walkthrough change done. `pnpm test` includes it.
+- When a test fails, fix the model. Never loosen a tolerance, delete a check or add an exception without the user's word.
+- If the drawing contradicts itself, do not guess. Add it to the open questions in [docs/plan-questions.md](docs/plan-questions.md) and tell the user.
+
 ## Code and generated files
 
 - Never format or lint `walkthrough/src/`. `carve.mjs` matches its text exactly, so any reflow breaks the build.

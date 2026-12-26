@@ -36,11 +36,11 @@
   }
   r.frame(110.99,1.35,-32.3,pi/2,1.15,.65,lotusArt('#f2e7cc','#d9788a'))
   // Writing desk and chair under the south window.
-  r.desk(112.1,-30.03,pi,1.2,.6)
+  r.desk(112.1,-30.03,0,1.2,.6)
   r.chair(112.0,-30.6,0,M.saffron)
   lamp(r,111.68,.74,-29.92)
   r.books(112.25,.74,-29.9,.3,.2,3)
-  box(M.paper,112.0,.738,-30.12,.22,.004,.3,.12);rod(M.blue,112.14,.744,-30.14,.012,.14,pi/2)
+  box(M.paper,112.0,.756,-30.12,.22,.004,.3,.12);rod(M.blue,112.14,.758,-30.14,.012,.14,pi/2)
   // Wardrobe in the south west corner.
   r.cupboard(111.24,-30.3,pi/2,.95,2.1,.5)
   mirror(r,114.6,.55,-31.0,-pi/2,.45,1.25)
@@ -75,7 +75,7 @@
   r.tiles(115.95,-31.22,-pi/2,1.68,2.0,'#d8e6ea')
   r.tiles(115.35,-30.38,pi,1.2,.9,'#d8e6ea')
   r.shower(115.95,-31.3,-pi/2)
-  r.towel(115.35,1.45,-32.06,0)
+  r.towel(114.75,1.45,-30.85,pi/2)
   r.stool(115.6,-30.66,M.pale,.3)
   box(M.white,115.62,.3,-30.66,.16,.05,.11);box(M.rose,115.62,.35,-30.66,.09,.03,.06)
   box(M.steel,115.82,1.2,-30.85,.22,.02,.4);for(let i=0;i<3;i++)rod([M.green,M.yellow,M.blue][i],115.82,1.22,-30.97+i*.11,.06,.17)
@@ -103,6 +103,7 @@
   box(M.walnut,cx,2.58,-32.02,2.45,.11,.11)
   box(halo,cx,.58,-32.07,1.98,1.93,.02)
   box(M.walnut,cx,.64,-32.04,1.84,1.81,.035)
+  box(M.walnut,cx,.29,-32.07,1.98,.29,.06)
   r.wall(r.picture(1.76,1.73,(c,W,H)=>{const g=c.createRadialGradient(W/2,H*.45,0,W/2,H*.45,W*.72);g.addColorStop(0,'#fff6da');g.addColorStop(1,'#e8c583');c.fillStyle=g;c.fillRect(0,0,W,H);words(c,'अर्हं',W/2,H*.34,H*.24,'#7a2430','serif');lotus(c,W/2,H*.86,H*.3,'#d9788a','#8a3b46');c.strokeStyle='#a8742c';c.lineWidth=W*.012;c.strokeRect(W*.04,W*.04,W*.92,H-W*.08)}),cx,.68,-32.018,1.76,1.73)
   // Brass lamp in the middle of the platform, small lamps at its sides.
   turn(M.brassy,cx,.29,-31.3,[[.001,0],[.17,0],[.15,.03],[.04,.08],[.028,.3],[.05,.34],[.025,.4],[.025,.52],[.13,.56],[.14,.6],[.11,.59],[.001,.57]])
@@ -154,7 +155,7 @@
   r.shelf(73.65,-37.72,0,3.4,.8,.34,2,M.pale,(h,w)=>{for(let i=0;i<9;i++){const x=-w/2+.2+i*(w-.4)/8;if((i*5+Math.round(h*7))%4){const m=[M.dark,M.maroon,M.blue,M.jute,M.walnut][(i+Math.round(h*10))%5];for(const s of [-1,1])soft(m,x+s*.065,h,0,.1,.05,.26,0,0,.025)}}})
   r.shelf(76.82,-35.3,-pi/2,2.2,1.8,.42,3,M.teak,(h,w,i)=>{for(let k=0;k<7;k++){const x=-w/2+.15+k*(w-.3)/6,m=[M.wool,M.teal,M.saffron,M.maroon][(k+i)%4];if(i<2){rod(m,x,h+.09,-.18,.18,.36,pi/2)}else r.turn(k%2?M.maroon:M.saffron,x,h,0,seat,.62)}})
   r.bench(74.9,-33.72,pi,1.6)
-  r.sign(73.6,1.75,-37.96,0,'Footwear and mats','Please leave shoes here',1.3)
+  r.sign(73.66,1.75,-37.96,0,'Footwear and mats','Please leave shoes here',1.1)
   r.rug(72.6,-35.6,2.4,1.5)
   r.fan(74.6,-35.7)
   r.tubeLight(76.0,2.7,-37.96,0)
@@ -279,7 +280,7 @@
    box(M.walnut,x-.44,.1,z,.02,.95,.6);ball(M.brassy,x-.465,.62,z+.2,.05);r.solid(x,z,.91,.91)
    r.stool(x-.85,z,M.teak,.45)
   }
-  r.sign(86.82,1.95,-23.6+2.9,-pi/2,'Steam and tub bath','',1.2)
+  r.sign(86.82,1.95,-22.415,-pi/2,'Steam and tub bath','',1.1)
 
   // Sun and colour therapy: a couch behind a frame of coloured glass.
   r.place(80.9,-22.7,0,()=>{for(const i of [-1,1])for(const j of [-1,1])box(M.teak,i*.85,0,j*.3,.07,.4,.07);box(M.teak,0,.4,0,1.9,.07,.76);soft(M.wool,0,.47,0,1.86,.1,.72,0,0,.04);soft(M.cotton,-.7,.56,0,.34,.1,.5,0,0,.04);r.solid(0,0,1.9,.76)
@@ -330,8 +331,8 @@
   r.chair(71.17,4.9,pi/2,M.maroon)
   lamp(r,71.95,.74,4.38)
   r.books(71.7,.738,5.3,.35,.25,4)
-  box(M.black,71.75,.738,4.85,.26,.016,.36);box(M.screen,71.89,.75,4.85,.014,.24,.36,0,0,-.2)
-  box(M.paper,71.67,.74,4.55,.2,.004,.28,.25)
+  box(M.black,71.75,.756,4.85,.26,.016,.36);box(M.screen,71.89,.75,4.85,.014,.24,.36,0,0,-.2)
+  box(M.paper,71.67,.756,4.55,.2,.004,.28,.25)
   // Bookshelf of medical books.
   r.shelf(72.0,6.55,-pi/2,1.3,2.0,.32,5,M.walnut,(h,w,i)=>{if(i===4){bowl(r,M.brassy,-.3,h,0,.22);box(M.white,.25,h,0,.3,.2,.2);box(M.red,.25,h+.07,.103,.1,.03,.004);box(M.red,.25,h+.035,.103,.03,.1,.004)}else r.books(-w/2,h,0,w*(i%2?.75:.97),.26,i+11)})
   // Certificates above the desk.
