@@ -149,6 +149,8 @@ The reorganisation removed the earlier designs and their sources from the projec
 | Improved preview | `Paras Vatika Improved - preview.html` | The preview of the carved design, without the 360 views. |
 | Version 1 (domed mandir) | `Paras Vatika - Version 1 (domed mandir).html` | The earlier domed temple. The finished file is kept in `exports/`. Its sources were in `walkthrough/carved/version1/`: `README.md`, `campus-build.mjs`, `carve.mjs`, `lightmap.jpg`, `site.js`, `temple-extra.js`, `terrace.js` and `tour.py`. |
 
+Version 2 is the design of 2026-12-26, on the architect's floor plans. Its sources are at the git tag `v2`, and its finished file is `exports/Paras Vatika - Version 2.html`. It is a preview, without the 360 views.
+
 Save one HTML file to a scratch path:
 
 ```sh

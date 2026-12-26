@@ -116,6 +116,7 @@ The scripts resolve their paths from their own file, so they run from any direct
 | --- | --- | --- |
 | `exports/*.html` | `build.mjs` | No. Git-ignored. |
 | `exports/Paras Vatika - Version 1 (domed mandir).html` | An earlier build, kept as a finished file | No. Git-ignored. |
+| `exports/Paras Vatika - Version 2.html` | The preview saved as version 2 on 2026-12-26, kept as a finished file | No. Git-ignored. |
 | `walkthrough/render/trace.html` | `build.mjs --bake` | No. Git-ignored. |
 | `walkthrough/assets/lightmap.jpg` | `render/bake.sh` | Yes. |
 | `walkthrough/assets/panoramas/*.jpg` | `render/tour.sh` | No. None are tracked yet. |
