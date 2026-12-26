@@ -6,7 +6,7 @@ const PHONES = [
 ]
 const phone = (p) => ({viewport: p.viewport, screen: p.viewport, deviceScaleFactor: p.deviceScaleFactor, isMobile: true, hasTouch: true})
 const SHEET = ['garden', 'gf', 'roof', 'ff']
-const ALWAYS = ['orbit', 'walk', 'campus', 'plan', 'source', 'info', 'reset', 'share']
+const ALWAYS = ['orbit', 'walk', 'campus', 'roomlist', 'plan', 'source', 'info', 'reset', 'share']
 
 // Visible controls and whether each can really be touched at its centre.
 function controls() {
@@ -119,16 +119,26 @@ export async function mobile(t) {
 
     // Dialogs open and close by touch.
     const stuck = []
-    for (const [id, dialog] of [['source', '#map'], ['info', '#notes']]) {
+    for (const [id, dialog] of [['source', '#map'], ['info', '#notes'], ['roomlist', '#rooms']]) {
       await page.locator('#' + id).tap({timeout: 1500}).catch(() => {})
       await sleep(200)
       const opened = await page.evaluate((d) => document.querySelector(d).open, dialog)
-      await page.locator(dialog + ' button').tap({timeout: 1500}).catch(() => {})
+      await page.locator(dialog + ' button').first().tap({timeout: 1500}).catch(() => {})
       await sleep(150)
       if (!opened || await page.evaluate((d) => document.querySelector(d).open, dialog)) stuck.push(dialog)
       await page.evaluate((d) => document.querySelector(d).close(), dialog)
     }
     check(`mobile ${p.name}: dialogs open and close`, !stuck.length, stuck.join(' '))
+
+    // A room chosen from the list closes it and puts the visitor inside that room.
+    await page.locator('#roomlist').tap({timeout: 1500}).catch(() => {})
+    await sleep(200)
+    const room = page.locator('#roomgrid button').nth(8), wanted = await room.locator('b').textContent({timeout: 1500}).catch(() => '')
+    const small = await page.evaluate(() => [...document.querySelectorAll('#roomgrid button')].filter((b) => { const r = b.getBoundingClientRect(); return r.height < 43.5 || r.right > innerWidth }).length)
+    await room.tap({timeout: 1500}).catch(() => {})
+    await sleep(400)
+    const inside = await page.evaluate(() => [document.querySelector('#rooms').open, document.getElementById('level').textContent])
+    check(`mobile ${p.name}: a room from the list opens`, !!wanted && !inside[0] && inside[1].includes(wanted) && !small, `${wanted} > ${inside[1]}${small ? `, ${small} entries too small` : ''}`)
 
     // Stick, stick plus a looking finger, tap to walk, pinch.
     const start = async () => {

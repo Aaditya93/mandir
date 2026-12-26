@@ -169,10 +169,18 @@ body:not(.loading) #loader:not([data-failed]){opacity:0;visibility:hidden;pointe
 .toast{position:fixed;z-index:8;left:50%;top:calc(var(--sat) + 88px);transform:translateX(-50%);width:max-content;max-width:min(88vw,420px);margin:0;padding:9px 16px;border-radius:20px;background:var(--deep);color:var(--on-deep);font-size:13px;overflow-wrap:anywhere;opacity:0;pointer-events:none;transition:opacity .2s;text-shadow:none;user-select:text}
 .toast[data-shown]{opacity:1}
 
+/* The list of furnished rooms */
+#rooms{width:min(94vw,760px)}
+#roomgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px}
+#roomgrid h3{grid-column:1/-1;margin:16px 0 2px}
+#roomgrid button{position:static;float:none;display:block;width:100%;height:auto;min-height:44px;margin:0;padding:11px 14px;text-align:left;line-height:1.4}
+#roomgrid b{font-weight:600}
+#roomgrid span{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--muted)}
+
 /* Touch-only and phone-only pieces stay out of the desktop layout. */
 .places,.map-wrap{display:contents}
-.places-toggle,.map-toggle,#modes #campus svg{display:none}
-#modes #campus{gap:0}
+.places-toggle,.map-toggle,#modes #campus svg,#modes #roomlist svg{display:none}
+#modes #campus,#modes #roomlist{gap:0}
 #places-list button{white-space:nowrap}
 #stick{display:none}
 
@@ -209,7 +217,7 @@ body:not(.loading) #loader:not([data-failed]){opacity:0;visibility:hidden;pointe
   #mark{display:none}
   /* Above the stick, so the places sheet is never covered. */
   footer#dock{z-index:5;min-height:0;left:max(8px,var(--sal));right:max(8px,var(--sar));bottom:calc(var(--sab) + 8px);width:auto;height:auto;margin-inline:auto;max-width:440px;padding:4px;gap:0;justify-content:stretch;align-items:stretch;border-radius:16px;background:var(--surface);box-shadow:var(--lift);pointer-events:auto}
-  #dock #modes{position:static;transform:none;flex:4;min-width:0;padding:0;background:none;box-shadow:none;border-radius:0}
+  #dock #modes{position:static;transform:none;flex:5;min-width:0;padding:0;background:none;box-shadow:none;border-radius:0}
   #dock .places{display:flex;flex:1;min-width:0}
   #dock #modes button,#dock .places-toggle{display:flex;flex:1;min-width:0;min-height:52px;flex-direction:column;justify-content:center;gap:3px;padding:5px 2px;border-radius:12px;font-size:11px}
   #dock #modes button svg,#dock .places-toggle svg{display:block;width:21px;height:21px}

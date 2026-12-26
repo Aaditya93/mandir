@@ -7,6 +7,7 @@
   {"id": "ship-stair", "about": "Stair inside the ship: 48 risers from the ground to the deck, at least 5 ft (1.524 m) clear, nothing lower than 2.1 m overhead", "want": {"risers": 48, "top": 7.65, "clearWidth": [1.51, 3], "headroom": [2.1, 99]}},
   {"id": "hull-door", "about": "Door in the hull on the main gate's line, 2.4 m opening; the leaves stand open inside it", "want": {"clearWidth": [2.15, 2.4], "clearHeight": [2.3, 3.5]}},
   {"id": "shrines", "about": "Nine small shrines on the roof, each 13.5 x 9 ft (4.115 x 2.743 m), with six steps up the plinth", "tolerance": 0.06, "want": {"count": 9, "width": 4.11, "depth": 2.74, "steps": 6, "plinth": 1.16}},
+  {"id": "shrine-places", "about": "Six small shrines along the back of the roof, three on the left wing, none on the right wing (x > 40)", "want": {"back": 6, "left": 3, "right": 0}},
   {"id": "temple", "about": "The main temple stands on the deck, with the idol inside, facing the porch", "tolerance": 0.1, "want": {"idolFound": true, "idolHeight": 2.77, "idolX": [9, 11], "idolZ": [-0.1, 0.1], "idolFoot": [0.9, 1.2], "wallsRound": 3, "spireAboveDeck": [17, 20]}},
   {"id": "bridges", "about": "Two bridges on the ship's centre line, level with the roof and walkable from roof to deck", "want": {"walkable": 2, "highestAboveRoof": [0, 0.09], "lowestAboveRoof": [-0.03, 0.09], "clearWidth": [2.4, 3.2]}},
   {"id": "open-passage", "about": "No roof over the ground round the ship: open sky all round the hull", "want": {"openShare": [0.99, 1]}},

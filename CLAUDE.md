@@ -22,6 +22,8 @@ This building is meant to be built. The plan data must match the architect's dra
 - `pnpm test:plan` takes seconds. Run it after every change under `walkthrough/src/carved/`. It also runs before each build and deploy.
 - `pnpm test:model` measures the finished 3D model against the plan. Run it before you report a walkthrough change done. `pnpm test` includes it.
 - When a test fails, fix the model. Never loosen a tolerance, delete a check or add an exception without the user's word.
+- What the client asked for wins over the drawing. When the client asks for a design change, add a check for it in the same change: `tests/architecture/choices.json`, which is measured in the 3D model. Read it before you rebuild anything from the drawing.
+- When the drawing and a client choice disagree, or a change removes something that was there, tell the user before you change it.
 - If the drawing contradicts itself, do not guess. Add it to the open questions in [docs/plan-questions.md](docs/plan-questions.md) and tell the user.
 
 ## Code and generated files

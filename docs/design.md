@@ -31,12 +31,13 @@ The walls, doors, windows, staircases, lifts, balconies and ducts are read from 
 - Sill and head heights (90 cm and 2.4 m), door height, finishes and ornament are not in the drawing. They are design choices.
 - The west part of the garden building's upper floors is reached only from the forecourt staircase and lift, as the plan draws it.
 - On the ground floor the drawing shows no way from the entrance lobbies to the garden court. One doorway at the end of the north lobby stands in until the architect decides. It is the only opening that is not on the drawing.
+- The road front of the building round the ship is as drawn. On 2026-12-26 the client chose the drawing over the extra arches and windows of the earlier study. Three openings are on the drawing: both ground floor passages of the right wing, and the first floor lobby end of the left wing. The ground floor lobby end below it is a full wall on the drawing (layer WALL1); the one above is a low parapet (layer P - WALL). The pipe shaft between the two ground floor windows of the left wing is closed by the plain outer wall, as drawn; it had a pierced screen until 2026-12-26.
 - The plan draws no columns. The arcade columns are a proposal. They keep clear of every ramp and flight of steps.
 - Open points in the drawing are listed in [plan-questions.md](plan-questions.md).
 
 ## Furnished rooms
 
-One room of each kind on the plan is furnished. Repeated rooms stay empty, and carry the same name when a visitor walks in. The furniture is a proposal, because the drawing shows only names, sizes, dining tables and bathroom fittings.
+One room of each kind on the plan is furnished, and all four treatment rooms for men. Other repeated rooms stay empty, and carry the same name when a visitor walks in. The furniture is a proposal, because the drawing shows only names, sizes, dining tables and bathroom fittings.
 
 The titles on the plan mix English with Gujarati and Hindi words. They were read as follows:
 
@@ -95,7 +96,7 @@ The earlier temple's code still runs. `add()` in `src/base/temple.js` draws only
 - `src/carved/bridge.js` joins the bow and the stern to the roof terrace, on the ship's centre line. Each end has a pair of carved horns.
 - The roof, the bridge and the deck share one walking mode, `gallery === 'top'`. `aboard` and `onBridge` in `carve.mjs` define it.
 - `src/carved/terrace.js` holds the roof terrace. It has nine small shrines, an open marble walk and stone benches. The whole terrace is one open floor, patterned like the courtyard.
-- The shrines follow the client's sketch: five along the back and two on each side. They were first drawn at 9 × 6 ft (2.743 × 1.829 m). `BIG` (1.5) enlarges them to 13.5 × 9 ft. `TALL` (1.4) raises their walls and spires.
+- The shrines stand where the client asked: six along the back, three on the left wing, and none on the right wing, which stays empty. They were first drawn at 9 × 6 ft (2.743 × 1.829 m). `BIG` (1.5) enlarges them to 13.5 × 9 ft. `TALL` (1.4) raises their walls and spires.
 - The base and the steps keep their height, so the climb stays easy. Everything above them grows. The moulded base is 2 ft higher than a single plinth.
 - The stair and lift rooms (`roofRoom`) stand where the plan draws the staircases, on both buildings. The terrace is drawn from its own floor up and raised as one piece by `lift`.
 - `terrace.free` holds the terrace's walking rules.

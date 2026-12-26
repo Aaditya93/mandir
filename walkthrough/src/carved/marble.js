@@ -17,16 +17,19 @@ const blockM=(x0,x1,y0,y1,z0,z1,m=mar)=>box((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,
 // Obstacles are kept in the temple's own units.
 const keepOut=(x0,z0,x1,z1)=>temple.solid.push([(34-x1)/.59,9.144-z1/.59,(34-x0)/.59,9.144-z0/.59])
 // The platform ends where the walls do: z half as wide as the hall from xs on, zs beside the sanctum.
-const P={x0:7.95,xs:13.75,x1:32.2,z:4.95,zs:3.78},step=(d)=>FLOOR*(3-Math.floor(d/.35))/4
+// It stays flush with the foot of the walls, so no strip of floor shows outside them.
+const P={x0:8.06,xs:13.8,x1:32.2,z:4.72,zs:3.62},step=(d)=>FLOOR*(3-Math.floor(d/.35))/4
 temple.height=(u,v)=>{
  const x=34-u*.59,z=Math.abs(.59*(9.144-v)),h=x>=P.x0&&x<=P.x1&&z<=(x<P.xs?P.zs:P.z)?FLOOR:x>P.x1&&x<P.x1+1.05&&z<3?step(x-P.x1):z>P.z&&z<P.z+1.05&&x>26.3&&x<30.5?step(z-P.z):0
  return h/.73
 }
 lift=deck
 // ---- Platform, steps and rail
-for(const [y,h,e,m] of [[.05,.1,.16,mar],[.14,.08,.08,mar],[.34,.32,.02,eleM],[.54,.08,.1,mar],[.62,.08,.14,courtP]]){
+for(const [y,h,e,m] of [[.05,.1,.16,mar],[.14,.08,.08,mar],[.34,.32,.02,eleM],[.54,.08,.1,mar],[.612,.08,.14,mar]]){
  box((P.xs+P.x1)/2,y,0,P.x1-P.xs+e,h,2*P.z+e,m);const x1=P.xs-e/2,x0=P.x0-e/2;box((x0+x1)/2,y,0,x1-x0,h,2*P.zs+e,m)
 }
+// Tiles lie indoors and in the porch only. The rim outside the walls is plain marble, 8 mm lower: settle.js would push a closer face under it.
+box(19.7,FLOOR-.02,0,11,.04,8.2,courtP);box(28.675,FLOOR-.02,0,6.95,.04,9.3,courtP);box(11.5,FLOOR-.02,0,4.9,.04,5.2,courtP);box(14.17,FLOOR-.02,0,.5,.04,2.7,courtP)
 // People keep a hand's breadth away from the walls of the platform.
 for(const s of [-1,1]){const side=(x0,x1,z)=>keepOut(x0,s>0?z-.1:-z-.22,x1,s>0?z+.22:-z+.1);side(P.x0-.22,P.xs,P.zs);side(P.xs-.22,26.1,P.z);keepOut(P.xs-.22,s>0?P.zs:-P.z-.22,P.xs+.1,s>0?P.z+.22:-P.zs)}
 keepOut(P.x0-.22,-P.zs-.2,P.x0+.1,P.zs+.2)
@@ -50,7 +53,7 @@ for(const s of [-1,1]){const z=s*(P.z-.1);rail(25.55,z,26.1,z);rail(30.7,z,32.05
 const shaftM=lathe([[.27,0],[.29,.05],[.27,.1],[.22,.14],[.22,.3],[.26,.34],[.26,.4],[.2,.45],[.2,.95],[.24,.99],[.24,1.06],[.2,1.1],[.19,1.6],[.23,1.64],[.25,1.71],[.23,1.78],[.18,1.83],[.18,2.0],[.27,2.12],[.3,2.22],[.27,2.3]],20)
 const fluteM=facet([[.225,0],[.225,.46]],12)
 function column(x,z,k=1){
- const y=FLOOR;box(x,y+.09,z,.74*k,.18,.74*k,mar);box(x,y+.24,z,.64*k,.12,.64*k,mar);box(x,y+.5,z,.54*k,.42,.54*k,figM);box(x,y+.75,z,.64*k,.09,.64*k,mar)
+ const y=FLOOR;box(x,y+.084,z,.74*k,.192,.74*k,mar);box(x,y+.24,z,.64*k,.12,.64*k,mar);box(x,y+.5,z,.54*k,.42,.54*k,figM);box(x,y+.75,z,.64*k,.09,.64*k,mar)
  instance(shaftM,mar,x,y+.79,z,k,1,k);instance(fluteM,vineM,x,y+1.26,z,k*.96,1,k*.96)
  for(let i=0;i<8;i++){const a=i*pi/4;instance(pearl,mar,x+.24*k*Math.cos(a),y+2.2,z-.24*k*Math.sin(a),.05,.13,.05);instance(pearl,mar,x+.23*k*Math.cos(a),y+1.06,z-.23*k*Math.sin(a),.05,.08,.05)}
  box(x,y+3.14,z,.66*k,.12,.66*k,mar);box(x,y+3.45,z,.5*k,.54,.5*k,danceM);box(x,y+3.76,z,.72*k,.12,.72*k,mar)
@@ -93,7 +96,7 @@ function face(x,z,L,a,doors=[],windows=[]){
  const co=Math.cos(a),si=Math.sin(a),at=(u,y,v,w,h,d,m,g=cube)=>instance(g,m,x+u*co+v*si,y,z-u*si+v*co,w,h,d,a)
  const gaps=doors.map(u=>[u-.95,u+.95]).sort((p,q)=>p[0]-q[0]),runs=[];let from=-L/2
  for(const [p,q] of gaps){runs.push([from,p]);from=q}runs.push([from,L/2])
- for(const [p,q] of runs)for(const [y,h,d,m] of [[.78,.24,.34,mar],[.95,.1,.2,mar],[1.12,.24,.26,eleM],[1.29,.1,.18,mar],[1.41,.14,.28,vineM],[1.52,.08,.36,mar]])at((p+q)/2,y,0,q-p,h,d*2,m)
+ for(const [p,q] of runs)for(const [y,h,d,m] of [[.774,.252,.34,mar],[.95,.1,.2,mar],[1.12,.24,.26,eleM],[1.29,.1,.18,mar],[1.41,.14,.28,vineM],[1.52,.08,.36,mar]])at((p+q)/2,y,0,q-p,h,d*2,m)
  for(const [y,h,d,m] of [[3.62,.08,.17,mar],[3.76,.2,.1,vineM],[3.9,.08,.22,mar],[4.14,.38,.07,danceM],[4.38,.1,.2,mar]])at(0,y,0,L+d,h,d*2,m)
  for(const u of doors)doorway(at,u,1.15,2.3)
  for(const u of windows){at(u,1.56,.0,1,1,1,mar,windowG[0]);at(u,1.6,.06,1,1,1,screenM,windowG[1])}
@@ -113,7 +116,7 @@ for(const s of [-1,1]){
  blockM(24.8,25.2,FLOOR,TOP,s>0?1:-4,s>0?4:-1);keepOut(24.8,s>0?1:-4,25.2,s>0?4:-1)
  face(11.3,s*3.3,5.8,s>0?0:pi,[],[0]);face(19.7,s*4.4,11,s>0?0:pi,[-2.7*s,2.7*s],[])
  face(14.2,s*3.85,1.1,-pi/2)
- for(const x of [8.4,14.2,16.1,19.7,23.3])column(x,s*(x<14?3.3:x===14.2?4.4:4.62),.72)
+ for(const x of [8.4,14.2,16.1,19.7,23.3])column(x,s*(x<14?3.3:x===14.2?4.4:4.5),.72)
 }
 blockM(8.4,9.2,FLOOR,TOP,-2.5,2.5);keepOut(8.4,-2.5,9.2,2.5);face(8.4,0,6.6,-pi/2,[],[0])
 for(const s of [-1,1]){face(25.2,s*2.72,2.56,pi/2,[],[]);doorway((u,y,v,w,h,d,m,g=cube)=>instance(g,m,25.42+v,y,s*2.7-u,w,h,d,pi/2),0,1.2,2.4)}

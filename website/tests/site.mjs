@@ -152,8 +152,8 @@ function routes() {
   const deck = {foredeck: [36, 0], sideN: [22, -7], sideS: [22, 7], stern: [4, 0], beside: [12.5, 5.4], porch: [28.5, 0], hall: [19.7, 0], sanctum: [15.2, 0]}
   const out = {}
   const test = (set, name, mode = 'walk') => { const bad = []; for (const a in set) for (const c in set) if (a !== c) { document.getElementById(mode).click(); window.viewAt(...set[a]); if (!window.viewRoute(...set[c])) bad.push(a + '>' + c) } out[name] = bad }
-  test(ground, 'ground'); test(deck, 'deck'); test({...deck, roofWalk: [-8, 1.8], eastWalk: [52.2, 0], smallShrine: [-13.7, -5]}, 'bridge', 'roof')
-  const roof = {start: [22, -16], s1: [-2.8, -19.2], s2: [9.6, -19.2], s3: [22, -19.2], s4: [34.4, -19.2], s5: [46.8, -19.2], l1: [-13.7, -5], l2: [-13.7, 5.9], r1: [55.2, -5], r2: [55.2, 5.9], edge: [22, -14], back: [10, -22.3], west: [-16.7, -1], east: [59.1, 0]}, bad = []
+  test(ground, 'ground'); test(deck, 'deck'); test({...deck, roofWalk: [-8, 1.8], eastWalk: [52.2, 0], smallShrine: [-13.7, -1.9]}, 'bridge', 'roof')
+  const roof = {start: [22, -16], s1: [-2.8, -19.2], s2: [5, -19.2], s3: [12.8, -19.2], s4: [20.6, -19.2], s5: [28.4, -19.2], s6: [36.2, -19.2], l1: [-13.7, -9.7], l2: [-13.7, -1.9], l3: [-13.7, 5.9], r1: [55.2, -5], r2: [55.2, 5.9], edge: [22, -14], back: [10, -22.3], west: [-16.7, -1], east: [59.1, 0]}, bad = []
   for (const c in roof) for (const a of ['start', 'west']) { if (a === c) continue; document.getElementById('roof').click(); window.viewAt(...roof[a]); if (!window.viewRoute(...roof[c])) bad.push(a + '>' + c) }
   out.roof = bad; document.getElementById('roof').click(); out.roofLabel = document.getElementById('level').textContent + ' ' + window.viewState().y.toFixed(2)
   const climb = (name, legs) => { const bad = []; legs.forEach(([x, z], i) => { if (i && !window.viewRoute(x, z)) bad.push(legs[i - 1] + '>' + [x, z]); window.viewAt(x, z) }); out[name] = bad.concat(document.getElementById('level').textContent + ' ' + window.viewState().y.toFixed(2)) }
@@ -198,13 +198,22 @@ async function drive({page}) {
   for (const id of ['plus', 'minus', 'minus', 'reset']) if (await click(id)) r[`walk ${id}${r['walk ' + id] ? ' again' : ''}`] = await snap()
   await click('orbit')
   for (const id of ['plus', 'minus']) if (await click(id)) r['orbit ' + id] = await snap()
-  for (const [id, dialog] of [['source', '#map'], ['info', '#notes']]) {
+  for (const [id, dialog] of [['source', '#map'], ['info', '#notes'], ['roomlist', '#rooms']]) {
     if (!await click(id)) continue
     const opened = await page.evaluate((d) => document.querySelector(d).open, dialog)
     const picture = dialog === '#map' ? await page.evaluate(() => { const i = document.querySelector('#map img'); return i.decode().then(() => `${i.naturalWidth}x${i.naturalHeight}`, () => 'broken') }) : ''
     await page.click(dialog + ' button', {timeout: 1500}).catch(() => {})
     r['dialog ' + dialog] = {opened, picture, closed: !await page.evaluate((d) => document.querySelector(d).open, dialog)}
     await page.evaluate((d) => document.querySelector(d).close(), dialog)
+  }
+  // Every furnished room on the list, and the place the visitor is put.
+  await click('roomlist')
+  r.rooms = await page.evaluate(() => [...document.querySelectorAll('#roomgrid button')].map((b) => b.textContent))
+  await page.evaluate(() => document.querySelector('#rooms').close())
+  for (let i = 0; i < r.rooms.length; i++) {
+    await page.evaluate((i) => { document.getElementById('roomlist').click(); document.querySelectorAll('#roomgrid button')[i].click() }, i)
+    await sleep(80)
+    r['room ' + r.rooms[i]] = await snap()
   }
   // Keys: direction of the change, from the same starting pose.
   const at = () => page.evaluate(() => { document.getElementById('walk').click(); window.viewAt(16.2, 14, 0, 0) })

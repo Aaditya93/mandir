@@ -126,10 +126,16 @@ function storey(b,f){
   const w=Math.max(x1-x0,.045),d=Math.max(z1-z0,.045),x=(x0+x1)/2,z=(z0+z1)/2
   box(x,y+DOOR_TOP/2,z,w,DOOR_TOP-.05,d,oak);for(const h of [.6,1.5])w>d?box(x,y+h,z,w*.66,.6,d+.02,honey):box(x,y+h,z,w+.02,.6,d*.66,honey)
  }
- // Shafts for pipes and air: a pierced screen closes every side that shows.
+ // Shafts for pipes and air: a pierced screen closes every side that shows. Where the drawing runs the outer wall past the shaft, it is that plain wall.
  for(const [x0,z0,x1,z1] of F.duct)for(const [n,c,p,q] of [[0,z1,x0,x1],[2,z0,x0,x1],[1,x1,z0,z1],[3,x0,z0,z1]]){
   const edge=F.edges.some(e=>e[4]===n&&Math.abs((n%2?e[0]:e[1])-c)<.2&&(n%2?e[1]:e[0])<p+.1&&(n%2?e[3]:e[2])>q-.1),passage=b==='w'?n===1&&Math.abs(c-39.33)<.05||n===2&&Math.abs(c+6.93)<.05:n===0&&Math.abs(c+29.53)<.05||n===2&&Math.abs(c-4.54)<.05||n===3&&Math.abs(c-121.05)<.05
   if(!edge&&!passage||F.walls.some(w=>w[0]===n%2&&!w[5]&&w[1]<c+.03&&w[2]>c-.03&&w[3]<p+.1&&w[4]>q-.1))continue
+  const past=F.edges.find(e=>e[4]===n&&Math.abs((n%2?e[0]:e[1])-c)>.1&&Math.abs((n%2?e[0]:e[1])-c)<.2&&(n%2?e[1]:e[0])<p+.1&&(n%2?e[3]:e[2])>q-.1),next=past&&F.walls.find(w=>w[0]===n%2&&!w[5]&&w[1]<c+.03&&w[2]>c-.03&&Math.abs(w[4]-p)<.03)
+  if(next){
+   const m=(next[1]+next[2])/2,t=next[2]-next[1]
+   n%2?box(m,y+CLEAR/2,(p+q)/2,t,CLEAR,q-p,wallM):box((p+q)/2,y+CLEAR/2,m,q-p,CLEAR,t,wallM)
+   S.push(n%2?[next[1],p,next[2],q]:[p,next[1],q,next[2]]);continue
+  }
   const {at,L}=frameOf(n,c,p,q);at(L/2,y+CLEAR/2,-.1,L,CLEAR,.06,jalaW);for(const h of [.05,1.2,2.3,3.38])at(L/2,y+h,-.1,L,.1,.14,h>3?trim:pinkS)
   S.push(n%2?[c-.2,p,c+.05,q]:[p,c-.2,q,c+.05])
  }

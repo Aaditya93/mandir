@@ -1,13 +1,13 @@
 // ---- Roof terrace: nine small shrines on the U-shaped roof, on one open marble floor (laid in building.js).
-// Positions follow the client's sketch: five along the back, two on each side. They were first drawn at 9 x 6 ft (2.743 x 1.829 m); BIG enlarges them to 13.5 x 9 ft and TALL raises walls and spire.
+// Positions are the client's choice: six along the back, three on the left wing, and the right wing (x > 40) left empty. Both rows are spaced 7.8 m. They were first drawn at 9 x 6 ft (2.743 x 1.829 m); BIG enlarges them to 13.5 x 9 ft and TALL raises walls and spire.
 // Everything here is drawn from the terrace floor up, so `lift` raises it as one piece.
 const TERRACE=LEVELS[2],{figureS}=temple.materials,saffronGilt=surface(0xd9a552)
 const seated=new T.MeshStandardMaterial({color:0xf6f2ea,roughness:.36,vertexColors:true});seated.userData.statue=true;figureS.near=26
 const porches=[],STEP=1.15/7,TREAD=.28,BIG=1.5,TALL=1.4,FRONT=BIG*1.829/2+.11
 const roofStops=[],roofStop=(x,z,w,d)=>roofStops.push([x-w/2,z-d/2,x+w/2,z+d/2])
-// The pair behind the ship's stern stands 8 ft further back than the rest.
+// The row behind the ship's stern stands 8 ft further back than the rest.
 const SETBACK=2.5
-const shrines=[...[-2.8,9.6,22,34.4,46.8].map(x=>[x,-12,0]),...[-5,5.9].map(z=>[-4-SETBACK,z,pi/2]),...[-5,5.9].map(z=>[48,z,-pi/2])]
+const shrines=[...[-2.8,5,12.8,20.6,28.4,36.2].map(x=>[x,-12,0]),...[-9.7,-1.9,5.9].map(z=>[-4-SETBACK,z,pi/2])]
 lift=TERRACE
 function shrine9x6(x,z,a){
  const co=Math.cos(a),si=Math.sin(a),V=8.36,W=2.743,D=1.829,cx=x-V*si,cz=z-V*co
@@ -63,8 +63,8 @@ function shrine9x6(x,z,a){
 for(const s of shrines)shrine9x6(...s)
 // Stone benches. The whole terrace is one open marble floor, patterned like the courtyard.
 function bench(x,z,a){for(const s of [-1,1])box(x+s*.62*Math.cos(a),.2,z-s*.62*Math.sin(a),.18,.4,.4,pinkS,a);box(x,.43,z,1.7,.07,.48,trim,a);roofStop(x,z,a?.5:1.7,a?1.7:.5)}
-for(const x of [3.4,15.8,28.2,40.6])bench(x,-18.45,0)
-bench(-10.45,.45,pi/2);bench(54.45,.45,pi/2)
+for(const x of [1.1,8.9,24.5,32.3])bench(x,-18.45,0)
+for(const z of [-5.8,2])bench(-12.95,z,pi/2)
 // Lift rooms stand over their shafts, and every staircase ends in a room with an open door onto the roof.
 function roofRoom(x0,z0,x1,z1,a,hoist){
  const x=(x0+x1)/2,z=(z0+z1)/2,turned=Math.abs(Math.sin(a))>.5,w=turned?z1-z0:x1-x0,d=turned?x1-x0:z1-z0,h=hoist?3.3:2.7,co=Math.cos(a),si=Math.sin(a)

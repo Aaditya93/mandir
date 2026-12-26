@@ -97,6 +97,9 @@ function measure({plan, GATE, EDGE}) {
   }
   const worst = (list, want) => list.length ? list.reduce((a, b) => Math.abs(b - want) > Math.abs(a - want) ? b : a) : NaN
   put('shrines', {count: found.length, width: worst(widths, 4.115), depth: worst(depths, 2.743), steps: worst(steps, 6), plinth: worst(plinths, 1.16)})
+  const places = {back: 0, left: 0, right: 0}
+  for (const p of found) {const x = (p.x0 + p.x1) / 2; places[x > 40 ? 'right' : x < -8 ? 'left' : 'back']++}
+  put('shrine-places', places)
  }
 
  // Temple and idol: the idol is the picture-faced mesh in the sanctum.

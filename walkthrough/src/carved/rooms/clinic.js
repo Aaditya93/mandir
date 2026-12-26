@@ -9,17 +9,20 @@
   line([[.5,.37],[.5,.56]]);line([[.5,.41],[.34,.5],[.27,.6]]);line([[.5,.41],[.66,.5],[.73,.6]]);line([[.5,.56],[.22,.64],[.62,.66]]);line([[.5,.56],[.78,.64],[.38,.66]])}
  // A circle of wire or tyre. It stands in the x-h plane, or in the h-z plane when side is true.
  const ring=(r,m,x,h,z,rad,t,side)=>r.tube(m,Array.from({length:17},(_,i)=>{const q=i*pi/8,u=rad*Math.cos(q),v=rad*Math.sin(q);return side?[x,h+v,z+u]:[x+u,h+v,z]}),t)
- // The bath, basin, built-in wardrobe and WC at the south end of a ground-floor room, from the room's west wall x0.
- const suite=(r,x0)=>{
-  const {M,box,rod}=r,e=x0+4.78,tile='#e4ece8'
-  r.tiles(x0,9.3,pi/2,2.08,1.5,tile);r.tiles(x0+.75,8.26,0,1.5,1.5,tile);r.tiles(x0+.75,10.35,pi,1.5,1.5,tile)
-  r.shower(x0,9.55,pi/2)
+ // A picture that several rooms show is drawn once, under its key.
+ const drawn=new Map(),shared=(r,key,put)=>{const make=r.picture;r.picture=(...p)=>{if(!drawn.has(key))drawn.set(key,make(...p));return drawn.get(key)};put();r.picture=make}
+ // The bath, basin, built-in wardrobe and WC at the south end of a room, from the room's west wall x0. On the first floor the walls stand
+ // up to 1 cm elsewhere: w and e are the faces of the west and east walls, z the face of the bath's north wall.
+ const suite=(r,x0,w=x0,e=x0+4.78,z=8.26)=>{
+  const {M,box,rod}=r,tiles=(...a)=>shared(r,'tiles'+a[3],()=>r.tiles(...a,1.5,'#e4ece8'))
+  tiles(w,9.3,pi/2,2.08);tiles(x0+.75,z,0,1.5);tiles(x0+.75,10.35,pi,1.5)
+  r.shower(w,9.55,pi/2)
   r.stool(x0+.42,10.0,M.plastic,.34)
   r.towel(x0+1.5,1.55,9.62,-pi/2,M.saffron)
   box(M.white,x0+.09,1.1,8.75,.16,.025,.34);box(M.teal,x0+.08,1.125,8.66,.08,.15,.07);box(M.cream,x0+.08,1.125,8.82,.07,.11,.07)
   r.disc(M.iron,x0+.8,.008,9.4,.14)
   r.cupboard(x0+4.035,8.49,pi,1.47,2.4,.52,M.teak,3)
-  r.tiles(x0+4.78,9.6,-pi/2,1.48,1.5,tile);r.tiles(x0+4.035,10.35,pi,1.49,1.5,tile)
+  tiles(e,9.6,-pi/2,1.48);tiles(x0+4.035,10.35,pi,1.49)
   r.wc(e,9.85,-pi/2)
   r.bucket(x0+3.55,10.08)
   rod(M.chrome,x0+3.55,.55,10.3,.03,.07,pi/2)
@@ -136,12 +139,15 @@
   r.fan(70.35,-27.5)
  })
 
- room({id:'treatment',name:'Female Treatment Room',english:'Panchakarma and physiotherapy treatment for women',b:'e',f:0,rect:[67.4,.99,72.18,10.35],stand:[71.0,4.7],look:[68.4,2.6],
-  about:'Ayurvedic oil treatment and physiotherapy are given here, with a bath attached. The treatment rooms for men upstairs are the same.'},r=>{
+ // A treatment room, set out from the women's room on the ground floor. w and e are the faces of its west and east walls. flip mirrors the
+ // room for the one with its door at the west end. low is the height of the stove table.
+ const treatment=({x0,w=x0,e=x0+4.78,z=8.26,flip=false,low=.72,cover=M.sky,drape=M.teal,trim=M.blue})=>r=>{
+  // From a place in the women's room, 67.4 to 72.18 m, to the same distance from this room's wall.
+  const X=x=>{const west=x<69.8,d=west?x-67.4:72.18-x;return west!==flip?w+d:e-d},A=a=>flip?-a:a
   const {M,box,rod,ball,soft,turn,tube,stuff}=r
   const oil=stuff(0xb98a22,{rough:.08,metal:.2}),herb=stuff(0x6e7f3a,{rough:.9})
   // The droni: a wooden oil table with a raised rim, a channel inside it and a drain at the foot.
-  r.place(68.75,3.6,0,()=>{for(const i of [-1,1])for(const j of [-1,1]){turn(M.walnut,i*.27,0,j*.82,[[.001,0],[.085,0],[.085,.06],[.05,.14],[.075,.36],[.055,.55],[.08,.66],[.001,.66]])}
+  r.place(X(68.75),3.6,0,()=>{for(const i of [-1,1])for(const j of [-1,1]){turn(M.walnut,i*.27,0,j*.82,[[.001,0],[.085,0],[.085,.06],[.05,.14],[.075,.36],[.055,.55],[.08,.66],[.001,.66]])}
    box(M.walnut,0,.64,0,.72,.08,2.05);box(M.teak,0,.72,0,.62,.03,2.0)
    for(const i of [-1,1]){box(M.teak,i*.36,.72,0,.075,.11,2.15);box(M.walnut,i*.36,.83,0,.095,.025,2.17);box(M.walnut,i*.27,.75,0,.025,.008,1.92)}
    for(const j of [-1,1])box(M.teak,0,.72,j*1.04,.66,.11,.075)
@@ -149,50 +155,65 @@
    rod(M.iron,0,.752,.96,.06,.004);rod(M.brassy,0,.6,1.09,.035,.16,.7)
    turn(M.copper,0,0,1.16,[[.001,0],[.11,0],[.16,.09],[.15,.1],[.001,.05]]);r.solid(0,0,.82,2.2)})
   // Shirodhara stand: a brass pot hung over the head end, dripping on a fine thread.
-  r.place(68.75,2.3,0,()=>{box(M.walnut,0,0,0,.6,.07,.34);r.taper(M.walnut,0,.07,0,.1,1.75);rod(M.brassy,0,1.8,0,.09,.05);box(M.walnut,0,1.72,.27,.06,.06,.6);ball(M.brassy,0,1.71,.57,.07)
+  r.place(X(68.75),2.3,0,()=>{box(M.walnut,0,0,0,.6,.07,.34);r.taper(M.walnut,0,.07,0,.1,1.75);rod(M.brassy,0,1.8,0,.09,.05);box(M.walnut,0,1.72,.27,.06,.06,.6);ball(M.brassy,0,1.71,.57,.07)
    for(let i=0;i<3;i++){const t=i*2.09;tube(M.brassy,[[0,1.73,.54],[.11*Math.sin(t),1.34,.54+.11*Math.cos(t)]],.004)}
    turn(M.brassy,0,1.17,.54,[[.001,0],[.05,.01],[.11,.07],[.12,.14],[.1,.17],[.115,.19],[.095,.185],[.001,.1]]);r.disc(oil,0,1.33,.54,.18);tube(oil,[[0,1.17,.54],[0,.94,.54]],.003);r.solid(0,0,.6,.34)})
-  r.stool(69.0,1.75,M.teak,.45);r.towel(67.4,1.5,2.0,pi/2,M.cotton)
+  r.stool(X(69.0),1.75,M.teak,.45);r.towel(X(67.4),1.5,2.0,A(pi/2),M.cotton)
   // Second bed for physiotherapy, behind a curtain.
-  r.bed(67.93,6.6,0,.85,1.95,M.sage,M.teak,.4)
-  box(M.steel,68.15,2.36,5.35,1.5,.025,.03);for(const x of [67.6,68.85])rod(M.steel,x,2.38,5.35,.015,1.07)
-  r.curtain(67.75,5.35,0,.6,.35,2.35,M.rose,false)
-  soft(M.teal,68.0,.625,7.35,.6,.09,.09);rod(M.blue,67.65,.685,6.8,.12,.45,pi/2)
-  // Wall ladder and exercise ball.
-  r.place(67.4,7.75,pi/2,()=>{for(const i of [-1,1])box(M.teak,i*.28,0,.04,.05,2.2,.05);for(let h=.25;h<2.2;h+=.22)rod(M.pale,.3,h,.08,.035,.6,0,pi/2)})
+  r.bed(X(67.93),6.6,0,.85,1.95,cover,M.teak,.4)
+  box(M.steel,X(68.15),2.36,5.35,1.5,.025,.03);for(const x of [67.6,68.85])rod(M.steel,X(x),2.38,5.35,.015,1.07)
+  r.curtain(X(67.75),5.35,0,.6,.35,2.35,drape,false)
+  soft(M.teal,X(68.0),.625,7.35,.6,.09,.09);rod(M.blue,X(67.65),.685,6.8,.12,.45,pi/2)
+  // Wall ladder, on the west wall in every room, so it stays clear of the wardrobe doors.
+  r.place(w,7.75,pi/2,()=>{for(const i of [-1,1])box(M.teak,i*.28,0,.04,.05,2.2,.05);for(let h=.25;h<2.2;h+=.22)rod(M.pale,.3,h,.08,.035,.6,0,pi/2)})
   // Steam box: a wooden cabinet with a round opening for the head and a small boiler beside it.
-  r.place(71.6,6.3,-pi/2,()=>{for(const i of [-1,1])for(const j of [-1,1])box(M.walnut,i*.38,0,j*.34,.07,.08,.07);box(M.pale,0,.08,0,.88,1.02,.8);for(let i=-3;i<=3;i++)box(M.teak,i*.125,.12,.402,.008,.94,.006);box(M.teak,0,1.1,0,.94,.045,.86);box(M.walnut,0,.14,.405,.56,.9,.012);box(M.pale,0,.2,.413,.44,.78,.008);ball(M.brassy,.17,.62,.43,.05)
+  r.place(X(71.6),6.3,A(-pi/2),()=>{for(const i of [-1,1])for(const j of [-1,1])box(M.walnut,i*.38,0,j*.34,.07,.08,.07);box(M.pale,0,.08,0,.88,1.02,.8);for(let i=-3;i<=3;i++)box(M.teak,i*.125,.12,.402,.008,.94,.006);box(M.teak,0,1.1,0,.94,.045,.86);box(M.walnut,0,.14,.405,.56,.9,.012);box(M.pale,0,.2,.413,.44,.78,.008);ball(M.brassy,.17,.62,.43,.05)
    rod(M.walnut,0,1.146,-.05,.36,.012);rod(M.black,0,1.158,-.05,.25,.004);soft(M.cotton,.3,1.146,.22,.24,.06,.3);r.solid(0,0,.94,.86)})
-  turn(M.steel,71.85,.24,7.15,[[.001,0],[.13,0],[.15,.04],[.15,.26],[.06,.32],[.001,.32]]);box(M.iron,71.85,0,7.15,.3,.24,.3);tube(M.copper,[[71.85,.55,7.15],[71.95,.72,7.0],[71.9,.7,6.75],[71.75,.6,6.68]],.02);r.solid(71.85,7.15,.32,.32)
+  turn(M.steel,X(71.85),.24,7.15,[[.001,0],[.13,0],[.15,.04],[.15,.26],[.06,.32],[.001,.32]]);box(M.iron,X(71.85),0,7.15,.3,.24,.3);tube(M.copper,[[X(71.85),.55,7.15],[X(71.95),.72,7.0],[X(71.9),.7,6.75],[X(71.75),.6,6.68]],.02);r.solid(X(71.85),7.15,.32,.32)
   // Shelf of medicated oils, herb jars and powders.
-  r.shelf(71.99,3.2,-pi/2,1.4,1.8,.34,4,M.teak,(h,w,i)=>{for(let k=0;k<7;k++){const u=-w/2+.1+k*(w-.2)/6
+  r.shelf(X(71.99),3.2,A(-pi/2),1.4,1.8,.34,4,M.teak,(h,w,i)=>{for(let k=0;k<7;k++){const u=-w/2+.1+k*(w-.2)/6
    if(i===0)turn(M.clayPot,u,h,.02,[[.001,0],[.05,0],[.085,.09],[.06,.17],[.04,.19],[.055,.21],[.001,.21]])
    else if(i===1){rod([M.copper,M.brassy][k%2],u,h,.02,.11,.19);ball(M.brassy,u,h+.18,.02,.07,.05)}
    else if(i===2){rod(k%3?oil:herb,u,h,.02,.09,.2);rod(M.walnut,u,h+.2,.02,.05,.05)}
    else if(k%2===0){rod(herb,u,h,.02,.13,.16);rod(M.pale,u,h+.16,.02,.135,.025)}else soft(M.cotton,u,h,.02,.15,.08,.24)}})
   // Oil warming stove: a brass brazier with a pan of oil, on a low stone topped table.
-  r.table(71.8,4.55,-pi/2,.8,.55,.65,M.grey,M.walnut)
-  turn(M.brassy,71.8,.65,4.4,[[.001,0],[.09,0],[.05,.03],[.06,.06],[.13,.11],[.14,.15],[.001,.13]]);r.disc(stuff(0xff7a22,{glow:1.2}),71.8,.787,4.4,.2)
-  for(let i=0;i<3;i++){const t=i*2.09;rod(M.iron,71.8+.11*Math.sin(t),.79,4.4+.11*Math.cos(t),.018,.09)}
-  turn(M.copper,71.8,.88,4.4,[[.001,0],[.09,0],[.13,.08],[.14,.09],[.12,.085],[.001,.02]]);r.disc(oil,71.8,.945,4.4,.22);box(M.iron,71.62,.955,4.4,.14,.015,.025)
-  turn(M.copper,71.85,.65,4.75,[[.001,0],[.06,0],[.09,.08],[.05,.16],[.035,.2],[.05,.23],[.001,.23]])
+  r.table(X(71.8),4.55,A(-pi/2),.8,.55,low,M.grey,M.walnut)
+  r.place(0,0,0,()=>{
+  turn(M.brassy,X(71.8),.65,4.4,[[.001,0],[.09,0],[.05,.03],[.06,.06],[.13,.11],[.14,.15],[.001,.13]]);r.disc(stuff(0xff7a22,{glow:1.2}),X(71.8),.787,4.4,.2)
+  for(let i=0;i<3;i++){const t=i*2.09;rod(M.iron,X(71.8)+.11*Math.sin(t),.79,4.4+.11*Math.cos(t),.018,.09)}
+  turn(M.copper,X(71.8),.88,4.4,[[.001,0],[.09,0],[.13,.08],[.14,.09],[.12,.085],[.001,.02]]);r.disc(oil,X(71.8),.945,4.4,.22);box(M.iron,X(71.62),.955,4.4,.14,.015,.025)
+  turn(M.copper,X(71.85),.65,4.75,[[.001,0],[.06,0],[.09,.08],[.05,.16],[.035,.2],[.05,.23],[.001,.23]])
+  },low-.65)
   // Folding screen that hides the table from the door.
-  for(const [x,z,a] of [[70.45,1.33,pi/2+.18],[70.45,1.95,pi/2-.18],[70.45,2.57,pi/2+.18]])r.place(x,z,a,()=>{for(const i of [-1,1])box(M.walnut,i*.29,0,0,.035,1.7,.035);for(const h of [.22,1.64])box(M.walnut,0,h,0,.6,.045,.03);box(M.cream,0,.26,0,.55,1.38,.012);box(M.maroon,0,1.5,.008,.55,.06,.004);r.solid(0,0,.6,.16)})
+  for(const [x,z,a] of [[70.45,1.33,pi/2+.18],[70.45,1.95,pi/2-.18],[70.45,2.57,pi/2+.18]])r.place(X(x),z,A(a),()=>{for(const i of [-1,1])box(M.walnut,i*.29,0,0,.035,1.7,.035);for(const h of [.22,1.64])box(M.walnut,0,h,0,.6,.045,.03);box(M.cream,0,.26,0,.55,1.38,.012);box(trim,0,1.5,.008,.55,.06,.004);r.solid(0,0,.6,.16)})
   // Towels, robes and a basin stand.
-  r.shelf(67.58,4.95,pi/2,.6,1.0,.34,3,M.pale,(h,w,i)=>{for(const u of [-.13,.13])for(let k=0;k<2+(i%2);k++)soft([M.cotton,M.sky,M.cotton][(k+i)%3],u,h+k*.065,0,.23,.062,.26,0,0,.025)})
-  r.stool(71.75,1.95,M.teak,.45)
-  r.towel(72.18,1.6,5.35,-pi/2,M.saffron)
+  r.shelf(X(67.58),4.95,A(pi/2),.6,1.0,.34,3,M.pale,(h,w,i)=>{for(const u of [-.13,.13])for(let k=0;k<2+(i%2);k++)soft([M.cotton,M.sky,M.cotton][(k+i)%3],u,h+k*.065,0,.23,.062,.26,0,0,.025)})
+  r.stool(X(71.75),1.95,M.teak,.45)
+  r.towel(X(72.18),1.6,5.35,A(-pi/2),M.saffron)
   // Pictures, sign and clock.
-  r.frame(67.4,1.35,3.6,pi/2,1.0,.7,card('#f7efd9','#7a2430','आरोग्यं परमं सुखम्',['Health is the','greatest happiness']))
-  r.frame(69.1,1.2,.99,0,.7,.9,card('#eef3e6','#2f5d3a','योग',['Breathe and rest'],yoga))
-  r.frame(72.18,1.9,5.0,-pi/2,.8,.5,card('#174d46','#fbf3df','पंचकर्म',['Please speak softly']))
-  r.clock(67.4,2.5,5.0,pi/2)
-  r.rug(69.85,3.6,.75,1.9);r.rug(69.1,6.6,.7,1.3)
-  r.plant(67.9,1.5,1.1);
-  r.fan(70.1,5.5)
-  r.tubeLight(67.4,2.75,6.4,pi/2);r.tubeLight(72.18,2.75,3.3,-pi/2)
-  suite(r,67.4)
- })
+  shared(r,'treatment1',()=>r.frame(X(67.4),1.35,3.6,A(pi/2),1.0,.7,card('#f7efd9','#7a2430','आरोग्यं परमं सुखम्',['Health is the','greatest happiness'])))
+  shared(r,'treatment2',()=>r.frame(X(69.1),1.2,.99,0,.7,.9,card('#eef3e6','#2f5d3a','योग',['Breathe and rest'],yoga)))
+  shared(r,'treatment3',()=>r.frame(X(72.18),1.9,5.0,A(-pi/2),.8,.5,card('#174d46','#fbf3df','पंचकर्म',['Please speak softly'])))
+  r.clock(X(67.4),2.5,5.0,A(pi/2))
+  shared(r,'rug1',()=>r.rug(X(69.85),3.6,.75,1.9));shared(r,'rug2',()=>r.rug(X(69.1),6.6,.7,1.3))
+  r.plant(X(67.9),1.5,1.1);
+  r.fan(X(70.1),5.5)
+  r.tubeLight(X(67.4),2.75,6.4,A(pi/2));r.tubeLight(X(72.18),2.75,3.3,A(-pi/2))
+  suite(r,x0,w,e,z)
+ }
+ room({id:'treatment',name:'Female Treatment Room',english:'Panchakarma and physiotherapy treatment for women',b:'e',f:0,rect:[67.4,.99,72.18,10.35],stand:[71.0,4.7],look:[68.4,2.6],
+  about:'Ayurvedic oil treatment and physiotherapy are given here, with a bath attached. The four treatment rooms for men upstairs are set out in the same way.'},
+  treatment({x0:67.4,low:.65,cover:M.sage,drape:M.rose,trim:M.maroon}))
+
+ // The four rooms for men, side by side on the first floor.
+ room({id:'treatment-men-1',name:'Male Treatment Room 1',english:'Panchakarma and physiotherapy treatment for men',b:'e',f:1,rect:[67.41,.99,72.18,10.35],stand:[71.0,4.7],look:[68.4,2.6],
+  about:'Ayurvedic oil treatment, a steam bath and physiotherapy are given here, with a bath attached.'},treatment({x0:67.4,w:67.41,e:72.18,z:8.27}))
+ room({id:'treatment-men-2',name:'Male Treatment Room 2',english:'Panchakarma and physiotherapy treatment for men',b:'e',f:1,rect:[72.28,.99,77.07,10.35],stand:[75.89,4.7],look:[73.28,2.6],
+  about:'Ayurvedic oil treatment, a steam bath and physiotherapy are given here, with a bath attached.'},treatment({x0:72.28,e:77.07,z:8.27,cover:M.sage}))
+ room({id:'treatment-men-3',name:'Male Treatment Room 3',english:'Panchakarma and physiotherapy treatment for men',b:'e',f:1,rect:[77.16,.99,81.94,10.35],stand:[80.76,4.7],look:[78.16,2.6],
+  about:'Ayurvedic oil treatment, a steam bath and physiotherapy are given here, with a bath attached.'},treatment({x0:77.16,z:8.27}))
+ room({id:'treatment-men-4',name:'Male Treatment Room 4',english:'Panchakarma and physiotherapy treatment for men',b:'e',f:1,rect:[82.04,.99,86.82,10.35],stand:[83.22,4.7],look:[85.82,2.6],
+  about:'Ayurvedic oil treatment, a steam bath and physiotherapy are given here, with a bath attached.'},treatment({x0:82.04,z:8.27,flip:true,cover:M.sage}))
 
  room({id:'medical',name:'Medical Shop',english:'Pharmacy that gives out the medicines',b:'e',f:0,rect:[82.04,.99,86.82,10.35],stand:[85.9,2.75],look:[83.0,5.0],
   about:'Patients collect their medicines at the counter, with stock kept on the shelves behind.'},r=>{

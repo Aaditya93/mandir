@@ -84,6 +84,8 @@ pnpm site:test         # needs site:start running; tests http://localhost:3140
 pnpm site:deploy       # vercel deploy --prod from the website folder
 ```
 
+The website has its own copy of the page markup in `website/src/app/page.tsx`. When the walkthrough gains a button or a dialog, add it there with the same id, or the viewer stops on load. `pnpm site:test` catches a missing id and opens every furnished room.
+
 Commit `website/src/engine/` and `website/public/model/`. Vercel uses them as they are, and `.vercelignore` leaves out `model-src/` and `tests/`. The page asks search engines not to index it, but anyone with the link can open it.
 
 ## Tests
@@ -95,7 +97,9 @@ The architecture tests come first, because the design is meant to be built:
 | `pnpm test:plan` | `plan.json` against the drawing: the size printed in every room, doors, windows, wall joints, stairs, lifts, shafts, levels, a way into every room, and the approval lock. Then it breaks the plan on purpose in many ways and checks that each break is caught. No browser. | seconds |
 | `pnpm test:model` | The finished 3D model, by cutting through it. `model.mjs` measures every wall, door, window, room, stair and lift against the plan. `choices.mjs` measures what the client asked for, such as the ship at roof level, the stair in the ship, the nine shrines, the bridges and the gates. `furniture.mjs` checks that furniture keeps clear of walls and doors. | about a minute |
 
-`pnpm build`, `pnpm site:assets` and `pnpm site:deploy` run the plan test first and stop when it fails. GitHub runs it for every pull request.
+`pnpm build`, `pnpm site:assets` and `pnpm site:deploy` run the plan test first and stop when it fails. GitHub runs it for every push to `main` and every pull request.
+
+When the client asks for a design change, add a check for it in the same change, so a later rebuild cannot drop it. It goes in `choices.json`.
 
 To change the approved plan, on the word of the client or the architect:
 
