@@ -219,7 +219,7 @@ temple.solid.length=0;temple.roof=new T.Group();scene.add(temple.roof)
  s=swap(s,'const key=g.uuid+m.uuid\n','const key=g.uuid+m.uuid+roofed\n')
  s=swap(s,'batches.set(key,{g,m,items:[]})','batches.set(key,{g,m,items:[],top:roofed})')
  s=swap(s,'o.position.set(x,y,z)','o.position.set(x,y+lift,z)')
- s=swap(s,"gallery?'Upper gallery'","gallery==='stair'?'Ship staircase':gallery==='top'&&onBridge(x,z)?'Bridge to the ship':climb.s?'Staircase':gallery==='top'&&!aboard(x,z)?'Shrine terrace':gallery==='high'?'Upper terrace':gallery===2?'Second floor':gallery&&gallery!=='top'?'First floor':!gallery&&houseOf(0,x,z)?'Ground floor'")
+ s=swap(s,"gallery?'Upper gallery'","roomAt(x,z)?roomAt(x,z)[6]:gallery==='stair'?'Ship staircase':gallery==='top'&&onBridge(x,z)?'Bridge to the ship':climb.s?'Staircase':gallery==='top'&&!aboard(x,z)?'Shrine terrace':gallery==='high'?'Upper terrace':gallery===2?'Second floor':gallery&&gallery!=='top'?'First floor':!gallery&&houseOf(0,x,z)?'Ground floor'")
  // Walking on the plan's floors, stairs, roofs and grounds is in walk.js.
  s=cut(s,'function height(x,z){','function locationLabel(){',part('walk.js'))
  s=swap(s,' const {x,z,y}=camera.position\n'," const {x,z,y}=camera.position\n if(mode==='walk'&&!gallery&&y>deck&&aboard(x,z))gallery='top'\n if(mode==='walk'){\n  if(!gallery&&gang(x,z)&&z<8.6)gallery='stair'\n  else if(gallery==='stair'&&z>9)gallery=false\n  else if(gallery==='stair'&&y>deck-1.6+1.65&&z>5.5&&astern(x)>18.9&&astern(x)<21.3)gallery='top'\n  else if(gallery==='top'&&inWell(x,z)&&astern(x)>22.1)gallery='stair'\n  changeLevel(x,z)\n }\n")
@@ -235,7 +235,7 @@ temple.solid.length=0;temple.roof=new T.Group();scene.add(temple.roof)
  s=cut(s,'for(let [x,z,w,d] of [[11,12.2,29,6.4]','for(let x=-30;x<147;x+=8)',"/* SITE */")
  s=swap(s,'for(let x=-30;x<147;x+=8){tree(x,-41-rand()*5','for(let x=GATE-84;x<149;x+=8){tree(x,backLine(x)-3.5-rand()*4')
  s=cut(s,'for(let a of [-.66,.66])box(102','const shadow=texture','')
- s=s.replace('/* SITE */',()=>part('site.js')+part('marble.js').replace('/* MURTI */',()=>part('murti.js'))+part('terrace.js')+part('bridge.js')+part('stair.js')+part('festival.js'))
+ s=s.replace('/* SITE */',()=>part('site.js')+part('marble.js').replace('/* MURTI */',()=>part('murti.js'))+part('terrace.js')+part('bridge.js')+part('stair.js')+part('festival.js')+roomSource())
  // Walking rules follow the new ground.
  s=cut(s,'function gate(x){','gate(30);gate(64)',part('gate.js'))
  // Both gates have one more carved panel in their piers and a name plate of 16 x 4 ft.
@@ -298,6 +298,12 @@ function paintable(s){
  s=swap(s,"m.customProgramCacheKey=()=>'surat'+mode+","m.customProgramCacheKey=()=>'surat'+mode+(m.userData.paint??'')+")
  return s
 }
+// The furnished rooms, in this order. ROOMS=monks,school builds only those files, for work on one of them.
+export const ROOM_FILES=['monks','dining','school','clinic','wellness']
+function roomSource(){
+ const only=process.env.ROOMS?.split(',')
+ return '\n'+read('./rooms/kit.js').replace('BAKING_ROOMS',String(process.argv.includes('--bake')))+ROOM_FILES.filter(f=>!only||only.includes(f)).map(f=>read('./rooms/'+f+'.js')).join('\n')
+}
 export function carveLight(original){
  // A leaf card seen edge-on smears into a dark streak, so it is dropped before that happens.
  const rest=swap(read('../surat/baked.js'),"'varying vec4 fromHub;\\n'+s.fragmentShader","'varying vec4 fromHub;\\n'+s.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>\n  #ifdef CARD\n  if(abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),normalize(vViewPosition)))<.30)discard;\n  #endif`)"),i=rest.indexOf('const prepared=')
@@ -332,6 +338,7 @@ for(const k of kinds.values())k.hue??=k.type.startsWith('oak')?1:.22
  +`seated.envMapIntensity=.25;seated.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',\`#include <lights_fragment_end>
  {vec3 n=(vec4(normal,0.)*viewMatrix).xyz;float f=clamp(dot(normal,normalize(vViewPosition)),0.,1.);reflectedLight.indirectDiffuse=diffuseColor.rgb*(vec3(1.,.84,.66)*(.08+.55*f*f)+vec3(.95,.86,.78)*.10*(.5+.5*n.y));}\`)}
 `
+ +read('./rooms/light.js')+'\n'
  // Land beyond the modelled ground runs on into the haze, so no edge shows against the sky.
  +'{const far=new T.Mesh(new T.RingGeometry(150,4000,64,1),finish("grass_ground",1259,1259,0xffffff,.99));far.material.color.setRGB(1.2,2.2,2.3);far.receiveShadow=false;far.rotation.x=-pi/2;far.position.set(45,-.35,0);scene.add(far);scene.fog.color.setRGB(.34,.355,.35)}\n'
 }

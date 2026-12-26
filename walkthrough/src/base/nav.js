@@ -325,6 +325,6 @@ onresize=()=>{
 }
 if(location.search==='?debug'){
  window.viewState=()=>({x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw,pitch,fov:camera.fov,path:!!path,ready:sceneReady,quality,frames:renderer.info.render.frame,tris:renderer.info.render.triangles,calls:renderer.info.render.calls})
- window.viewAt=(x,z,a=0,b=0,up=1.65,f=70)=>{camera.position.set(x,up+height(x,z),z);yaw=a;pitch=b;camera.fov=f;camera.updateProjectionMatrix();look();locationLabel()}
+ window.viewAt=(x,z,a=0,b=0,up=1.65,f=70,l)=>{if(l!==undefined)gallery=[false,true,2][l];camera.position.set(x,up+height(x,z),z);yaw=a;pitch=b;camera.fov=f;camera.updateProjectionMatrix();look();locationLabel()}
  window.viewRoute=(x,z)=>route({x:camera.position.x,z:camera.position.z},{x,z})
 }

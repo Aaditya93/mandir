@@ -10,8 +10,10 @@ try{
  const r=await p.evaluate(plan=>{
   // A lamp marks every room. Lamps inside a stairwell are left out: the climb itself is tested below.
   const $=i=>document.getElementById(i),well=(x,z)=>plan.stairs.some(({head:h})=>x>h[0]&&x<h[2]&&z>h[1]&&z<h[3]),lamps=n=>plan.floors[n].lamps.map(l=>l.slice(0,2)).filter(q=>!well(...q)),here=()=>[$('level').textContent,+(viewState().y-1.65).toFixed(2)],out={stairs:[],rooms:{}}
-  // Some ground-floor lamps hang over a table or the wash counter, so the floor beside them counts too.
-  $('walk').click();out.rooms.ground=viewReach([...lamps('w0'),...lamps('e0')]).filter(([x,z])=>viewReach([[x+.9,z],[x-.9,z],[x,z+.9],[x,z-.9]]).length===4)
+  $('walk').click();const ground=[...lamps('w0'),...lamps('e0')]
+  // Furniture may stand under a lamp, so a room counts when the floor on some side of its lamp can be reached.
+  const left=l=>{const near=([x,z])=>[[x,z],[x+.9,z],[x-.9,z],[x,z+.9],[x,z-.9]],shut=new Set(viewReach(l.flatMap(near)).map(String));return l.filter(q=>near(q).every(p=>shut.has(String(p))))}
+  out.rooms.ground=left(ground)
   // Points along a staircase: before the first riser, on the first flight, on the landing, on the second flight, on the floor above.
   const legs=plan.stairs.map(s=>{const P=(l,t)=>s.ax?[l,t]:[t,l],a=(s.a[0]+s.a[1])/2,d=(s.d[0]+s.d[1])/2;return [P(a,s.a[2]-s.s*.6),P(a,s.a[2]+s.s),P(a,s.end-s.s*.5),P(d,s.end-s.s*.5),P(d,s.d[2]+s.s),P(d,s.d[2]-s.s*.6)]})
   plan.stairs.forEach((s,i)=>{
@@ -20,7 +22,7 @@ try{
    for(let k=0;k<floors;k++)for(const q of legs[i].slice().reverse())at=go(at,q)
    levels.push(here())
    // The rooms of each upper floor, from this staircase.
-   $('walk').click();at=null;for(let k=1;k<floors;k++){for(const q of legs[i])at=go(at,q);(out.rooms[s.b+k]??=[]).push(viewReach(lamps(s.b+k)))}
+   $('walk').click();at=null;for(let k=1;k<floors;k++){for(const q of legs[i])at=go(at,q);(out.rooms[s.b+k]??=[]).push(left(lamps(s.b+k)))}
    out.stairs.push({b:s.b,blocked,levels})})
   return out},plan)
  const near=(a,b)=>Math.abs(a-b)<=.02

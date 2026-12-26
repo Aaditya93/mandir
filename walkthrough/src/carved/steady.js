@@ -64,6 +64,8 @@ function cull(){
   const size=p.r*sight/d;p.o.visible=size>tiny&&!(covered&&p.crown)&&!(p.near&&walk&&d>p.near*lens)
   if(p.full)p.o.geometry=size<8?p.low:size<26?p.mid:p.full
  }
+ // A furnished room is drawn only from inside it or close by, on the same storey.
+ for(const o of roomList){const [a,b,c,e]=o.rect;o.group.visible=walk&&Math.abs(y-1.6-o.y)<2.4&&Math.hypot(Math.max(a-x,0,x-c),Math.max(b-z,0,z-e))<14}
  keep.value.set(1/Math.max(lens,.5),walk?.16:.4)
  for(const e of thin)if(e.plant){
   const d=Math.max(0,Math.hypot(e.x-x,e.z-z)-e.r)*keep.value.x

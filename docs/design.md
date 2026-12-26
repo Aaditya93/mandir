@@ -31,6 +31,31 @@ The walls, doors, windows, staircases, lifts, balconies and ducts are read from 
 - Sill and head heights (90 cm and 2.4 m), door height, finishes and ornament are not in the drawing. They are design choices.
 - The west part of the garden building's upper floors is reached only from the forecourt staircase and lift, as the plan draws it.
 
+## Furnished rooms
+
+One room of each kind on the plan is furnished. Repeated rooms stay empty, and carry the same name when a visitor walks in. The furniture is a proposal, because the drawing shows only names, sizes, dining tables and bathroom fittings.
+
+The titles on the plan mix English with Gujarati and Hindi words. They were read as follows:
+
+| Title on the plan | Meaning |
+| --- | --- |
+| Upashray and Vihar Dham | A hall where travelling Jain monks or nuns stay, pray and teach |
+| Sadhu Bhagwant, Sadhvi Bhagwant | Monks, nuns |
+| Gochari | Food that monks and nuns collect as alms, eaten in the gochari room |
+| Vaiyavach Kendra | A care room, where volunteers serve monks and nuns |
+| Bhojnalay | Dining hall |
+| Mohri | Wash-up area beside the kitchen |
+| Gyan Shala | School for religious study |
+| Vividhalakshi Hall | Multipurpose hall |
+| OPD | Consulting room for outpatients |
+
+- The rooms are in `src/carved/rooms/`. `kit.js` has the furniture, the palette and `room()`. `monks.js`, `dining.js`, `school.js`, `clinic.js` and `wellness.js` furnish the rooms.
+- Each room gives its storey, its rectangle, where a visitor stands and what they look at. The Rooms list in the viewer is made from these.
+- `names.json` holds the name of every room on the plan, for the label at the bottom left.
+- Furniture takes no place in the light atlas (`light.js` lights it), so a change needs no new bake. It is drawn only near its room.
+- `r.solid()` marks what people walk round. Keep doors clear. `node tools/room-plan.mjs` lists the doors, windows and lamps of a rectangle.
+- `node tools/room.mjs <file.html> <prefix> all` takes a picture of every furnished room.
+
 ## The hall
 
 - The hall has fewer, heavier pillars than the earlier scene. The outer rows carry the long beams, a ring of pillars stands round the main dome, and the nave is clear. `pillarPlan` in `src/carved/carve.mjs` sets their positions.
