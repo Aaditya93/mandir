@@ -1,175 +1,79 @@
-// ---- The marble ship, after the client's reference picture: a smooth veined hull with ribbed loops and long oars in relief,
-// a lion medallion amidships, a base of carved waves and a swept stern.
-// The solid hull (course() in carve.mjs) carries it and keeps the stair hall clear; everything here is a skin over it.
-// Its colours are the ones of the buildings round it: white marble, the sandstone of their carved bands, the peacock green of the doors,
-// the indigo of the painted ceilings and brass.
-// Pieces are gathered into one mesh for each colour (ink). Each piece takes its own patch of the mesh's share of the light atlas.
-function carving(){
- const all=[]
- return {
-  ink:hullM,
-  // f(a,b) gives a point for a and b from 0 to 1; w and h are its size in metres; out(a,b) is a point just outside it.
-  patch(f,nu,nv,w,h,out,closed=false){
-   const p=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)p.push(f(i/nu,j/nv))
-   const V=q=>new T.Vector3(...q),mu=Math.floor(nu/2),mv=Math.floor(nv/2),c=V(p[mv*(nu+1)+mu]),n=V(p[mv*(nu+1)+mu+1]).sub(c).cross(V(p[(mv+1)*(nu+1)+mu]).sub(c)),flip=n.dot(V(out(mu/nu,mv/nv)).sub(c))<0
-   all.push({m:this.ink,p,nu,nv,flip,closed,W:Math.max(4,Math.ceil(w/.1)),H:Math.max(3,Math.ceil(h/.1))})
-  },
-  done(width=900){for(const m of new Set(all.map(e=>e.m)))this.mesh(m,width,all.filter(e=>e.m===m))},
-  mesh(m,width,list){
-   let x=0,y=0,row=0;for(const e of [...list].sort((a,b)=>b.H-a.H)){if(e.W>width-2)e.W=width-2;if(x+e.W+2>width){x=0;y+=row;row=0}e.x=x+1;e.y=y+1;x+=e.W+2;row=Math.max(row,e.H+2)}
-   const even=v=>2*Math.ceil(v/2),W=even(y?width:x),H=even(y+row),metres=t=>t<=300?(t-.5)*.1:(t-.5)*.16;if(H>240)throw Error('Ship patches do not fit: '+H)
-   const pos=[],nor=[],uv=[],idx=[]
-   for(const e of list){
-    const base=pos.length/3,w=e.nu+1,f=[];for(let j=0;j<e.nv;j++)for(let i=0;i<e.nu;i++){const a=j*w+i,b=a+1,c=a+w,d=c+1;f.push(...(e.flip?[a,c,b,b,c,d]:[a,b,c,b,d,c]))}
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(e.p.flat(),3));g.setIndex(f);g.computeVertexNormals();const n=g.attributes.normal
-    if(e.closed)for(let i=0;i<w;i++){const l=e.nv*w+i,s=new T.Vector3(n.getX(i)+n.getX(l),n.getY(i)+n.getY(l),n.getZ(i)+n.getZ(l)).normalize();n.setXYZ(i,...s.toArray());n.setXYZ(l,...s.toArray())}
-    for(const v of e.p)pos.push(...v);nor.push(...n.array);for(let j=0;j<=e.nv;j++)for(let i=0;i<w;i++)uv.push((e.x+.5+(e.W-1)*i/e.nu)/W,(e.y+.5+(e.H-1)*j/e.nv)/H)
-    for(const i of f)idx.push(base+i)
-   }
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.type='LoftGeometry';g.metres=[metres(W),metres(H)]
-   const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;scene.add(o)
-  }
+// ---- The outside of the ship and its lake, as in the client's walkthrough film: a teak hull with a painted band of lotuses, carved and gilded strakes, portholes, a painted eye,
+// a stem at each end and a pair of curled horns at the stern. The painting on the planks is in festival.js.
+// The white marble boat of the reference picture and the rock mountain under it were taken out at the client's request (they are at the git tag v3).
+// The solid hull (course() in carve.mjs) carries it and keeps the hall, the stair and the lower mandir clear; everything here is on its outer face or round it.
+const giltV=surface(0xc18a45),giltG=surface(0xb67f3e);reliefs.push([giltV,'vela',{aspect:4,tile:.9}],[giltG,'gaja',{aspect:4,tile:1.2}])
+function strake(y,h,k,m,t=.07,step=3){
+ // The hull flares outward, most of all at the tips, so each piece is thick enough to stand proud of the planks from its foot to its top.
+ const top=hullK(y+h/2+.1),foot=hullK(y-h/2),mid=(top+foot)/2+k-hullK(y)
+ // Short pieces follow the tight curve at bow and stern.
+ for(let i=0,n;i<perimeter.length;i+=n){n=i%91<18||i%91>71?1:step;const [a,b]=perimeter[i],[c,d]=perimeter[(i+n)%perimeter.length],l=Math.hypot(c-a,d-b)
+  if(l<1e-6)continue
+  const out=Math.abs((a-MIDSHIP)*(d-b)-b*(c-a))/l
+  // Bands stop on either side of the stone frame round the door in the hull (stair.js), which reaches up behind the name plate.
+  const p=MIDSHIP+(a-MIDSHIP)*mid,q=MIDSHIP+(c-MIDSHIP)*mid,D0=DOOR.x-DOOR.half-1.1,D1=DOOR.x+DOOR.half+1.1
+  for(const [u,v] of i<90&&y<4.6&&p<D1&&q>D0?[[p,D0],[D1,q]]:[[p,q]]){
+   if(i<90&&v-u<.01)continue
+   const f=u===p&&v===q?.5:((u+v)/2-p)/(q-p),w=u===p&&v===q?1:(v-u)/(q-p)
+   box(p+(q-p)*f,y,(b+(d-b)*f)*mid,l*mid*w+.02,h,t+(top-foot)*out,m,-Math.atan2(d-b,c-a))
+  }}
+}
+for(const [d,h,m,o,t] of [[.42,.46,giltG,.0022,.08],[.7,.06,brass,.003,.09],[.15,.06,brass,.003,.1]])strake(deck-d,h,hullK(deck-d)+o,m,t);for(const [y,h,m,o] of [[4.2,.3,giltV,.003],[4,.05,brass,.004],[4.4,.05,brass,.004]])strake(y,h,hullK(y)+o,m,.07+o)
+strake(1.02,.26,hullK(1.02)+.003,giltV,.07);strake(.84,.05,hullK(.84)+.004,brass,.08);strake(1.19,.05,hullK(1.19)+.004,brass,.08)
+// Portholes with brass rims, in two rows. The door's frame takes the place of the two nearest to it.
+{
+ const rimG=ring.clone();rimG.userData={part:'porthole'}
+ for(const s of [-1,1])for(const x of [GATE-8,GATE-4,GATE,GATE+4,GATE+8,36+SHIP])for(const y of [2.7,5.75]){
+  if(s>0&&Math.abs(x-DOOR.x)<2.5)continue
+  const k=hullK(y),z=s*beam(x)*k+s*.02
+  oval(MIDSHIP+(x-MIDSHIP)*k,y,z,.27,.27,.09,glass,a0(x,s));instance(rimG,brass,MIDSHIP+(x-MIDSHIP)*k,y,z+s*.05,1,1,1,a0(x,s))
  }
 }
-// Grey and gold veins that run through the block, so they pass from one piece to the next.
-hullM.userData.paint=`{vec3 p=wPos*.5;p+=.9*sin(p.yzx*1.3+vec3(0.,2.1,4.2));p+=.5*sin(p.zxy*2.6+1.7);p+=.24*sin(p.yzx*5.7);p+=.1*sin(p.zxy*13.);
- float px=length(fwidth(wPos)),v=1.-abs(sin(p.x*.9+p.y*1.5+p.z*.7)),w=1.-abs(sin(p.x*1.9-p.y*1.2+p.z*2.3+1.)),q=.5+.5*sin(p.z*.8+p.x*.5+2.);
- float soft=smoothstep(.62,1.,v)*.56*q+smoothstep(.80,1.,w)*.20*(1.-q),fine=smoothstep(.93,1.,v)*.95*(.35+.65*q)+smoothstep(.955,1.,w)*.55*(1.-.6*q);
- diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.40,.29,.16),vec3(.27,.25,.23),.5+.5*sin(p.y*1.7+p.x)),clamp(soft+fine*clamp(.06/px,.5,1.),0.,.8));}`
 {
- // The hull's surface. u is the distance along the deck's edge from amidships (bow positive), s the side, y the height, out the distance off the hull.
- const N=720,rim=Array.from({length:N+1},(_,i)=>{const x=hullX(Math.cos(pi*i/N));return [x,beam(x)]}),run=[0];for(let i=1;i<=N;i++)run.push(run[i-1]+Math.hypot(rim[i][0]-rim[i-1][0],rim[i][1]-rim[i-1][1]))
- const mid=run[N/2],U0=-mid,U1=run[N]-mid,limit=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=limit(t,0,1);return t*t*(3-2*t)}
- const edgeAt=u=>{const v=limit(u+mid,0,run[N]);let a=0,b=N;while(b-a>1){const m=a+b>>1;if(run[m]<=v)a=m;else b=m}const t=(v-run[a])/(run[b]-run[a]||1),A=Math.max(0,a-3),B=Math.min(N,b+3),dx=rim[B][0]-rim[A][0],dz=rim[B][1]-rim[A][1],l=Math.hypot(dx,dz);return {x:mix(rim[a][0],rim[b][0],t),z:mix(rim[a][1],rim[b][1],t),nx:-dz/l,nz:dx/l}}
- const hull=(s,u,y,out=0)=>{const e=edgeAt(u),k=hullK(limit(y,0,deck-.1));return [22.7+(e.x-22.7)*k+e.nx*out,y,s*(e.z*k+e.nz*out)]}
- const uOf=x=>{let a=0;while(a<N-1&&rim[a+1][0]<x)a++;return run[a]+(run[a+1]-run[a])*limit((x-rim[a][0])/(rim[a+1][0]-rim[a][0]),0,1)-mid}
- // The wave base follows the hull and runs out past it at both ends.
- // The base is measured off the hull at the height SPRING, which keeps it clear of the rock's foot.
- const BASE=2.2,SPRING=1.62,reach=u=>.31+2.15*Math.pow(Math.abs(ofHull(edgeAt(u).x)),13),wave=(s,u,y,out=0)=>{const r=reach(u)+out+.16*(1-limit(y/BASE,0,1)),p=hull(s,u,SPRING,r);return [p[0],y,p[2]]}
- // A band with rounded ridges, swept along a path of [u,y,out] on a surface. wide(t) is half its width, high(t) its depth.
- const ridge=(n)=>v=>{const e=Math.sqrt(Math.max(0,1-v*v));return n<2?e:e*(.62+.38*Math.cos(v*pi*(n-1)+(n%2?0:pi)))}
- const sweep=(C,on,path,n,across,wide,high,shape,w,h)=>{
-  const P=Array.from({length:n+1},(_,i)=>path(i/n)),D=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(n,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [(b[0]-a[0])/l,(b[1]-a[1])/l]})
-  const at=(a,b,more=0)=>{const i=Math.round(a*n),t=i/n,v=b*2-1,W=wide(t);return on(P[i][0]-D[i][1]*W*v,P[i][1]+D[i][0]*W*v,(P[i][2]??0)+high(t)*shape(v)-.02+more)}
-  C.patch(at,n,across,w,h,(a,b)=>at(a,b,.2))
+ // Stem and stern posts rise to the deck. SHORT is how much shorter the bow is than the stern.
+ const SHORT=STERN-BOW,curve=new T.CatmullRomCurve3([[40,-.1],[40.95,.35],[42.35,1.05],[43.85,2.3],[44.6,3.63],[44.72,3.95]].map(([x,y])=>new T.Vector3(x,y<4.03?y*deck/4.03:y+deck-4.03,0))),n=60,L=[],R=[]
+ for(let i=0;i<=n;i++){const t=i/n,p=curve.getPoint(t),q=curve.getTangent(t),w=.40*(1-.72*t)+.04;L.push([p.x-q.y*w,p.y+q.x*w]);R.push([p.x+q.y*w,p.y-q.x*w])}
+ const s=new T.Shape();[...L,...R.reverse()].forEach(([x,y],i)=>i?s.lineTo(x-22.7,y):s.moveTo(x-22.7,y));s.closePath()
+ const stem=new T.ExtrudeGeometry(s,{depth:.44,bevelSize:.03,bevelThickness:.04,bevelSegments:2})
+ for(const q of [0,pi]){
+  const c=Math.cos(q),X=c>0?MIDSHIP-SHORT:MIDSHIP
+  instance(stem,timberLight,X,0,q?.22:-.22,1,1,1,q)
+  for(let i=8;i<=n;i+=2){const p=curve.getPoint(i/n);for(const v of [-.27,.27])instance(smooth,brass,X+c*(p.x-22.7),p.y,v,.05,.05,.03)}
+  // The painted eye that looks ahead of every Kutchi vessel.
+  for(const v of [-1,1]){const x=MIDSHIP+c*(c>0?19.2-SHORT:19.2),zz=v*beam(x)*hullK(5.6)*(1+.012);const t=-Math.atan2((beam(x+.3)-beam(x-.3))*v,.6);instance(smooth,trim,MIDSHIP+(x-MIDSHIP)*hullK(5.6),5.6,zz,.62,.3,.06,t);instance(smooth,shade,MIDSHIP+(x-MIDSHIP)*hullK(5.6),5.6,zz+v*.03,.19,.19,.06,t)}
  }
- const D0=DOOR.x-1.5,D1=DOOR.x+1.5,HEAD=3.9,xToU=(x,y)=>uOf(22.7+(x-22.7)/hullK(y))
- const LOOPS=19,PITCH=.98,FIRST=2.0,LEDGE=4.22
+}
+// ---- Carved horns: a pair at the stern, one on either side of the bridge, rising out of the hull. The bow has none, at the client's request, so the elephant there is in plain sight.
+{
+ // Distance out from the deck's edge, height above the ground.
+ const curve=new T.CatmullRomCurve3([[-1.1,-3.5],[-.5,-2.6],[-.12,-1.75],[.2,-.8],[.42,0],[.7,.8],[1.02,1.7],[.88,2.5],[.4,2.85],[-.05,2.62],[-.07,2.22],[.22,2.04]].map(([r,y])=>new T.Vector3(r,deck+y,0))),n=60,L=[],R=[]
+ const width=t=>.38*(1-.7*t)+.04
+ for(let i=0;i<=n;i++){const t=i/n,p=curve.getPoint(t),q=curve.getTangent(t),w=width(t);L.push([p.x-q.y*w,p.y+q.x*w]);R.push([p.x+q.y*w,p.y-q.x*w])}
+ const s=new T.Shape();[...L,...R.reverse()].forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath()
+ const horn=new T.ExtrudeGeometry(s,{depth:.4,bevelSize:.03,bevelThickness:.04,bevelSegments:2}),Z=2.14
+ for(const d of [-1])for(const q of [-1,1]){
+  // Where the deck's edge reaches this distance from the centre line.
+  let x=MIDSHIP+d*19.5;while(beam(x+d*.01)>Z)x+=d*.01
+  const a=Math.atan2(-q*.3,d),co=Math.cos(a),si=Math.sin(a),at=(r,y,v)=>[x+r*co+v*si,y,q*Z-r*si+v*co]
+  instance(horn,timberLight,...at(0,0,-.2),1,1,1,a)
+  for(let i=20;i<=n;i+=2){const p=curve.getPoint(i/n);for(const v of [-.25,.25])instance(smooth,brass,...at(p.x,p.y,v),.045,.045,.03)}
+  const e=curve.getPoint(1);for(const v of [-.24,.24])instance(smooth,brass,...at(e.x,e.y,v),.15,.15,.07)
+ }
+}
+// ---- The lake: exactly the 150 x 60 ft reservation on the drawing, measured over its stone rim. Its fountains are in festival.js.
+{
+ let seed=9241;const chance=()=>(seed=seed*16807%2147483647)/2147483647
+ const E=.42,w=45.72-2*E,cx=45.72/2,z=9.144-E,hx=w/2
+ water(cx,.26,0,w,2*z)
  for(const s of [-1,1]){
-  const C=carving(),on=(u,y,o)=>hull(s,u,y,o),skin=(u0,u1,y0,y1,nu,nv)=>{const f=(a,b,o=.05)=>{const y=mix(y0,y1,b),u=mix(u0(y),u1(y),a);return on(u,y,o+.08*Math.pow(Math.abs(ofHull(edgeAt(u).x)),6))};C.patch(f,nu,nv,(u1(y1)-u0(y1)),(y1-y0)*1.1,(a,b)=>f(a,b,.3))}
-  // Smooth hull, open where the door is.
-  skin(()=>U0,()=>U1,LEDGE,deck-.12,200,18)
-  // Below the ledge it is sandstone, like the carved bands of the buildings.
-  C.ink=pinkS;skin(()=>U0,()=>U1,HEAD,LEDGE,200,6)
-  if(s<0)skin(()=>U0,()=>U1,.2,HEAD,200,12);else{skin(()=>U0,y=>xToU(D0,y),.2,HEAD,80,12);skin(y=>xToU(D1,y),()=>U1,.2,HEAD,130,12)}
-  C.ink=hullM
-  // Moulded rim under the deck: a frieze of carved vine, as on the cornices of the buildings, between two brass fillets.
-  C.ink=pinkS;{const line=[[7.18,.04],[7.22,.13],[7.3,.17],[7.36,.12],[7.42,.13],[7.48,.18],[7.57,.20],[7.635,.18],[7.645,.02]],f=(a,b,m=0)=>{const j=b*8,i=Math.min(7,Math.floor(j)),t=j-i;return on(mix(U0,U1,a),mix(line[i][0],line[i+1][0],t),mix(line[i][1],line[i+1][1],t)+m)};C.patch(f,200,8,U1-U0,.7,(a,b)=>f(a,b,.3))}
-  C.ink=brass;for(const [y,o] of [[7.235,.13],[7.59,.18]])sweep(C,on,t=>[mix(U0,U1,t),y,o],260,4,()=>.028,()=>.05,ridge(1),U1-U0,.3)
-  C.ink=hullM
-  for(let i=0,n=54;i<n;i++){const y=7.415,p=on(mix(U0,U1,i/n),y,.14),q=on(mix(U0,U1,(i+1)/n),y,.14);box((p[0]+q[0])/2,y,(p[2]+q[2])/2,Math.hypot(q[0]-p[0],q[2]-p[2])+.02,.27,.07,velaP,-Math.atan2(q[2]-p[2],q[0]-p[0]))}
-  // Scalloped ledge: one shell to each arch.
-  {
-   const end=FIRST+PITCH*LOOPS+.1
-   for(const d of [-1,1]){const f=(a,b,m=0)=>{const u=mix(.95,end,a),c=Math.abs(Math.sin(pi*(u-FIRST+.32)/PITCH)),k=Math.pow(c,.6),y0=3.78+.30*(1-k),edge=limit((u-.95)*3,0,1)*limit((end-u)*3,0,1),line=[[y0,.03],[y0+.05,.12],[4.12,.24+.16*k],[4.24,.27+.17*k],[4.33,.23+.14*k],[4.40,.04]],j=b*5,i=Math.min(4,Math.floor(j)),t=j-i;return on(d*u,mix(line[i][0],line[i+1][0],t),mix(line[i][1],line[i+1][1],t)*edge+.03+m)};C.patch(f,LOOPS*8,10,end-.95,.8,(a,b)=>f(a,b,.4))}
-  }
-  for(const d of [-1,1])for(let i=0;i<LOOPS;i++){
-   const u0=FIRST+PITCH*i,R=.30,TOP=6.72,lean=y=>1.02*Math.pow(limit((y-LEDGE)/(TOP-LEDGE),0,1.3),1.35)
-   // The loop: up one leg, round the head and down the other.
-   const leg=TOP-LEDGE,L=2*leg+pi*R,path=t=>{const q=t*L;let x,y;if(q<leg){x=-R;y=LEDGE+q}else if(q>leg+pi*R){x=R;y=LEDGE+(L-q)}else{const a=(q-leg)/R;x=-R*Math.cos(a);y=TOP+R*1.15*Math.sin(a)}return [d*(u0+x+lean(y)),y,.05]}
-   // Its niche is peacock green.
-   C.ink=seaM;{const f=(a,b,m=0)=>{const y=mix(LEDGE+.12,TOP+.30,b),x=mix(-1,1,a)*(y>TOP?R*Math.sqrt(Math.max(0,1-((y-TOP)/(R*1.15))**2)):R);return on(d*(u0+x+lean(y)),y,.085+m)};C.patch(f,4,22,.6,2.9,(a,b)=>f(a,b,.2))}C.ink=hullM
-   sweep(C,on,path,44,10,()=>.17,t=>.31-.15*Math.sqrt(Math.sin(pi*t)),ridge(3),6.1,.5)
-   // A marble rib runs down between the arches to a knob on the ledge. It was the shaft of an oar; the client had the oars taken out, so only rock shows below the ledge.
-   const A=on(d*(u0-R+lean(5.7)+.04),5.7,.15),B=on(d*(u0-R+.02),LEDGE+.05,.43),curve=new T.LineCurve3(new T.Vector3(...A),new T.Vector3(...B)),e=edgeAt(d*u0),side=new T.Vector3(e.nz,0,-s*e.nx),front=new T.Vector3(e.nx,0,s*e.nz)
-   C.patch((a,b,m=0)=>curve.getPointAt(a).addScaledVector(side,(.088+m)*Math.cos(b*2*pi)).addScaledVector(front,(.088+m)*Math.sin(b*2*pi)).toArray(),8,10,curve.getLength(),.5,(a,b)=>curve.getPointAt(a).addScaledVector(side,.288*Math.cos(b*2*pi)).addScaledVector(front,.288*Math.sin(b*2*pi)).toArray(),true)
-   instance(smooth,brass,...A,.105,.13,.105)
-   {const p=on(d*(u0-R+.02),LEDGE+.03,.40);instance(pearl,brass,...p,.17,.15,.15);const q=on(d*(u0+R+.1),LEDGE+.03,.40);instance(pearl,brass,...q,.1,.09,.09)}
-  }
-  // ---- Lion medallion
-  {
-   const Y=5.62,R=1.02,bump=(x,y,a,b,r,q=r)=>Math.exp(-(((x-a)/r)**2+((y-b)/q)**2))
-   const lion=(x,y)=>{
-    const r=Math.hypot(x,y),a=Math.atan2(x,y),X=Math.abs(x),face=bump(x,y,0,.02,.5,.62)
-    // Mane: two rings of flame-shaped locks round the face.
-    let h=.05+.26*face,m=ease((r-.42)/.2)*(1-ease((r-.80)/.14));h+=m*(.12+.075*Math.sin(a*17+5*r)+.05*Math.sin(a*9-7*r))
-    h+=.13*bump(X,y,.20,.27,.15,.075)-.12*bump(X,y,.20,.13,.095,.055)+.06*bump(X,y,.20,.13,.045,.03)
-    h+=.15*bump(X,y,0,.06,.075,.26)+.13*bump(X,y,0,-.10,.12,.07)+.15*bump(X,y,.115,-.21,.13,.11)+.07*bump(X,y,.30,-.03,.12,.14)
-    h-=.15*bump(X,y,0,-.335,.17,.035)+.05*bump(X,y,0,-.2,.018,.09);h+=.12*bump(X,y,0,-.46,.13,.09)+.09*bump(X,y,.43,.42,.1,.1)
-    return h*(1-ease((r-.88)/.1))}
-   C.ink=indigoM;{const f=(a,b,m=0)=>{const q=a*2*pi;return on(b*R*Math.sin(q),Y+b*R*Math.cos(q),.13+m)};C.patch(f,64,6,3,1.1,(a,b)=>f(a,b,.3))}
-   C.ink=brass;const disc=(a,b,m=0)=>{const q=a*2*pi,r=b*.93;return on(.86*r*R*Math.sin(q),Y+.86*r*R*Math.cos(q),.1+.72*lion(r*Math.sin(q),r*Math.cos(q))+m)};C.patch(disc,96,30,3.4,1.2,(a,b)=>disc(a,b,.4))
-   C.ink=hullM;const ringPath=r=>t=>[r*Math.sin(t*2*pi),Y+r*Math.cos(t*2*pi),.06];sweep(C,on,ringPath(R),64,8,()=>.15,()=>.27,ridge(2),6.4,.5)
-   // Leaf scrolls on the shoulders and a drop below.
-   C.ink=brass
-   const scroll=(q,cx,cy,r,turn,a0,tail)=>{const f=t=>{const k=t<.42?null:(t-.42)/.58;if(k===null){const z=t/.42;return [q*mix(tail[0],cx+r*Math.cos(a0),z),mix(tail[1],cy+r*Math.sin(a0),z)+.12*Math.sin(z*pi),.05]}const a=a0+turn*k,R=r*(1-.72*k);return [q*(cx+R*Math.cos(a)),cy+R*Math.sin(a),.05+.05*k]};sweep(C,on,f,30,6,t=>.085*(1-.35*t),()=>.17,ridge(2),1.8,.3)}
-   for(const q of [-1,1]){scroll(q,1.22,6.84,.21,5.6,-.6,[.72,6.58]);scroll(q,1.60,6.62,.15,-5.2,2.2,[1.12,6.32]);scroll(q,1.24,6.2,.13,5,-1.2,[1.12,5.85]);scroll(q,.62,4.52,.15,-5.4,2.4,[.18,4.62])
-    for(const [x,y,a,l] of [[.86,6.92,1.9,.32],[1.52,6.98,.9,.3],[1.44,6.36,-.3,.26],[1.1,5.0,-.6,.3]])sweep(C,on,t=>[q*(x+l*t*Math.cos(a)),y+l*t*Math.sin(a)*.6,.05],8,6,t=>.09*Math.sin(pi*(.12+.86*t)),t=>.13*Math.sin(pi*(.15+.8*t)),ridge(1),.4,.3)}
-   sweep(C,on,t=>[0,4.62-.62*t,.05],10,6,t=>.17*(1-.8*t),t=>.22*(1-.5*t),ridge(3),.7,.4);C.ink=hullM
-  }
-  // ---- Raised ends: the hull's side sweeps up towards the stern and the bow, with a rolled rim.
-  // The last bit of the hull on the centre line stays open, for the bridge at the stern and at the tip of the bow.
-  const tipU=(end,z)=>{let u=end;while(edgeAt(u).z<z)u-=Math.sign(end)*.02;return u}
-  for(const [from,to,rise,flare] of [[uOf(7.4),tipU(U0,1.86),2.05,.42],[uOf(38.2),tipU(U1,2.0),.95,.42]]){
-   const top=a=>deck-.05+rise*Math.pow(a,2.1)+.02,off=(a,b)=>.07+flare*Math.pow(b,1.4)*Math.pow(a,1.2)
-   const wall=(q)=>(a,b,m=0)=>{const y=mix(deck-.34,top(a),b);return on(mix(from,to,a),y,off(a,b)+q+m)}
-   const outer=wall(.12),inner=wall(-.05);C.patch(outer,50,10,Math.abs(to-from),rise*.8,(a,b)=>outer(a,b,.2));C.patch(inner,50,10,Math.abs(to-from),rise*.8,(a,b)=>inner(a,b,-.2))
-   const roll=(a,b,m=0)=>{const q=b*2*pi,r=.02+.12*ease(a*6)+m;return on(mix(from,to,a),top(a)+r*Math.sin(q),off(a,1)+.04+r*1.25*Math.cos(q))};C.ink=brass;C.patch(roll,50,8,Math.abs(to-from),.8,(a,b)=>roll(a,b,.2),true);C.ink=hullM
-   const cap=(a,b)=>mix.length&&on(to,mix(deck-.34,top(1),b),off(1,b)+mix(-.05,.12,a));C.patch(cap,2,10,.3,rise,(a,b)=>{const p=cap(a,b);return [p[0],p[1],p[2]-s]})
-   instance(smooth,brass,...on(to,top(1),off(1,1)+.04),.2,.17,.2)
-   // A volute and a row of knobs where the arches end.
-   const g=Math.sign(to),e0=FIRST+PITCH*LOOPS+.35;for(let i=0;i<5;i++){const u=e0+i*.62;if(u>Math.abs(to)-.15)break;instance(smooth,brass,...on(g*u,4.12,.24),.27,.25,.27)}
-   const vol=t=>{const a=-pi/2+t*pi*3.1,r=.5*(1-.8*t);return [g*(e0-.05+r*Math.cos(a)*.8),6.55+r*Math.sin(a),.05+.06*t]};C.ink=brass;sweep(C,on,vol,44,8,t=>.13*(1-.5*t),()=>.24,ridge(2),3,.4);C.ink=hullM
-  }
-  C.done()
+  box(cx,.2,s*(z+.12),w+.4,.4,.24,velaP);box(cx,.43,s*(z+.21),w+.84,.08,.42,trim)
+  box(cx+s*(hx+.12),.2,0,.24,.4,2*z+.48,velaP);box(cx+s*(hx+.21),.43,0,.42,.08,2*z+.84,trim)
  }
- // ---- The mountain the ship rests on, at the client's request: black rock like the hill on the roof (`crag` in hill.js), in place of the carved waves of the first design.
- // The boat itself stays as it is: only its oars were taken out at the client's request, so that nothing but stone shows below the ledge. At the bow and the stern it rises higher and spreads out. The client then had the lake round it taken out and the rock raised by 5 ft (UP), so it covers the scalloped ledge and the feet of the arches.
- {
-  let seed=5273;const chance=()=>(seed=seed*16807%2147483647)/2147483647,{noise}=boulders
-  const uL=xToU(DOOR.x-1.96,1),uR=xToU(DOOR.x+2.45,1),l1=U1-uR,l2=U1-U0,l3=uL-U0,LEN=l1+l2+l3,ringAt=t=>{const q=t*LEN;return q<l1?[1,uR+q]:q<l1+l2?[-1,U1-(q-l1)]:[1,U0+(q-l1-l2)]}
-  // A1 keeps it under the bow, where the client wants open space.
-  // One section: distances from the hull and heights, from the foot near the edge of the reservation up to the hull. `far` is 0 along the sides and 1 where the rock has room.
-  const NU=1100,NV=48,HI=8.85,A0=.3,A1=43.7,UP=1.524
-  const section=t=>{const [s,u]=ringAt(t),e=edgeAt(u),n=[e.nx,s*e.nz],p=hull(s,u,SPRING),R=reach(u);let d=0;while(d<4.6&&p[0]+n[0]*d>A0&&p[0]+n[0]*d<A1&&Math.abs(p[2]+n[1]*d)<(s<0?8.5:HI))d+=.02
-   const x=p[0]+n[0]*d,z=p[2]+n[1]*d;d=Math.max(R+.12,d-.16*(.5+.5*noise(x*1.1,3,z*1.1))-.1*(.5+.5*noise(x*3.7,5,z*3.7)))
-   const far=ease((Math.abs(u)-FIRST-PITCH*LOOPS-.4)/2.2),off=y=>{const q=hull(s,u,y);return (q[0]-p[0])*n[0]+(q[2]-p[2])*n[1]},gate=s>0?ease((Math.abs(p[0]-DOOR.x)-2.9)/1.1):1,low=3.5+UP*gate+.14*noise(e.x*1.3,s*3,2),peak=5.5+UP+.5*noise(e.x*.9,s*5+z*.6,7),w=off(peak)+.12
-   // Along the sides it is steep. Beside the entrance it stays low (`gate`), so the frame and the name plate stand free.
-   const k=low/3.5
-   const top=off(low),I=Math.max(R+.05,d-.38),side=[[I,.05],[I-.04,.9*k],[mix(I,top,.25),1.7*k],[mix(I,top,.55),2.5*k],[top+.12,low-.2],[top-.4,low-.08]],wide=[[d-.35,.05],[mix(d-.3,w,.16),.27*peak],[mix(d,w,.42),.5*peak],[mix(d,w,.72),.74*peak],[w,.93*peak],[w-.6,.96*peak]]
-   return {p,n,far,low,line:side.map((q,i)=>[mix(q[0],wide[i][0],far),mix(q[1],wide[i][1],far)])}}
-  // Never over the edge of the reservation, nor onto the landing. At the back it stops short of the eaves of the building behind, so the passage keeps its open sky.
-  const clearOf=([x,y,z])=>[z>0&&Math.abs(x-DOOR.x)<2.46?DOOR.x+2.46*Math.sign(x-DOOR.x):Math.max(.1,x),y,limit(z,-8.7,9.05)]
-  const rockAt=(S,b)=>{
-   const {p,n,far,line}=S,q=limit(b*5,0,4.9999),i=Math.floor(q),d0=mix(line[i][0],line[i+1][0],q-i),h=mix(line[i][1],line[i+1][1],q-i),X=p[0]+n[0]*d0,Z=p[2]+n[1]*d0,free=ease(b*8)*ease((1-b)*6),k=mix(.7,1.2,far)*free
-   const y=Math.max(.05,h+k*.16*(1.2*crag.ridge(X,Z,1.3,3)+.8*crag.ridge(X,Z,2.9,8)-.2)),o=k*(.13*noise(X*2.6,y*2,Z*2.6))
-   return clearOf([X+n[0]*o,b>0?y:.05,Z+n[1]*o])}
-  // Sections stand at even distances along the foot, so the rock is as fine at the ends, where they fan out, as along the sides.
-  const even=(()=>{const M=1600,run=[0];let last=null;for(let i=0;i<=M;i++){const {p,n,line}=section(i/M),f=[p[0]+n[0]*line[0][0],p[2]+n[1]*line[0][0]];if(last)run.push(run[i-1]+Math.hypot(f[0]-last[0],f[1]-last[1])+LEN/M*.4);last=f}return i=>{const d=i/NU*run[M];let a=0,b=M;while(b-a>1){const m=a+b>>1;if(run[m]<=d)a=m;else b=m}return (a+(d-run[a])/(run[b]-run[a]||1))/M}})()
-  const S=Array.from({length:NU+1},(_,i)=>section(even(i))),P=S.map(q=>Array.from({length:NV+1},(_,j)=>rockAt(q,j/NV))),pos=[],col=[],uv=[],idx=[]
-  P.forEach((c,i)=>c.forEach(([x,y,z],j)=>{pos.push(x,y,z);const k=crag.rock(x,y,z).multiplyScalar(.45);col.push(k.r,k.g,k.b);uv.push(i/NU,j/NV)}))
-  for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const a=i*(NV+1)+j;idx.push(a,a+NV+1,a+1,a+1,a+NV+1,a+NV+2)}
-  for(const c of P)for(const [x,y,z] of c)if(y<2)stand(x,z)
-  // Closed ends beside the walkway.
-  for(const [i,g] of [[0,1],[NU,-1]]){const c=P[i],[s,u]=ringAt(even(i)),m=pos.length/3;c.forEach(([x,y,z],j)=>{const q=clearOf(hull(s,u,y,-.4));for(const v of [[x,y,z],q]){pos.push(...v);const k=crag.rock(...v);col.push(k.r,k.g,k.b);uv.push(i/NU,j/NV)}});for(let j=0;j<NV;j++){const a=m+2*j;g>0?idx.push(a,a+1,a+2,a+1,a+3,a+2):idx.push(a,a+2,a+1,a+1,a+2,a+3)}}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.type='LoftGeometry';g.metres=[LEN,4]
-  const m=crag.face();m.userData.shipRock=true;const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;scene.add(o)
-  // The mountain is built of large boulders, as the client asked: the largest are placed first, then smaller ones fill the gaps between them. None is less than about 70 cm across.
-  // Each lies flat against the slope, half bedded in it. The rock behind them is darker, so the joints read as shadow.
-  // The blocks: a ball cut by flat planes, then weathered. Finer than the small ones of the roof (`boulders`), since these are seen from close by, with normals shared between neighbours.
-  const blocks=Array.from({length:7},(_,n)=>{
-   const g=new T.IcosahedronGeometry(1,6),p=g.attributes.position,c=[],v=new T.Vector3(),cuts=[new T.Vector4(0,0,1,.7),...Array.from({length:10},()=>{const a=chance()*6.283,y=chance()*1.8-.9,r=Math.sqrt(1-y*y);return new T.Vector4(r*Math.cos(a),y,r*Math.sin(a),.62+.2*chance())})]
-   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();let k=1;for(const q of cuts){const d=v.x*q.x+v.y*q.y+v.z*q.z;if(d>0)k=Math.min(k,q.w/d)}const o=n*17+40;k*=1+.05*noise(v.x*2.5+o,v.y*2.5,v.z*2.5)+.028*noise(v.x*6+o,v.y*9,v.z*6);p.setXYZ(i,v.x*k,v.y*k,v.z*k);const e=.86+.22*noise(v.x*2+o,v.y*2,v.z*2)+.2*noise(v.x*8+o,v.y*8,v.z*8);c.push(e,e,e)}
-   g.setAttribute('color',new T.Float32BufferAttribute(c.map(t=>Math.max(.3,t)),3));g.computeVertexNormals()
-   const N=g.attributes.normal,sum=new Map(),key=i=>[p.getX(i),p.getY(i),p.getZ(i)].map(t=>Math.round(t*2e3)).join();for(let i=0;i<p.count;i++){const q=sum.get(key(i))??[0,0,0];q[0]+=N.getX(i);q[1]+=N.getY(i);q[2]+=N.getZ(i);sum.set(key(i),q)}
-   for(let i=0;i<p.count;i++){const q=sum.get(key(i)),l=Math.hypot(...q)||1;N.setXYZ(i,q[0]/l,q[1]/l,q[2]/l)}
-   return g})
-  const laid=[]
-  for(const [tries,a,b,gap] of [[1500,.74,1,.74],[3500,.5,.7,.68],[7000,.32,.46,.62]])for(let k=0;k<tries;k++){
-   const S0=S[Math.floor(chance()*(NU+1))],[X,Y,Z]=rockAt(S0,.03+.9*chance()),[nx,nz]=S0.n,r=mix(a,b,chance())*(1+.3*S0.far),w=r*1.18,h=r*(.86+.2*chance()),t=r*.74,ex=1.04*Math.max(Math.abs(nx)*t+Math.abs(nz)*w),ez=1.04*(Math.abs(nz)*t+Math.abs(nx)*w)
-   let x=X+nx*t*.12,z=limit(Z+nz*t*.12,-8.72+ez,9.1-ez),y=Y;x=limit(x,.05+ex,43.95-ex);y=Math.min(y,mix(S0.low+.24,7.55,S0.far)-h);y=Math.max(y,h*.35)
-   if(z>0&&Math.abs(x-DOOR.x)<2.5+ex)x=DOOR.x+Math.sign(x-DOOR.x)*(2.5+ex)
-   if(laid.some(q=>Math.hypot(q[0]-x,q[1]-y,q[2]-z)<gap*(q[3]+r)))continue
-   laid.push([x,y,z,r]);if(y-h<2)for(const q of [-1,-.5,0,.5,1])stand(x+q*ex,z+Math.sign(z)*ez);instance(blocks[Math.floor(chance()*7)],crag.stones[Math.floor(chance()*3)],x,y,z,w,h,t,Math.atan2(nx,nz)+(chance()-.5)*.3,(chance()-.5)*.35)}
+ for(const [x,zz,s] of [[1.6,7.6,.62],[3,7.9,.5],[1.1,5.8,.46],[1.5,-7.5,.6],[3.6,-7.9,.5],[1.2,-5.5,.42],[43.9,7.7,.6],[42.1,7.9,.5],[44.8,6,.46],[44.2,-7.5,.62],[42.4,-8,.46],[44.5,-5.6,.42],[9,8.1,.4],[15.4,8.1,.4],[36.5,8.1,.4],
+  [5.2,7.54,.46],[7.2,8.02,.33],[11.8,8.17,.33],[16.6,8.12,.35],[27.5,8.12,.39],[31.5,8.21,.33],[39.6,7.93,.48],[2.6,5.16,.46],[43.2,4.97,.46],[12,-8.12,.37],[20,-8.21,.37],[28,-8.21,.37],[36,-8.02,.42]])lotus(x,.265,zz,s,chance()<.37?jasmine:rosePink)
+ // Lamps set afloat on leaves.
+ for(let i=0;i<34;i++){
+  const x=1+chance()*43.6,z=(chance()<.75?1:-1)*(7.5+chance()*.95);if(Math.abs(x-DOOR.x)<2.6)continue
+  instance(pad,padGreen,x,.275,z,.17,1,.17,chance()*6);for(let k=0;k<6;k++)instance(bud,k%2?marigold:saffron,x+.10*Math.cos(k*pi/3),.295,z+.10*Math.sin(k*pi/3),.038,.03,.038);instance(smooth,flame,x,.35,z,.022,.055,.022)
  }
 }

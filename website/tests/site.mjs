@@ -104,9 +104,9 @@ async function sideBySide(name, a, b) {
 
 // ---- visual ----
 const VIEWS = [
-  ['gate', 'walk', [16.2, 30, 0, 0.1]], ['forecourt', 'walk', [16.2, 12, 0, 0.05]], ['garden', 'garden'], ['gallery', 'gf'],
-  ['roof-north', 'roof', [30, -18, 3.14, 0]], ['roof-deck', 'roof', [36, 0, 1.57, 0]], ['roof-hall', 'roof', [19.7, 0, 1.57, 0.03]],
-  ['idol', 'roof', [13.2, 0, 1.57, 0.05]], ['staircase', 'walk', [16.2, 8.3], [6.4, 4.6, -1.9, 0.1]],
+  ['gate', 'walk', [20.9, 30, 0, 0.1]], ['forecourt', 'walk', [20.9, 12, 0, 0.05]], ['garden', 'garden'], ['gallery', 'gf'],
+  ['roof-north', 'roof', [30, -18, 3.14, 0]], ['roof-deck', 'roof', [36, -3, 1.57, 0]], ['roof-hall', 'roof', [19.7, 0, 1.57, 0.03]],
+  ['idol', 'roof', [13.2, 0, 1.57, 0.05]], ['staircase', 'walk', [20.9, 8.3], [41.6, -0.9, 1.7, 0]],
   ['orbit', 'orbit'], ['campus', 'campus'], ['plan', 'plan'],
 ]
 // The reference against itself gives 0 (printed by every run); the re-encoded textures give mean <= 0.2, p99 1,
@@ -148,8 +148,8 @@ async function visual() {
 
 // ---- walk (the routes of walkthrough/tests/routes.mjs) ----
 function routes() {
-  const ground = {gate: [16.2, 21], forecourt: [16.2, 12], west: [-2, 0], east: [46.9, 0], basinW: [-1.5, 8], rear: [22, -11.5], court: [103.98, -2], arcade: [88, -10]}
-  const deck = {foredeck: [36, 0], sideN: [22, -7], sideS: [22, 7], stern: [4, 0], beside: [12.5, 5.4], porch: [28.5, 0], hall: [19.7, 0], sanctum: [15.2, 0]}
+  const ground = {gate: [20.9, 21], forecourt: [20.9, 12], west: [-2, 0], east: [46.9, 0], basinW: [-1.5, 8], rear: [22, -11.5], court: [103.98, -2], arcade: [88, -10]}
+  const deck = {foredeck: [36, -3], sideN: [22, -7], sideS: [22, 7], stern: [4, 0], beside: [12.5, 5.4], porch: [28.5, 0], hall: [19.7, 0], sanctum: [15.2, 0]}
   const out = {}
   const test = (set, name, mode = 'walk') => { const bad = []; for (const a in set) for (const c in set) if (a !== c) { document.getElementById(mode).click(); window.viewAt(...set[a]); if (!window.viewRoute(...set[c])) bad.push(a + '>' + c) } out[name] = bad }
   test(ground, 'ground'); test(deck, 'deck'); test({...deck, roofWalk: [-8, 1.8], eastWalk: [52.2, 0], smallShrine: [-13.7, -1.9]}, 'bridge', 'roof')
@@ -157,11 +157,11 @@ function routes() {
   for (const c in roof) for (const a of ['start', 'west']) { if (a === c) continue; document.getElementById('roof').click(); window.viewAt(...roof[a]); if (!window.viewRoute(...roof[c])) bad.push(a + '>' + c) }
   out.roof = bad; document.getElementById('roof').click(); out.roofLabel = document.getElementById('level').textContent + ' ' + window.viewState().y.toFixed(2)
   const climb = (name, legs) => { const bad = []; legs.forEach(([x, z], i) => { if (i && !window.viewRoute(x, z)) bad.push(legs[i - 1] + '>' + [x, z]); window.viewAt(x, z) }); out[name] = bad.concat(document.getElementById('level').textContent + ' ' + window.viewState().y.toFixed(2)) }
-  document.getElementById('walk').click(); climb('up', [[16.2, 12], [16.2, 8.3], [16.2, 3.7], [6.5, 3.7], [6.5, 5.3], [12.1, 7.1], [36, 0]])
-  document.getElementById('walk').click(); climb('down', [[36, 0], [14, 7.1], [9.9, 6.7], [6.5, 5.3], [6.5, 3.7], [16.2, 3.7], [16.2, 9.3], [16.2, 12]])
-  document.getElementById('walk').click(); out.heights = {}; for (const [n, x, z] of [['forecourt', 16.2, 12], ['basin', 16.2, 8.8], ['deck', 36, 0], ['hall', 19.7, 0]]) { window.viewAt(x, z, 0, 0, 0); out.heights[n] = +window.viewState().y.toFixed(3) }
+  document.getElementById('walk').click(); climb('up', [[20.9, 12], [20.9, 9.3], [20.9, 8.3], [20.9, 3], [27, 0], [31, 0], [32.3, -0.9], [39.8, -0.97], [41.6, 0], [39.8, 0.97], [37.7, 0.97], [35.6, 1], [36, -3]])
+  document.getElementById('walk').click(); climb('down', [[36, -3], [35.6, 1], [39.9, 0.97], [41.6, 0], [39.8, -0.97], [32.3, -0.9], [31, 0], [27, 0], [20.9, 3], [20.9, 9.3], [20.9, 12]])
+  document.getElementById('walk').click(); out.heights = {}; for (const [n, x, z] of [['forecourt', 20.9, 12], ['basin', 20.9, 8.8], ['deck', 36, -3], ['hall', 19.7, 0]]) { window.viewAt(x, z, 0, 0, 0); out.heights[n] = +window.viewState().y.toFixed(3) }
   const labels = {}; for (const id of ['walk', 'gf', 'ff', 'garden']) { document.getElementById(id).click(); labels[id] = document.getElementById('level').textContent + ' ' + window.viewState().y.toFixed(2) }
-  document.getElementById('walk').click(); window.viewAt(36, 0); labels.deck = document.getElementById('level').textContent; out.labels = labels
+  document.getElementById('walk').click(); window.viewAt(36, -3); labels.deck = document.getElementById('level').textContent; out.labels = labels
   return out
 }
 async function walk() {
@@ -216,7 +216,7 @@ async function drive({page}) {
     r['room ' + r.rooms[i]] = await snap()
   }
   // Keys: direction of the change, from the same starting pose.
-  const at = () => page.evaluate(() => { document.getElementById('walk').click(); window.viewAt(16.2, 14, 0, 0) })
+  const at = () => page.evaluate(() => { document.getElementById('walk').click(); window.viewAt(20.9, 14, 0, 0) })
   const hold = async (key, ms = 450) => {
     await at(); await settle(page, 200, 3000)
     const a = await state(page)

@@ -27,9 +27,9 @@
   const {M,box,rod,soft,ball,turn}=r
   // A low writing desk with a sloped top. The learner sits on its east side and faces the teacher.
   const lowDesk=(x,z,i)=>{for(const k of [-1,1])box(M.walnut,x,0,z+k*.25,.3,.25,.03);box(M.teak,x,.255,z,.36,.03,.6,0,0,-.16)
-   if(i%3){const c=[M.maroon,M.saffron,M.teal][i%3];box(c,x,.29,z,.22,.012,.34,0,0,-.16);for(const k of [-1,1])box(M.paper,x,.303,z+k*.08,.19,.008,.15,0,0,-.16)}
+   if(i%3){const c=[M.maroon,M.saffron,M.wine][i%3];box(c,x,.29,z,.22,.012,.34,0,0,-.16);for(const k of [-1,1])box(M.paper,x,.303,z+k*.08,.19,.008,.15,0,0,-.16)}
    else{for(const k of [-1,1]){box(M.walnut,x,.29,z,.03,.17,.2,0,k*.7);box(M.paper,x,.42,z+k*.08,.22,.012,.17,0,-k*.34)}}
-   soft([M.maroon,M.teal,M.saffron,M.blue][i%4],x+.5,.004,z,.48,.075,.52,0,0,.03);r.solid(x,z,.36,.6)}
+   soft([M.maroon,M.wine,M.saffron,M.blue][i%4],x+.5,.004,z,.48,.075,.52,0,0,.03);r.solid(x,z,.36,.6)}
   r.rug(32.7,-25.45,8.6,1.7);r.rug(32.7,-22.6,8.6,1.7)
   let i=0;for(const x of [29.3,30.65,32,33.35,34.7,36.05])for(const z of [-25.9,-25.05,-23.05,-22.2])lowDesk(x,z,i++)
   // Teacher's platform, desk and cushion, with the blackboard behind.
@@ -52,7 +52,7 @@
   r.table(38.55,-26.45,0,.8,.55,.72)
   turn(M.brassy,38.45,.72,-26.45,[[.001,0],[.11,.01],[.02,.04],[.015,.12],[.001,.12]]);ball(M.blue,38.45,.83,-26.45,.34)
   for(const [dx,dy,dz,w,t] of [[-.1,.19,.1,.14,.11],[.11,.23,.08,.1,.14],[.02,.09,.15,.12,.08],[-.15,.2,-.03,.07,.12],[.04,.28,.09,.12,.07]])ball(M.green,38.45+dx*.95,.83+dy-t/2,-26.45+dz*.95,w,t,w*.8)
-  for(let k=0;k<4;k++)box([M.maroon,M.teal,M.saffron,M.blue][k],38.8,.72+k*.035,-26.45,.2,.032,.27,k*.12)
+  for(let k=0;k<4;k++)box([M.maroon,M.wine,M.saffron,M.blue][k],38.8,.72+k*.035,-26.45,.2,.032,.27,k*.12)
   // Wall charts.
   r.frame(26.5,1.0,-26.88,0,.9,1.2,palm);r.frame(27.8,1.1,-26.88,0,1.1,.95,chart(['रत्नत्रय','सम्यक् दर्शन','सम्यक् ज्ञान','सम्यक् चारित्र']))
   r.frame(35.85,1.05,-26.88,0,1.3,1.05,chart(['णमो अरिहंताणं','णमो सिद्धाणं','णमो आयरियाणं','णमो उवज्झायाणं','णमो लोए सव्व साहूणं'],'#173f6b'))
@@ -81,7 +81,7 @@
   let i=0
   for(const x of [29.6,31.7,33.8,35.9])for(const z of [-20.1,-16.35]){
    r.table(x,z,pi/2,1.7,.6,.74,M.laminate,M.dark)
-   for(const k of [-.42,.42]){r.monitor(x-.08,.74,z+k,pi/2,.48);r.chair(x+.62,z+k,-pi/2,i++%2?M.blue:M.teal,M.dark)
+   for(const k of [-.42,.42]){r.monitor(x-.08,.74,z+k,pi/2,.48);r.chair(x+.62,z+k,-pi/2,i++%2?M.blue:M.wine,M.dark)
     box(M.black,x-.12,.08,z+k+.25,.4,.42,.18);ball(M.lamp,x+.085,.4,z+k+.25,.02)
     tube(M.black,[[x-.2,.75,z+k],[x-.27,.72,z+k],[x-.24,.3,z+k+.15]],.008)}
   }
@@ -116,7 +116,7 @@
  })
 
  // Cloth in Kutch stripes with small diamonds and toothed bands. Stripes run across the canvas.
- const kutch=(seed,base)=>(c,W,H)=>{const col=['#f2e8cf','#e2a32b','#1f5c57','#2d2a55','#c9472f'];fill(c,base,0,0,W,H)
+ const kutch=(seed,base)=>(c,W,H)=>{const col=['#f2e8cf','#e2a32b','#8e2a23','#2d2a55','#c9472f'];fill(c,base,0,0,W,H)
   const q=H/7;for(let k=0;k<7;k++){const y=k*q,one=col[(k+seed)%5];fill(c,one,0,y+q*.12,W,q*.09);fill(c,one,0,y+q*.8,W,q*.09)
    const n=14;for(let j=0;j<n;j++){const x=(j+.5)*W/n;c.fillStyle=col[(k*2+seed+1)%5];c.beginPath()
     if(k%2){c.moveTo(x,y+q*.25);c.lineTo(x+W/n*.4,y+q*.5);c.lineTo(x,y+q*.75);c.lineTo(x-W/n*.4,y+q*.5)}else{c.moveTo(x-W/n*.45,y+q*.65);c.lineTo(x,y+q*.34);c.lineTo(x+W/n*.45,y+q*.65)}c.fill()}}}
@@ -125,7 +125,7 @@
  room({id:'weaving',name:'Knitting and Weaving Teaching Room',english:'Craft training room',b:'w',f:1,rect:[-14.36,-6.79,-8.93,6.62],stand:[-12.4,-5.3],look:[-10.6,1.5],
   about:'Women learn Kutch weaving, spinning, stitching and knitting here to earn from their own craft.'},r=>{
   const {M,box,rod,soft,ball,tube,turn}=r
-  const yarn=[M.red,M.saffron,M.yellow,M.teal,M.blue,M.maroon,M.green,M.rose,M.cream]
+  const yarn=[M.red,M.saffron,M.yellow,M.wine,M.blue,M.maroon,M.green,M.rose,M.cream]
   const cone=(x,h,z,k)=>{rod(M.pale,x,h,z,.05,.17);r.taper(yarn[k%yarn.length],x,h+.015,z,.13,.14)}
   const cloths=[r.picture(.94,.66,kutch(0,'#7a2430')),r.picture(.94,.66,kutch(2,'#20384f')),r.picture(.94,.66,kutch(1,'#1c1c1e'))]
   // A frame loom. The weaver sits at its north end.
@@ -142,7 +142,7 @@
    for(const i of [-1,1])box(M.teak,i*.18,.06,0,.09,.03,.9,0,i*.04)
    box(M.pale,.15,.815,-.12,.3,.04,.07,.25);box(yarn[(k+1)%9],.15,.855,-.12,.14,.012,.035,.25)
    r.solid(0,0,1.36,1.82)
-   r.bench(0,-1.16,0,1.0);soft([M.maroon,M.teal,M.blue][k],0,.445,-1.16,.6,.06,.34,0,0,.02)})
+   r.bench(0,-1.16,0,1.0);soft([M.maroon,M.wine,M.blue][k],0,.445,-1.16,.6,.06,.34,0,0,.02)})
   ;[-4.9,-1.85,1.2].forEach((z,k)=>loom(-9.85,z,k))
   // Sewing machines along the west wall.
   ;[-3.9,-2.3,-.7].forEach((z,k)=>{r.table(-14.02,z,pi/2,1.1,.6,.74,M.pale,M.iron)
@@ -163,26 +163,26 @@
   rack(-14.17,3.5,pi/2,1.7,0);rack(-13.55,8.84,pi,1.3,3);rack(-12.1,8.84,pi,1.3,6)
   // Cutting table with cloth, scissors and tape.
   r.table(-13.15,6.55,0,1.7,.85,.82,M.pale,M.teak)
-  r.floor(r.picture(.9,.6,kutch(3,'#2d6e6a')),-13.4,.822,6.55,.9,.6,.08);box(M.cotton,-12.7,.82,6.4,.3,.05,.42,.2);box(M.rose,-12.68,.87,6.4,.28,.04,.4,-.1)
+  r.floor(r.picture(.9,.6,kutch(3,'#7a2320')),-13.4,.822,6.55,.9,.6,.08);box(M.cotton,-12.7,.82,6.4,.3,.05,.42,.2);box(M.rose,-12.68,.87,6.4,.28,.04,.4,-.1)
   for(const i of [-1,1]){box(M.steel,-12.75,.825,6.82,.22,.008,.018,i*.25);rod(M.black,-12.88,.822,6.82+i*.045,.06,.012)}box(M.yellow,-13.1,.825,6.84,.5,.004,.02,-.15)
   for(let k=0;k<6;k++){r.rod(yarn[(k+1)%9],-14.2,0,7.35+k*.17,.14,1.15+(k%3)*.12,0,.09)}r.solid(-14.2,7.8,.3,1.05)
   // Knitting circle.
   const cx=-11.55,cz=4.0
-  r.floor(r.picture(2.5,2.5,(c,W,H)=>{fill(c,'#9a5a3c',0,0,W,H);['#7a2430','#e2a32b','#1f5c57','#f2e8cf','#7a2430'].forEach((q,k)=>{c.strokeStyle=q;c.lineWidth=W*.03;c.beginPath();c.arc(W/2,H/2,W*(.46-k*.075),0,pi*2);c.stroke()})}),cx,.012,cz,2.4,2.4)
-  for(let i=0;i<6;i++){const t=i*pi/3+pi/6,x=cx+1.05*Math.sin(t),z=cz+1.05*Math.cos(t);r.chair(x,z,t+pi,i%2?M.teal:M.saffron)
+  r.floor(r.picture(2.5,2.5,(c,W,H)=>{fill(c,'#9a5a3c',0,0,W,H);['#7a2430','#e2a32b','#27336f','#f2e8cf','#7a2430'].forEach((q,k)=>{c.strokeStyle=q;c.lineWidth=W*.03;c.beginPath();c.arc(W/2,H/2,W*(.46-k*.075),0,pi*2);c.stroke()})}),cx,.012,cz,2.4,2.4)
+  for(let i=0;i<6;i++){const t=i*pi/3+pi/6,x=cx+1.05*Math.sin(t),z=cz+1.05*Math.cos(t);r.chair(x,z,t+pi,i%2?M.wine:M.saffron)
    const bx=cx+.72*Math.sin(t+.42),bz=cz+.72*Math.cos(t+.42)
    r.flare(M.jute,bx,.012,bz,.3,.16);for(let k=0;k<3;k++)ball(yarn[(i+k*3)%9],bx+Math.sin(k*2.1)*.065,.11,bz+Math.cos(k*2.1)*.065,.11);r.solid(bx,bz,.28,.28,false)
    r.place(x,z,t+pi,()=>{box(yarn[(i+4)%9],0,.485,.1,.2,.012,.16,.2);for(const k of [-1,1])box(M.steel,k*.04,.502,.12,.006,.006,.28,k*.5)})}
   // Finished shawls on a rail along the east wall.
   rod(M.brassy,-9.08,2.05,2.6,.025,3.6,pi/2);for(const z of [2.65,4.4,6.15])box(M.brassy,-9.0,2.04,z,.14,.025,.025)
-  ;[['#7a2430',0],['#1c1c1e',1],['#1f5c57',2],['#b5542c',3],['#2d2a55',4]].forEach(([base,s],k)=>{const z=2.95+k*.7,m=r.picture(.56,1.3,(c,W,H)=>{c.save();kutch(s,base)(c,W,H*.3);c.translate(0,H*.3);fill(c,base,0,0,W,H*.7);c.translate(0,H*.42);kutch(s+1,base)(c,W,H*.24);c.restore();for(let x=2;x<W;x+=W/16)fill(c,base,x,H*.965,W/40,H*.035);for(let x=W/32;x<W;x+=W/16)fill(c,'#efe6d2',x,H*.965,W/34,H*.035)})
+  ;[['#7a2430',0],['#1c1c1e',1],['#7a2320',2],['#b5542c',3],['#2d2a55',4]].forEach(([base,s],k)=>{const z=2.95+k*.7,m=r.picture(.56,1.3,(c,W,H)=>{c.save();kutch(s,base)(c,W,H*.3);c.translate(0,H*.3);fill(c,base,0,0,W,H*.7);c.translate(0,H*.42);kutch(s+1,base)(c,W,H*.24);c.restore();for(let x=2;x<W;x+=W/16)fill(c,base,x,H*.965,W/40,H*.035);for(let x=W/32;x<W;x+=W/16)fill(c,'#efe6d2',x,H*.965,W/34,H*.035)})
    box(M.cream,-9.08,.76,z,.028,1.32,.56);r.wall(m,-9.098,.77,z,.56,1.3,-pi/2)})
   r.solid(-9.07,4.35,.14,3.5,false)
   // Walls.
   r.frame(-14.36,2.15,1.45,pi/2,1.5,.7,kutch(1,'#7a2430'),M.teak)
   r.frame(-14.36,1.45,-2.3,pi/2,2.4,.75,chart(['हस्तकला','कच्छ की बुनाई  •  सिलाई  •  कताई']))
   r.frame(-8.93,1.9,-3.4,-pi/2,1.2,.8,kutch(3,'#20384f'),M.teak);r.frame(-8.93,1.9,.0,-pi/2,1.2,.8,kutch(4,'#1c1c1e'),M.teak)
-  r.frame(-11.6,1.0,-6.79,0,2.0,1.1,(c,W,H)=>{fill(c,'#7a2430',0,0,W,H);for(let j=0;j<4;j++)for(let k=0;k<8;k++){const x=W*(k+.5)/8,y=H*(j+.5)/4;['#e2a32b','#f2e8cf','#1f5c57'].forEach((q,n)=>{c.fillStyle=q;c.beginPath();const s=H*(.11-n*.035);c.moveTo(x,y-s);c.lineTo(x+s,y);c.lineTo(x,y+s);c.lineTo(x-s,y);c.fill()})}},M.teak)
+  r.frame(-11.6,1.0,-6.79,0,2.0,1.1,(c,W,H)=>{fill(c,'#7a2430',0,0,W,H);for(let j=0;j<4;j++)for(let k=0;k<8;k++){const x=W*(k+.5)/8,y=H*(j+.5)/4;['#e2a32b','#f2e8cf','#27336f'].forEach((q,n)=>{c.fillStyle=q;c.beginPath();const s=H*(.11-n*.035);c.moveTo(x,y-s);c.lineTo(x+s,y);c.lineTo(x,y+s);c.lineTo(x-s,y);c.fill()})}},M.teak)
   r.clock(-12.85,2.4,9.02,pi)
   for(const z of [-1.1,4.3])r.fan(-10.4,z);r.fan(-13.1,-.7)
   for(const z of [-3.6,.4,3.6]){r.tubeLight(-14.36,2.95,z,pi/2);r.tubeLight(-8.93,2.95,z-.4,-pi/2)}
@@ -329,11 +329,11 @@
   ;[-31.35,-30.25,-29.15,-28.05].forEach((z,k)=>{r.place(53.25,z,-pi/2,()=>{box(M.pale,0,.73,0,1.02,.04,.44);for(const i of [-1,1])box(M.walnut,i*.48,0,0,.04,.73,.4);box(M.walnut,0,.58,.0,.92,.15,.4);box(M.brassy,0,.645,.21,.16,.018,.012)
     box(M.walnut,0,.92,-.215,.72,.92,.02);box(M.mirror,0,.96,-.202,.6,.84,.008)
     for(const i of [-1,1])for(let j=0;j<5;j++)ball(M.lamp,i*.33,1.02+j*.17,-.19,.055);for(let j=-1;j<2;j++)ball(M.lamp,j*.18,1.82,-.19,.055)
-    for(let j=0;j<4;j++)rod([M.rose,M.teal,M.white,M.saffron][(j+k)%4],-.35+j*.09,.77,-.08+(j%2)*.05,.045,.09+(j%3)*.025);box(M.maroon,.22,.77,.02,.2,.05,.14,.2);box(M.walnut,.05,.77,.1,.18,.015,.035,-.3);r.solid(0,0,1.02,.44)})
-   ;const sz=k?z:-30.95;r.stool(52.55,sz,M.teak,.46);soft([M.maroon,M.teal][k%2],52.55,.46,sz,.34,.05,.34,0,0,.02)})
+    for(let j=0;j<4;j++)rod([M.rose,M.wine,M.white,M.saffron][(j+k)%4],-.35+j*.09,.77,-.08+(j%2)*.05,.045,.09+(j%3)*.025);box(M.maroon,.22,.77,.02,.2,.05,.14,.2);box(M.walnut,.05,.77,.1,.18,.015,.035,-.3);r.solid(0,0,1.02,.44)})
+   ;const sz=k?z:-30.95;r.stool(52.55,sz,M.teak,.46);soft([M.maroon,M.wine][k%2],52.55,.46,sz,.34,.05,.34,0,0,.02)})
   // Costume rail on the south wall.
   r.place(51.0,-26.98,pi,()=>{for(const i of [-1,1]){rod(M.chrome,i*.6,0,0,.03,1.72);box(M.chrome,i*.6,0,0,.05,.04,.42)}rod(M.chrome,-.62,1.71,0,.028,1.24,0,-pi/2)
-   const c=[M.saffron,M.maroon,M.teal,M.rose,M.blue,M.yellow,M.sage,M.cream,M.red]
+   const c=[M.saffron,M.maroon,M.wine,M.rose,M.blue,M.yellow,M.sage,M.cream,M.red]
    for(let i=0;i<11;i++){const u=-.52+i*.104;box(M.walnut,u,1.63,0,.012,.02,.36);tube(M.chrome,[[u,1.65,0],[u,1.73,0],[u,1.75,.02]],.005);soft(c[i%9],u,.55+(i%3)*.12,0,.07,1.08-(i%3)*.12,.4,0,0,.025);box(M.brassy,u,1.0+(i%2)*.2,0,.076,.035,.405)}
    r.solid(0,0,1.3,.45)})
   r.cupboard(52.45,-26.96,pi,1.0,2.05,.52)

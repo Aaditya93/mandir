@@ -8,7 +8,7 @@
   r.bed(9.45,-17.55,0,.95,1.95,M.saffron)
   r.table(10.25,-18.43,0,.45,.42,.5)
   turn(M.copper,10.2,.5,-18.45,[[.001,0],[.07,.01],[.1,.09],[.085,.17],[.045,.21],[.055,.25],[.001,.25]]);r.flare(M.steel,10.36,.5,-18.36,.065,.09)
-  r.chair(10.9,-18.2,0,M.teal)
+  r.chair(10.9,-18.2,0,M.wine)
   r.cupboard(13.35,-16.9,-pi/2,1.1,1.95,.5)
   r.bench(9.15,-15.75,pi/2,1.0)
   box(M.white,8.93,1.35,-17.0,.16,.42,.4);box(M.red,9.015,1.5,-17.0,.01,.18,.06);box(M.red,9.015,1.56,-17.0,.01,.06,.18)
@@ -43,7 +43,7 @@
  // Scripture wrapped in cloth and tied.
  const pothi=(r,x,h,z,m,w=.3,t=.07)=>{r.soft(m,x,h,z,w,t,.17,0,0,.015);r.box(M.yellow,x,h-.002,z,.022,t+.005,.174)}
  // Glazed scripture cupboard: shelves of wrapped books and bound volumes. Back at -z.
- const library=(r,x,z,a,w=1.3,h=1.9)=>r.place(x,z,a,()=>{r.shelf(0,0,0,w,h,.36,4,M.teak,(y,W,i)=>{if(i%2){r.books(-W/2+.02,y,.02,W-.04,.25,i+3)}else for(let k=0;k<3;k++){const u=-W/2+W/3*(k+.5),m=[M.maroon,M.saffron,M.teal,M.cream,M.rose][(k+i*2)%5];pothi(r,u,y,.02,m,W/3-.06);pothi(r,u,y+.072,.02,[M.cream,M.maroon,M.yellow][(k+i)%3],W/3-.1,.06)}})
+ const library=(r,x,z,a,w=1.3,h=1.9)=>r.place(x,z,a,()=>{r.shelf(0,0,0,w,h,.36,4,M.teak,(y,W,i)=>{if(i%2){r.books(-W/2+.02,y,.02,W-.04,.25,i+3)}else for(let k=0;k<3;k++){const u=-W/2+W/3*(k+.5),m=[M.maroon,M.saffron,M.wine,M.cream,M.rose][(k+i*2)%5];pothi(r,u,y,.02,m,W/3-.06);pothi(r,u,y+.072,.02,[M.cream,M.maroon,M.yellow][(k+i)%3],W/3-.1,.06)}})
   r.box(M.walnut,0,h,0,w+.06,.05,.42);for(const i of [-1,0,1])r.box(M.walnut,i*(w/2-.02),.06,.185,.035,h-.09,.012)})
  // Low wooden sleeping platform with a folded blanket, a thin mat and a rolled cloth. Long side along x.
  const bedPaat=(r,x,z,a,n=0)=>r.place(x,z,a,()=>{r.legs(M.walnut,1.86,.7,.17,.07);for(let i=0;i<4;i++)r.box(M.teak,0,.17,-.27+i*.18,1.9,.045,.17);r.soft(M.wool,.6,.215,0,.46,.09,.56,0,0,.025);r.soft([M.cream,M.saffron,M.rose,M.cream][n%4],.6,.303,0,.42,.05,.5,0,0,.02);r.soft(M.cotton,-.74,.215,0,.17,.12,.46,0,0,.055);if(n%2)rajoharan(r,-.2,.22,.08,.3);else{patra(r,-.3,.215,0,red,1);patra(r,-.1,.215,.05,ink,.75)}r.solid(0,0,1.9,.72)})
@@ -59,7 +59,7 @@
   r.soft(M.cotton,-.55,.515,-.22,.3,.17,.17,0,0,.08);rajoharan(r,.45,.52,.15,.5);pothi(r,.48,.52,-.18,M.saffron,.28);r.solid(0,0,1.62,.94)})
  const navkar=(c,W,H)=>{c.fillStyle='#fbf1d8';c.fillRect(0,0,W,H);c.strokeStyle='#8c2f1d';c.lineWidth=W*.012;c.strokeRect(W*.025,W*.025,W*.95,H-W*.05);c.textAlign='center';c.textBaseline='middle'
   const l=['णमो अरिहंताणं','णमो सिद्धाणं','णमो आयरियाणं','णमो उवज्झायाणं','णमो लोए सव्व साहूणं','एसो पंच णमोक्कारो, सव्व पावप्पणासणो','मंगलाणं च सव्वेसिं, पढमं हवइ मंगलं']
-  l.forEach((t,i)=>{c.fillStyle=i<5?'#7a1f12':'#1f5a4e';c.font=`600 ${H*(i<5?.094:.074)}px serif`;c.fillText(t,W/2,H*(.13+i*.125),W*.9)})}
+  l.forEach((t,i)=>{c.fillStyle=i<5?'#7a1f12':'#27336f';c.font=`600 ${H*(i<5?.094:.074)}px serif`;c.fillText(t,W/2,H*(.13+i*.125),W*.9)})}
  // A short framed saying.
  const saying=(...lines)=>(c,W,H)=>{c.fillStyle='#f6ead0';c.fillRect(0,0,W,H);c.strokeStyle='#a9772f';c.lineWidth=W*.02;c.strokeRect(W*.04,W*.04,W*.92,H-W*.08);c.fillStyle='#8c2f1d';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${Math.min(H*.5/lines.length,H*.26)}px serif`;lines.forEach((t,i)=>c.fillText(t,W/2,H*(i+1)/(lines.length+1),W*.86))}
  // Line with washed white cloths, along x, on two wall brackets. Its back is at -z.
@@ -139,14 +139,14 @@
   // Listeners sit in three arcs, facing the seat, with a way through the middle.
   let n=0;for(const [R,list] of [[1.9,[-1.22,-.68,.68,1.22]],[2.95,[-1.05,-.66,-.28,.28,.66,1.05]],[4.0,[-.8,-.48,-.17,.17,.48,.8]]])for(const t of list){const x=31.67+R*Math.sin(t),z=-26.2+R*Math.cos(t),a=t+pi;asan(r,x,z,a,.56);if(R<4)rehal(r,x-.42*Math.sin(t),z-.42*Math.cos(t),a);else if(n%3===1)rajoharan(r,x+.1,.028,z,a);n++}
   // Study corner in the south half: a low table with a lamp and books, and mats around it.
-  r.rug(31.25,-18.6,2.4,1.9,(c,W,H)=>{c.fillStyle='#2d6e6a';c.fillRect(0,0,W,H);c.strokeStyle='#e8d3a0';c.lineWidth=W*.025;c.strokeRect(W*.06,W*.06,W*.88,H-W*.12)})
+  r.rug(31.25,-18.6,2.4,1.9,(c,W,H)=>{c.fillStyle='#7a2320';c.fillRect(0,0,W,H);c.strokeStyle='#e8d3a0';c.lineWidth=W*.025;c.strokeRect(W*.06,W*.06,W*.88,H-W*.12)})
   bajoth(r,31.25,-18.6,0,1.0,.55,.28);pothi(r,31.0,.28,-18.65,M.maroon);pothi(r,31.0,.352,-18.65,M.cream,.26,.06);rehal(r,31.48,-18.6,0,.28)
   for(const [x,z,a] of [[30.35,-18.6,pi/2],[32.15,-18.6,-pi/2],[31.25,-19.45,0]])asan(r,x,z,a,.56)
   // Sleeping platforms along both side walls.
   bedPaat(r,27.93,-19.6,pi/2,0);bedPaat(r,27.93,-17.62,pi/2,1);bedPaat(r,34.61,-19.6,-pi/2,2);bedPaat(r,34.61,-17.62,-pi/2,3)
   // Scriptures on the north half of the side walls.
   library(r,27.73,-25.15,pi/2,1.3);library(r,27.73,-23.8,pi/2,1.2)
-  library(r,34.81,-25.15,-pi/2,1.3,1.2);pothi(r,34.81,1.25,-25.4,M.maroon);pothi(r,34.81,1.25,-24.9,M.teal)
+  library(r,34.81,-25.15,-pi/2,1.3,1.2);pothi(r,34.81,1.25,-25.4,M.maroon);pothi(r,34.81,1.25,-24.9,M.wine)
   water(r,34.72,-23.95,M.copper);water(r,34.72,-23.45,M.clayPot)
   staffs(r,29.75,-15.56,pi,6)
   clothLine(r,32.7,-15.38,pi,2.2,1.9)
@@ -167,7 +167,7 @@
   const {box,rod,soft,turn}=r
   // Seats under the windows and along the east wall.
   r.bench(-12.65,-7.2,pi,1.7);r.bench(-5.1,-7.2,pi,1.7);r.bench(-3.62,-10.8,-pi/2,1.8)
-  soft(M.maroon,-12.65,.445,-7.2,1.6,.06,.38,0,0,.025);soft(M.maroon,-5.1,.445,-7.2,1.6,.06,.38,0,0,.025);soft(M.teal,-3.62,.445,-10.8,.38,.06,1.7,0,0,.025)
+  soft(M.maroon,-12.65,.445,-7.2,1.6,.06,.38,0,0,.025);soft(M.maroon,-5.1,.445,-7.2,1.6,.06,.38,0,0,.025);soft(M.wine,-3.62,.445,-10.8,.38,.06,1.7,0,0,.025)
   // Shoe racks on the west wall, with pairs of cloth slippers.
   for(const [z,k] of [[-11.5,0],[-10.0,1]])r.shelf(-14.18,z,pi/2,1.35,.95,.34,3,M.teak,(y,W,i)=>{for(let j=0;j<4;j++){if((i+j+k)%5===4)continue;const u=-W/2+W/4*(j+.5),m=[M.dark,M.jute,M.blue,M.maroon,M.grey][(i*3+j+k)%5];for(const s of [-1,1]){soft(m,u+s*.065,y,.02,.1,.028,.25,0,0,.012);box(M.cream,u+s*.065,y+.03,.05,.09,.018,.05)}}})
   r.sign(-14.36,1.55,-10.75,pi/2,'पादत्राण','Shoes here',1.1)
@@ -177,7 +177,7 @@
   for(let i=0;i<4;i++)r.flare(M.steel,-3.82+(i%2)*.14,.725,-7.95+Math.floor(i/2)*.16,.075,.1)
   r.tiles(-3.35,-8.35,-pi/2,1.7,.75,'#dfe9e6',.72);r.sign(-3.35,1.75,-8.35,-pi/2,'जल','Drinking water',.95)
   // Guide map: a simple plan of this floor.
-  r.frame(-10.0,1.0,-6.93,pi,1.5,1.15,(c,W,H)=>{c.fillStyle='#fbf5e4';c.fillRect(0,0,W,H);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#174d46';c.font=`600 ${H*.09}px Georgia`;c.fillText('Guide map, ground floor',W/2,H*.08,W*.92)
+  r.frame(-10.0,1.0,-6.93,pi,1.5,1.15,(c,W,H)=>{c.fillStyle='#fbf5e4';c.fillRect(0,0,W,H);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#7a2320';c.font=`600 ${H*.09}px Georgia`;c.fillText('Guide map, ground floor',W/2,H*.08,W*.92)
    const part=(x,y,w,h,col,t)=>{c.fillStyle=col;c.fillRect(W*x,H*y,W*w,H*h);c.strokeStyle='#5b4a34';c.lineWidth=2;c.strokeRect(W*x,H*y,W*w,H*h);c.fillStyle='#2b2118';c.font=`600 ${H*.047}px Arial`;t.split('|').forEach((s,i,l)=>c.fillText(s,W*(x+w/2),H*(y+h/2)+(i-(l.length-1)/2)*H*.058,W*w*.94))}
    part(.04,.17,.14,.55,'#e8d3b0','Care|rooms');part(.2,.17,.5,.2,'#e8d3b0','Vaiyavach Kendra');part(.72,.17,.24,.3,'#e9b9a8','Sadhvi|Upashray');part(.2,.42,.26,.22,'#cfe3d3','Lobby');part(.2,.69,.26,.26,'#f2cf8a','Sadhu|Upashray');part(.5,.55,.46,.4,'#dfe3ea','Derasar')
    c.fillStyle='#c0392b';c.beginPath();c.arc(W*.222,H*.46,H*.02,0,7);c.fill();c.font=`${H*.042}px Arial`;c.fillText('You are here',W*.35,H*.46)},M.teak)

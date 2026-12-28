@@ -8,9 +8,11 @@
     "build:web": "node tests/architecture/plan.mjs && node build.mjs --web",
     "bake": "zsh render/bake.sh",
     "tour": "zsh render/tour.sh",
-    "test": "pnpm run test:plan && pnpm run test:model && node tests/routes.mjs && node tests/building.mjs && node tests/navigation.mjs",
+    "measure": "node tools/measure.mjs && node build.mjs",
+    "test": "pnpm run test:plan && pnpm run test:model && pnpm run test:measures && node tests/routes.mjs && node tests/building.mjs && node tests/navigation.mjs",
     "test:plan": "node tests/architecture/plan.mjs && node tests/architecture/plan.mjs --self-test",
     "test:model": "node tests/architecture/model.mjs && node tests/architecture/choices.mjs && node tests/architecture/furniture.mjs",
+    "test:measures": "node tools/measure.mjs --check && node tests/measurements.mjs",
     "test:fps": "node tests/fps.mjs"
   },
   "dependencies": {

@@ -19,7 +19,7 @@ try{
   function material(m){
    if(!mats.has(m)){
     const k=m.userData.kind
-    mats.set(m,{id:mats.size,color:m.color.toArray(),rough:m.roughness??1,metal:m.metalness??0,glow:!!m.isMeshBasicMaterial,water:!!m.userData.water,plant:plantMaterials.has(m)&&!m.userData.statue,cut:m.alphaTest,
+    mats.set(m,{id:mats.size,color:m.color.toArray(),rough:m.roughness??1,metal:m.metalness??0,glow:!!m.isMeshBasicMaterial,room:m.userData.room??null,water:!!m.userData.water,plant:plantMaterials.has(m)&&!m.userData.statue,cut:m.alphaTest,
      kind:k?{type:k.type,map:k.map,repeat:k.repeat,strength:k.strength,hue:k.hue,relief:k.relief,joint:k.joint}:null,
      map:k?null:picture(m.map),normal:picture(m.normalMap),normalScale:m.normalScale?.x,alpha:picture(m.alphaMap)})
    }
@@ -40,7 +40,7 @@ try{
     m.premultiply(o.matrixWorld);nm.getNormalMatrix(m);m.decompose(c,q,s);s.set(Math.abs(s.x),Math.abs(s.y),Math.abs(s.z));const flip=m.determinant()<0
     for(let i=0;i<n;i++){
      const a=j*n+i;v.fromBufferAttribute(P,i).applyMatrix4(m).toArray(pos,a*3);w.fromBufferAttribute(N,i);if(face)w.fromArray(face,i*3);w.applyMatrix3(nm).normalize().toArray(nor,a*3)
-     const U=uv.getX(i),V=uv.getY(i);tex[2*a]=U;tex[2*a+1]=V
+     const U=uv?uv.getX(i):0,V=uv?uv.getY(i):0;tex[2*a]=U;tex[2*a+1]=V
      if(rel){
       // Same mapping as the viewer shader.
       let x,y;t.crossVectors(up,w);if(t.lengthSq()<.04)t.set(1,0,0);t.normalize()
@@ -52,8 +52,8 @@ try{
     }
     for(let i=0;i<idx.length;i+=3){const at=j*idx.length+i,z=j*n;tri[at]=z+idx[i];tri[at+1]=z+idx[i+(flip?2:1)];tri[at+2]=z+idx[i+(flip?1:2)]}
    }
-   const id=groups.length;await store(id+'.pos',pos);await store(id+'.nor',nor);await store(id+'.uv',tex);if(rel)await store(id+'.rel',rel);await store(id+'.tri',tri)
-   groups.push({id,mat:material(o.material),rel:!!rel})
+   const id=groups.length;await store(id+'.pos',pos);await store(id+'.nor',nor);await store(id+'.uv',tex);if(rel)await store(id+'.rel',rel);const paint=o.material.vertexColors?g.attributes.color:null;if(paint){const col=new Float32Array(n*count*3);for(let a=0;a<n*count;a++)for(let e=0;e<3;e++)col[a*3+e]=paint.getComponent(a%n,e);await store(id+'.col',col)}await store(id+'.tri',tri)
+   groups.push({id,mat:material(o.material),rel:!!rel,n,paint:!!paint})
   }
   for(const e of images.values())await window.save(e.id,e.data)
   return {groups,lamps,materials:[...mats.values()]}

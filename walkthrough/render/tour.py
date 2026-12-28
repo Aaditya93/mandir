@@ -158,7 +158,7 @@ def pieces(w,h,path,grid,lap=32):
 cam=s.camera=obj('Camera',b.data.cameras.new('Tour'));cam.data.clip_start=.012;cam.data.clip_end=9000
 base_exposure=s.view_settings.exposure
 DECK=7.65 # as in carve.mjs
-views={'ship':((46.75,12.1,1.65),(37.2,0),.13),'gallery':((39,-11.5,5.7),(24,0),.06),'hall':((23.9,0,DECK+2.307),(12,0),.035),'boat':((40,4.2,DECK+1.65),(19,0),.13),'garden':((103.98,.2,1.65),(97,-14),.16),'court':((45,37,26),(22,0),-.41)}
+views={'ship':((46.75,12.1,1.65),(37.2,0),.13),'gallery':((39,-11.5,5.7),(24,0),.06),'hall':((22.68,0,DECK+2.307),(10.78,0),.035),'boat':((38.78,4.2,DECK+1.65),(17.78,0),.13),'garden':((103.98,.2,1.65),(97,-14),.16),'court':((45,37,26),(22,0),-.41)}
 for name in sys.argv[sys.argv.index('--')+1:]:
  (x,z,y),(ax,az),tilt=views[name];cam.location=(x,-z,y);s.view_settings.exposure=base_exposure+(.75 if name=='garden' else 0)
  for pano in map(int,os.getenv('KINDS','1,0').split(',')):

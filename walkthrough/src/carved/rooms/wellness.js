@@ -24,7 +24,7 @@
  room({id:'wellness',name:'Wellness Room',english:'Guest room for a health stay',b:'e',f:0,rect:[110.99,-34.69,114.6,-29.68],stand:[113.95,-30.55],look:[111.9,-33.3],
   about:'Guests on a health stay sleep here, with their own bath, WC and a small balcony to the north.'},r=>{
   const {M,box,rod,soft,ball,turn,tube}=r
-  r.rug(112.55,-32.35,2.3,2.5,(c,W,H)=>{c.fillStyle='#2d6e6a';c.fillRect(0,0,W,H);c.strokeStyle='#efe2bd';c.lineWidth=W*.025;c.strokeRect(W*.06,W*.06,W*.88,H-W*.12);c.lineWidth=W*.008;c.strokeRect(W*.11,W*.11,W*.78,H-W*.22);for(let i=0;i<6;i++)lotus(c,W*.88,H*(.17+i*.14),W*.05,'#e7b96a','#8a5a20')})
+  r.rug(112.55,-32.35,2.3,2.5,(c,W,H)=>{c.fillStyle='#7a2320';c.fillRect(0,0,W,H);c.strokeStyle='#efe2bd';c.lineWidth=W*.025;c.strokeRect(W*.06,W*.06,W*.88,H-W*.12);c.lineWidth=W*.008;c.strokeRect(W*.11,W*.11,W*.78,H-W*.22);for(let i=0;i<6;i++)lotus(c,W*.88,H*(.17+i*.14),W*.05,'#e7b96a','#8a5a20')})
   // Double bed with its head on the west wall.
   r.bed(112.04,-32.3,pi/2,1.5,2.0,M.sage)
   soft(M.white,111.27,.52,-31.94,.36,.12,.55,0,0,.05)
@@ -50,7 +50,7 @@
   box(M.walnut,114.585,1.6,-33.55,.03,.09,.55);for(const z of [-33.75,-33.55,-33.35])ball(M.brassy,114.55,1.6,z,.05)
   soft(M.sky,114.54,1.02,-33.35,.05,.6,.24,0,0,.02)
   // Rolled yoga mat and a small stool by the wardrobe side of the room.
-  rod(M.teal,111.0,.075,-34.45,.15,.62,0,-pi/2);rod(M.saffron,111.28,.07,-34.45,.163,.05,0,-pi/2)
+  rod(M.wine,111.0,.075,-34.45,.15,.62,0,-pi/2);rod(M.saffron,111.28,.07,-34.45,.163,.05,0,-pi/2)
   r.solid(111.31,-34.45,.62,.17)
   r.plant(111.25,-34.05,.9)
   r.curtain(111.45,-34.69,0,.3,.75,2.5,M.white,false);r.curtain(112.86,-34.69,0,.3,.75,2.5,M.white,false)
@@ -70,7 +70,7 @@
   // Basin in the small lobby between them.
   r.basin(115.95,-32.65,-pi/2)
   mirror(r,115.95,1.15,-32.65,-pi/2,.45,.6)
-  turn(M.teal,115.8,.84,-32.45,[[.001,0],[.032,0],[.032,.11],[.012,.13],[.012,.16],[.001,.16]])
+  turn(M.wine,115.8,.84,-32.45,[[.001,0],[.032,0],[.032,.11],[.012,.13],[.012,.16],[.001,.16]])
   // Bath with shower, bucket and toiletries.
   r.tiles(115.95,-31.22,-pi/2,1.68,2.0,'#d8e6ea')
   r.tiles(115.35,-30.38,pi,1.2,.9,'#d8e6ea')
@@ -153,7 +153,7 @@
 
   // Ante room: shoe rack under the windows, mat store on the east wall.
   r.shelf(73.65,-37.72,0,3.4,.8,.34,2,M.pale,(h,w)=>{for(let i=0;i<9;i++){const x=-w/2+.2+i*(w-.4)/8;if((i*5+Math.round(h*7))%4){const m=[M.dark,M.maroon,M.blue,M.jute,M.walnut][(i+Math.round(h*10))%5];for(const s of [-1,1])soft(m,x+s*.065,h,0,.1,.05,.26,0,0,.025)}}})
-  r.shelf(76.82,-35.3,-pi/2,2.2,1.8,.42,3,M.teak,(h,w,i)=>{for(let k=0;k<7;k++){const x=-w/2+.15+k*(w-.3)/6,m=[M.wool,M.teal,M.saffron,M.maroon][(k+i)%4];if(i<2){rod(m,x,h+.09,-.18,.18,.36,pi/2)}else r.turn(k%2?M.maroon:M.saffron,x,h,0,seat,.62)}})
+  r.shelf(76.82,-35.3,-pi/2,2.2,1.8,.42,3,M.teak,(h,w,i)=>{for(let k=0;k<7;k++){const x=-w/2+.15+k*(w-.3)/6,m=[M.wool,M.wine,M.saffron,M.maroon][(k+i)%4];if(i<2){rod(m,x,h+.09,-.18,.18,.36,pi/2)}else r.turn(k%2?M.maroon:M.saffron,x,h,0,seat,.62)}})
   r.bench(74.9,-33.72,pi,1.6)
   r.sign(73.66,1.75,-37.93,0,'Footwear and mats','Please leave shoes here',1.1)
   r.rug(72.6,-35.6,2.4,1.5)
@@ -230,7 +230,7 @@
   const pebble=[stuff(0x8d8a84),stuff(0xc9bfae),stuff(0x6b6660),stuff(0xa87f62)]
   for(let j=0;j<34;j++)for(let i=0;i<6;i++){const k=j*7+i*3;put(unit.taper,pebble[k%4],px-.34+i*.136+((k%5)-2)*.008,.03,z0+.16+j*.123+(i%2)*.05,.085+(k%3)*.012,.028,.095+(k%4)*.008)}
   for(const s of [-1,1]){const x=px+s*.6;for(let z=z0+.1;z<=z1;z+=1.4)rod(M.steel,x,0,z,.04,.92);rod(M.teak,x,.92,z0,.06,z1-z0,pi/2);r.solid(x,(z0+z1)/2,.08,z1-z0)}
-  r.floor(r.picture(1.3,.45,(c,W,H)=>{c.fillStyle='#174d46';c.fillRect(0,0,W,H);words(c,'Acupressure path',W/2,H/2,H*.36,'#fbf3df')}),px,.012,z1+.38,1.3,.45)
+  r.floor(r.picture(1.3,.45,(c,W,H)=>{c.fillStyle='#7a2320';c.fillRect(0,0,W,H);words(c,'Acupressure path',W/2,H/2,H*.36,'#fbf3df')}),px,.012,z1+.38,1.3,.45)
 
   // Relaxation loungers for breathing and rest.
   for(const z of [-30.9,-29.2,-27.5]){
@@ -244,7 +244,7 @@
   box(M.white,81.0,0,-29.3,.34,.06,.42);rod(M.chrome,81.0,.06,-29.46,.035,1.05);box(M.white,81.0,1.1,-29.46,.22,.13,.07);r.solid(81.0,-29.3,.34,.42)
 
   // Rest and foot rollers in the middle of the hall.
-  r.rug(76.4,-23.3,3.8,3.0,(c,W,H)=>{c.fillStyle='#dcc9a0';c.fillRect(0,0,W,H);c.strokeStyle='#2d6e6a';c.lineWidth=W*.03;c.strokeRect(W*.04,W*.04,W*.92,H-W*.08);for(let i=0;i<5;i++){c.beginPath();c.arc(W/2,H/2,W*(.05+i*.045),0,7);c.lineWidth=W*.008;c.stroke()}})
+  r.rug(76.4,-23.3,3.8,3.0,(c,W,H)=>{c.fillStyle='#dcc9a0';c.fillRect(0,0,W,H);c.strokeStyle='#7a2320';c.lineWidth=W*.03;c.strokeRect(W*.04,W*.04,W*.92,H-W*.08);for(let i=0;i<5;i++){c.beginPath();c.arc(W/2,H/2,W*(.05+i*.045),0,7);c.lineWidth=W*.008;c.stroke()}})
   for(const s of [-1,1]){const x=76.4+s*1.55,a=-s*pi/2
    r.bench(x,-23.3,a,2.0,M.teak)
    for(const z of [-23.95,-23.3,-22.65]){soft(M.sage,x,.445,z,.4,.07,.52,0,0,.03)
@@ -256,15 +256,15 @@
   r.officeChair(75.55,-19.45,0)
   r.monitor(75.2,.74,-18.65,pi)
   r.books(75.85,.738,-18.7,.4,.28,5);box(M.paper,76.0,.738,-18.95,.22,.004,.3,-.2)
-  r.floor(r.picture(.5,.14,(c,W,H)=>{c.fillStyle='#174d46';c.fillRect(0,0,W,H);words(c,'Reception',W/2,H/2,H*.55,'#fbf3df')}),75.55,.76,-18.5,.5,.14)
+  r.floor(r.picture(.5,.14,(c,W,H)=>{c.fillStyle='#7a2320';c.fillRect(0,0,W,H);words(c,'Reception',W/2,H/2,H*.55,'#fbf3df')}),75.55,.76,-18.5,.5,.14)
   r.bench(75.5,-16.66,pi,2.4)
-  for(const x of [74.7,75.5,76.3])soft(M.teal,x,.445,-16.66,.66,.08,.38,0,0,.03)
+  for(const x of [74.7,75.5,76.3])soft(M.wine,x,.445,-16.66,.66,.08,.38,0,0,.03)
   r.frame(75.5,1.2,-16.38,pi,1.5,.9,hills)
   r.plant(73.9,-16.75,1.3);r.plant(77.1,-16.75,1.3)
 
   // Massage tables, heads to the east wall.
   for(const z of [-32.3,-29.9,-27.5]){
-   r.place(85.55,z,0,()=>{for(const i of [-1,1])for(const j of [-1,1])box(M.walnut,i*.82,0,j*.27,.07,.66,.07);box(M.walnut,0,.22,0,1.7,.04,.4);box(M.teak,0,.62,0,1.9,.07,.7);soft(M.teal,0,.69,0,1.88,.09,.68,0,0,.04);soft(M.cotton,.72,.775,0,.3,.09,.46,0,0,.04);soft(M.cotton,-.35,.77,0,.8,.035,.7,0,0,.015);r.solid(0,0,1.9,.7)})
+   r.place(85.55,z,0,()=>{for(const i of [-1,1])for(const j of [-1,1])box(M.walnut,i*.82,0,j*.27,.07,.66,.07);box(M.walnut,0,.22,0,1.7,.04,.4);box(M.teak,0,.62,0,1.9,.07,.7);soft(M.wine,0,.69,0,1.88,.09,.68,0,0,.04);soft(M.cotton,.72,.775,0,.3,.09,.46,0,0,.04);soft(M.cotton,-.35,.77,0,.8,.035,.7,0,0,.015);r.solid(0,0,1.9,.7)})
    trolley(84.0,z-.62)
   }
   screen(r,85.6,-31.1,0,2.3);screen(r,85.57,-28.7,0,2.3);screen(r,84.9,-26.3,0,3.7,M.sage)
@@ -291,7 +291,7 @@
    for(const i of [-1,1])box(M.walnut,i*1.12,0,-.68,.08,.05,.45);r.solid(0,-.68,2.3,.12)})
 
   // Yoga mats facing a teacher, wall bars on the south wall.
-  const mats=[M.teal,M.saffron,M.blue,M.maroon,M.sage]
+  const mats=[M.wine,M.saffron,M.blue,M.maroon,M.sage]
   for(let i=0;i<5;i++){const x=80.4+i*1.3;box(mats[i],x,.006,-18.5,.68,.014,1.75);soft(M.cotton,x,.022,-19.15,.36,.07,.22,0,0,.03)}
   box(M.wool,83.0,.006,-20.6,1.5,.016,.8);box(M.jute,83.0,.02,-20.6,.7,.02,.55)
   for(const x of [80.2,81.7,83.2,84.7]){for(const s of [-1,1])box(M.teak,x+s*.45,0,-16.46,.08,2.45,.14);for(let k=0;k<12;k++)rod(M.pale,x-.45,.22+k*.19,-16.49,.04,.9,0,-pi/2);r.solid(x,-16.47,1.0,.18)}
@@ -316,7 +316,7 @@
   const {M,box,rod,soft,ball,turn,tube,disc,flare}=r
   r.rug(69.45,3.15,2.0,2.2)
   // Sitting corner in the north west.
-  r.place(67.82,3.15,pi/2,()=>{for(const i of [-1,1])for(const j of [-1,1])box(M.walnut,i*.82,0,j*.32,.07,.14,.07);box(M.walnut,0,.14,0,1.8,.14,.76);for(const i of [-1,1]){soft(M.teal,i*.39,.28,.04,.76,.16,.66,0,0,.06);soft(M.teal,i*.39,.42,-.27,.76,.46,.17,0,-.1,.07);soft(M.teal,i*.84,.28,0,.14,.33,.76,0,0,.05)}soft(M.saffron,-.52,.45,-.1,.34,.32,.12,.2,-.15,.05);soft(M.cream,.52,.45,-.1,.34,.32,.12,-.2,-.15,.05);r.solid(0,0,1.82,.78)})
+  r.place(67.82,3.15,pi/2,()=>{for(const i of [-1,1])for(const j of [-1,1])box(M.walnut,i*.82,0,j*.32,.07,.14,.07);box(M.walnut,0,.14,0,1.8,.14,.76);for(const i of [-1,1]){soft(M.wine,i*.39,.28,.04,.76,.16,.66,0,0,.06);soft(M.wine,i*.39,.42,-.27,.76,.46,.17,0,-.1,.07);soft(M.wine,i*.84,.28,0,.14,.33,.76,0,0,.05)}soft(M.saffron,-.52,.45,-.1,.34,.32,.12,.2,-.15,.05);soft(M.cream,.52,.45,-.1,.34,.32,.12,-.2,-.15,.05);r.solid(0,0,1.82,.78)})
   r.table(69.0,3.15,pi/2,.9,.5,.42)
   box(M.paper,68.98,.42,3.0,.24,.012,.32,.2);flare(M.ceramic,69.05,.42,3.4,.07,.08);flare(M.ceramic,68.92,.42,3.5,.07,.08);r.books(68.85,.42,2.82,.2,.04,9)
   r.frame(67.41,1.35,3.15,pi/2,1.2,.75,hills)
@@ -362,7 +362,7 @@
   r.basin(70.15,10.33,pi,M.walnut)
   mirror(r,69.0,1.15,9.44,pi/2,.5,.65)
   r.towel(70.59,1.45,9.95,-pi/2)
-  turn(M.teal,70.36,.84,10.16,[[.001,0],[.032,0],[.032,.11],[.012,.13],[.012,.16],[.001,.16]])
+  turn(M.wine,70.36,.84,10.16,[[.001,0],[.032,0],[.032,.11],[.012,.13],[.012,.16],[.001,.16]])
   // Bath: shower, bucket, geyser and tiles.
   r.tiles(67.41,9.32,pi/2,2.08,2.0,'#d8e6ea')
   r.tiles(68.16,8.27,0,1.49,1.5,'#d8e6ea')

@@ -1,12 +1,26 @@
 // Food wing: dining hall, kitchen, grain store, wash-up, alms table, toilets and trust office.
 {
  // Vessels. All stand with their base at height h.
- const thali=(r,x,h,z)=>{const {M,flare,disc}=r;flare(M.steel,x,h,z,.3,.022);disc(M.chrome,x,h+.024,z,.24);flare(M.steel,x-.065,h+.025,z-.055,.08,.035);flare(M.steel,x+.035,h+.025,z-.078,.08,.035);r.rod(M.steel,x+.19,h,z-.08,.064,.11)}
+ // Steel plate with a turned rim, 30 cm across. With `a` it carries a meal: rotli, dal, a green vegetable and rice, turned by a.
+ const PLATE=[[0,.004],[.112,.004],[.122,.007],[.134,.021],[.146,.024],[.150,.022],[.139,.016],[.128,0],[0,0]],BOWL=[[0,.005],[.026,.005],[.035,.014],[.0405,.036],[.0435,.0375],[.0425,.033],[.037,.010],[.028,0],[0,0]],CUP=[[0,.004],[.027,.004],[.0335,.106],[.0355,.110],[.0355,.107],[.029,0],[0,0]],JUG=[[0,0],[.070,0],[.076,.006],[.078,.05],[.070,.125],[.056,.180],[.055,.215],[.062,.236],[.059,.236],[.052,.214],[0,.2]]
+ // Food is drawn once and kept: speckled discs and mounds.
+ const speckled=(base,spots,n,lo,hi,rough)=>stuff(0xffffff,{rough,map:texture(128,128,c=>{let s=n*77+5;const next=()=>(s=s*16807%2147483647)/2147483647;c.fillStyle=base;c.fillRect(0,0,128,128);for(let i=0;i<n;i++){c.fillStyle=spots[i%spots.length];c.globalAlpha=.25+.6*next();c.beginPath();c.ellipse(next()*128,next()*128,lo+next()*(hi-lo),lo+next()*(hi-lo)*.6,next()*3.2,0,7);c.fill()}c.globalAlpha=1})})
+ const FOOD={rotli:speckled('#d9b27c',['#8a5526','#b98246','#efd3a4','#6d3f1c'],70,1.5,7,.9),dal:speckled('#cf9420',['#e6b53c','#b5790f','#4f7a24'],60,1,3.5,.22),sabzi:speckled('#3f6a1f',['#6d9a35','#28480f','#8fb04a','#c9b03a'],150,2,6,.45),rice:speckled('#f1ead9',['#ffffff','#d8ccb0','#e6dcc4'],420,1,3,.7)}
+ const meals=(s=>()=>(s=s*16807%2147483647)/2147483647)(90210)
+ const thali=(r,x,h,z,a)=>{const {M}=r,o=a===undefined?0:a;r.rest(x,h,z,.40);r.rest(x+.19,h,z-.08,.13)
+  r.place(x,z,o,()=>{
+   r.turn(M.steel,0,0,0,PLATE);for(const u of [-.062,.03])r.turn(M.steel,u,.006,-.066,BOWL)
+   if(a===undefined)return
+   r.disc(FOOD.dal,-.062,.034,-.066,.078);r.dome(FOOD.sabzi,.03,.026,-.066,.076,.018)
+   for(let i=0;i<2+(meals()>.5);i++)r.put(r.unit.rod,FOOD.rotli,-.035+meals()*.008,.0055+i*.0032,.048+meals()*.008,.125,.0028,.119,meals()*6)
+   r.dome(FOOD.rice,.072,.005,.03,.08,.030);r.dome(FOOD.rice,.058,.005,.048,.055,.022)},h)
+  r.turn(M.steel,x+.19,h,z-.08,CUP)}
  const pot=(r,x,h,z,d,t,m,lid=true)=>{const {M,flare,rod,dome,ball,disc}=r;flare(m,x,h,z,d*.96,t*.22);rod(m,x,h+t*.22,z,d*.96,t*.72);rod(m,x,h+t*.94,z,d*1.07,t*.06);for(const i of [-1,1])r.box(m,x+i*d*.56,h+t*.76,z,d*.1,.022,d*.26)
   if(lid){dome(m,x,h+t,z,d,d*.12);ball(M.dark,x,h+t+d*.11,z,d*.09)}else disc(M.dark,x,h+t+.003,z,d*.9)}
  const kadhai=(r,x,h,z,d,food)=>{const {M,flare,rod,disc}=r;flare(M.iron,x,h,z,d,d*.27);rod(M.iron,x,h+d*.27,z,d*1.05,.014);disc(food,x,h+d*.27+.016,z,d*.88);for(const i of [-1,1])r.box(M.iron,x+i*d*.57,h+d*.25,z,.09,.022,.09)}
  const ladle=(r,x,h,z,a)=>r.place(x,z,a,()=>{r.box(r.M.steel,0,0,.02,.022,.012,.36);r.flare(r.M.steel,0,0,-.2,.11,.045)},h)
- const jug=(r,x,h,z)=>{const {M,taper,rod,box}=r;taper(M.steel,x,h,z,.15,.19);rod(M.steel,x,h+.19,z,.12,.05);box(M.steel,x+.1,h+.09,z,.018,.12,.025);box(M.steel,x+.08,h+.2,z,.06,.016,.025)}
+ const jug=(r,x,h,z)=>{const {M}=r;r.rest(x+.01,h,z,.27,.25);r.turn(M.steel,x,h,z,JUG);r.tube(M.steel,HANDLE.map(([u,v])=>[x+u,h+v,z]),.0065)}
+ const HANDLE=[[.055,.212],[.092,.214],[.108,.17],[.100,.105],[.073,.082]]
  const jar=(r,x,h,z,fill,t=.24,d=.15)=>{const {M,rod}=r;rod(fill,x,h,z,d,t*.82);rod(M.tile,x,h+t*.82,z,d*.96,t*.14);rod(M.steel,x,h+t*.96,z,d*.72,.03)}
  // Words on a painted board. Lines are [text, size as a share of the height, height on the board].
  const words=(bg,ink,lines,edge='#e0b25a')=>(c,W,H)=>{c.fillStyle=bg;c.fillRect(0,0,W,H);c.strokeStyle=edge;c.lineWidth=Math.max(3,H*.02);c.strokeRect(H*.04,H*.04,W-H*.08,H-H*.08);c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';for(const [s,k,y] of lines){c.font=`600 ${H*k}px Georgia`;c.fillText(s,W/2,H*y,W*.9)}}
@@ -23,8 +37,8 @@
   // Places laid on the 24 tables.
   for(let j=0;j<8;j++)for(const x of [50.56,53.42,56.5]){
    const z=-20.98+2.656*j
-   for(const u of [-.36,.33])for(const s of [-1,1])thali(r,x+u,.766,z+s*.3)
-   jug(r,x-.04,.766,z);flare(M.steel,x+.25,.766,z,.13,.06);disc(M.cream,x+.25,.829,z,.11)
+   for(const u of [-.36,.33])for(const s of [-1,1])thali(r,x+u,.766,z+s*.3,(s<0?pi:0)+(meals()-.5)*.5)
+   jug(r,x-.04,.766,z);r.turn(M.steel,x+.25,.766,z,BOWL,1.6);disc(FOOD.dal,x+.25,.812,z,.115)
   }
   // The serving table: rice, dal, vegetables, rotli and spare thalis.
   const h=.766,z=-24.62
@@ -45,7 +59,7 @@
   for(let i=0;i<3;i++)for(let j=0;j<2;j++)rod(M.steel,49.34+j*.11,.781,-22.72+i*.1,.065,.11)
   r.sign(49.07,1.75,-23.2,pi/2,'उबला हुआ पानी','Boiled drinking water',1.5)
   // Boards on the south wall between the two doors.
-  r.frame(52.2,1.15,-.69,pi,1.5,1.05,words('#1f4a3f','#fbf3df',[['आज का भोजन',.14,.16],['Rotli, dal, rice',.09,.36],['Green vegetable, chaas',.09,.49],['Navkarsi  8:00 to 9:30',.08,.66],['Lunch  11:30 to 1:30',.08,.77],['Chauvihar  5:00 to sunset',.08,.88]]))
+  r.frame(52.2,1.15,-.69,pi,1.5,1.05,words('#7a2320','#fbf3df',[['आज का भोजन',.14,.16],['Rotli, dal, rice',.09,.36],['Green vegetable, chaas',.09,.49],['Navkarsi  8:00 to 9:30',.08,.66],['Lunch  11:30 to 1:30',.08,.77],['Chauvihar  5:00 to sunset',.08,.88]]))
   r.frame(55.0,1.35,-.69,pi,1.5,.7,words('#f3e6c8','#7a2430',[['जय जिनेन्द्र',.27,.34],['Take only what you will eat',.12,.68],['Leave no food on the plate',.12,.84]],'#9c3b1c'))
   r.clock(53.6,2.75,-.69,pi)
   r.plant(51.0,-.98,1.0);r.plant(56.2,-.98,1.0)
@@ -115,7 +129,7 @@
   r.shelf(56.86,-26.24,pi,1.9,1.95,.42,3,M.steel,(y,w,i)=>{for(let k=0;k<(i===0?3:5);k++){const u=-w/2+w*(k+.5)/(i===0?3:5);if(i===0)pot(r,u,y,0,.44,.36,M.steel);else if(i===1)pot(r,u,y,0,.28,.22,k%2?M.brassy:M.steel);else for(let n=0;n<6;n++)rod(M.steel,u,y+n*.022,0,.28,.012)}})
   for(let i=0;i<5;i++)pot(r,56.14+i*.36,1.955,-26.26,.3,.2,i%2?M.copper:M.steel)
   // Grinder and grain bins near the east side.
-  r.place(57.75,-27.2,-pi/2,()=>{box(M.teal,0,0,0,.46,.5,.46);rod(M.steel,0,.5,0,.36,.32);rod(M.dark,0,.82,0,.12,.09);r.solid(0,0,.46,.46)})
+  r.place(57.75,-27.2,-pi/2,()=>{box(M.wine,0,0,0,.46,.5,.46);rod(M.steel,0,.5,0,.36,.32);rod(M.dark,0,.82,0,.12,.09);r.solid(0,0,.46,.46)})
   r.sign(58.07,2.5,-31.55,-pi/2,'W.C.','',.7)
   r.sign(56.86,2.2,-26,pi,'રસોડું','Please remove footwear',1.3)
   r.frame(58.07,1.75,-27.6,-pi/2,.8,.55,words('#f3e6c8','#7a2430',[['Jain kitchen',.17,.22],['Filter all water',.13,.47],['No root vegetables',.13,.66],['Finish before sunset',.13,.85]],'#9c3b1c'))
@@ -145,7 +159,7 @@
   for(let i=0;i<4;i++)for(let j=0;j<2;j++){const x=47.05+i*.3;box(M.brassy,x,j*.33,-26.74,.25,.33,.25);box(M.yellow,x,j*.33+.07,-26.868,.2,.18,.004);rod(M.dark,x+.06,j*.33+.33,-26.72,.06,.022)}
   r.solid(47.5,-26.74,1.16,.26)
   // Platform weighing scale with a part filled bag.
-  r.place(48.45,-30.05,-pi/2,()=>{box(M.teal,0,0,0,.52,.11,.62);box(M.steel,0,.11,.02,.48,.02,.54);box(M.teal,0,.11,-.27,.07,.82,.06);box(M.laminate,0,.93,-.26,.32,.19,.09);box(M.screen,0,.98,-.212,.22,.09,.006);soft(M.jute,0,.13,.05,.34,.4,.28,0,0,.11);r.solid(0,0,.52,.62)})
+  r.place(48.45,-30.05,-pi/2,()=>{box(M.wine,0,0,0,.52,.11,.62);box(M.steel,0,.11,.02,.48,.02,.54);box(M.wine,0,.11,-.27,.07,.82,.06);box(M.laminate,0,.93,-.26,.32,.19,.09);box(M.screen,0,.98,-.212,.22,.09,.006);soft(M.jute,0,.13,.05,.34,.4,.28,0,0,.11);r.solid(0,0,.52,.62)})
   // A ladder leaning on the west shelves.
   for(const q of [-29.73,-29.31])box(M.pale,45.68,0,q,.04,2.3,.065,0,0,.16)
   for(let i=1;i<8;i++)box(M.pale,45.68-.161*(i*.28),i*.276,-29.52,.09,.025,.42)
@@ -209,7 +223,7 @@
    rod(M.steel,.51,.535,.08,.07,.1)})
   r.frame(46.65,1.45,-25.85,0,1.3,.85,lotus('अहिंसा परमो धर्मः'))
   r.frame(45.03,1.7,-21.6,pi/2,.9,.5,words('#f3e6c8','#7a2430',[['उबला हुआ पानी',.25,.35],['Boiled water',.18,.7]],'#9c3b1c'))
-  r.frame(48.92,1.35,-22.6,-pi/2,1.0,.75,words('#1f4a3f','#fbf3df',[['ગોચરી',.3,.3],['Please keep vessels covered',.1,.64],['Do not touch the food',.1,.8]]))
+  r.frame(48.92,1.35,-22.6,-pi/2,1.0,.75,words('#7a2320','#fbf3df',[['ગોચરી',.3,.3],['Please keep vessels covered',.1,.64],['Do not touch the food',.1,.8]]))
   r.sign(46.9,2.45,-19.85,pi,'साधु संत गोचरी','Food offered to monks and nuns',1.5)
   r.plant(45.36,-25.45,1.0);r.plant(48.55,-20.25,.95)
   r.tubeLight(48.0,2.7,-25.85,0,.9);r.tubeLight(45.03,2.7,-23.2,pi/2)
@@ -267,7 +281,7 @@
    r.desk(x,7.9,pi,1.4,.7)
    r.monitor(x,.755,7.82,0,.52)
    r.officeChair(x,8.6,pi)
-   r.chair(x,7.15,0,M.teal)
+   r.chair(x,7.15,0,M.wine)
    papers(x+.47,.756,7.95,.2);papers(x-.45,.756,7.75,-.1);rod(M.maroon,x-.45,.756,8.08,.08,.1)
   }
   // Donation receipt counter facing the door.
@@ -275,7 +289,7 @@
    for(let i=-2;i<=2;i++)box(M.teak,i*.25,.12,.155,.19,.74,.012)
    box(M.maroon,-.35,.766,-.1,.26,.05,.34);papers(0,.766,-.12,.1);box(M.laminate,.45,.766,-.1,.3,.16,.24);box(M.paper,.45,.9,.0,.18,.1,.006)
    box(M.brassy,.5,1.06,.1,.3,.24,.2);box(M.dark,.5,1.3,.1,.14,.008,.02);papers(-.4,1.062,.1,.3)
-   r.wall(r.picture(1.2,.3,words('#174d46','#fbf3df',[['दान रसीद',.42,.34],['Donation receipts',.26,.74]])),0,.52,.166,1.2,.3)
+   r.wall(r.picture(1.2,.3,words('#7a2320','#fbf3df',[['दान रसीद',.42,.34],['Donation receipts',.26,.74]])),0,.52,.166,1.2,.3)
    r.solid(0,0,1.4,.55)})
   r.officeChair(54.75,6.0,pi/2,M.maroon)
   // Files, safe, printer and pantry along the north wall.
@@ -300,7 +314,7 @@
   for(const x of [50.27,55.58])drapes(r,x,9.27,pi,1.5,M.cream)
   r.rug(56.45,8.3,2.1,1.6)
   r.plant(49.35,9.0,1.2);r.plant(54.3,8.98,1.1);r.plant(57.75,9.0,1.3)
-  r.frame(49.07,1.45,7.2,pi/2,1.2,.8,words('#1f4a3f','#fbf3df',[['અહિંસા પરમો ધર્મ',.2,.34],['Every gift is recorded',.11,.66],['Please take a receipt',.11,.82]]))
+  r.frame(49.07,1.45,7.2,pi/2,1.2,.8,words('#7a2320','#fbf3df',[['અહિંસા પરમો ધર્મ',.2,.34],['Every gift is recorded',.11,.66],['Please take a receipt',.11,.82]]))
   box(M.white,58.02,1.3,7.6,.08,.35,.28);box(M.red,57.975,1.42,7.6,.008,.13,.045);box(M.red,57.975,1.462,7.6,.008,.045,.13)
   r.sign(58.07,2.45,5.77,-pi/2,'कार्यालय','Office',.9)
   r.tubeLight(52.6,2.7,9.27,pi);r.tubeLight(54.0,2.7,5.27,0,.9);r.tubeLight(49.07,2.7,7.2,pi/2)

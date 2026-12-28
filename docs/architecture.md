@@ -89,6 +89,22 @@ The two images share one camera origin, orientation and geometry. The viewer fad
 - `src/carved/lake.js` is the mirror in the pool of the garden court. The mirror is drawn only while the water is close, and never when nothing moves.
 - The phone tier (`low`) uses a smaller shadow map, a pixel ratio cap of 1.75, and no floor reflection.
 
+## Measurements
+
+The preview shows the sizes of the current model in two ways. Measurements (or the T key) draws dimension lines on the 3D view. Measured plans opens a dimensioned drawing of every floor, the main mandir, the mandir inside the ship and the whole site. The website does not have them.
+
+Both views show the same six kinds, in the same colours: overall, rooms, heights, walls, doors and windows. Each kind can be switched on or off, in each view on its own. The unit, feet and inches or metres, is shared. A plan can be zoomed, printed and saved as an SVG file.
+
+- `tools/measure.mjs` measures the finished model and writes `src/carved/measured.json`. No size is typed in by hand. Run `pnpm measure` after any change to the model. The build warns when the buildings have changed since they were measured, and `pnpm test:measures` fails when a size no longer matches.
+- `tools/measure-building.mjs` is the part for the two buildings. It casts rays against the boxes that the walls and slabs are made of, so it is exact. `plan.json` and `rooms.json` only tell it what to look for. It finds walls by a mark on their material (`masonry`) and measures the faces as they were before `settle.js` moves them 6 mm apart.
+- The ship, both mandirs, the shrines and the gates are carved shapes. They are measured in cuts on squares of 2 cm, so those sizes are good to about 2 cm.
+- A side of a room with no wall, such as the open side of a passage, has nothing to measure. It keeps the line of the approved plan, and the room carries `open` in the data.
+- `src/carved/measures.mjs` makes one sheet of data per floor at build time. Both views read it, so they cannot differ. It also adds up the areas and gives each size of door and window a mark, such as D1 or W3, which is the same on every floor.
+- The covered area is taken to the outside of the walls, with stairs and shafts and without courtyards. The area of rooms and passages is the sum of their clear areas.
+- `src/carved/tape.js` draws the lines in 3D. They are in a scene of their own, drawn over the finished picture, so the model and its light do not change.
+- With one floor chosen, the 3D view from outside is cut open 2 m above the floor, and the cut walls are filled in. The cut moves the near limit of the camera onto a level plane. Do not use the clipping planes of Three.js for this. They make it prepare every material again, which took 20 seconds.
+- `src/carved/drawing.js` draws the plans and their window.
+
 ## Website engine
 
 The website does not contain the walkthrough code. It gets it from the build:

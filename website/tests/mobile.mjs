@@ -142,7 +142,7 @@ export async function mobile(t) {
 
     // Stick, stick plus a looking finger, tap to walk, pinch.
     const start = async () => {
-      await page.evaluate(() => { document.getElementById('walk').click(); window.viewAt(16.2, 16, 0, 0) })
+      await page.evaluate(() => { document.getElementById('walk').click(); window.viewAt(20.9, 16, 0, 0) })
       await settle(page, 250, 3000)
     }
     await page.bringToFront()
@@ -200,7 +200,7 @@ export async function mobile(t) {
   }))
 
   // The low tier against the full files, everything else (phone settings of the engine) being equal.
-  const views = [['forecourt', 'walk', [16.2, 12, 0, 0.05]], ['idol', 'roof', [13.2, 0, 1.57, 0.05]], ['deck', 'roof', [36, 0, 1.57, 0]], ['garden', 'garden'], ['orbit', 'orbit']]
+  const views = [['forecourt', 'walk', [20.9, 12, 0, 0.05]], ['idol', 'roof', [13.2, 0, 1.57, 0.05]], ['deck', 'roof', [36, 0, 1.57, 0]], ['garden', 'garden'], ['orbit', 'orbit']]
   const toFull = new Map(Object.entries(assets.low).map(([n, u]) => [u, assets.full[n]]))
   const pictures = await Promise.all([false, true].map(async (full) => {
     const s = await open(SITE, phone(PHONES[0]), {before: full ? (page) => page.route('**/model/**', (route) => {
@@ -233,7 +233,7 @@ async function cost({open, state, settle, check, note, sleep, SITE}) {
   const s = await open(SITE, phone(PHONES[0]))
   const {page, context} = s
   await settle(page)
-  const spots = [['walk', 16.2, 30, 0], ['walk', 16.2, 12, 0], ['walk', -2, 0, -1.57], ['walk', 46.9, 0, 1.57], ['garden', 102, -2, 0.24], ['roof', 36, 0, 1.57], ['roof', 55, 7, 1.2], ['roof', -16.7, -1, -1.57], ['gf', 39, -13.32, 2.31]]
+  const spots = [['walk', 20.9, 30, 0], ['walk', 20.9, 12, 0], ['walk', -2, 0, -1.57], ['walk', 46.9, 0, 1.57], ['garden', 102, -2, 0.24], ['roof', 36, -3, 1.57], ['roof', 55, 7, 1.2], ['roof', -16.7, -1, -1.57], ['gf', 39, -13.32, 2.31]]
   let heavy = null
   for (const [button, x, z, yaw] of spots) {
     await page.evaluate(([button, x, z, yaw]) => { document.getElementById(button).click(); window.viewAt(x, z, yaw, 0) }, [button, x, z, yaw])

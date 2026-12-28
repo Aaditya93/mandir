@@ -62,7 +62,7 @@ export default function Page() {
       <p>The buildings follow the architect&apos;s floor plans: a 45 cm plinth, storeys of 3.6 m, and the walls, doors, windows, staircases, lifts and balconies where they are drawn. Every room can be entered and every staircase climbed. One room of each kind is furnished; open the Rooms list to step inside. The furniture is a proposal.</p>
       <p>The walkthrough is interactive WebGL, with sky, bounce and lamp light baked in Cycles and simplified relief details.</p>
       <h3>Getting around</h3>
-      <p>Click any floor to walk there, or use the map to jump. Walk straight ahead over the small walkway and through the door in the ship. The staircase inside climbs to the deck. Follow the front path to the opening at the second block to enter its garden.</p>
+      <p>Click any floor to walk there, or use the map to jump. From the gate, walk straight ahead over the small walkway and through the door in the ship. The mandir is straight ahead, with the murtis on the left and two rooms on the right. Before its door, a passage on the right leads to the staircase, which climbs to the deck. Follow the front path to the opening at the second block to enter its garden.</p>
       <p><b>Garden</b> opens the second courtyard, <b>Gallery</b> the first-floor arcade and <b>Inside</b> the hall. <b>Terrace</b> opens the roof with its nine small shrines on an open marble floor; bridges at the bow and stern join it to the ship. <b>Campus</b> frames the full site and <b>Plan</b> removes the temple roof.</p>
       <dl className="keys">
       <dt>W A S D</dt><dd>Move</dd>

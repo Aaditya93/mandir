@@ -23,6 +23,8 @@ const slopes=[]
 const wallM=plaster(0xf4e6ca)
 // Door leaves, frames and tables. tests/architecture/section.mjs tells them from the walls by this mark.
 oak.userData.joinery=honey.userData.joinery=true
+// The walls themselves. tools/measure-building.mjs measures from their faces, not from frames and trim.
+wallM.userData.masonry=true
 const clearGlass=new T.MeshStandardMaterial({color:0x24343a,roughness:.06,metalness:0,transparent:true,opacity:.3,depthWrite:false})
 // A wall frame. n is the side it faces: 0 +z, 1 +x, 2 -z, 3 -x. u runs along the wall, v points outward.
 function frameOf(n,c,lo,hi){

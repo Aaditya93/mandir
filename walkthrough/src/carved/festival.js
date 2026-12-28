@@ -3,23 +3,34 @@
 // uses plant, unlit or see-through materials, so this file can change without a new bake.
 const chance=(s=>()=>(s=s*16807%2147483647)/2147483647)(4711)
 const cloth=o=>{const m=new T.MeshStandardMaterial({roughness:.75,side:T.DoubleSide,...o});blooms.push(m);return m}
-const coral=cloth({color:0xee4a1c}),frondGreen=cloth({color:0x5d8a34}),frondDry=cloth({color:0xa98a4a}),dyed=cloth({color:0xffffff,vertexColors:true})
+const coral=cloth({color:0xee4a1c}),frondGreen=cloth({color:0x5d8a34}),frondDry=cloth({color:0xa98a4a}),dyed=cloth({color:0xffffff,vertexColors:true,map:texture(128,64,c=>{
+ // Petals of a marigold, one row of heads high. The corner stays white for plain cloth, which reads only that point.
+ c.fillStyle='#fff';c.fillRect(0,0,128,64);let s=31;const next=()=>(s=s*16807%2147483647)/2147483647
+ for(let i=0;i<150;i++){const x=6+next()*116,y=8+next()*48,r=4+next()*4;c.strokeStyle='rgba(70,18,0,'+(.07+.15*next())+')';c.lineWidth=1.2+next();c.beginPath();c.arc(x,y,r,3.3,6.1);c.stroke()}})})
 // Masses of blossom: the leaf card in flower colours.
 const bloomCard=(r,g,b)=>{const m=leafCards[0].clone();m.color.setRGB(r,g,b);leafCards.push(m);return m},flameCard=bloomCard(2.6,.30,.06)
 const hue=h=>new T.Color(h).toArray()
-const YELLOW=hue(0xf6b012),WHITE=hue(0xf7f1e4),ORANGE=hue(0xf0690a),LEAF=hue(0x3d6b25)
+const GENDA=[hue(0xff7a0c),hue(0xffbe1a)],YELLOW=hue(0xf6b012),WHITE=hue(0xf7f1e4),ORANGE=hue(0xf0690a),LEAF=hue(0x3d6b25)
 // Loose triangles with a colour each, gathered into one mesh per place.
-function fabric(){const p=[],c=[];return {tri(a,b,d,k){p.push(...a,...b,...d);c.push(...k,...k,...k)},quad(a,b,d,e,k){this.tri(a,b,d,k);this.tri(a,d,e,k)},done(M){
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(p.length/3*2),2));if(M)g.applyMatrix4(M);g.computeVertexNormals()
+function fabric(){const p=[],c=[],own=[],uv=[];return {tri(a,b,d,k){p.push(...a,...b,...d);c.push(...k,...k,...k);own.push(...Array(9).fill(NaN));uv.push(0,0,0,0,0,0)},
+ // A corner with its own facing, shade and place on the petals: [point, normal, colour, u, v].
+ soft(...q){for(const [a,n,k,u,v] of q){p.push(...a);own.push(...n);c.push(...k);uv.push(u,v)}},quad(a,b,d,e,k){this.tri(a,b,d,k);this.tri(a,d,e,k)},done(M){
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('normal',new T.Float32BufferAttribute(own,3));if(M)g.applyMatrix4(M)
+ const n=g.attributes.normal;g.deleteAttribute('normal');g.computeVertexNormals();const flat=g.attributes.normal;for(let i=0;i<n.count;i++)if(!isNaN(n.getX(i)))flat.setXYZ(i,n.getX(i),n.getY(i),n.getZ(i))
  const o=new T.Mesh(g,dyed);o.castShadow=o.receiveShadow=true;scene.add(o)}}}
 // ---- Marigold garlands: a ruffled rope of flower heads, orange and yellow with a white head now and then.
+// Each head is a ball of petals: a full ring between two tight ones, shaded as a round thing and darker where two heads meet.
 function rope(out,line,r=.055){
- const curve=new T.CatmullRomCurve3(line.map(p=>new T.Vector3(...p))),L=curve.getLength(),n=Math.max(4,Math.round(L/(r*.8))),N=6,up=new T.Vector3(0,1,0),side=new T.Vector3(),b=new T.Vector3();let last
+ const curve=new T.CatmullRomCurve3(line.map(p=>new T.Vector3(...p))),L=curve.getLength(),n=2*Math.max(2,Math.round(L/(r*1.6))),N=8,up=new T.Vector3(0,1,0),side=new T.Vector3(),b=new T.Vector3();let last
  for(let i=0;i<=n;i++){
-  const p=curve.getPointAt(i/n),t=curve.getTangentAt(i/n);side.crossVectors(t,Math.abs(t.y)>.93?new T.Vector3(1,0,0):up).normalize();b.crossVectors(side,t)
-  const R=r*(i%2?1.18:.72),now=Array.from({length:N},(_,j)=>{const a=(j+(i%4>1?.5:0))*2*pi/N;return [p.x+R*(side.x*Math.cos(a)+b.x*Math.sin(a)),p.y+R*(side.y*Math.cos(a)+b.y*Math.sin(a)),p.z+R*(side.z*Math.cos(a)+b.z*Math.sin(a))]})
-  const head=Math.floor(i/2)%14,k=head===13?WHITE:head>6?YELLOW:ORANGE
-  if(last)for(let j=0;j<N;j++)out.quad(last[j],last[(j+1)%N],now[(j+1)%N],now[j],k)
+  const p=curve.getPointAt(i/n),t=curve.getTangentAt(i/n),full=i%2;side.crossVectors(t,Math.abs(t.y)>.93?new T.Vector3(1,0,0):up).normalize();b.crossVectors(side,t)
+  const now=Array.from({length:N},(_,j)=>{const a=(j+(i%4>1?.5:0))*2*pi/N,d=[0,1,2].map(k=>side.getComponent(k)*Math.cos(a)+b.getComponent(k)*Math.sin(a)),R=r*(full?1.2+(j%2?.07:-.05):.66);return {at:[p.x+R*d[0],p.y+R*d[1],p.z+R*d[2]],d}})
+  if(last){
+   const head=Math.floor((i-1)/2),h=head%14,k=h===13?WHITE:GENDA[+(h>6)],deep=k.map((v,e)=>v*[.80,.62,.6][e]),T3=[t.x,t.y,t.z]
+   // Seen from the ball's middle, the tight ring behind faces back and the one ahead faces on.
+   const corner=(ring,open,way,j,v)=>{const q=ring[j%N],m=q.d.map((c,e)=>open?c:c*.55+T3[e]*way*.83);return [q.at,m,open?k:deep,.08+.84*((j+head*3)%(N+1))/N,v]}
+   for(let j=0;j<N;j++){const A=corner(last,!full,-1,j,full?.12:.5),B=corner(last,!full,-1,j+1,full?.12:.5),C=corner(now,full,1,j+1,full?.5:.88),D=corner(now,full,1,j,full?.5:.88);out.soft(A,B,C,A,C,D)}
+  }
   last=now
  }
 }
@@ -35,19 +46,21 @@ function festoon(out,a,b,n,d,l,r=.055){
  for(let i=0;i<=n;i++){if(i<n)rope(out,sag(P(i),P(i+1),d),r);if(l)tassel(out,P(i),i===0||i===n?l*1.7:l,r,u,v)}
 }
 {
- // The main gate, front and back. The second gate has none, so that its scalloped arches show.
+ // The main gate, front and back. The second gate hangs its own, in gate.js.
  for(const x of [GATE]){const o=fabric();for(const z of [19.0,17.0]){festoon(o,[x-2.6,7.06,z],[x+2.6,7.06,z],5,.5,.75,.085);for(const s of [-1,1])for(const k of [-.5,0,.5])tassel(o,[x+s*3.44+k,7.4,z+(z>18?.02:-.02)],1.9-Math.abs(k)*1.4,.075)}o.done()}
  // The dining hall's gate wears the same garlands, at its own size.
  {const o=fabric(),x=60.99,C=DINING.z;festoon(o,[x,4.86,C-1.45],[x,4.86,C+1.45],5,.27,.4,.05);for(const s of [-1,1])for(const k of [-.27,0,.27])tassel(o,[x,4.98,C+s*1.9+k],1.05-Math.abs(k)*1.4,.045);o.done()}
  // Across the forecourt, from the gate to the lamp pillars.
- const o=fabric();for(const s of [-1,1])rope(o,sag([GATE+s*3.44,7.5,17.1],[GATE+s*3.9,5.35,13],.9,12),.07)
+ const o=fabric();for(const s of [-1,1])rope(o,sag([GATE+s*3.44,7.5,17.1],[GATE+s*3.9,5.35,15.5],.9,12),.07)
  // It hangs almost straight, so that the plate over the ship's door is seen from the road.
- festoon(o,[GATE-3.5,5.5,13],[GATE+3.5,5.5,13],5,.2,.2,.07);o.done()
+ festoon(o,[GATE-3.5,5.5,15.5],[GATE+3.5,5.5,15.5],5,.2,.2,.07);o.done()
  // The porch of the temple: front and both sides, under the eave.
  const q=fabric(),y=deck+4.28;festoon(q,[31.45,y,-4.4],[31.45,y,4.4],7,.42,.42);for(const s of [-1,1])festoon(q,[26,y,s*4.55],[31.2,y,s*4.55],4,.42,.42)
- for(const s of [-1,1])for(const x of [-2.7,2.7])festoon(q,[19.7+x-.95,y-.08,s*4.95],[19.7+x+.95,y-.08,s*4.95],2,.24,.3,.045);q.done(squeeze0)
+ for(const s of [-1,1])festoon(q,[19.7-.72,deck+3.03,s*4.64],[19.7+.72,deck+3.03,s*4.64],3,.10,.10,.026)
+ // The two side porches, under the eave.
+ for(const s of [-1,1])festoon(q,[17.8,y,s*8.77],[21.6,y,s*8.77],4,.3,.34);q.done(squeeze0)
  // Each shrine on the roof.
- for(const [cx,cz,co,si,{BASE5}] of porches){const o=fabric(),at=(u,y,v)=>[cx+u*co+v*si,TERRACE+y,cz-u*si+v*co];festoon(o,at(-1.35,BASE5+3.25,2.24),at(1.35,BASE5+3.25,2.24),3,.34,.42,.055);o.done()}
+ for(const [cx,cz,co,si] of porches){const o=fabric(),at=(u,y,v)=>[cx+u*co+v*si,TERRACE+y,cz-u*si+v*co];festoon(o,at(-1.5,3.34,3.12),at(1.5,3.34,3.12),5,.13,.2,.04);o.done()}
 }
 // ---- Gulmohar: flame trees in the garden court and along the road, in place of plain green.
 for(const [i,[x,z]] of courtTrees.entries())if(i%4===1){
@@ -73,16 +86,20 @@ function palm(x,z,h){
 for(let x=GATE-40;x<149;x+=8)if(Math.abs(x-GATE)>3)palm(x+1+chance(),30.6+chance()*.8,6.2+chance()*2.2)
 for(let x=-24;x<131;x+=12)palm(x+chance()*3,backLine(x)-2.6-chance()*2,8.5+chance()*2.6)
 for(const z of [-13,-5,3,11])for(const x of [-67,139])palm(x,z+chance()*3,7+chance()*2)
-// ---- Water: arching jets in the pool of the garden court
+// ---- Water: arching jets in the ship's lake and in the pool of the garden court
 {
  const spout=new T.MeshStandardMaterial({color:0xeef8fb,roughness:.12,transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide}),foam=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,transparent:true,opacity:.55,depthWrite:false})
  // One jet, one metre long and high: a thin stream that breaks up towards the end.
  const jet=(()=>{const v=[],n=26,N=5,ringAt=i=>{const t=i/n,x=t,y=4*t*(1-t),r=.013+.02*t*t*(1+.6*Math.sin(i*2.3));return Array.from({length:N},(_,j)=>{const a=j*2*pi/N;return [x,y+r*Math.cos(a),r*Math.sin(a)]})};for(let i=0;i<n;i++){const A=ringAt(i),B=ringAt(i+1);for(let j=0;j<N;j++){const k=(j+1)%N;v.push(...A[j],...A[k],...B[k],...A[j],...B[k],...B[j])}}
   for(let i=0;i<46;i++){const t=.45+.6*chance(),x=t,y=Math.max(0,4*t*(1-t))+(chance()-.5)*.12,z=(chance()-.5)*.13*t,s=.007+.01*chance();v.push(x-s,y-s,z,x+s,y-s,z,x,y+s,z+s)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(v.length/3*2),2));g.computeVertexNormals();return g})()
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(v.length/3*2),2));g.computeVertexNormals();g.userData.part='jet';return g})()
  const splash=(x,y,z,r)=>{for(let i=0;i<3;i++)instance(rippleRing,foam,x,y+.012+.002*i,z,r*(.4+.42*i),1,r*(.4+.42*i))}
  const rippleRing=new T.RingGeometry(.86,1,28);rippleRing.rotateX(-pi/2)
  const throwJet=(x,z,l,h,a,y=.3)=>{instance(jet,spout,x,y,z,l,h,1.1,a);splash(x+l*Math.cos(a),y-.03,z-l*Math.sin(a),.2)}
+ // A row along the front and back of the lake, arching in towards the hull.
+ for(let x=2.2;x<44.5;x+=2.1)for(const s of [-1,1]){if(s>0&&Math.abs(x-DOOR.x)<2.8)continue;throwJet(x,s*8.6,1.05,1.25,s*pi/2)}
+ // A crown of jets in each corner, where the water is widest.
+ for(const x of [2.7,42.9])for(const z of [-6.7,6.7]){for(let i=0;i<12;i++)throwJet(x,z,1.05,2.2,i*pi/6);for(let i=0;i<6;i++)throwJet(x,z,.35,3.5,i*pi/3)}
  // The garden pool: four low jets from the corners towards the canopy.
  const [a0,b0]=court.p0,[a1,b1]=court.p1;for(const [x,z,q] of [[a0,b0,-pi/4],[a1,b0,-3*pi/4],[a0,b1,pi/4],[a1,b1,3*pi/4]])throwJet(x+.35*Math.cos(q),z-.35*Math.sin(q),.95,1.1,q,.24)
 }
@@ -100,8 +117,8 @@ flame.shape=(()=>{const g=lathe([[0,-1],[.42,-.86],[.72,-.55],[.8,-.22],[.68,.15
 flame.vertexColors=true;flame.color.set(0xffc070).multiplyScalar(2.1)
 for(const [k,b] of [...batches])if(b.m===flame)b.g=flame.shape
 // ---- Paint. Each string runs in the surface's shader with its place in the world (wPos), its facing (wNor) and its own colour.
-// The colours are pigments used on Kutchi boats, doors and temple ceilings: indigo, vermilion, saffron, peacock green, gold and lime white.
-const pigments='const vec3 IND=vec3(.018,.035,.16),VER=vec3(.42,.035,.018),SAF=vec3(.80,.30,.02),PEA=vec3(.008,.17,.17),GLD=vec3(.78,.44,.10),LIM=vec3(.82,.74,.58),OXB=vec3(.16,.014,.012),MAD=vec3(.24,.020,.022);'
+// The colours are pigments used on Kutchi boats, doors and temple ceilings: indigo, vermilion, saffron, maroon, gold and lime white.
+const pigments='const vec3 IND=vec3(.018,.035,.16),VER=vec3(.42,.035,.018),SAF=vec3(.80,.30,.02),MAR=vec3(.195,.017,.014),GLD=vec3(.78,.44,.10),LIM=vec3(.82,.74,.58),OXB=vec3(.16,.014,.012),MAD=vec3(.24,.020,.022);'
 for(const m of [timber,timberLight])m.userData.paint='{'+pigments+`
  float y=wPos.y,s=rUv.x,px=max(fwidth(y)+.35*fwidth(s),.0008),wood=clamp(dot(diffuseColor.rgb,vec3(.33))/.13,.72,1.3);vec3 c=diffuseColor.rgb;
  #define LINE(a,b) (smoothstep(a-px,a+px,y)*(1.-smoothstep(b-px,b+px,y)))
@@ -124,20 +141,23 @@ for(const m of [timber,timberLight])m.userData.paint='{'+pigments+`
  #undef LINE
 }`.replaceAll('WALE0','6.09').replaceAll('WALE1',(deck-.75).toFixed(2))
 // The marble of the temple: only the hall's ceilings are painted, and its carved bands gilded. Walls and pillars stay white.
-const indoors='wPos.x>14.62&&wPos.x<24.79&&abs(wPos.z)<3.99&&wPos.y>'+(deck+.66).toFixed(2)
+// The wall with the three doors stands in a recess of the hall (TRIO in marble.js), so the paint begins at its face there.
+const indoors='wPos.x>(abs(wPos.z)<'+slimZ(TRIO.room).toFixed(2)+'?'+(slimX(TRIO.wall)+.01).toFixed(2)+':13.40)&&wPos.x<23.57&&abs(wPos.z)<3.99&&wPos.y>'+(deck+.66).toFixed(2)
 const HALL=(deck+4.4).toFixed(2),DOME=(deck+4.6).toFixed(2)
-mar.userData.paint='if(wPos.y>'+HALL+'&&wPos.y<'+(deck+6.4).toFixed(2)+'&&abs(wPos.z)<4.45&&wPos.x>14.2&&wPos.x<31.5){'+pigments+`
- vec2 c=wPos.xz-vec2(19.7,0.);float r=length(c),px=max(length(fwidth(wPos)),.0008),a=atan(c.y,c.x);vec3 v=diffuseColor.rgb;
+// The flat ceilings of the two side porches are painted like it.
+const SIDE_CEILING='wNor.y<-.4&&abs(wPos.x-18.48)<2.1&&abs(wPos.z)>4.45&&abs(wPos.z)<8.3&&wPos.y>'+(deck+4.47).toFixed(2)+'&&wPos.y<'+(deck+4.72).toFixed(2)
+mar.userData.paint='if(wPos.y>'+HALL+'&&wPos.y<'+(deck+6.4).toFixed(2)+'&&abs(wPos.z)<4.45&&wPos.x>12.98&&wPos.x<30.28||'+SIDE_CEILING+'){'+pigments+`
+ vec2 c=wPos.xz-vec2(18.48,0.);float r=length(c),px=max(length(fwidth(wPos)),.0008),a=atan(c.y,c.x);vec3 v=diffuseColor.rgb;
  if(r<2.83&&wPos.y>HALLY-.0){
   // The dome: every stone ring takes its own ground colour and its own number of lotus petals.
   float t=clamp(atan((wPos.y-DOMEY)/1.55,r/2.6)/1.461,0.,1.),i=floor(t*9.),f=fract(t*9.),n=i<2.?28.:i<4.?24.:i<6.?16.:12.,e=px*n/(6.283*max(r,.3)),u=abs(fract(a*n/6.283+.5*mod(i,2.))-.5)*2.;
-  vec3 g=mod(i,2.)<.5?IND:IND*.55+PEA*.12;float w=.80*sqrt(max(0.,1.-f*f));
+  vec3 g=mod(i,2.)<.5?IND:IND*.7;float w=.80*sqrt(max(0.,1.-f*f));
   v=mix(g,GLD,1.-smoothstep(-e*2.,e*2.,u-w));v=mix(v,g*1.25,1.-smoothstep(-e*2.,e*2.,u-w*.80));v=mix(v,GLD,1.-smoothstep(-e*2.,e*2.,u-.34*w));v=mix(v,GLD,smoothstep(.86,.90,f));
   // The rim and the crown are gold.
   if(r>2.52||wPos.y<DOMEY||r<.42){v=GLD;gild=.6;}
  }else if(wNor.y<-.4){
   // Flat ceilings: lotus coffers in a red and gold frame.
-  bool porch=wPos.x>25.;vec2 o=porch?wPos.xz-vec2(28.394,0.):c;float cell=porch?1.1:1.06;vec2 q=(fract(o/cell+.5)-.5)*cell,id=floor(o/cell+.5);
+  bool porch=wPos.x>23.78;vec2 o=porch?wPos.xz-vec2(27.174,0.):c;float cell=porch?1.1:1.06;vec2 q=(fract(o/cell+.5)-.5)*cell,id=floor(o/cell+.5);
   v=IND;v=mix(v,GLD,petals(q,8.,.08,.40,.62,px));v=mix(v,LIM,petals(q,8.,.12,.34,.36,px));v=mix(v,VER,disc(q,.09,px));
   float b=max(abs(q.x),abs(q.y));v=mix(v,MAD,smoothstep(-px,px,b-.445));v=mix(v,GLD,smoothstep(-px,px,b-cell*.5+.03));
   if(!porch&&r<3.8){float n=36.,e=px*n/(6.283*r),u=abs(fract(a*n/6.283)-.5)*2.,f=clamp((r-2.83)/.72,0.,1.),w=.9*pow(1.-f,.6);v=mix(IND,GLD,1.-smoothstep(-e*2.,e*2.,u-w));v=mix(v,MAD,1.-smoothstep(-e*2.,e*2.,u-w*.8));v=mix(v,GLD,1.-smoothstep(-e*2.,e*2.,u-w*.32));v=mix(v,GLD,smoothstep(3.62,3.62+px,r));}
@@ -146,12 +166,12 @@ mar.userData.paint='if(wPos.y>'+HALL+'&&wPos.y<'+(deck+6.4).toFixed(2)+'&&abs(wP
 }`.replace('HALLY',HALL).replace('DOMEY',DOME).replace('DOMEY',DOME)
 for(const m of [vineM,danceM,eleM])m.userData.paint='if('+indoors+'){diffuseColor.rgb=vec3(.74,.43,.13);gild=.7;}'
 figM.userData.paint='if('+indoors+'&&wPos.y>'+(deck+1.3).toFixed(2)+'&&wPos.y<'+(deck+3.4).toFixed(2)+'){ground=vec3(.10,.02,.02);}'
-// Doors in peacock green, as in the old towns of Kutch, picked out in ochre. The soil in the planters stays brown.
-oak.userData.paint='if(abs(wNor.y)<.6&&!(wPos.y<1.6&&wPos.x>46.&&wPos.x<58.&&wPos.z>-26.&&wPos.z<0.)){float v=clamp(dot(diffuseColor.rgb,vec3(.33))/.09,.7,1.35);diffuseColor.rgb=vec3(.012,.155,.165)*v;}'
+// Doors and window frames in maroon, like the gates, picked out in ochre. The soil in the planters stays brown.
+oak.userData.paint='if(abs(wNor.y)<.6&&!(wPos.y<1.6&&wPos.x>46.&&wPos.x<58.&&wPos.z>-26.&&wPos.z<0.)){float v=clamp(dot(diffuseColor.rgb,vec3(.33))/.09,.7,1.35);diffuseColor.rgb=vec3(.195,.017,.014)*v;}'
 // Tiled dado along the galleries: indigo flowers on white, with an ochre edge.
 sand.userData.paint='if(abs(wNor.y)<.5){'+pigments+`
  vec3 t=normalize(cross(vec3(0.,1.,0.),wNor));float px=max(length(fwidth(wPos)),.0008);vec2 p=vec2(dot(wPos,t),wPos.y-.05)/.2,q=(fract(p)-.5)*.2,k=(fract(p+.5)-.5)*.2;
- vec3 v=LIM;v=mix(v,IND*1.8,petals(q,8.,.012,.086,.62,px));v=mix(v,SAF,disc(q,.018,px));v=mix(v,PEA*1.3,1.-smoothstep(-px,px,abs(k.x)+abs(k.y)-.045));
+ vec3 v=LIM;v=mix(v,IND*1.8,petals(q,8.,.012,.086,.62,px));v=mix(v,SAF,disc(q,.018,px));v=mix(v,MAR*1.3,1.-smoothstep(-px,px,abs(k.x)+abs(k.y)-.045));
  float j=max(abs(q.x),abs(q.y));v*=1.-.35*smoothstep(-px,px,j-.098)*clamp(.004/px,0.,1.);diffuseColor.rgb=mix(v,vec3(.30,.34,.40),clamp(px/.05-.6,0.,.8));
 }`
 // The scrollwork of the outer bands: pale vine on a deep red ground.
@@ -170,7 +190,7 @@ paving.userData.paint='{'+pigments+`
   v=mix(v,IND*1.3,(1.-smoothstep(-px,px,r-2.12))*smoothstep(-px,px,r-1.98));
   float inner=1.-smoothstep(-px,px,r-1.98);v=mix(v,SAF,inner);
   v=mix(v,LIM,petals(c,16.,1.02,1.95,.9,px));v=mix(v,VER*1.25,petals(c,16.,1.12,1.84,.62,px));v=mix(v,SAF*1.1,petals(c,16.,1.25,1.7,.3,px));
-  v=mix(v,PEA*1.4,1.-smoothstep(-px,px,r-1.04));v=mix(v,LIM,petals(c,8.,.2,.99,.8,px));v=mix(v,VER*1.25,petals(c,8.,.28,.9,.52,px));v=mix(v,SAF*1.1,petals(c,8.,.36,.76,.25,px));
+  v=mix(v,MAR*1.4,1.-smoothstep(-px,px,r-1.04));v=mix(v,LIM,petals(c,8.,.2,.99,.8,px));v=mix(v,VER*1.25,petals(c,8.,.28,.9,.52,px));v=mix(v,SAF*1.1,petals(c,8.,.36,.76,.25,px));
   v=mix(v,LIM,disc(c,.24,px));v=mix(v,VER,disc(c,.17,px));v=mix(v,SAF,disc(c,.08,px));
   diffuseColor.rgb=v*clamp(dot(diffuseColor.rgb,vec3(.4)),.8,1.06);
  }

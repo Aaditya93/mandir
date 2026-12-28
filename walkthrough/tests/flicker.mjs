@@ -7,7 +7,7 @@ import {launch,openScene} from './helpers.mjs'
 const [file,out,only]=process.argv.slice(2)
 if(!file)throw new Error('usage: node tests/flicker.mjs file.html [list] [view,view]  (build it with OUT_HTML=... node build.mjs --profile)')
 const b=await launch()
-const walk={gate:['walk',16.2,30,0,.1],court:['walk',16.2,12,.3,.05],side:['walk',-6,16,-.9,.12],garden:['garden'],gallery:['gf'],roof:['roof',30,-18,3.14,0],roof2:['roof',-13,4,-1.2,0],deck:['roof',36,0,1.57,.1],deckside:['roof',14.6,6.9,1.5,-.2],hall:['roof',19.7,0,1.57,.03],idol:['roof',13.2,0,1.57,.05],stair:['stair',6.4,4.6,-1.9,.1],door:['stair',16.2,7.5,0,0]}
+const walk={gate:['walk',19.68,30,0,.1],court:['walk',19.68,12,.3,.05],side:['walk',-6,16,-.9,.12],garden:['garden'],gallery:['gf'],roof:['roof',30,-18,3.14,0],roof2:['roof',-13,4,-1.2,0],deck:['roof',34.78,-3,1.57,.1],deckside:['roof',13.38,6.9,1.5,-.2],hall:['roof',18.48,0,1.57,.03],idol:['roof',11.98,0,1.57,.05],stair:['stair',40.38,-.9,1.7,0],door:['stair',19.68,7.5,0,0],lower:['stair',22.78,4,1.3,0],passage:['stair',28.08,0,-1.57,0]}
 try{
  const {page:p}=await openScene(b,file,{width:1280,height:800,dpr:2,onError:m=>{console.log('PAGE',m);process.exit(1)}})
  await p.waitForFunction(()=>window.dbg,null,{polling:200,timeout:30000}).catch(()=>{throw new Error('no window.dbg: build the file with --profile')});await p.waitForTimeout(600)
@@ -34,7 +34,7 @@ try{
   }
   const wait=ms=>new Promise(r=>setTimeout(r,ms))
   for(const [n,[mode,...v]] of Object.entries(walk)){if(only&&!only.split(',').includes(n))continue
-   document.getElementById(mode==='stair'?'walk':mode).click();if(mode==='stair')window.viewAt(16.2,8.3);if(v.length)window.viewAt(...v);await wait(350);test(n)}
+   document.getElementById(mode==='stair'?'walk':mode).click();if(mode==='stair')window.viewAt(19.68,8.3);if(v.length)window.viewAt(...v);await wait(350);test(n)}
   for(const [n,m,dir] of [['orbit','orbit'],['orbitlow','orbit',[.8,.18,.6]],['orbitback','orbit',[-.5,.35,-.8]],['campus','campus'],['plan','plan']]){if(only&&!only.split(',').includes(n))continue
    document.getElementById(m).click();await wait(300);if(dir){const d=camera.position.distanceTo(controls.target);camera.position.copy(controls.target).addScaledVector(new T.Vector3(...dir).normalize(),d*.8);controls.update()}await wait(300);test(n)}
   return {rows,mem:renderer.info.memory,size:[W,H]}

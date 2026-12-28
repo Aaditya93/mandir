@@ -6,7 +6,7 @@ const b=await launch()
 try{
  const {page:p,errors}=await openScene(b,resolveFile(process.argv[2]),{width:1000,height:640})
  const r=await p.evaluate(()=>{
-  const ground={gate:[16.2,21],forecourt:[16.2,12],west:[-2,0],east:[46.9,0],sideArch:[58.9,21],secondGate:[63.77,21],corner:[-1.5,8],bowCorner:[45.2,8],rear:[22,-11.5],court:[103.98,-2],lobbyFront:[65.3,-7.85],lobbyArch:[67.386,-11.5],lobbyBack:[75.2,-7.85],arcade:[88,-10]},deck={foredeck:[36,0],sideN:[22,-7],sideS:[22,7],stern:[4,0],beside:[12.5,5.4],porch:[28.5,0],hall:[19.7,0],sanctum:[15.2,0]},out={}
+  const ground={gate:[19.68,21],forecourt:[19.68,12],west:[-2,0],east:[46.9,0],sideArch:[58.9,21],secondGate:[63.77,21],corner:[-1.5,8],bowCorner:[45.2,9.8],rear:[22,-11.5],court:[103.98,-2],lobbyFront:[65.3,-7.85],lobbyArch:[67.386,-11.5],lobbyBack:[75.2,-7.85],arcade:[88,-10]},deck={foredeck:[34.78,-3],stairHead:[34.38,0],bow:[39.58,-1.5],sideN:[20.78,-7],sideS:[20.78,7],stern:[2.78,0],beside:[11.28,5.4],porch:[27.28,0],hall:[18.48,0],sanctum:[13.98,0]},out={}
   const test=(set,name,mode='walk')=>{const bad=[];for(const a in set)for(const c in set)if(a!==c){document.getElementById(mode).click();window.viewAt(...set[a]);if(!window.viewRoute(...set[c]))bad.push(a+'>'+c)}out[name]=bad}
   test(ground,'ground');test(deck,'deck');test({...deck,roofWalk:[-8,1.8],backRoof:[41,-12],smallShrine:[-13.7,-1.9]},'bridge','roof')
   // Every small shrine, the corners of the roof and the garden paths, starting from the lobby.
@@ -17,13 +17,13 @@ try{
   out.roof=bad;document.getElementById('roof').click();out.roofLabel=document.getElementById('level').textContent+' '+window.viewState().y.toFixed(2)
   // The ship's staircase, up and down. Each leg starts where the last one ended, so the change of level is tested too.
   const climb=(name,legs)=>{const bad=[];legs.forEach(([x,z],i)=>{if(i&&!window.viewRoute(x,z))bad.push(legs[i-1]+'>'+[x,z]);window.viewAt(x,z)});out[name]=bad.concat(document.getElementById('level').textContent+' '+window.viewState().y.toFixed(2))}
-  document.getElementById('walk').click();climb('up',[[16.2,12],[16.2,8.3],[16.2,3.7],[6.5,3.7],[6.5,5.3],[12.1,7.1],[36,0]])
-  document.getElementById('walk').click();climb('down',[[36,0],[14,7.1],[9.9,6.7],[6.5,5.3],[6.5,3.7],[16.2,3.7],[16.2,9.3],[16.2,12]])
-  document.getElementById('walk').click();climb('lower',[[16.2,12],[16.2,8.3],[16.2,3.7],[16.2,0],[10.8,-1.4],[12,-5.4],[27,-5.8],[35.8,0],[27,5.8],[19,5.8],[16.2,-3]])
-  climb('lowerOut',[[16.2,-3],[16.2,3.7],[16.2,9.3],[16.2,12]])
-  document.getElementById('walk').click();out.heights={};for(const [n,x,z] of [['forecourt',16.2,12],['landing',16.2,8.8],['deck',36,0],['hall',19.7,0]]){window.viewAt(x,z,0,0,0);out.heights[n]=+window.viewState().y.toFixed(3)}
+  document.getElementById('walk').click();climb('up',[[19.68,16.4],[19.68,12],[19.68,9.3],[19.68,8.3],[19.68,6.1],[27.28,5.93],[33.18,4.25],[37.58,1.5],[37.68,0],[33.98,0],[33.98,-1.9],[40.38,-1.8],[40.38,0],[38.78,0],[36.48,0],[34.38,0],[34.78,-3]])
+  document.getElementById('walk').click();climb('down',[[34.78,-3],[34.38,0],[39.38,0],[40.38,0],[40.38,-1.8],[33.98,-1.9],[33.98,0],[37.68,0],[37.58,1.5],[27.28,5.93],[19.68,6.1],[19.68,9.3],[19.68,12]])
+  document.getElementById('walk').click();climb('lower',[[19.68,12],[19.68,8.3],[19.68,3],[19.68,0],[9.58,0],[13.18,-5.4],[25.78,-5.8],[25.78,-3.9],[28.58,-3.9],[28.28,-1.5],[34.38,-3.7],[28.58,-3.9],[25.78,-3.9],[25.78,0],[25.78,3.9],[28.58,3.9],[28.28,-.1],[33.78,1.9],[28.58,3.9],[25.78,3.9],[25.78,0],[13.18,5.4],[14.98,-3]])
+  out.rooms=[[28.28,-5],[28.28,4],[14.98,0],[35.78,0],[19.68,7],[28.78,5.5]].map(q=>{window.viewAt(...q);return document.getElementById('level').textContent});window.viewAt(14.98,-3);climb('lowerOut',[[14.98,-3],[19.68,3],[19.68,9.3],[19.68,12]])
+  document.getElementById('walk').click();out.heights={};for(const [n,x,z] of [['forecourt',19.68,12],['landing',19.68,8.8],['deck',34.78,-3],['hall',18.48,0]]){window.viewAt(x,z,0,0,0);out.heights[n]=+window.viewState().y.toFixed(3)}
   const labels={};for(const id of ['walk','gf','ff','garden']){document.getElementById(id).click();labels[id]=document.getElementById('level').textContent+' '+window.viewState().y.toFixed(2)}
-  document.getElementById('walk').click();window.viewAt(36,0);labels.deck=document.getElementById('level').textContent;out.labels=labels
+  document.getElementById('walk').click();window.viewAt(34.78,-3);labels.deck=document.getElementById('level').textContent;out.labels=labels
   return out})
  console.log(JSON.stringify(r,null,1),'errors',errors)
  // Labels are "name height". The name must match exactly; the height may move by a few centimetres.
@@ -33,7 +33,8 @@ try{
  for(const k of ['ground','deck','bridge','roof','blockRoof'])assert.deepEqual(r[k],[],`${k}: blocked routes`)
  for(const k of ['up','down','lower','lowerOut'])assert.deepEqual(r[k].slice(0,-1),[],`${k}: blocked climb legs`)
  assert.equal(r.up.length,1,'up: expected only the label entry');assert.equal(r.down.length,1,'down: expected only the label entry')
- level(r.up[0],'Temple deck',9.3);level(r.down[0],'Ship and mountain',1.65);level(r.lower[0],'Lower mandir',2.29);level(r.lowerOut[0],'Ship and mountain',1.65)
+ level(r.up[0],'Temple deck',9.3);level(r.down[0],'Ship and lake',1.65);level(r.lower[0],'Lower mandir',2.29);level(r.lowerOut[0],'Ship and lake',1.65)
+ assert.deepEqual(r.rooms,['Room 1 in the ship','Room 2 in the ship','Lower mandir','Ship staircase','Ship entrance','Passage to the staircase'])
  // Floor heights in metres. These are the current design's values; change them only with the design.
  const H={forecourt:0,landing:.638,deck:7.65,hall:8.31}
  assert.deepEqual(Object.keys(r.heights),Object.keys(H))

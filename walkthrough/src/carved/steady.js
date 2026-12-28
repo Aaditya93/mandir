@@ -22,7 +22,7 @@ const parts=[],tiny=.7,siteBox=new T.Box3(new T.Vector3(-60,-1,-75),new T.Vector
 {
  scene.updateMatrixWorld(true)
  const own=new Map(thin.map(e=>[e.mesh,e])),m=new T.Matrix4(),soft=new Map(),ship=new T.Vector3(22,6,0),pond=new T.Vector3(waters[0].x,0,waters[0].z)
- for(const o of [sun,...scene.children.filter(o=>o.isLight)])o.layers.enable(2)
+ for(const o of [sun,...scene.children.filter(o=>o.isLight)]){o.layers.enable(2);o.layers.enable(3)}
  scene.traverse(o=>{
   if(!o.isMesh||o===mirror||o===lake)return
   o.matrixAutoUpdate=false
@@ -33,6 +33,7 @@ const parts=[],tiny=.7,siteBox=new T.Box3(new T.Vector3(-60,-1,-75),new T.Vector
   if(o.layers.isEnabled(0)&&(r>.5||o.material===flame)&&Math.min(s.center.distanceTo(ship)-s.radius,s.center.distanceTo(pond)-s.radius)<34)o.layers.enable(2)
   // Leaf edges blend into what is behind them instead of switching on and off.
   if(o.material.alphaTest>0)o.material.alphaToCoverage=true
+  if(o.layers.isEnabled(0)&&r>.3&&!e?.plant&&!plantMaterials.has(o.material))o.layers.enable(3)
   parts.push({o,r,x:s.center.x,y:s.center.y,z:s.center.z,R:s.radius,crown:!!o.userData.crown,near:e&&!e.plant&&g.near?g.near*1.8:0,full:null})
   if(o.isInstancedMesh&&g.type!=='BoxGeometry'&&!e?.plant&&(g.index?.count??g.attributes.position.count)>360)sculpted.push(parts.at(-1))
  })
@@ -57,7 +58,7 @@ const parts=[],tiny=.7,siteBox=new T.Box3(new T.Vector3(-60,-1,-75),new T.Vector
 }
 function cull(){
  const {x,y,z}=camera.position,walk=mode==='walk'
- covered=walk&&(!gallery||gallery==='top')&&y>deck+2.2&&x>9&&x<30.6&&Math.abs(z)<3.6
+ covered=walk&&(!gallery||gallery==='top')&&y>deck+2.2&&x>7.78&&x<29.38&&Math.abs(z)<3.6
  const lens=70/camera.fov,sight=innerHeight*baseRatio()/2/Math.tan(camera.fov*pi/360)
  for(const p of parts){
   const d=Math.max(.1,Math.hypot(p.x-x,p.y-y,p.z-z)-p.R)
@@ -80,6 +81,16 @@ function clip(){
  near*=camera.userData.depth??1 // Changed only by flicker.mjs.
  if(camera.near!==near||camera.far!==4300){camera.near=near;camera.far=4300;camera.updateProjectionMatrix()}
 }
+// The polished floor of the room a visitor stands in, drawn by the mirror of the ship's hall. Stone is less of a mirror than water: softer, and stronger only at a low angle.
+const sheen={value:0}
+{const m=mirror.material,swap=(a,b)=>{if(!m.fragmentShader.includes(a))throw Error('Mirror changed: '+a);m.fragmentShader=m.fragmentShader.replace(a,b)}
+ m.uniforms.sheen=sheen;swap('uniform sampler2D tDiffuse;','uniform sampler2D tDiffuse;uniform float sheen;')
+ swap('vec2 d=vec2(.0015,.003)*(1.+f);','vec2 d=vec2(.0015,.003)*(1.+f)*(1.+1.4*sheen);');swap('.06+.42*f','mix(.06+.42*f,.08+.74*pow(1.-abs(normalize(eye).y),3.),sheen)')}
+function roomReflection(){
+ sheen.value=0;if(mirror.visible||mode!=='walk'||typeof LOW!=='undefined'&&LOW)return
+ const {x,y,z}=camera.position,o=roomList.find(o=>!o.plain&&x>o.rect[0]&&x<o.rect[2]&&z>o.rect[1]&&z<o.rect[3]&&Math.abs(y-1.65-o.y)<.7);if(!o)return
+ const [a,b,c,e]=o.rect;sheen.value=1;mirror.visible=true;mirror.scale.set(c-a,e-b,1);mirror.position.set((a+c)/2,o.y+.004,(b+e)/2);mirror.updateMatrix();mirror.updateMatrixWorld(true)
+}
 let warm=false
 function draw(){
  clip()
@@ -88,7 +99,7 @@ function draw(){
  else cull()
  // Prepare every material and picture behind the loading screen, so the first turn of the head does not stutter.
  if(!warm){warm=true;renderer.compile(scene,camera);const seen=new Set();scene.traverse(o=>{if(o.isMesh)for(const k of ['map','normalMap','alphaMap','roughnessMap'])if(o.material[k]?.image)seen.add(o.material[k])});if(lmTexture.image)seen.add(lmTexture);for(const t of seen)renderer.initTexture(t)}
- floorReflection();lakeReflection()
+ floorReflection();roomReflection();lakeReflection()
  renderer.render(scene,camera)
 }
-for(const m of [mirror,lake]){const get=m.getReflectionCamera;m.getReflectionCamera=function(c){const v=get.call(this,c);v.layers.set(2);return v}}
+for(const m of [mirror,lake]){const get=m.getReflectionCamera;m.getReflectionCamera=function(c){const v=get.call(this,c);v.layers.set(m===mirror&&sheen.value?3:2);return v}}

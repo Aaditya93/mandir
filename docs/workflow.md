@@ -25,6 +25,8 @@ While the design is still changing, use a draft light:
 pnpm bake:draft        # 10 samples, about 75 s; ends by writing the preview
 ```
 
+When the model has changed, run `pnpm measure`. It measures the preview and builds it again with the new sizes.
+
 Open `exports/Paras Vatika - preview.html` in a WebGL 2 browser. Walk the gate, the hall, the deck and the roof terrace. Then run `pnpm test`.
 
 A draft bake replaces `walkthrough/assets/lightmap.jpg`, because that is the default `LIGHTMAP`. Before you commit, run a full `pnpm bake`, or set `LIGHTMAP` to a scratch file while you draft.
@@ -96,6 +98,7 @@ The architecture tests come first, because the design is meant to be built:
 | --- | --- | --- |
 | `pnpm test:plan` | `plan.json` against the drawing: the size printed in every room, doors, windows, wall joints, stairs, lifts, shafts, levels, a way into every room, and the approval lock. Then it breaks the plan on purpose in many ways and checks that each break is caught. No browser. | seconds |
 | `pnpm test:model` | The finished 3D model, by cutting through it. `model.mjs` measures every wall, door, window, room, stair and lift against the plan. `choices.mjs` measures what the client asked for, such as the ship at roof level, the stair in the ship, the nine shrines, the 15 ft block, the bridge and the gates. `furniture.mjs` checks that furniture keeps clear of walls and doors. | about a minute |
+| `pnpm test:measures` | The sizes shown in Measurements and Measured plans. Every one is measured again in the model and compared. Then both views are used in a browser: kinds, units, labels and tables. | under a minute |
 
 `pnpm build`, `pnpm site:assets` and `pnpm site:deploy` run the plan test first and stop when it fails. GitHub runs it for every push to `main` and every pull request.
 

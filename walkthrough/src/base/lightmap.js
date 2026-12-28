@@ -12,7 +12,7 @@ function boxRect([w,h,d]){return w>=d?[w+d,2*h+2*d]:[Math.max(d+w,2*w),2*h+d]}
 function shellOf(g){
  const c=new T.BufferGeometry();c.setIndex(g.index)
  for(const k in g.attributes)c.setAttribute(k,g.attributes[k])
- c.type=g.type;c.metres=g.metres;c.groups=g.groups;c.rotatedUp=g.rotatedUp;c.parameters=g.parameters;c.boundingSphere=g.boundingSphere;c.boundingBox=g.boundingBox;return c
+ c.type=g.type;c.metres=g.metres;c.groups=g.groups;c.rotatedUp=g.rotatedUp;c.parameters=g.parameters;c.boundingSphere=g.boundingSphere;c.boundingBox=g.boundingBox;c.userData=g.userData;return c
 }
 function unwrap(g,scale){
  const p=g.attributes.position,uv=g.attributes.uv,n=p.count,luv=new Float32Array(n*2),cell=new Float32Array(n*4)

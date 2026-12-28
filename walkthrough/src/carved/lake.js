@@ -1,5 +1,5 @@
 
-// The pool of the garden court mirrors what stands round it. It is drawn only while the water is close, and never when nothing moves.
+// The water mirrors what stands round it: the ship's lake from its banks and from the deck, and the pool of the garden court. It is drawn only while the water is close, and never when nothing moves.
 const lake=new Reflector(new T.PlaneGeometry(1,1),{textureWidth:1024,textureHeight:640,multisample:0,clipBias:.0001})
 lake.rotation.x=-Math.PI/2;lake.material.transparent=true;lake.material.depthWrite=false;lake.renderOrder=3
 lake.material.uniforms.ripples={value:ripple};lake.material.uniforms.shown={value:1}
@@ -19,9 +19,9 @@ lake.material.fragmentShader=`
  }`
 lake.visible=false;scene.add(lake)
 function lakeReflection(){
- const {x,y,z}=camera.position,pool=waters[0]
+ const {x,y,z}=camera.position,pool=x>84&&z<4?waters[0]:waters[1]
  // It fades in and out, so the water never changes at a stroke.
- const near=(v,over)=>clamp(v/over,0,1),shown=covered||gallery||mode==='campus'||mode==='plan'?0:mode!=='walk'?1:near(deck+2.4-y,.8)*near(9-Math.hypot(x-pool.x,z-pool.z),2)
+ const near=(v,over)=>clamp(v/over,0,1),shown=covered||gallery||mode==='campus'||mode==='plan'?0:mode!=='walk'?1:near(deck+2.4-y,.8)*(pool===waters[0]?near(9-Math.hypot(x-pool.x,z-pool.z),2):near(26-z,4))
  lake.visible=shown>.01;lake.material.uniforms.shown.value=shown
  if(lake.visible){lake.scale.set(pool.w,pool.d,1);lake.position.set(pool.x,pool.y+.012,pool.z)}
 }

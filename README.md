@@ -1,6 +1,6 @@
 # Paras Vatika
 
-A speculative design study for a Jain Derasar in the shape of a ship on a rock mountain. The site is a 150 x 60 ft reservation in Moti Khakhar, Kutch. The study is a Three.js walkthrough with baked light. It is a visual study only. It has not been checked for structure, accessibility, fire safety or ritual suitability.
+A speculative design study for a Jain Derasar in the shape of a ship in a lake. The site is a 150 x 60 ft reservation in Moti Khakhar, Kutch. The study is a Three.js walkthrough with baked light. It is a visual study only. It has not been checked for structure, accessibility, fire safety or ritual suitability.
 
 It is delivered in two forms:
 
@@ -42,6 +42,7 @@ Run from the repo root.
 | `pnpm bake` | Full light bake (192 samples by default). Uses Blender. |
 | `pnpm build:tour` | Writes `exports/Paras Vatika.html` with the 360 panoramas embedded. |
 | `pnpm tour` | Renders the six 360 views with Blender, then builds the tour HTML. |
+| `pnpm measure` | Measures every room, wall, door and window, the ship, the mandirs, the shrines and the gates in the preview, then rebuilds it with the new sizes. |
 | `pnpm test:plan` | The plan against the architect's drawing: every room, wall, door, window, stair and lift. Takes seconds. |
 | `pnpm test` | The plan test, measurements of the finished 3D model, and walking and navigation checks on the preview. Uses Chrome. |
 | `pnpm test:fps` | Frame pacing check at Retina size. |

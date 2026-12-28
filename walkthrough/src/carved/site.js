@@ -9,10 +9,12 @@ const star=(()=>{const v=[];for(let i=0;i<5;i++){const a=i*2*pi/5,q=(r,t,y)=>[r*
 const petal=new T.SphereGeometry(1,8,5);bloom.isPlant=true
 // Farmland trees beyond the walls, so the site does not sit on an empty plain.
 for(let i=0;i<64;i++){const a=i*2.4,r=62+i*1.9+rand()*14,x=40+r*1.35*Math.cos(a),z=-12+r*1.1*Math.sin(a);if(z>44||z<backLine(x)-6||x<-80||x>146)tree(x,z,2.2+rand()*2.2)}
-for(let z=-36;z<17;z+=6.5){tree(-36-rand()*6,z+rand()*3,2.3+rand()*1.5);tree(138+rand()*6,z+rand()*3,2.3+rand()*1.5)}
+for(let z=-36;z<17;z+=6.5){const x=-36-rand()*6,k=z+rand()*3,r=2.3+rand()*1.5;if(k<backLine(x)-2)tree(x,k,r);tree(138+rand()*6,z+rand()*3,2.3+rand()*1.5)}
 const pinkTrim=(x,y,z,w,h,d)=>box(x,y,z,w,h,d,pinkS)
 // Shade trees on the lawns behind and beside the buildings.
-for(const [x,z,r] of [[-32,8,2.6],[-40,-3,3],[-34,-13,2.4],[-50,10,2.8],[-55,-6,2.5],[-44,-16,2.2],[4,-33,1.9],[24,-35,2.2],[70,-45,2.5],[84,-48,2.8],[98,-44.5,2.4],[112,-50,3],[126,-46,2.5],[120,-58,2.6],[104,-54,2.6]]){tree(x,z,r,1);stop(x,z,.8,.8)}
+for(const [x,z,r] of [[4,-33,1.9],[24,-35,2.2],[70,-45,2.5],[84,-48,2.8],[98,-44.5,2.4],[112,-50,3],[126,-46,2.5],[120,-58,2.6],[104,-54,2.6]]){tree(x,z,r,1);stop(x,z,.8,.8)}
+// The public plot at the west end: its trees stand in a row along the inside of the compound wall, on the road, the west and the back, at the client's request. The middle is open lawn with the name plate.
+for(const [x,z,r] of [[-59.5,15,2.3],[-54.2,15.3,2.6],[-42.8,15.2,2.5],[-37.2,15.3,2.3],[-31.5,15,2.5],[-62.2,8.4,2.6],[-63.2,2,2.4],[-64.1,-4.4,2.7],[-65,-10.8,2.4],...[[-61.8,2.5],[-55.6,2.7],[-49.4,2.4],[-43.2,2.6],[-37,2.4],[-31,2.6]].map(([x,r])=>[x,backLine(x)+3,r])]){tree(x,z,r,.6);stop(x,z,.8,.8)}
 // A tuft of short grass. Tufts are scattered over every lawn so it reads as planted ground.
 const tuft=(()=>{const v=[],n=[];for(let i=0;i<11;i++){const a=i*2.4,r=.10+.9*(i%7)/7,x=r*Math.cos(a),z=r*Math.sin(a),b=a*1.7,w=.075,h=.75+.5*((i*5)%7)/7;v.push(x-w*Math.cos(b),0,z-w*Math.sin(b),x+w*Math.cos(b),0,z+w*Math.sin(b),x+.35*Math.cos(b+1),h,z+.35*Math.sin(b+1));n.push(0,1,0,0,1,0,0,1,0)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(v.length/3*2),2));g.isPlant=true;return g})()
 function blades(x0,z0,x1,z1,y,skip=()=>false,density=13){
@@ -97,12 +99,9 @@ function planter(x,y,z,w,d,mats){
  box(x,y+.24,z,w,.48,d,velaP);box(x,y+.51,z,w+.12,.07,d+.12,trim);box(x,y+.55,z,w-.12,.02,d-.12,oak)
  const n=Math.round(w*d*48);for(let i=0;i<n;i++){const u=x+(rand()-.5)*(w-.2),v=z+(rand()-.5)*(d-.2);instance(spray,leafCards[i%3],u,y+.54,v,.34,.34,.34,rand()*6);instance(bloom,mats[i%mats.length],u,y+.74+rand()*.16,v,.042,.032,.042)}
 }
-// ---- The ship's plot: exactly the 150 x 60 ft reservation on the drawing. The client had the lake in it taken out, so the mountain of ship.js stands on the ground.
+// ---- The ship's basin: exactly the 150 x 60 ft reservation on the drawing. The lake in it is in ship.js.
 const basin={x0:0,x1:45.72,z:9.144}
-// Where the mountain stands on the ground, for the walking rules: how far it reaches to the back and to the front, in steps of 25 cm along x.
-const rockFoot=[0,1].map(()=>new Float32Array(200).fill(-99)),stand=(x,z)=>{const i=Math.min(199,Math.max(0,Math.round(x*4)+4)),l=rockFoot[z>0?1:0];l[i]=Math.max(l[i],Math.abs(z))}
-const onMountain=(x,z,r)=>{if(Math.abs(x-DOOR.x)<2.6+r&&z>0)return z<9.6+r;const l=rockFoot[z>0?1:0];for(let i=Math.floor((x-r)*4)+4;i<=Math.ceil((x+r)*4)+4;i++)if(Math.abs(z)<(l[i]??-99)+r)return true;return false}
-// ---- Foredeck: an inlaid mandala
+// ---- Foredeck: an inlaid mandala between the top of the ship's stair and the steps of the temple
 const deckStop=(x,z,w,d)=>{const u=(34-x)/.59,v=9.144-z/.59;temple.solid.push([u-w/1.18,v-d/1.18,u+w/1.18,v+d/1.18])}
 {
  const map=texture(1024,1024,c=>{
@@ -110,9 +109,9 @@ const deckStop=(x,z,w,d)=>{const u=(34-x)/.59,v=9.144-z/.59;temple.solid.push([u
   const petals=(n,r0,r1,w,f)=>{c.fillStyle=f;for(let i=0;i<n;i++){c.save();c.rotate(i*2*pi/n);c.beginPath();c.moveTo(r0,0);c.quadraticCurveTo((r0+r1)/2,-w,r1,0);c.quadraticCurveTo((r0+r1)/2,w,r0,0);c.fill();c.restore()}}
   ring(506,'#8f5a45');ring(490,'#f3e9d8');petals(48,410,486,20,'#a8664c');ring(404,'#4d4a45');ring(396,'#e9dcc4');petals(24,270,392,46,'#b97a4c');petals(24,300,372,22,'#f6eddc');ring(262,'#8f5a45');ring(252,'#f3e9d8');petals(8,96,250,74,'#c48c4d');petals(8,120,228,40,'#f7efdf');ring(92,'#8f5a45');ring(80,'#f3e9d8');petals(8,8,76,20,'#a8664c')
  })
- const m=new T.MeshStandardMaterial({map,roughness:.3}),g=new T.CircleGeometry(2.7,72),o=new T.Mesh(g,m);o.rotation.x=-pi/2;o.position.set(38.4,deck+.012,0);o.receiveShadow=true;scene.add(o)
+ const m=new T.MeshStandardMaterial({map,roughness:.3}),g=new T.CircleGeometry(1.3,72),o=new T.Mesh(g,m);o.rotation.x=-pi/2;o.position.set(34.6+SHIP,deck+.012,0);o.receiveShadow=true;scene.add(o)
 }
-// ---- Approach garden, between the ship and the road
+// ---- Approach garden, between the lake and the road
 for(const [a,b] of [[-1.2,GATE-4.7],[GATE+4.7,45.6]]){
  const w=b-a,cx=(a+b)/2
  box(cx,.05,13.1,w,.1,4.4,turf(w,4.4))
@@ -123,9 +122,10 @@ for(const [a,b] of [[-1.2,GATE-4.7],[GATE+4.7,45.6]]){
  for(let x=a+.9;x<b;x+=(w-1.8)/Math.round((w-1.8)/5.9)-1e-6)ashoka(x,14.1,4.9+rand()*.6)
 }
 for(const x of [GATE-13.9,GATE+13.9,41.8])champa(x,12.9,1.75)
-for(const x of [GATE-8.1,GATE+8.1,36]){for(let i=0;i<72;i++){const a=i*2*pi/72;for(const [r,m] of [[1.02,marigold],[.93,marigold],[.82,saffron],[.73,saffron],[.62,marigold]])instance(bloom,m,x+r*Math.cos(a+r),.2+.12*(1-r),13+r*Math.sin(a+r),.045,.035,.045)}shrub(x,13,.55)}
-stambha(GATE-3.9,13);stambha(GATE+3.9,13)
-// Planted strip outside the rear and side passages is left clear for the walk around the ship.
+for(const x of [GATE-8.1,GATE+8.1,38.3]){for(let i=0;i<72;i++){const a=i*2*pi/72;for(const [r,m] of [[1.02,marigold],[.93,marigold],[.82,saffron],[.73,saffron],[.62,marigold]])instance(bloom,m,x+r*Math.cos(a+r),.2+.12*(1-r),13+r*Math.sin(a+r),.045,.035,.045)}shrub(x,13,.55)}
+// The lamp pillars stand near the gate, so that the way to the ship's door and the plate over it are clear.
+stambha(GATE-3.9,15.5);stambha(GATE+3.9,15.5)
+// Planted strip outside the rear and side passages is left clear for the walk around the lake.
 
 // ---- Second court, laid out from the architect's plan (94 ft court, water body, diagonal walks)
 const px=([u,v])=>[89.77+(u-127)/1038*28.43,-26.91+(v-107)/1038*28.43],MID={x:103.98,z:-12.7}

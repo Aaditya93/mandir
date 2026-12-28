@@ -42,6 +42,8 @@
  const back=new Map()
  for(const {o,i,ax,h,m,in:q} of boxes){
   if(!q.some(v=>v))continue
+  // Measurements are taken to the faces as they were designed (tools/measure-building.mjs).
+  if(location.search==='?debug')(o.userData.flush??=new Map()).set(i,m.clone())
   const e=m.elements
   for(let k=0;k<3;k++){const a=q[2*k],b=q[2*k+1],r=1-(a+b)/(2*h[k]);for(let j=0;j<3;j++){e[4*k+j]*=r;e[12+j]+=ax[k][j]*(b-a)/2}}
   if(!back.has(o))back.set(o,o.matrixWorld.clone().invert())

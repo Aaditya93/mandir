@@ -3,6 +3,7 @@
 # Run: uv run --with opencv-python-headless --with numpy tools/murti.py
 # Depth is in picture pixels (1 px = 1/242 m), measured from the green panel towards the visitor.
 import cv2, numpy as np, os
+from layers import larger
 D=os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets','murti'))
 src=cv2.imread(D+'/source.png')[:,:,:3]
 X0,X1,Y0,Y1=6,656,10,680   # the carved part of the picture
@@ -109,7 +110,8 @@ for s in (0,1):
 Z=cv2.GaussianBlur(Z,(0,0),2)*.35
 # ---- Write: colour at three times the picture's size, outline as a mask, depth as bytes every 3 px
 def big(img): 
-    u=cv2.resize(img[Y0:Y1,X0:X1],None,fx=3,fy=3,interpolation=cv2.INTER_LANCZOS4).astype(np.float32); return np.clip(u+.55*(u-cv2.GaussianBlur(u,(0,0),2.4)),0,255).astype(np.uint8)
+    # Real-ESRGAN makes it larger, as in layers.py, which says how to set ESRGAN.
+    u=cv2.resize(larger(img[Y0:Y1,X0:X1].astype(np.uint8),1),((X1-X0)*3,(Y1-Y0)*3),interpolation=cv2.INTER_AREA); return np.clip(u+.35*(u-cv2.GaussianBlur(u,(0,0),1.6)),0,255).astype(np.uint8)
 core=cv2.erode(front,k(3))
 # A soft shade from the new shape models the face and limbs; the picture keeps its own light underneath.
 zs=cv2.GaussianBlur(zf,(0,0),1.3); nx_,ny_=-cv2.Sobel(zs,cv2.CV_32F,1,0,scale=1/8),-cv2.Sobel(zs,cv2.CV_32F,0,1,scale=1/8); ln=np.sqrt(nx_**2+ny_**2+1); lit=(.10*nx_-.42*ny_+.9)/ln

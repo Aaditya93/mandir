@@ -14,17 +14,20 @@ const src = path.join(root, 'model-src'), out = path.join(root, 'public/model')
 const read = (n) => fs.readFileSync(path.join(src, n))
 const engine = fs.readFileSync(path.join(root, 'src/engine/walkthrough.js'), 'utf8')
 
-const BINARY = ['sky.hdr', 'plant.bin', 'murti-depth.bin', 'murti-sides.json', 'adinath-depth.bin', 'adinath-sides.json']
+// The murtis made from pictures: each layer is a picture, an outline, a depth map and its sides.
+const LAYERS = ['guru-back', 'guru-front', 'guru-white-back', 'guru-white-front', 'bhairav-figure', 'nakoda-figure', 'padmavati-figure', 'archer-figure', 'saraswati-figure']
+const BINARY = ['sky.hdr', 'plant.bin', 'murti-depth.bin', 'murti-sides.json', ...LAYERS.flatMap((n) => [n + '-depth.bin', n + '-sides.json']), 'figurehead.json', 'elephant.json']
 // Used by the page, not the engine.
 const PAGE = ['plan.png']
 // Numbers, not pictures: carving vectors + cavity, normal maps, alpha masks, the log-encoded light atlas.
 const RELIEF = ['jangha', 'nara', 'padma', 'ashva', 'gaja', 'jala', 'vela'].map((n) => n + '.jpg')
-const isData = (n) => RELIEF.includes(n) || /_n\.jpg$/.test(n) || n === 'alpha.jpg' || n === 'murti-outline.png' || n === 'adinath-outline.png' || n === 'lightmap.jpg'
+const isData = (n) => RELIEF.includes(n) || /_n\.jpg$/.test(n) || n === 'alpha.jpg' || n === 'murti-outline.png' || LAYERS.some((l) => n === l + '-outline.png') || n === 'lightmap.jpg'
 
 // A file ships when the engine names it (directly, as photo("x"), or as the normal map of a finish with relief).
 function used(n) {
   if (PAGE.includes(n)) return true
   if (n === 'shell.html') return false
+  if (LAYERS.some((l) => n.startsWith(l + '.') || n.startsWith(l + '-')) && LAYERS.some((l) => n.startsWith(l) && engine.includes(`"${l}"`))) return true
   const stem = n.replace(/\.[^.]+$/, ''), has = (s) => engine.includes(`"${s}"`)
   if (has(n) || (n.endsWith('.jpg') && has(stem))) return true
   const m = stem.match(/^(.*)_n$/)
@@ -118,7 +121,7 @@ async function tiers(name) {
     const best = small.data.length < original.length * 0.9 ? small : keep
     return {full: best, low: best}
   }
-  if (BINARY.includes(name) || name === 'murti-outline.png' || name === 'adinath-outline.png') return {full: keep, low: keep} // the mask is tiny and its edge shows
+  if (BINARY.includes(name) || name === 'murti-outline.png' || LAYERS.some((l) => name === l + '-outline.png')) return {full: keep, low: keep} // the mask is tiny and its edge shows
   const {channels} = await sharp(original).metadata()
 
   let full = keep, low

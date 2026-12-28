@@ -19,7 +19,7 @@
   r.shower(w,9.55,pi/2)
   r.stool(x0+.42,10.0,M.plastic,.34)
   r.towel(x0+1.5,1.55,9.62,-pi/2,M.saffron)
-  box(M.white,x0+.09,1.1,8.75,.16,.025,.34);box(M.teal,x0+.08,1.125,8.66,.08,.15,.07);box(M.cream,x0+.08,1.125,8.82,.07,.11,.07)
+  box(M.white,x0+.09,1.1,8.75,.16,.025,.34);box(M.wine,x0+.08,1.125,8.66,.08,.15,.07);box(M.cream,x0+.08,1.125,8.82,.07,.11,.07)
   r.disc(M.iron,x0+.8,.008,9.4,.14)
   r.cupboard(x0+4.035,8.49,pi,1.47,2.4,.52,M.teak,3)
   tiles(e,9.6,-pi/2,1.48);tiles(x0+4.035,10.35,pi,1.49)
@@ -48,15 +48,15 @@
   // Door numbers, counted from the entrance end.
   for(const [i,z] of [-21.7,-25.35,-29.0,-32.65].entries()){r.sign(71.61,2.45,z,pi/2,`OPD ${i+1}`,'Doctor',.9);r.sign(82.67,2.45,z,-pi/2,`OPD ${i+5}`,'Doctor',.9)}
   // Health posters between the doors.
-  const posters=[['#f7efd9','#7a2430','योग',['Stretch a little every day'],yoga],['#e3f0ee','#174d46','हाथ धोएँ',['Wash your hands','before meals and','after the toilet']],['#eaf2f8','#1f4e79','स्वच्छ जल पिएँ',['Drink boiled or','filtered water','through the day']],
+  const posters=[['#f7efd9','#7a2430','योग',['Stretch a little every day'],yoga],['#f7efd9','#7a2320','हाथ धोएँ',['Wash your hands','before meals and','after the toilet']],['#eaf2f8','#1f4e79','स्वच्छ जल पिएँ',['Drink boiled or','filtered water','through the day']],
    ['#f3efe0','#3f6b2f','Eat fresh',['Simple home food','Fruit and greens','Eat before sunset']],['#fbeee0','#9c3b1c','कृपया शांति रखें',['Please keep quiet','Silence your phone']],['#eef3e6','#2f5d3a','Walk daily',['Thirty minutes','in the morning air']]]
   ;[-30.8,-27.15,-23.5].forEach((z,i)=>{for(const [x,a,k] of [[71.61,pi/2,i*2],[82.67,-pi/2,i*2+1]]){const p=posters[k];r.frame(x,1.0,z,a,.75,1.0,card(...p))}})
   r.frame(71.61,1.1,-19.9,pi/2,.9,.7,card('#f7efd9','#7a2430','आरोग्यं परमं सुखम्',['Health is the','greatest happiness']))
-  r.frame(82.67,1.1,-19.9,-pi/2,.9,.7,card('#e3f0ee','#174d46','OPD hours',['Morning 9 to 12','Evening 4 to 6','Sunday morning only']))
+  r.frame(82.67,1.1,-19.9,-pi/2,.9,.7,card('#f7efd9','#7a2320','OPD hours',['Morning 9 to 12','Evening 4 to 6','Sunday morning only']))
   // South wall: token board, clock and welcome.
   r.place(77.1,-16.39,pi,()=>{box(M.black,0,1.75,.04,1.7,.8,.07);r.wall(r.picture(1.6,.72,(c,W,H)=>{c.fillStyle='#08110f';c.fillRect(0,0,W,H);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#e8f4ee';c.font=`600 ${H*.14}px Arial`;c.fillText('NOW SERVING',W/2,H*.13);c.font=`600 ${H*.4}px Arial`;c.fillStyle='#ffb02e';c.fillText('17',W*.28,H*.55);c.fillStyle='#5fe08a';c.fillText('OPD 3',W*.69,H*.55,W*.5);c.fillStyle='#8fb8a8';c.font=`${H*.11}px Arial`;c.fillText('Token',W*.28,H*.88);c.fillText('Please go in',W*.69,H*.88)}),0,1.79,.08,1.6,.72)})
   r.clock(77.1,2.85,-16.39,pi)
-  r.frame(74.8,1.3,-16.39,pi,1.3,.8,card('#174d46','#fbf3df','स्वागत',['Take a token at the counter','and wait to be called']))
+  r.frame(74.8,1.3,-16.39,pi,1.3,.8,card('#7a2320','#fbf3df','स्वागत',['Take a token at the counter','and wait to be called']))
   r.frame(79.4,1.3,-16.39,pi,1.3,.8,card('#f7efd9','#7a2430','धूम्रपान निषेध',['No smoking','Please remove footwear','before the examination couch']))
   // Reception counters in the two bays, with the staff behind them facing the hall.
   const counter=(x,a,wall)=>{
@@ -64,9 +64,9 @@
     r.wall(r.picture(.9,.24,(c,W,H)=>{c.fillStyle='#f3e6c8';c.fillRect(0,0,W,H);c.fillStyle='#7a2430';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${H*.42}px Georgia`;c.fillText('पंजीकरण',W/2,H*.34,W*.9);c.font=`${H*.3}px Arial`;c.fillText('Registration',W/2,H*.76,W*.9)}),0,.72,.19,.9,.24)
     r.monitor(.12,.775,-.36,pi,.46);box(M.paper,-.45,.775,-.38,.22,.012,.3);box(M.maroon,-.45,.787,-.36,.2,.02,.26)
     box(M.paper,.4,1.065,.05,.24,.015,.18);turn(M.brassy,-.5,1.065,.08,[[.001,0],[.07,0],[.02,.03],[.012,.05],[.05,.07],[.001,.1]]);r.solid(0,-.1,1.5,.98)})
-   r.officeChair(x-(a>0?.92:-.92),-17.9,a,M.teal)
+   r.officeChair(x-(a>0?.92:-.92),-17.9,a,M.wine)
    const s=a>0?1:-1
-   r.shelf(wall+s*.18,-17.55,a,1.6,1.9,.34,4,M.teak,(h,w,i)=>{for(let k=0;k<9;k++)if((k+i)%5!==3)box([M.blue,M.maroon,M.teal,M.saffron][(k*3+i)%4],-w/2+.08+k*.16,h,.02,.11,.3,.24)})
+   r.shelf(wall+s*.18,-17.55,a,1.6,1.9,.34,4,M.teak,(h,w,i)=>{for(let k=0;k<9;k++)if((k+i)%5!==3)box([M.blue,M.maroon,M.wine,M.saffron][(k*3+i)%4],-w/2+.08+k*.16,h,.02,.11,.3,.24)})
    r.sign(wall,2.35,-17.54,a,'Reception','स्वागत कक्ष',1.3)
    r.frame(wall+s*2.0,1.35,-18.69,0,.8,.55,card('#eaf2f8','#1f4e79','Records',['Bring your old papers','and reports with you']))
   }
@@ -77,11 +77,11 @@
   r.wheelchair=(x,z,a)=>r.place(x,z,a,()=>{for(const i of [-1,1]){ring(r,M.black,i*.31,.3,-.08,.29,.02,true);ring(r,M.chrome,i*.34,.3,-.08,.24,.008,true);for(let k=0;k<4;k++)box(M.chrome,i*.31,.295,-.08,.008,.01,.54,0,k*pi/4);rod(M.black,i*.22,0,.33,.11,.05);box(M.chrome,i*.24,.08,.3,.025,.42,.025);box(M.chrome,i*.25,.3,-.2,.025,.68,.025);box(M.dark,i*.26,.68,-.01,.05,.03,.34);box(M.black,i*.25,.97,-.25,.035,.035,.12);box(M.steel,i*.11,.1,.42,.14,.02,.14)}soft(M.blue,0,.48,0,.46,.06,.44);soft(M.blue,0,.55,-.21,.46,.42,.04);r.solid(0,.06,.68,.82)})
   r.wheelchair(74.7,-32.75,0)
   r.table(77.1,-32.75,0,1.1,.55,.45,M.pale,M.walnut)
-  for(let i=0;i<6;i++)box([M.saffron,M.teal,M.cream,M.maroon,M.blue,M.paper][i],76.72+i*.15,.45+i%3*.004,-32.78+(i%2)*.09,.2,.012,.27,(i%3-1)*.3)
+  for(let i=0;i<6;i++)box([M.saffron,M.wine,M.cream,M.maroon,M.blue,M.paper][i],76.72+i*.15,.45+i%3*.004,-32.78+(i%2)*.09,.2,.012,.27,(i%3-1)*.3)
   box(M.paper,76.75,.47,-32.68,.2,.03,.26,.2)
   r.frame(77.1,1.15,-33.3,0,1.5,.95,card('#f7efd9','#7a2430','अहिंसा परमो धर्मः',['Non violence is the highest duty','Care for every living being']))
   r.clock(75.2,2.35,-33.3,0)
-  r.frame(78.9,1.45,-33.3,0,.7,.55,card('#e3f0ee','#174d46','Drinking water',['Boiled and filtered']))
+  r.frame(78.9,1.45,-33.3,0,.7,.55,card('#f7efd9','#7a2320','Drinking water',['Boiled and filtered']))
   r.plant(73.8,-32.85,1.15);r.plant(80.35,-31.5,1.0);r.plant(75.9,-32.95,.9)
   // By the south doors: donation box, plants and a second wheelchair.
   r.place(78.6,-16.7,pi,()=>{box(M.walnut,0,0,0,.34,.85,.3);box(M.teak,0,.85,0,.46,.38,.36);box(M.brassy,0,1.23,0,.5,.03,.4);box(M.black,0,1.262,0,.18,.006,.025);r.wall(r.picture(.38,.2,card('#f3e6c8','#7a2430','दान पेटी',[],(c,W,H)=>{c.font=`${H*.24}px Arial`;c.fillText('Donation box',W/2,H*.66,W*.9)})),0,.95,.182,.38,.2);r.solid(0,0,.46,.36)})
@@ -100,7 +100,7 @@
   // Desk by the west window, the doctor behind it and two seats for the patient and family.
   r.desk(68.5,-28.0,pi/2,1.25,.62)
   r.chair(67.85,-28.0,pi/2,M.black)
-  r.chair(69.2,-28.35,-pi/2,M.teal);r.chair(69.2,-27.65,-pi/2,M.teal)
+  r.chair(69.2,-28.35,-pi/2,M.wine);r.chair(69.2,-27.65,-pi/2,M.wine)
   r.monitor(68.45,.755,-28.3,-pi/2,.42)
   box(M.paper,68.55,.757,-27.82,.24,.006,.3,.1);box(M.blue,68.6,.765,-27.8,.012,.012,.15,.5)
   // Blood pressure monitor with its cuff, a stethoscope and a pen stand.
@@ -108,7 +108,7 @@
   tube(M.dark,[[68.36,.765,-28.02],[68.5,.765,-27.93],[68.66,.765,-28.03],[68.72,.765,-27.92]],.008);rod(M.steel,68.72,.755,-27.92,.05,.02)
   r.taper(M.clayPot,68.3,.755,-28.56,.07,.1);rod(M.red,68.29,.82,-28.56,.01,.12,0,.2);rod(M.blue,68.31,.82,-28.55,.01,.13,.2,0)
   // Examination couch along the south wall, with a paper roll, pillow and step.
-  r.place(69.15,-26.52,0,()=>{r.legs(M.steel,1.85,.62,.6,.05);box(M.steel,0,.2,0,1.78,.03,.54);box(M.steel,0,.58,0,1.85,.05,.62);soft(M.teal,0,.63,0,1.85,.1,.62,0,0,.035);box(M.paper,.1,.732,0,1.55,.003,.45);soft(M.white,-.68,.72,0,.34,.11,.42);rod(M.paper,1.0,.5,.26,.13,.52,-pi/2);box(M.steel,.96,.42,0,.03,.12,.06);box(M.white,0,.23,0,.5,.14,.34);r.solid(0,0,1.9,.64)})
+  r.place(69.15,-26.52,0,()=>{r.legs(M.steel,1.85,.62,.6,.05);box(M.steel,0,.2,0,1.78,.03,.54);box(M.steel,0,.58,0,1.85,.05,.62);soft(M.wine,0,.63,0,1.85,.1,.62,0,0,.035);box(M.paper,.1,.732,0,1.55,.003,.45);soft(M.white,-.68,.72,0,.34,.11,.42);rod(M.paper,1.0,.5,.26,.13,.52,-pi/2);box(M.steel,.96,.42,0,.03,.12,.06);box(M.white,0,.23,0,.5,.14,.34);r.solid(0,0,1.9,.64)})
   r.place(69.75,-27.03,0,()=>{r.legs(M.steel,.42,.26,.2,.03);box(M.dark,0,.2,0,.44,.035,.28);r.solid(0,0,.42,.26)})
   // Curtain on a ceiling rail, drawn back to the head end.
   r.curtain(68.2,-27.08,0,.7,.35,2.35,M.sky,false)
@@ -120,7 +120,7 @@
   r.cupboard(68.05,-29.39,0,1.0,2.0,.48,M.laminate,2,M.cream)
   box(M.cream,67.85,2.04,-29.4,.36,.18,.3);box(M.maroon,68.3,2.04,-29.42,.28,.24,.28)
   r.basin(69.75,-29.65,0,M.laminate);r.mirror(69.75,1.2,-29.65,0,.45,.55);r.towel(69.15,1.4,-29.65,0)
-  r.taper(M.teal,69.95,.845,-29.55,.07,.14)
+  r.taper(M.wine,69.95,.845,-29.55,.07,.14)
   bin(r,70.3,-29.45,M.red)
   // X-ray view box and eye chart either side of the window.
   r.place(67.45,-29.12,pi/2,()=>{box(M.white,0,1.3,.04,.66,.52,.08);r.wall(r.picture(.58,.44,(c,W,H)=>{c.fillStyle='#cfe6f2';c.fillRect(0,0,W,H);c.fillStyle='#1b2a33';c.fillRect(W*.07,H*.06,W*.86,H*.88);c.strokeStyle='#b9d3df';c.lineCap='round';c.lineWidth=W*.05;c.beginPath();c.moveTo(W/2,H*.12);c.lineTo(W/2,H*.88);c.stroke();c.lineWidth=W*.022;for(let i=0;i<6;i++)for(const s of [-1,1]){c.beginPath();c.moveTo(W/2,H*(.2+i*.11));c.quadraticCurveTo(W/2+s*W*.3,H*(.17+i*.11),W/2+s*W*.3,H*(.3+i*.11));c.stroke()}}),0,1.34,.085,.58,.44)})
@@ -131,7 +131,7 @@
   // East wall: height measure, weighing scale and a coat hook.
   r.place(71.46,-27.75,-pi/2,()=>{box(M.pale,0,0,.012,.12,2.05,.02);r.wall(r.picture(.1,1.95,(c,W,H)=>{c.fillStyle='#fbfaf4';c.fillRect(0,0,W,H);c.fillStyle='#222';for(let i=0;i<=190;i+=5){const y=H-i/195*H;c.fillRect(0,y,W*(i%10?.3:.55),H*.002+1);if(i%20===0){c.font=`${W*.25}px Arial`;c.fillText(String(i),W*.55,y)}}}),0,.05,.025,.1,1.95);box(M.dark,0,1.72,.11,.12,.03,.18)
    box(M.white,0,0,.34,.34,.07,.34);box(M.black,0,.071,.34,.28,.006,.24);box(M.screen,0,.072,.47,.1,.006,.05);r.solid(0,.34,.34,.34)})
-  r.frame(71.46,1.35,-26.7,-pi/2,.5,.4,card('#e3f0ee','#174d46','कृपया',['Keep your turn','Switch off your phone']))
+  r.frame(71.46,1.35,-26.7,-pi/2,.5,.4,card('#f7efd9','#7a2320','कृपया',['Keep your turn','Switch off your phone']))
   r.clock(71.46,2.55,-27.3,-pi/2)
   r.plant(71.0,-27.05,.9)
   r.curtain(67.45,-28.7,pi/2,.3,.7,2.5,M.cream,false);r.curtain(67.45,-27.05,pi/2,.25,.7,2.5,M.cream,false)
@@ -141,7 +141,7 @@
 
  // A treatment room, set out from the women's room on the ground floor. w and e are the faces of its west and east walls. flip mirrors the
  // room for the one with its door at the west end. low is the height of the stove table.
- const treatment=({x0,w=x0,e=x0+4.78,z=8.26,flip=false,low=.72,cover=M.sky,drape=M.teal,trim=M.blue})=>r=>{
+ const treatment=({x0,w=x0,e=x0+4.78,z=8.26,flip=false,low=.72,cover=M.sky,drape=M.wine,trim=M.blue})=>r=>{
   // From a place in the women's room, 67.4 to 72.18 m, to the same distance from this room's wall.
   const X=x=>{const west=x<69.8,d=west?x-67.4:72.18-x;return west!==flip?w+d:e-d},A=a=>flip?-a:a
   const {M,box,rod,ball,soft,turn,tube,stuff}=r
@@ -163,7 +163,7 @@
   r.bed(X(67.93),6.6,0,.85,1.95,cover,M.teak,.4)
   box(M.steel,X(68.15),2.36,5.35,1.5,.025,.03);for(const x of [67.6,68.85])rod(M.steel,X(x),2.38,5.35,.015,1.07)
   r.curtain(X(67.75),5.35,0,.6,.35,2.35,drape,false)
-  soft(M.teal,X(68.0),.625,7.35,.6,.09,.09);rod(M.blue,X(67.65),.685,6.8,.12,.45,pi/2)
+  soft(M.wine,X(68.0),.625,7.35,.6,.09,.09);rod(M.blue,X(67.65),.685,6.8,.12,.45,pi/2)
   // Wall ladder, on the west wall in every room, so it stays clear of the wardrobe doors.
   r.place(w,7.75,pi/2,()=>{for(const i of [-1,1])box(M.teak,i*.28,0,.04,.05,2.2,.05);for(let h=.25;h<2.2;h+=.22)rod(M.pale,.3,h,.08,.035,.6,0,pi/2)})
   // Steam box: a wooden cabinet with a round opening for the head and a small boiler beside it.
@@ -193,7 +193,7 @@
   // Pictures, sign and clock.
   shared(r,'treatment1',()=>r.frame(X(67.4),1.35,3.6,A(pi/2),1.0,.7,card('#f7efd9','#7a2430','आरोग्यं परमं सुखम्',['Health is the','greatest happiness'])))
   shared(r,'treatment2',()=>r.frame(X(69.1),1.2,.99,0,.7,.9,card('#eef3e6','#2f5d3a','योग',['Breathe and rest'],yoga)))
-  shared(r,'treatment3',()=>r.frame(X(72.18),1.9,5.0,A(-pi/2),.8,.5,card('#174d46','#fbf3df','पंचकर्म',['Please speak softly'])))
+  shared(r,'treatment3',()=>r.frame(X(72.18),1.9,5.0,A(-pi/2),.8,.5,card('#7a2320','#fbf3df','पंचकर्म',['Please speak softly'])))
   r.clock(X(67.4),2.5,5.0,A(pi/2))
   shared(r,'rug1',()=>r.rug(X(69.85),3.6,.75,1.9));shared(r,'rug2',()=>r.rug(X(69.1),6.6,.7,1.3))
   r.plant(X(67.9),1.5,1.1);
@@ -219,7 +219,7 @@
   about:'Patients collect their medicines at the counter, with stock kept on the shelves behind.'},r=>{
   const {M,box,rod,ball,soft,turn,stuff}=r
   const glass=stuff(0xbfdde2,{rough:.05});glass.transparent=true;glass.opacity=.18;glass.depthWrite=false
-  const green=stuff(0x25a455,{glow:1.0}),col=[M.white,M.cream,M.blue,M.red,M.green,M.saffron,M.paper,M.sky,M.teal,M.yellow]
+  const green=stuff(0x25a455,{glow:1.0}),col=[M.white,M.cream,M.blue,M.red,M.green,M.saffron,M.paper,M.sky,M.wine,M.yellow]
   // Shelf stock: cartons, brown bottles and jars, varied by position.
   const stock=seed=>(h,w,i,gap)=>{let u=-w/2+.02,k=seed*7+i*11
    while(u<w/2-.12){const kind=(k*5+i)%7,c=col[(k*3+seed)%col.length]
@@ -236,7 +236,7 @@
    box(glass,0,.165,.255,w-.05,.77,.008)
    box(M.dark,1.1,.985,-.05,.36,.1,.34);box(M.black,1.1,1.085,-.12,.3,.14,.03,0,-.3);box(M.screen,1.1,1.1,-.135,.24,.1,.004,0,-.3);box(M.paper,.83,.985,.02,.12,.005,.2)
    r.monitor(.35,.985,-.12,pi,.42)
-   for(let i=0;i<4;i++){turn(M.ceramic,-.55-i*.2,.985,.05,[[.001,0],[.07,0],[.075,.15],[.04,.18],[.001,.18]]);rod([M.teal,M.maroon][i%2],-.55-i*.2,1.16,.05,.085,.025)}
+   for(let i=0;i<4;i++){turn(M.ceramic,-.55-i*.2,.985,.05,[[.001,0],[.07,0],[.075,.15],[.04,.18],[.001,.18]]);rod([M.wine,M.maroon][i%2],-.55-i*.2,1.16,.05,.085,.025)}
    for(let i=0;i<3;i++)box(col[i+2],-1.45,.985+i*.04,.02,.24,.038,.16)
    r.solid(0,-.02,w+.04,.6)})
   r.officeChair(83.9,4.8,pi,M.dark)
@@ -252,10 +252,10 @@
   r.solid(83.4,5.98,.9,.5)
   r.stool(84.7,5.9,M.teak,.45)
   // Customer side: chairs, weighing scale, price board and the green cross.
-  r.chair(82.34,2.35,pi/2,M.teal);r.chair(82.34,2.95,pi/2,M.teal)
+  r.chair(82.34,2.35,pi/2,M.wine);r.chair(82.34,2.95,pi/2,M.wine)
   r.place(82.45,1.42,0,()=>{box(M.white,0,0,0,.4,.09,.46);box(M.black,0,.091,.03,.32,.006,.34);box(M.white,0,.09,-.19,.06,.95,.05);box(M.white,0,1.0,-.17,.22,.17,.07);box(M.screen,0,1.05,-.133,.14,.07,.004);r.solid(0,0,.4,.46)})
   r.place(83.35,.99,0,()=>{box(M.white,0,1.85,.015,.62,.62,.025);box(green,0,2.0,.035,.46,.32,.014);box(green,0,1.93,.036,.16,.46,.014)})
-  r.frame(84.85,1.15,.99,0,1.4,1.0,card('#174d46','#fbf3df','औषधालय',['Ayurvedic churna     from 40','Herbal oil, 100 ml    from 90','Chyawanprash          from 180','Medicines at cost price']))
+  r.frame(84.85,1.15,.99,0,1.4,1.0,card('#7a2320','#fbf3df','औषधालय',['Ayurvedic churna     from 40','Herbal oil, 100 ml    from 90','Chyawanprash          from 180','Medicines at cost price']))
   r.clock(86.0,2.6,.99,0)
   r.sign(84.0,2.55,4.1,pi,'Medical Shop','औषधालय',1.5)
   for(const x of [83.4,84.6])rod(M.steel,x,2.84,4.1,.015,.61)
