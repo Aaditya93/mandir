@@ -329,6 +329,7 @@ kind(paving,'marble_01',.3,.36,new T.Color(0xeee6d8),.45);Object.assign(kinds.ge
 kind(temple.materials.terraceP,'marble_01',.3,.36,new T.Color(0xeee6d8),.45);Object.assign(kinds.get(temple.materials.terraceP),{joint:'court'})
 kind(tileDeck,'marble_01',.3,.36,new T.Color(0xeee6d8),.45);Object.assign(kinds.get(tileDeck),{joint:'court'})
 // The ship is cut from veined white marble.
+kind(mortarM,'white_plaster_02',.7,.9,mortarM.color,.95)
 kind(hullM,'marble_01',.16,.42,hullM.color,.36)
 for(const m of [seaM,indigoM])kind(m,'marble_01',.16,.42,m.color,.34)
 // Smooth lime paint on the walls of the plan, inside and out.

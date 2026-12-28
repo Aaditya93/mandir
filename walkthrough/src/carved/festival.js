@@ -47,7 +47,7 @@ function festoon(out,a,b,n,d,l,r=.055){
  const q=fabric(),y=deck+4.28;festoon(q,[31.45,y,-4.4],[31.45,y,4.4],7,.42,.42);for(const s of [-1,1])festoon(q,[26,y,s*4.55],[31.2,y,s*4.55],4,.42,.42)
  for(const s of [-1,1])for(const x of [-2.7,2.7])festoon(q,[19.7+x-.95,y-.08,s*4.95],[19.7+x+.95,y-.08,s*4.95],2,.24,.3,.045);q.done(squeeze0)
  // Each shrine on the roof.
- for(const [cx,cz,co,si] of porches){const o=fabric(),at=(u,y,v)=>[cx+u*co+v*si,TERRACE+y,cz-u*si+v*co];festoon(o,at(-1.5,3.34,3.12),at(1.5,3.34,3.12),5,.13,.2,.04);o.done()}
+ for(const [cx,cz,co,si,{BASE5}] of porches){const o=fabric(),at=(u,y,v)=>[cx+u*co+v*si,TERRACE+y,cz-u*si+v*co];festoon(o,at(-1.35,BASE5+3.25,2.24),at(1.35,BASE5+3.25,2.24),3,.34,.42,.055);o.done()}
 }
 // ---- Gulmohar: flame trees in the garden court and along the road, in place of plain green.
 for(const [i,[x,z]] of courtTrees.entries())if(i%4===1){
