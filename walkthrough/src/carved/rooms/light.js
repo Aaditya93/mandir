@@ -21,7 +21,7 @@
    s.fragmentShader='varying vec3 roomAt,roomUp,ownAt,ownUp;uniform sampler2D timber;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
    ${grain==='wood'?`{vec3 a=abs(ownUp);vec2 q=a.y>a.x&&a.y>a.z?ownAt.xz:a.z>a.x?ownAt.xy:ownAt.zy;vec3 t=texture2D(timber,q.yx*.9).rgb/${means.oak_wood_planks};diffuseColor.rgb*=mix(vec3(1.),t,.75);}`:grain==='weave'?`{vec2 q=(abs(roomUp.y)>.6?roomAt.xz:abs(roomUp.x)>.6?roomAt.zy:roomAt.xy)*420.;float f=clamp(1.-length(fwidth(q))*.35,0.,1.);diffuseColor.rgb*=1.+f*.12*(sin(q.x)*sin(q.y));}`:''}`)
    .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-   {vec3 n=normalize(roomUp)*(gl_FrontFacing?1.:-1.);float h=mod(roomAt.y-.449,3.6),low=mix(.5,1.,smoothstep(0.,.75,h+max(n.y,0.)*.35));
+   {vec3 n=normalize(roomUp)*(gl_FrontFacing?1.:-1.);float h=mod(roomAt.y-.449,roomAt.x>44.9&&roomAt.x<61.?4.572:3.6),low=mix(.5,1.,smoothstep(0.,.75,h+max(n.y,0.)*.35));
    vec3 l=vec3(1.,.90,.76)*(.31+.15*n.y+.045*n.x+.025*n.z)*low;
    reflectedLight.indirectDiffuse=l*material.diffuseContribution;
    reflectedLight.indirectSpecular=reflectedLight.indirectSpecular*.22+l*material.specularColorBlended*1.5;

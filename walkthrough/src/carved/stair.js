@@ -1,4 +1,4 @@
-// ---- Staircase inside the ship: a walkway from the main gate, a carved door in the hull, two flights in a timber hall, a railed opening on the deck.
+// ---- Staircase inside the ship: steps and a landing from the main gate, a carved door in the hull, two flights in a timber hall, a railed opening on the deck.
 // Sizes shared with the hull and the walking rules are in WELL (carve.mjs). Heights here are for a deck at 8.16 m with risers of 17 cm; K scales them
 // to the real deck, so 48 risers of 15.9 cm join the ground and the deck. Rails on the deck itself are not scaled.
 let K=deck/8.16
@@ -18,30 +18,37 @@ const handrail=(points,m,r=.024)=>{const line=points.map(([x,y,z])=>new T.Vector
  const main={box,instance},deckLevel=deck
 {
  const deck=8.16,box=(x,y,z,w,h,d,...k)=>main.box(x,y*K,z,w,h*K,d,...k),instance=(g,m,x,y,z,w=1,h=1,d=1,...k)=>main.instance(g,m,x,y*K,z,w,h*K,d,...k)
- const G=DOOR.x,H=DOOR.half,d=WELL.z1,F=.68,R=.17,T=.28,[X0,X1]=[19.3,25.18],MID=F+22*R,tilt=Math.atan(R/T)
+ const G=DOOR.x,H=DOOR.half,Q=DOOR.head,ZF=DOOR.front,PLATE1=Q+1.32,LINTEL=1.3,CROWN=1.5,d=WELL.z1,F=.68,R=.17,T=.28,[X0,X1]=[19.3,25.18],MID=F+22*R,tilt=Math.atan(R/T)
  const slab=(x0,x1,y0,y1,z0,z1,m)=>box((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,m)
  const tread=(x0,x1,y,z0,z1,m=trim)=>slab(x0,x1,y-.04,y,z0,z1,m)
- // Steps and walkway over the water
+ // Steps and landing before the door
  for(let i=1;i<4;i++){slab(G-H-.3,G+H+.3,0,i*R-.04,9.55,10.45-.3*(i-1),pinkS);slab(G-H-.33,G+H+.33,i*R-.04,i*R,9.55,10.47-.3*(i-1),trim)}
  slab(G-H-.3,G+H+.3,0,F-.05,d,9.55,pinkS);slab(G-H-.33,G+H+.33,F-.05,F,d,9.57,courtP)
  for(const s of [-1,1]){
   slab(G+s*(H+.32)-.03,G+s*(H+.32)+.03,.3,F-.08,7.6,9.5,velaP)
-  const x=G+s*(H+.2),l=1.5,z=8.75
+  const x=G+s*(H+.2),l=9.5-ZF,z=(9.5+ZF)/2
   box(x,F+.07,z,l,.14,.2,pinkS,pi/2);box(x,F+.4,z,l,.52,.07,jalaW,pi/2);box(x,F+.71,z,l,.1,.2,trim,pi/2)
-  for(const e of [8.0,9.5]){box(x,F+.46,e,.24,.92,.24,trim);box(x,F+.95,e,.32,.07,.32,pinkS);instance(bowl,brass,x,F+1.1,e,.8,.8,.8);instance(smooth,flame,x,F+1.24,e,.026,.065,.026)}
+  for(const e of [9.5]){box(x,F+.46,e,.24,.92,.24,trim);box(x,F+.95,e,.32,.07,.32,pinkS);instance(bowl,brass,x,F+1.1,e,.8,.8,.8);instance(smooth,flame,x,F+1.24,e,.026,.065,.026)}
  }
- // Carved doorway. The hull leans outward, so the frame stands upright in front of it.
+ // Carved doorway. The hull leans outward, so the frame stands upright in front of it, and in front of the scalloped ledge, which it crosses. It was raised at the client's request:
+ // the passage is as high as the hull allows, and the plate over it (gate.js) needs the room above.
  for(const s of [-1,1]){
   const x=G+s*(H+.2)
-  slab(x-.2,x+.2,F-.05,3.3,d,8.02,mar);box(x,2.05,8.04,.26,2.1,.06,vineM);box(x,.86,8.0,.5,.36,.2,mar);box(x,3.18,8.0,.5,.14,.2,mar)
-  instance(colonG,mar,G+s*(H+.53),.7,7.86,1.5,1.45,1.5);slab(G+s*(H+.53)-.15,G+s*(H+.53)+.15,.45,.72,7.3,8.02,mar);slab(G+s*(H+.53)-.15,G+s*(H+.53)+.15,3.3,3.42,7.3,8.02,mar)
+  slab(x-.2,x+.2,F-.05,Q+.1,d,ZF,mar);box(x,2.43,ZF+.02,.26,2.76,.06,vineM);box(x,.86,ZF-.02,.5,.36,.2,mar);box(x,Q+.02,ZF-.02,.5,.14,.2,mar)
+  instance(colonG,mar,G+s*(H+.53),.7,ZF-.16,1.5,1.45*(Q-.6)/2.6,1.5);slab(G+s*(H+.53)-.15,G+s*(H+.53)+.15,.45,.72,7.3,ZF,mar);slab(G+s*(H+.53)-.15,G+s*(H+.53)+.15,Q+.1,Q+.2,7.3,ZF,mar)
+  // An outer pillar under each end of the lintel, from the ground up, so that the sides of the gate run straight down from the block over it, as the client asked. The slender column stands between the two.
+  const o=G+s*(H+.94);slab(o-.26,o+.26,0,Q+.1,7.4,ZF,mar);slab(G+s*(H+.54)-.15,G+s*(H+.54)+.15,0,Q+.1,7.4,ZF-.36,mar);box(o,2.43,ZF+.02,.32,2.76,.06,vineM);box(o,.86,ZF-.02,.6,.36,.2,mar);box(o,.16,ZF-.02,.62,.32,.24,mar);box(o,Q+.02,ZF-.02,.6,.14,.2,mar)
   // Pink doors stand open against the sides of the passage.
-  box(G+s*(H-.04),F+1.2,7.1,.06,2.36,1.2,pinkS);for(let j=0;j<4;j++)for(const k of [-.29,.29])box(G+s*(H-.08),F+.34+j*.57,7.1+k,.04,.46,.5,doorM);instance(smooth,brass,G+s*(H-.11),F+1.15,7.64,.035,.035,.035)
+  box(G+s*(H-.04),F+1.58,7.1,.06,3.12,1.2,pinkS);for(let j=0;j<5;j++)for(const k of [-.29,.29])box(G+s*(H-.08),F+.36+j*.61,7.1+k,.04,.46,.5,doorM);instance(smooth,brass,G+s*(H-.11),F+1.15,7.64,.035,.035,.035)
  }
- slab(G-H-.75,G+H+.75,3.24,3.5,d,8.1,mar);box(G,3.37,8.11,2*H+1.3,.17,.05,vineM);slab(G-H-.85,G+H+.85,3.5,3.58,7.4,8.2,mar)
- instance(gableG,mar,G,3.56,7.98,1.5*(H+.75)/1.55,.36,1.2);box(G,3.67,8.16,.2,.2,.05,rosetteM)
+ slab(G-H-LINTEL,G+H+LINTEL,Q+.09,Q+.35,7.4,ZF+.08,mar);box(G,Q+.22,ZF+.09,2*(H+LINTEL)-.2,.17,.05,vineM);slab(G-H-LINTEL-.1,G+H+LINTEL+.1,Q+.35,Q+.42,7.4,ZF+.17,mar)
+ // LINTEL and CROWN are how far the lintel and the cornice reach past the opening on each side; the client asked for both to be wider.
+ // Over the lintel, the block that carries the name plate, then the cornice and the stepped gable.
+ slab(G-H-1.2,G+H+1.2,Q+.42,PLATE1,7.6,ZF,mar);for(const s of [-1,1])box(G+s*(H+1.04),(Q+.42+PLATE1)/2,ZF+.02,.16,PLATE1-Q-.5,.06,vineM)
+ slab(G-H-CROWN+.1,G+H+CROWN-.1,PLATE1,PLATE1+.08,7.6,ZF+.17,mar);slab(G-H-CROWN+.2,G+H+CROWN-.2,PLATE1+.08,PLATE1+.2,7.6,ZF+.06,velaP);slab(G-H-CROWN,G+H+CROWN,PLATE1+.2,PLATE1+.28,7.6,ZF+.2,mar)
+ instance(gableG,mar,G,PLATE1+.26,ZF-.04,2.5,.56,1.2);box(G,PLATE1+.41,ZF+.14,.24,.24,.05,rosetteM)
  // White marble ceiling over the passage, under the layers of the hull, with a small cornice along both walls.
- slab(G-H-.15,G+H+.15,3.148,3.25,d-.06,8.02,mar);for(const s of [-1,1])slab(G+s*(H+.11)-.04,G+s*(H+.11)+.04,3.08,3.148,d-.06,6.45,mar)
+ slab(G-H-.15,G+H+.15,Q,Q+.1,d-.06,ZF-.02,mar);for(const s of [-1,1])slab(G+s*(H+.11)-.04,G+s*(H+.11)+.04,Q-.068,Q,d-.06,6.45,mar)
  const raw={box,instance}
  // ---- Stair hall: white marble steps and walls with marble pilasters, under a timber ceiling
  // Measured towards the stern from the door, mirrored in x: the steps start at X0 here, which is WELL.foot on the ship.
@@ -55,7 +62,7 @@ const handrail=(points,m,r=.024)=>{const line=points.map(([x,y,z])=>new T.Vector
  tread(a,X0,F,c,d,courtP);slab(a,X0+1,F-.09,F-.04,c,d,mar)
  // The wall opposite the door opens into the lower mandir (lower.js).
  slab(a,G-HOLD.door,.6,top,c,c+.06,wall);slab(G+HOLD.door,b,.6,top,c,c+.06,wall);slab(G-HOLD.door,G+HOLD.door,3.2,top,c,c+.06,wall);slab(a,a+.06,.6,top,c,d,wall);slab(b-.06,b,3.5,4.23,c,d,wall);slab(b-.06,b,4.23,top,c,zo(b),wall)
- slab(a,G-H,.6,top,d-.06,d,wall);slab(G-H,X0,3.2,top,d-.06,d,wall);slab(G+H,X0,.6,3.2,d-.06,d,wall);for(const [p,q,y] of [[X0,21.1,.6],[21.1,23.1,1.6],[23.1,b,2.9]])slab(p,q,y,4.23,d-.06,d,wall)
+ slab(a,G-H,.6,top,d-.06,d,wall);slab(G-H,X0,Q+.05,top,d-.06,d,wall);slab(G+H,X0,.6,Q+.05,d-.06,d,wall);for(const [p,q,y] of [[X0,21.1,.6],[21.1,23.1,1.6],[23.1,b,2.9]])slab(p,q,y,4.23,d-.06,d,wall)
  slab(X0-.08,X0,4.23,top,d-.06,zi(X0)+.1,wall)
  // Walls beside the upper flight, on the ship's own x. The hull wall is one smooth face; a marble parapet guards the inner side and meets the ceiling.
  const foot=WELL.foot,rise=x=>MID+R*(x-(W-X1))/T,line=(p,q,f,y)=>[...new Set([...Array.from({length:Math.ceil((q-p)/.14)},(_,i)=>+(p+i*.14).toFixed(3)),q])].map(x=>[x,y(x),f(x)]),face=(p,q,f,y0,y1,out,m=wall)=>sheet(line(p,q,f,y0),line(p,q,f,y1),out,m)

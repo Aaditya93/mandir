@@ -44,6 +44,16 @@ export function check(plan, {rooms}, rules, approved, questions = []) {
  if (rules.risers !== 24 || rules.riser !== .15 || rules.tread !== .25) say('all', 'stair steps', `${rules.risers} risers of ${rules.riser} and treads of ${rules.tread}. The drawing has 24 risers of 0.15 and treads of 0.25.`)
  rules.levels.slice(1).forEach((y, i) => {if (Math.abs(y - rules.levels[i] - rules.risers * rules.riser) > .001) say('all', 'storey height', `+${m(rules.levels[i])} to +${m(y)} is not ${rules.risers} risers of ${rules.riser} m.`)})
 
+ // The block the client asked to have storeys of 15 ft: the same in the code and in the rules, steps low enough to climb, and no staircase or lift that would end at the wrong height.
+ {
+  const R = rules.raised, high = (x, z) => R.west.some(([p, q, c]) => z >= p && z < q && x >= c - .01), extra = R.storey - 3.6
+  if (Math.abs(R.storey - 15 * FT) > .001) say('all', 'storey height of the 15 ft block', `${R.storey} m is not 15 ft.`)
+  if (plan.raised && JSON.stringify(plan.raised) !== JSON.stringify({storey: R.storey, west: R.west, steps: R.steps})) say('all', 'levels of the 15 ft block', 'RAISED in building.js and raised in rules.json differ.')
+  for (const [f, x0, x1, , , n] of R.steps) if (f * extra / n > .165 || (x1 - x0) / n < .25) say(R.building + '1', 'steps to the 15 ft block', `${n} risers of ${m(f * extra / n)} with treads of ${m((x1 - x0) / n)} are too steep.`)
+  for (const s of plan.stairs) if (s.b === R.building && high((s.head[0] + s.head[2]) / 2, (s.head[1] + s.head[3]) / 2)) say(R.building + '0', 'staircase in the 15 ft block', 'its flights are drawn for storeys of 3.6 m.')
+  for (const l of plan.lifts) if (l[0] === R.building && high((l[1] + l[3]) / 2, (l[2] + l[4]) / 2)) say(R.building + '0', 'lift in the 15 ft block', 'its doors are drawn for storeys of 3.6 m.')
+ }
+
  // The reservation stays free, and each building keeps its outline.
  const reserve = rules.reservation
  for (const [name, F] of Object.entries(plan.floors)) for (const [kind, list] of [['wall', F.walls.map(rectOf)], ['door', F.doors.map(rectOf)], ['window', F.win.map(rectOf)], ['floor', F.slab], ['shaft', F.duct]]) for (const q of list) if (hit(q, reserve, .01)) say(name, `${kind} inside the 150 x 60 ft reservation`, `${at(q)}. Nothing of the buildings may stand there.`)
@@ -254,6 +264,8 @@ const read = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8'), json = f
 export function load() {
  const plan = json('../../src/carved/plan.json')
  plan.levels = read('../../src/carved/building.js').match(/const LEVELS=\[([^\]]*)\]/)?.[1].split(',').map(Number) ?? []
+ const raised = read('../../src/carved/building.js').match(/const RAISED=(\{.*?\}),EXTRA/)?.[1]
+ plan.raised = raised ? JSON.parse(raised.replace(/(\w+):/g, '"$1":')) : {}
  return {plan, rooms: json('rooms.json'), rules: json('rules.json'), approved: fs.existsSync(new URL('approved.json', import.meta.url)) ? json('approved.json') : null}
 }
 
@@ -287,6 +299,7 @@ function selfTest({plan, rooms, rules}) {
   ['delete a room from the list', (P, R) => R.rooms.splice(R.rooms.indexOf(R.rooms.find(r => r.id === plain.id)), 1)],
   ['shift a whole floor 10 cm', P => shift(P.floors.e1, .1)],
   ['change the storey height', (P, R, U) => {U.levels = [.45, 3.95, 7.45, 10.95]}],
+  ['change the height of the 15 ft block', P => {P.raised = {...P.raised, storey: 3.6}}],
   ['change a level in building.js', P => {P.levels = [.45, 4.05, 7.65, 10.65]}],
   ['change the riser', (P, R, U) => {U.riser = .175}],
   ['add a storey round the ship', P => {P.floors.w2 = structuredClone(P.floors.w1)}],

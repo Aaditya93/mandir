@@ -2,6 +2,7 @@
  "names": {"w0": "Building round the ship, ground floor", "w1": "Building round the ship, first floor", "e0": "Garden building, ground floor", "e1": "Garden building, first floor", "e2": "Garden building, second floor"},
  "levels": [0.45, 4.05, 7.65, 11.25],
  "clearHeight": 3.45,
+ "raised": {"building": "w", "reason": "the client asked for storeys of 15 ft in the block with the trust office, the dining hall and the kitchen", "storey": 4.572, "west": [[-36, -19.7, 44.88], [-19.7, 10, 45.72]], "steps": [[1, 44.22, 45.72, -17.84, -12.84, 6]]},
  "risers": 24,
  "riser": 0.15,
  "tread": 0.25,

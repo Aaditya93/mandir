@@ -35,16 +35,19 @@ function festoon(out,a,b,n,d,l,r=.055){
  for(let i=0;i<=n;i++){if(i<n)rope(out,sag(P(i),P(i+1),d),r);if(l)tassel(out,P(i),i===0||i===n?l*1.7:l,r,u,v)}
 }
 {
- // Both gates, front and back.
- for(const x of [GATE,63.77]){const o=fabric();for(const z of [19.0,17.0]){festoon(o,[x-2.6,7.06,z],[x+2.6,7.06,z],5,.5,.75,.085);for(const s of [-1,1])for(const k of [-.5,0,.5])tassel(o,[x+s*3.44+k,7.4,z+(z>18?.02:-.02)],1.9-Math.abs(k)*1.4,.075)}o.done()}
+ // The main gate, front and back. The second gate has none, so that its scalloped arches show.
+ for(const x of [GATE]){const o=fabric();for(const z of [19.0,17.0]){festoon(o,[x-2.6,7.06,z],[x+2.6,7.06,z],5,.5,.75,.085);for(const s of [-1,1])for(const k of [-.5,0,.5])tassel(o,[x+s*3.44+k,7.4,z+(z>18?.02:-.02)],1.9-Math.abs(k)*1.4,.075)}o.done()}
+ // The dining hall's gate wears the same garlands, at its own size.
+ {const o=fabric(),x=60.99,C=DINING.z;festoon(o,[x,4.86,C-1.45],[x,4.86,C+1.45],5,.27,.4,.05);for(const s of [-1,1])for(const k of [-.27,0,.27])tassel(o,[x,4.98,C+s*1.9+k],1.05-Math.abs(k)*1.4,.045);o.done()}
  // Across the forecourt, from the gate to the lamp pillars.
  const o=fabric();for(const s of [-1,1])rope(o,sag([GATE+s*3.44,7.5,17.1],[GATE+s*3.9,5.35,13],.9,12),.07)
- festoon(o,[GATE-3.5,5.3,13],[GATE+3.5,5.3,13],3,.75,.55,.075);o.done()
+ // It hangs almost straight, so that the plate over the ship's door is seen from the road.
+ festoon(o,[GATE-3.5,5.5,13],[GATE+3.5,5.5,13],5,.2,.2,.07);o.done()
  // The porch of the temple: front and both sides, under the eave.
  const q=fabric(),y=deck+4.28;festoon(q,[31.45,y,-4.4],[31.45,y,4.4],7,.42,.42);for(const s of [-1,1])festoon(q,[26,y,s*4.55],[31.2,y,s*4.55],4,.42,.42)
  for(const s of [-1,1])for(const x of [-2.7,2.7])festoon(q,[19.7+x-.95,y-.08,s*4.95],[19.7+x+.95,y-.08,s*4.95],2,.24,.3,.045);q.done(squeeze0)
  // Each shrine on the roof.
- for(const [cx,cz,co,si] of porches){const o=fabric(),at=(u,y,v)=>[cx+u*co+v*si,TERRACE+y,cz-u*si+v*co];festoon(o,at(-1.35,BASE5+3.25,2.24),at(1.35,BASE5+3.25,2.24),3,.34,.42,.055);o.done()}
+ for(const [cx,cz,co,si,{BASE5}] of porches){const o=fabric(),at=(u,y,v)=>[cx+u*co+v*si,TERRACE+y,cz-u*si+v*co];festoon(o,at(-1.35,BASE5+3.25,2.24),at(1.35,BASE5+3.25,2.24),3,.34,.42,.055);o.done()}
 }
 // ---- Gulmohar: flame trees in the garden court and along the road, in place of plain green.
 for(const [i,[x,z]] of courtTrees.entries())if(i%4===1){
@@ -70,12 +73,7 @@ function palm(x,z,h){
 for(let x=GATE-40;x<149;x+=8)if(Math.abs(x-GATE)>3)palm(x+1+chance(),30.6+chance()*.8,6.2+chance()*2.2)
 for(let x=-24;x<131;x+=12)palm(x+chance()*3,backLine(x)-2.6-chance()*2,8.5+chance()*2.6)
 for(const z of [-13,-5,3,11])for(const x of [-67,139])palm(x,z+chance()*3,7+chance()*2)
-// ---- Water: more lotus, lamps set afloat, and arching jets
-for(const [x,z,s] of [[5.2,7.9,.5],[7.2,8.4,.36],[11.8,8.55,.36],[21.6,8.5,.38],[27.5,8.5,.42],[31.5,8.6,.36],[39.6,8.3,.52],[2.6,5.4,.5],[43.2,5.2,.5],[12,-8.5,.4],[20,-8.6,.4],[28,-8.6,.4],[36,-8.4,.46]])lotus(x,.265,Math.abs(z)>8?Math.sign(z)*8.28:z,s*.8,chance()<.4?jasmine:rosePink)
-for(let i=0;i<34;i++){
- const x=1+chance()*43.6,z=(chance()<.75?1:-1)*(8.12+chance()*.42);if(Math.abs(x-GATE)<1.9)continue
- instance(pad,padGreen,x,.275,z,.17,1,.17,chance()*6);for(let k=0;k<6;k++)instance(bud,k%2?marigold:saffron,x+.10*Math.cos(k*pi/3),.295,z+.10*Math.sin(k*pi/3),.038,.03,.038);instance(smooth,flame,x,.35,z,.022,.055,.022)
-}
+// ---- Water: arching jets in the pool of the garden court
 {
  const spout=new T.MeshStandardMaterial({color:0xeef8fb,roughness:.12,transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide}),foam=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,transparent:true,opacity:.55,depthWrite:false})
  // One jet, one metre long and high: a thin stream that breaks up towards the end.
@@ -85,10 +83,6 @@ for(let i=0;i<34;i++){
  const splash=(x,y,z,r)=>{for(let i=0;i<3;i++)instance(rippleRing,foam,x,y+.012+.002*i,z,r*(.4+.42*i),1,r*(.4+.42*i))}
  const rippleRing=new T.RingGeometry(.86,1,28);rippleRing.rotateX(-pi/2)
  const throwJet=(x,z,l,h,a,y=.3)=>{instance(jet,spout,x,y,z,l,h,1.1,a);splash(x+l*Math.cos(a),y-.03,z-l*Math.sin(a),.2)}
- // A row along the front and back of the basin, arching in towards the hull.
- for(let x=2.2;x<44.5;x+=2.1)for(const s of [-1,1]){if(s>0&&Math.abs(x-GATE)<2.6)continue;throwJet(x,s*8.64,.52,1.25,s*pi/2)}
- // A crown of jets in each corner, where the water is widest.
- for(const x of [2.7,42.9])for(const z of [-6.7,6.7]){for(let i=0;i<12;i++)throwJet(x,z,1.05,2.2,i*pi/6);for(let i=0;i<6;i++)throwJet(x,z,.35,3.5,i*pi/3)}
  // The garden pool: four low jets from the corners towards the canopy.
  const [a0,b0]=court.p0,[a1,b1]=court.p1;for(const [x,z,q] of [[a0,b0,-pi/4],[a1,b0,-3*pi/4],[a0,b1,pi/4],[a1,b1,3*pi/4]])throwJet(x+.35*Math.cos(q),z-.35*Math.sin(q),.95,1.1,q,.24)
 }

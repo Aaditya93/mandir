@@ -132,7 +132,8 @@ export const DECK=7.65
 const K=DECK/8.16
 export const GATE=16.2
 // Door in the hull: its middle and half its width.
-export const DOOR={x:GATE,half:1.2}
+// `head` is the height of the ceiling in the passage behind it and `front` the face of its stone frame. Heights are those of a deck at 8.16 (see `course`).
+export const DOOR={x:GATE,half:1.2,head:3.95,front:8.74}
 // Outer wall of the ship's upper stair: it follows the ship's rail on deck and the narrower hull below. Pairs of x and z, stern to bow, one for each step.
 export const EDGE=(()=>{
  const beam=x=>8.48*Math.sqrt(Math.max(0,1-((x-22.7)/21.8)**4)),k=y=>.79+.21*Math.sin(Math.min(1,y/(DECK-.1))*Math.PI/2)**.85
@@ -143,10 +144,15 @@ export const EDGE=(()=>{
 // The lower mandir inside the hull (lower.js): its outline as pairs of x and z, from the stair hall's wall along the idols' wall, up the far side, round the bow and back;
 // the half width of its doorway, the line its idols and domes stand on, how far its two rows of pillars are from that line, their places along the ship,
 // and the height the hull is hollowed to. The outline stays 37 cm or more inside the hull at floor level.
-export const HOLD={room:[[8,1.95],[8,-4.8],[10.2,-5.7],[13.6,-6.4],[28.4,-6.4],[32.2,-5.6],[36.4,-4],[36.4,4],[32.2,5.6],[28.4,6.4],[18.5,6.4],[18.5,1.95]],door:1.1,axis:-1.42,row:2.35,posts:[13.85,18.55,23.25,27.95,32.65],top:6.9}
+export const HOLD={room:[[8,1.95],[8,-4.8],[10.2,-5.7],[13.6,-6.4],[28.4,-6.4],[32.2,-5.6],[36.4,-4],[36.4,4],[32.2,5.6],[28.4,6.4],[18.5,6.4],[18.5,1.95]],door:1.1,axis:-1.42,row:2.35,posts:[13.85,18.55,23.25,27.95,32.65],top:6.9,
+ // The two smaller idols on the side walls, one on each side of the three: the foot of each on its wall, and the way it faces.
+ niches:[[9.25,-5.311,.3884],[10.1,1.95,3.1416]]}
 export function carveCampus(s){
  const part=f=>read('./'+f)
  // Hull: finer strakes with real flare, so the ship is narrow at the water and full at the deck.
+ // The boat's front half is .8 m shorter than the first one, at the client's request: it leaves about 2 m open between the bow and the block behind it. hullX(c) runs from stern (c = 1) to bow (c = -1).
+ s=swap(s,'function beam(x){return 8.48*Math.sqrt(Math.max(0,1-((x-22.7)/21.8)**4))','const BOW=21,STERN=21.8,ofHull=x=>(x-22.7)/(x>22.7?BOW:STERN),hullX=(c,d=0)=>22.7-c*((c<0?BOW:STERN)-d)\nfunction beam(x){return 8.48*Math.sqrt(Math.max(0,1-ofHull(x)**4))')
+ s=swap(s,'const x=22.7-s*21.8*Math.cos(i*pi/90)','const x=hullX(s*Math.cos(i*pi/90))')
  s=cut(s,'function course(y,h,k,m){','const timber=',`// Stair hall inside the hull: plan x0-x1, z0-z1 for the lower flight; the upper flight is wide metres across and runs along edge(), ceiling at top. The steps start at foot; the deck opens from o1 to foot.
 const WELL={x0:5.65,x1:18.1,z0:2.4,z1:4.9,wide:1.715,o1:8.62,foot:13.1,top:7.85}
 const HOLD=${JSON.stringify(HOLD)}
@@ -167,11 +173,11 @@ function course(y,h,k,m){
  const x0=mid>4.23?WELL.x0:Math.max(WELL.x0,foot-((Y+D-.68)/.17+1.5)*.28)
  if(mid>top)hole=[...along(o1,foot,wide+.02),...along(o1,foot,-.03).reverse()]
  else if(mid>4.23){const end=Math.min(foot+.08,7.22+((Y+D-4.42)/.17+1.5)*.28);hole=[[x0,z0],[x1,z0],[x1,z1],[foot+.04,z1],...(end<foot-.05?along(end,foot+.04,wide+.05).map(([x,z])=>[x,Math.max(z1,z)]).reverse():[]),...along(x0,end,-.05).reverse()]}
- else if(mid>3.22)hole=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]
+ else if(mid>DOOR.head+.15)hole=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]
  else if(mid>.6){
   const i=line.findIndex(([x],i)=>i<90&&x<=DOOR.x-DOOR.half-.15&&line[i+1][0]>DOOR.x-DOOR.half-.15),j=line.findIndex(([x],i)=>i<90&&x<=DOOR.x+DOOR.half+.15&&line[i+1][0]>DOOR.x+DOOR.half+.15)
   const at=(n,x)=>{const [p,q]=[line[n],line[n+1]];return [x,p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0])]}
-  line=[...line.slice(0,i+1),at(i,DOOR.x-DOOR.half-.15),[DOOR.x-DOOR.half-.15,z1],[x0,z1],[x0,z0],[gx-q-.05,z0],[gx-q-.05,d],...room,[gx+q+.05,d],[gx+q+.05,z0],[x1,z0],[x1,z1],[DOOR.x+DOOR.half+.15,z1],at(j,DOOR.x+DOOR.half+.15),...line.slice(j+1)]
+  line=[...line.slice(0,i+1),at(i,DOOR.x-DOOR.half-.15),[DOOR.x-DOOR.half-.15,z1],[x0,z1],[x0,z0],...(mid>3.22?[]:[[gx-q-.05,z0],[gx-q-.05,d],...room,[gx+q+.05,d],[gx+q+.05,z0]]),[x1,z0],[x1,z1],[DOOR.x+DOOR.half+.15,z1],at(j,DOOR.x+DOOR.half+.15),...line.slice(j+1)]
  }
  const flat=l=>l.map(([x,z])=>new T.Vector2(x-22.7,-z)),shape=new T.Shape(flat(line));if(hole)shape.holes.push(new T.Path(flat(hole)))
  if(mid>3.22&&y<HOLD.top)shape.holes.push(new T.Path(flat(room)))
@@ -189,17 +195,18 @@ for(let i=0;i<planks;i++)course(i*plank,plank-.001,hullK((i+.6)*plank),hullM)
  s=cut(s,' for(let x of [6,10,14,18,22,26,34,38]){','}\nfor(let i=0;i<20;i++){',` // Marble balustrade with pierced panels and a brass handrail.
  let last
  for(let i=0;i<=56;i++){
- const x=22.7-21.6*Math.cos(i*pi/56),z=s*beam(x)*.985
- if(last&&i<55){
+ const x=hullX(Math.cos(i*pi/56),.2),z=s*beam(x)*.985
+ if(last){
  const dx=x-last[0],dz=z-last[1],l=Math.hypot(dx,dz)+.03,a=-Math.atan2(dz,dx),X=x-dx/2,Z=z-dz/2
  box(X,deck+.09,Z,l,.18,.25,pinkS,a);box(X,deck+.46,Z,l,.56,.075,jalaW,a);box(X,deck+.79,Z,l,.1,.24,trim,a);box(X,deck+1.02,Z,l,.05,.07,brass,a)
  }
- // The rail opens at bow and stern for the bridges.
- if(i>0&&i<54){box(x,deck+.46,z,.19,.92,.19,trim,a0(x,s));instance(smooth,trim,x,deck+.98,z,.1,.1,.1)}
+ // The rail opens at the stern for the bridge, and runs round the bow.
+ if(i>0){box(x,deck+.46,z,.19,.92,.19,trim,a0(x,s));instance(smooth,trim,x,deck+.98,z,.1,.1,.1)}
  last=[x,z]
  }
+ if(s>0){const x=hullX(-1,.2),l=2*beam(x)*.985;box(x,deck+.09,0,.25,.18,l,pinkS);box(x,deck+.46,0,.075,.56,l,jalaW);box(x,deck+.79,0,.24,.1,l,trim);box(x,deck+1.02,0,.07,.05,l,brass)}
 `)
- s=swap(s,'function course(y,h,k,m){','const a0=(x,s)=>-Math.atan2(s*(beam(Math.min(44.4,x+.2))-beam(Math.max(1,x-.2))),.4)\nfunction course(y,h,k,m){')
+ s=swap(s,'function course(y,h,k,m){','const a0=(x,s)=>-Math.atan2(s*(beam(Math.min(43.6,x+.2))-beam(Math.max(1,x-.2))),.4)\nfunction course(y,h,k,m){')
  // The first temple's masonry gives way to the white marble one in marble.js. Its lights and sanctum figure stay.
  s=swap(s,'const temple=buildShrine(shrine)\n',`const temple=buildShrine(shrine),dhwaja2=surface(0xc8141e)
 for(const o of [...shrine.children,...temple.roof.children])if(o.isMesh&&!o.isInstancedMesh)o.removeFromParent()
@@ -240,13 +247,13 @@ temple.solid.length=0;temple.roof=new T.Group();scene.add(temple.roof)
  s=cut(s,'for(let [x,z,w,d] of [[11,12.2,29,6.4]','for(let x=-30;x<147;x+=8)',"/* SITE */")
  s=swap(s,'for(let x=-30;x<147;x+=8){tree(x,-41-rand()*5','for(let x=GATE-84;x<149;x+=8){tree(x,backLine(x)-3.5-rand()*4')
  s=cut(s,'for(let a of [-.66,.66])box(102','const shadow=texture','')
- s=s.replace('/* SITE */',()=>part('site.js')+part('marble.js').replace('/* MURTI */',()=>part('murti.js'))+part('terrace.js')+part('rayan.js')+part('bridge.js')+part('stair.js')+part('lower.js')+part('ship.js')+part('festival.js')+roomSource())
+ s=s.replace('/* SITE */',()=>part('site.js')+part('marble.js').replace('/* MURTI */',()=>part('murti.js'))+part('terrace.js')+part('rayan.js')+part('hill.js')+part('bridge.js')+part('stair.js')+part('adinath.js')+part('lower.js')+part('ship.js')+part('festival.js')+'torana(63.77)\ntorana(63.77,LOBBY_GATE)\n'+roomSource())
  // Walking rules follow the new ground.
  s=cut(s,'function gate(x){','gate(30);gate(64)',part('gate.js'))
- // Both gates have one more carved panel in their piers and a name plate of 16 x 4 ft.
- s=swap(s,'gate(30);gate(64)','gate(GATE,1,1.2192,4.8768);gate(63.77,1,1.2192,4.8768)')
+ // The main gate has one more carved panel in its piers. Both have a name plate of 16 x 4 ft; the second one is the torana of the client's picture.
+ s=swap(s,'gate(30);gate(64)','gate(GATE,1,1.2192,4.8768)')
  s=swap(s,'camera.position.set(30,1.65,21.4)','camera.position.set(GATE,1.65,21.4)')
- s=swap(s,"y<1.7?'Garden approach'","y<2.2?(z<12.6&&inBasin(x,z,4)?'Ship and basin':'Garden approach')")
+ s=swap(s,"y<1.7?'Garden approach'","y<2.2?(z<12.6&&inBasin(x,z,4)?'Ship and mountain':'Garden approach')")
  s=swap(s,'scene.fog.far=wide||plan?550:200','scene.fog.far=wide||plan?2600:walk?480:1900')
  s=swap(s,'scene.fog.near=wide||plan?390:77','scene.fog.near=wide||plan?420:walk?77:230')
  // Carved lotus rosettes replace the loose petals.
@@ -272,7 +279,7 @@ temple.solid.length=0;temple.roof=new T.Group();scene.add(temple.roof)
 const wallTo=(x0,z0,x1,z1)=>boundary(x0,z0,Math.hypot(x1-x0,z1-z0),Math.atan2(z0-z1,x1-x0))
 // The compound follows the site line on the drawing: straight along the road, slanting at the back and slightly at the sides.
 const SITE=[[-63.9,18],[136.2,18],[133.7,-6.85],[136.6,backLine(136.6)],[-69.27,backLine(-69.27)]]
-for(const [a,b] of [[-63.9,GATE-4],[GATE+4,59.77],[67.77,136.2]])boundary(a,18,b-a,0)
+for(const [a,b] of [[-63.9,GATE-4],[GATE+4,56.57],[70.97,136.2]])boundary(a,18,b-a,0)
 for(const i of [1,2,3,4])wallTo(...SITE[i],...SITE[(i+1)%5])
 `)
  // Paving over the whole plot, inside the site line. The ground behind and beside the buildings is lawn.

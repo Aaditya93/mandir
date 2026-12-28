@@ -97,17 +97,11 @@ function planter(x,y,z,w,d,mats){
  box(x,y+.24,z,w,.48,d,velaP);box(x,y+.51,z,w+.12,.07,d+.12,trim);box(x,y+.55,z,w-.12,.02,d-.12,oak)
  const n=Math.round(w*d*48);for(let i=0;i<n;i++){const u=x+(rand()-.5)*(w-.2),v=z+(rand()-.5)*(d-.2);instance(spray,leafCards[i%3],u,y+.54,v,.34,.34,.34,rand()*6);instance(bloom,mats[i%mats.length],u,y+.74+rand()*.16,v,.042,.032,.042)}
 }
-// ---- The ship's basin: exactly the 150 x 60 ft reservation on the drawing, measured over its stone rim
+// ---- The ship's plot: exactly the 150 x 60 ft reservation on the drawing. The client had the lake in it taken out, so the mountain of ship.js stands on the ground.
 const basin={x0:0,x1:45.72,z:9.144}
-{
- const E=.42,w=45.72-2*E,cx=45.72/2,z=9.144-E,hx=w/2
- water(cx,.26,0,w,2*z)
- for(const s of [-1,1]){
-  box(cx,.2,s*(z+.12),w+.4,.4,.24,velaP);box(cx,.43,s*(z+.21),w+.84,.08,.42,trim)
-  box(cx+s*(hx+.12),.2,0,.24,.4,2*z+.48,velaP);box(cx+s*(hx+.21),.43,0,.42,.08,2*z+.84,trim)
- }
- for(const [x,zz,s] of [[1.6,7.6,.62],[3,7.9,.5],[1.1,5.8,.46],[1.5,-7.5,.6],[3.6,-7.9,.5],[1.2,-5.5,.42],[43.9,7.7,.6],[42.1,7.9,.5],[44.8,6,.46],[44.2,-7.5,.62],[42.4,-8,.46],[44.5,-5.6,.42],[9,8.1,.4],[20.5,8.1,.4],[36.5,8.1,.4]])lotus(x,.265,zz,s,rand()<.35?jasmine:rosePink)
-}
+// Where the mountain stands on the ground, for the walking rules: how far it reaches to the back and to the front, in steps of 25 cm along x.
+const rockFoot=[0,1].map(()=>new Float32Array(200).fill(-99)),stand=(x,z)=>{const i=Math.min(199,Math.max(0,Math.round(x*4)+4)),l=rockFoot[z>0?1:0];l[i]=Math.max(l[i],Math.abs(z))}
+const onMountain=(x,z,r)=>{if(Math.abs(x-DOOR.x)<2.6+r&&z>0)return z<9.6+r;const l=rockFoot[z>0?1:0];for(let i=Math.floor((x-r)*4)+4;i<=Math.ceil((x+r)*4)+4;i++)if(Math.abs(z)<(l[i]??-99)+r)return true;return false}
 // ---- Foredeck: an inlaid mandala
 const deckStop=(x,z,w,d)=>{const u=(34-x)/.59,v=9.144-z/.59;temple.solid.push([u-w/1.18,v-d/1.18,u+w/1.18,v+d/1.18])}
 {
@@ -118,7 +112,7 @@ const deckStop=(x,z,w,d)=>{const u=(34-x)/.59,v=9.144-z/.59;temple.solid.push([u
  })
  const m=new T.MeshStandardMaterial({map,roughness:.3}),g=new T.CircleGeometry(2.7,72),o=new T.Mesh(g,m);o.rotation.x=-pi/2;o.position.set(38.4,deck+.012,0);o.receiveShadow=true;scene.add(o)
 }
-// ---- Approach garden, between the basin and the road
+// ---- Approach garden, between the ship and the road
 for(const [a,b] of [[-1.2,GATE-4.7],[GATE+4.7,45.6]]){
  const w=b-a,cx=(a+b)/2
  box(cx,.05,13.1,w,.1,4.4,turf(w,4.4))
@@ -131,7 +125,7 @@ for(const [a,b] of [[-1.2,GATE-4.7],[GATE+4.7,45.6]]){
 for(const x of [GATE-13.9,GATE+13.9,41.8])champa(x,12.9,1.75)
 for(const x of [GATE-8.1,GATE+8.1,36]){for(let i=0;i<72;i++){const a=i*2*pi/72;for(const [r,m] of [[1.02,marigold],[.93,marigold],[.82,saffron],[.73,saffron],[.62,marigold]])instance(bloom,m,x+r*Math.cos(a+r),.2+.12*(1-r),13+r*Math.sin(a+r),.045,.035,.045)}shrub(x,13,.55)}
 stambha(GATE-3.9,13);stambha(GATE+3.9,13)
-// Planted strip outside the rear and side passages is left clear for the walk around the basin.
+// Planted strip outside the rear and side passages is left clear for the walk around the ship.
 
 // ---- Second court, laid out from the architect's plan (94 ft court, water body, diagonal walks)
 const px=([u,v])=>[89.77+(u-127)/1038*28.43,-26.91+(v-107)/1038*28.43],MID={x:103.98,z:-12.7}

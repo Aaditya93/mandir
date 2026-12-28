@@ -21,7 +21,7 @@ canvas.style.background='#000' // Soft leaf edges are partly see-through; the pa
 const parts=[],tiny=.7,siteBox=new T.Box3(new T.Vector3(-60,-1,-75),new T.Vector3(162,24,75)),keep={value:new T.Vector2(1,.16)},sculpted=[]
 {
  scene.updateMatrixWorld(true)
- const own=new Map(thin.map(e=>[e.mesh,e])),m=new T.Matrix4(),soft=new Map(),ship=new T.Vector3(22,6,0),pond=new T.Vector3(waters[1].x,0,waters[1].z)
+ const own=new Map(thin.map(e=>[e.mesh,e])),m=new T.Matrix4(),soft=new Map(),ship=new T.Vector3(22,6,0),pond=new T.Vector3(waters[0].x,0,waters[0].z)
  for(const o of [sun,...scene.children.filter(o=>o.isLight)])o.layers.enable(2)
  scene.traverse(o=>{
   if(!o.isMesh||o===mirror||o===lake)return

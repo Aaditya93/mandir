@@ -12,7 +12,12 @@ const plan = json('../../src/carved/plan.json'), {rooms} = json('rooms.json'), r
 function measure({floor, F, stairs, lifts, rooms, R, picture}) {
  const b = floor[0], f = +floor[1], y = R.levels[f], out = [], say = (what, where, text) => out.push({what, where: where.map(v => +v.toFixed(2)), text})
  const all = [...F.walls.map(rectOf), ...F.plan], rect = [Math.min(...all.map(q => q[0])) - 1, Math.min(...all.map(q => q[1])) - 1, Math.max(...all.map(q => q[2])) + 1, Math.max(...all.map(q => q[3])) + 1].map((v, i) => i < 2 ? Math.floor(v) : Math.ceil(v))
- const cut = (h, o) => section.cut(rect, y + h, o), low = cut(.55), mid = cut(1.3), slit = cut(2.0), high = cut(2.28), top = cut(2.6), stairTop = cut(3.55), over = cut(1.3, {up: true})
+ // The block with storeys of 15 ft is cut at the same heights above its own floor, so everything below reads as if there were one level. Only the ceilings are higher.
+ const up = R.raised, high15 = (x, z) => b === up.building && x < 64 && up.west.some(([p, q, c]) => z >= p && z < q && x >= c - .01), extra = up.storey - 3.6, lift = f * extra
+ const cut = (h, o) => {const a = section.cut(rect, y + h, o); if (b !== up.building || !f) return a; const c = section.cut(rect, y + h + lift, o); return {...a, solid: (x, z) => (high15(x, z) ? c : a).solid(x, z), level: (x, z) => high15(x, z) ? c.level(x, z) - lift : a.level(x, z)}}
+ // The railing along the edge of that block, on the storeys where the floors differ.
+ const brink = (x, z) => b === up.building && f > 0 && [[.3, 0], [-.3, 0], [0, .3], [0, -.3]].some(([a, c]) => high15(x + a, z + c) !== high15(x, z))
+ const low = cut(.55), mid = cut(1.3), slit = cut(2.0), high = cut(2.28), top = cut(2.6), stairTop = cut(3.55), over = cut(1.3, {up: true})
  function rectOf([ax, c0, c1, lo, hi]) {return ax ? [c0, lo, c1, hi] : [lo, c0, hi, c1]}
  // Share of the points in a rectangle where test(x,z) holds, on a grid of about 4 cm.
  const share = ([x0, z0, x1, z1], test) => {let n = 0, yes = 0; const p = Math.max(1, Math.round((x1 - x0) / .04)), q = Math.max(1, Math.round((z1 - z0) / .04)); for (let i = 0; i < p; i++) for (let j = 0; j < q; j++) {n++; if (test(x0 + (x1 - x0) * (i + .5) / p, z0 + (z1 - z0) * (j + .5) / q)) yes++} return yes / n}
@@ -57,9 +62,9 @@ function measure({floor, F, stairs, lifts, rooms, R, picture}) {
   // Carved panels and door frames stand up to 12 cm in front of a wall.
   const free = inset(r.clear, Math.min(.12, Math.min(x1 - x0, z1 - z0) / 4)), empty = share(free, (x, z) => !mid.solid(x, z) || r.stairs || arcade(x, z)); if (empty < .995) say('something stands in the room', r.clear, `${name}: a wall or pillar takes ${pct(1 - empty)} of it`)
   if (!r.stairs) {
-   const level = share(free, (x, z) => arcade(x, z) || Math.abs(mid.level(x, z) - y) < .02 || mid.level(x, z) - y > .02 && mid.level(x, z) - y < 1); if (level < .99) say('floor level', r.clear, `${name}: ${pct(1 - level)} of the floor is not at +${y.toFixed(2)} m`)
+   const level = share(free, (x, z) => arcade(x, z) || brink(x, z) || Math.abs(mid.level(x, z) - y) < .02 || mid.level(x, z) - y > .02 && mid.level(x, z) - y < 1); if (level < .99) say('floor level', r.clear, `${name}: ${pct(1 - level)} of the floor is not at +${y.toFixed(2)} m`)
    const seen = []; for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) {const v = over.level(x0 + (x1 - x0) * i / 12, z0 + (z1 - z0) * j / 12); seen.push(isNaN(v) ? 99 : v - y)} seen.sort((p, q) => p - q)
-   const h = seen[seen.length >> 1]; if (Math.abs(h - R.clearHeight) > .02) say('ceiling height', r.clear, `${name}: ${h > 50 ? 'no ceiling' : h.toFixed(2) + ' m'}, expected ${R.clearHeight} m`)
+   const h = seen[seen.length >> 1]; const want = R.clearHeight + (high15(X, Z) ? extra : 0); if (Math.abs(h - want) > .02) say('ceiling height', r.clear, `${name}: ${h > 50 ? 'no ceiling' : h.toFixed(2) + ' m'}, expected ${want.toFixed(2)} m`)
   }
   // Clear width and depth: from the middle outwards on 15 lines each way, to the first solid thing near the expected wall.
   for (const [ax, lo, hi, a, c, from] of [['width', x0, x1, z0, z1, X], ['depth', z0, z1, x0, x1, Z]]) {
@@ -69,7 +74,7 @@ function measure({floor, F, stairs, lifts, rooms, R, picture}) {
   }
  }
  // Anything solid where the plan has nothing.
- const known = [...F.walls.map(rectOf), ...F.doors.map(rectOf), ...F.duct, ...lifts.map(l => l.slice(1, 5)), ...stairs.map(s => s.head)].map(q => inset(q, -.08))
+ const known = [...F.walls.map(rectOf), ...F.doors.map(rectOf), ...F.duct, ...lifts.map(l => l.slice(1, 5)), ...stairs.map(s => s.head), ...(b === up.building ? up.steps.filter(s => s[0] === f).map(([, x0, x1, z0, z1]) => [x0, z0, x1, z1]) : [])].map(q => inset(q, -.08))
  const lines = F.edges.filter(e => !e[5]).map(e => [Math.min(e[0], e[2]) - .6, Math.min(e[1], e[3]) - .6, Math.max(e[0], e[2]) + .6, Math.max(e[1], e[3]) + .6]), lot = new Map()
  for (const p of F.plan) for (let x = p[0] + .02; x < p[2]; x += .04) for (let z = p[1] + .02; z < p[3]; z += .04) {if (!mid.solid(x, z) || arcade(x, z) || known.some(q => x > q[0] && x < q[2] && z > q[1] && z < q[3]) || lines.some(q => x > q[0] && x < q[2] && z > q[1] && z < q[3])) continue; const g = Math.floor(x) + ',' + Math.floor(z); lot.set(g, (lot.get(g) ?? 0) + 1)}
  for (const [g, n] of lot) if (n > 6) {const [x, z] = g.split(',').map(Number); say('not on the plan', [x, z, x + 1, z + 1], `something solid at 1.3 m that the plan does not have (${(n * 16)} cm2)`)}

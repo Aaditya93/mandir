@@ -34,13 +34,13 @@ const blotMaterial=new T.MeshBasicMaterial({map:texture(128,128,c=>{const g=c.ge
 // One room. b,f: building and storey on the plan ('e',0). rect: the room in metres [x0,z0,x1,z1]. stand and look: where a visitor arrives and what they face.
 // Everything drawn by `build(r)` is in the model's metres, heights are from the room's floor.
 function room(o,build){
- const y=LEVELS[o.f]+(o.drop??0),group=new T.Group(),lots=new Map(),frames=[new T.Matrix4()],tmp=new T.Object3D()
+ const mid=[(o.rect[0]+o.rect[2])/2,(o.rect[1]+o.rect[3])/2],y=floorAt(o.b,o.f,...mid)+(o.drop??0),hang=clearAt(o.b,...mid)-.03,group=new T.Group(),lots=new Map(),frames=[new T.Matrix4()],tmp=new T.Object3D()
  roomList.push(Object.assign(o,{y,group}))
  if(BAKING_ROOMS)return
  const put=(g,m,x,h,z,w,t,d,a=0,b=0,c=0)=>{
   const k=g.uuid+m.uuid;if(!lots.has(k))lots.set(k,{g,m,all:[]})
   tmp.position.set(x,h,z);tmp.scale.set(w,t,d);tmp.rotation.set(b,a,c,'YXZ');tmp.updateMatrix();lots.get(k).all.push(frames.at(-1).clone().multiply(tmp.matrix))}
- const r={o,y,M,unit,stuff,put,
+ const r={o,y,hang,M,unit,stuff,put,
   // x,z is the centre, h the height of the underside, w (x) t (height) d (z) the size, a the turn about the vertical, b a tilt about x, c a tilt about z.
   box:(m,x,h,z,w,t,d,a,b,c)=>put(unit.cube,m,x,h,z,w,t,d,a,b,c),
   rod:(m,x,h,z,dia,t,b,c)=>put(dia<.05?unit.thin:unit.rod,m,x,h,z,dia,t,dia,0,b,c),
@@ -91,7 +91,7 @@ function furniture(r){
   rug:(x,z,w,d,draw,a=0)=>r.floor(r.picture(w,d,draw??((c,W,H)=>{c.fillStyle='#7a2430';c.fillRect(0,0,W,H);c.strokeStyle='#e0b25a';c.lineWidth=W*.02;c.strokeRect(W*.05,W*.05,W*.9,H-W*.1);c.strokeStyle='#f3e4c4';c.lineWidth=W*.008;c.strokeRect(W*.085,W*.085,W*.83,H-W*.17)}),1),x,.012,z,w,d,a),
   // Pleated curtain hung on a wall facing +z before the turn, w wide, from height h0 to h1.
   curtain:(x,z,a,w,h0,h1,m=M.cream,rail=true)=>r.place(x,z,a,()=>{const n=Math.max(3,Math.round(w/.075));for(let i=0;i<n;i++)put(unit.rod,m,-w/2+(i+.5)*w/n,h0,.05+(i%2?.018:0),w/n*1.25,h1-h0,.055);if(rail){put(unit.thin,M.brassy,-w/2-.08,h1+.02,.055,.022,w+.16,.022,0,0,-pi/2);for(const i of [-1,1])ball(M.brassy,i*(w/2+.08),h1,.055,.045)}}),
-  fan:(x,z,h=2.75)=>r.place(x,z,.4,()=>{rod(M.white,0,h+.1,0,.03,3.42-h-.1);rod(M.white,0,h,0,.24,.11);for(let i=0;i<3;i++){const t=i*pi*2/3;box(M.cream,.36*Math.sin(t),h+.04,.36*Math.cos(t),.13,.012,.52,t)}}),
+  fan:(x,z,h=2.75)=>r.place(x,z,.4,()=>{rod(M.white,0,h+.1,0,.03,r.hang-h-.1);rod(M.white,0,h,0,.24,.11);for(let i=0;i<3;i++){const t=i*pi*2/3;box(M.cream,.36*Math.sin(t),h+.04,.36*Math.cos(t),.13,.012,.52,t)}}),
   tubeLight:(x,h,z,a,w=1.2)=>r.place(x,z,a,()=>{box(M.white,0,h,.03,w,.06,.05);put(unit.thin,M.lamp,-w/2+.03,h+.03,.07,.035,w-.06,.035,0,0,-pi/2)}),
   frame:(x,h,z,a,w,t,draw,edge=M.walnut)=>r.place(x,z,a,()=>{box(edge,0,h,.012,w+.09,t+.09,.024);r.wall(r.picture(w,t,draw),0,h+.045,.026,w,t)}),
   clock:(x,h,z,a)=>r.place(x,z,a,()=>{put(unit.rod,M.dark,0,h,0,.32,.035,.32,0,pi/2);put(unit.rod,M.paper,0,h,.03,.28,.008,.28,0,pi/2);box(M.black,0,h,.043,.014,.1,.004);box(M.black,.04,h-.006,.043,.09,.012,.004)}),

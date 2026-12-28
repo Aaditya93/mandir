@@ -14,6 +14,8 @@ This page explains how the walkthrough is built, why its source must stay unform
 
 Shared inputs live in `walkthrough/assets/`: finishes, relief carvings, the murti images, `lightmap.jpg`, `plan.png` and `panoramas/`. Scripts that make the light and the 360 views are in `walkthrough/render/`. One-off asset makers are in `walkthrough/tools/`.
 
+The Drawing button of the preview shows every plan of the architect's drawing. Those pictures are client material, so they stay in the git-ignored `reference/plans/`, made by `reference/plan-extract/sheets.py`. Without them the window shows only `plan.png`. The website shows only `plan.png`.
+
 ## How the build composes the source
 
 1. `build.mjs` reads the base files (`main.js`, `temple.js`, `campus.js`, `daylight.js`, and others) as text.
@@ -43,7 +45,7 @@ For the same reason:
 
 ### Baked light
 
-`src/base/lightmap.js` gives every opaque surface a rectangle in one square atlas. The atlas size is `LM_SIZE`: 4096 pixels in the base scene. `build.mjs` sets it to 5120 for the current design. Rectangles are packed on shelves, tallest first.
+`src/base/lightmap.js` gives every opaque surface a rectangle in one square atlas. The atlas size is `LM_SIZE`: 4096 pixels in the base scene. `build.mjs` sets it to 5120 for the current design, and sets the texel size `LM_TEXEL` to .102 m. Rectangles are packed on shelves, tallest first.
 
 Each rectangle is tied to the surface's place in the scene order. Any change to geometry, materials, the sun, or the order in which surfaces are created moves the layout. An old `lightmap.jpg` then no longer lines up with the model. Re-bake after any of these changes.
 
@@ -84,7 +86,7 @@ The two images share one camera origin, orientation and geometry. The viewer fad
 - `src/base/draw.js` hides the roof from inside the hall and skips sub-pixel detail far away.
 - `src/carved/settle.js` runs at load. When two box faces would coincide, the later one steps back 6 mm. Carved faces win, then larger faces. Boxes can therefore sit flush without checks.
 - `src/base/nav.js` draws only when something changes (`invalidate()`). While the view moves, it draws at reduced pixel density, which matters most on Retina displays. After sustained slow frames it lowers the density further. A short timer sharpens the picture again once the view settles.
-- `src/carved/lake.js` mirrors the ship in the water. The mirror is drawn only while the water is close, and never when nothing moves.
+- `src/carved/lake.js` is the mirror in the pool of the garden court. The mirror is drawn only while the water is close, and never when nothing moves.
 - The phone tier (`low`) uses a smaller shadow map, a pixel ratio cap of 1.75, and no floor reflection.
 
 ## Website engine
@@ -117,6 +119,7 @@ The scripts resolve their paths from their own file, so they run from any direct
 | `exports/*.html` | `build.mjs` | No. Git-ignored. |
 | `exports/Paras Vatika - Version 1 (domed mandir).html` | An earlier build, kept as a finished file | No. Git-ignored. |
 | `exports/Paras Vatika - Version 2.html` | The preview saved as version 2 on 2026-12-26, kept as a finished file | No. Git-ignored. |
+| `exports/Paras Vatika - Version 3.html` | The preview saved as version 3 on 2026-12-28, kept as a finished file | No. Git-ignored. |
 | `walkthrough/render/trace.html` | `build.mjs --bake` | No. Git-ignored. |
 | `walkthrough/assets/lightmap.jpg` | `render/bake.sh` | Yes. |
 | `walkthrough/assets/panoramas/*.jpg` | `render/tour.sh` | No. None are tracked yet. |

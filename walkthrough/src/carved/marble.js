@@ -180,8 +180,10 @@ function samvarana(x,z,hx,hz,y,h,n,hollow=0){
  }
  golden(x,y+h-.04,z,Math.min(.62,hx*.24))
 }
-samvarana(19.7,0,4.75,4.3,5.44,3.5,8,2)
-samvarana(28.6,0,2.7,3.2,5.44,1.9,5)
+// The client asked for the spire and the two stepped roofs to be 5 ft (1.524 m) taller: TALLER. The stepped roofs get more steps of the same height.
+const TALLER=1.524
+samvarana(19.7,0,4.75,4.3,5.44,3.5+TALLER,11,2)
+samvarana(28.6,0,2.7,3.2,5.44,1.9+TALLER,9)
 for(const s of [-1,1]){
  samvarana(15.6,s*3.45,1.15,1.05,5.44,1.15,3)
  // Small domed pavilions between the hall roof and the porch roof.
@@ -202,15 +204,16 @@ function peakM(x,y,z,w,h,gold=false){
  instance(tier,mar,x,y+h-.02,z,.74*r,.3*r,.74*r);instance(amalakaG,mar,x,y+h+.52*r,z,r*1.05,r*.4,r*1.05);instance(tier,mar,x,y+h+.76*r,z,.72*r,.22*r,.72*r);instance(kalashG,gold?brass:mar,x,y+h+.95*r,z,r*.95,r*1.05,r*.95)
 }
 {
- const x=11.2,y=5.62
+ // Every part of the spire grows in step with the main tower, which was 9.1 m high.
+ const x=11.2,y=5.62,T5=1+TALLER/9.1,peak=(x,y0,z,w,h,gold)=>peakM(x,y+.3+(y0-y-.3)*T5,z,w,h*T5,gold)
  for(const [h,w,m] of [[.09,6.1,mar],[.3,5.8,vineM],[.5,6.0,mar]])box(x,5.4+h,0,w,.2,w+.5,m)
- peakM(x,y+.3,0,4.9,9.1,true)
+ peak(x,y+.3,0,4.9,9.1,true)
  for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){
-  peakM(x+u*1.45,y+.3,v*1.45,2.7,5.3);peakM(x+u*2.1,y+.3,v*2.1,1.9,3.5);peakM(x+u*2.5,y+.3,v*2.5,1.2,2.0)
-  for(const q of [-1,1]){peakM(x+u*2.2+v*q*1.25,y+.3,v*2.2+u*q*1.25,1.05,2.9);peakM(x+u*2.6+v*q*.85,y+.3,v*2.6+u*q*.85,.75,1.5)}
+  peak(x+u*1.45,y+.3,v*1.45,2.7,5.3);peak(x+u*2.1,y+.3,v*2.1,1.9,3.5);peak(x+u*2.5,y+.3,v*2.5,1.2,2.0)
+  for(const q of [-1,1]){peak(x+u*2.2+v*q*1.25,y+.3,v*2.2+u*q*1.25,1.05,2.9);peak(x+u*2.6+v*q*.85,y+.3,v*2.6+u*q*.85,.75,1.5)}
  }
- for(const u of [-1,1])for(const v of [-1,1]){peakM(x+u*2.2,y+.3,v*2.2,1.25,2.3);peakM(x+u*1.95,y+2.1,v*1.95,1.05,2.3);peakM(x+u*1.75,y+3.9,v*1.75,.8,1.9)}
- banner((u,y,v,...k)=>instance(k[4],k[3],x-.55+u,y,v,k[0],k[1],k[2]),y+9.0,1)
+ for(const u of [-1,1])for(const v of [-1,1]){peak(x+u*2.2,y+.3,v*2.2,1.25,2.3);peak(x+u*1.95,y+2.1,v*1.95,1.05,2.3);peak(x+u*1.75,y+3.9,v*1.75,.8,1.9)}
+ banner((u,y,v,...k)=>instance(k[4],k[3],x-.55+u,y,v,k[0],k[1],k[2]),y+9.0+TALLER,1)
 }
 roofed=0
 // ---- Lamps

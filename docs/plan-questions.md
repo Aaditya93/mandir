@@ -10,7 +10,9 @@ This list does not replace a structural, fire or code review. A structural engin
 | --- | --- | --- |
 | Garden building, ground floor | There is no way from the entrance lobbies to the garden court, the wellness rooms, or their three staircases. Both 6 ft lobbies end at a closed wall. The only opening in that wall is the back door of the medical shop. | One doorway, 1.20 m wide, at the end of the north lobby. It is provisional. |
 | Garden building, all floors | The court side has three staircases and no exit to the outside. | As drawn. |
-| Building round the ship, storey height | The levels and the landing mark give 3.60 m. The step numbers on one staircase and the 175 mm riser printed on the other give 4.20 m. | 3.60 m, with 24 risers of 150 mm. |
+| Building round the ship, storey height | The levels and the landing mark give 3.60 m. The step numbers on one staircase and the 175 mm riser printed on the other give 4.20 m. | 3.60 m, with 24 risers of 150 mm. The block with the trust office, dining hall and kitchen has 4.572 m (15 ft), at the client's request. |
+| Block with the trust office, dining hall and kitchen, change of level | Nothing. The 15 ft storeys are the client's change. No columns are drawn at the opening, about 10 m wide, where the levels change. | Taller walls and arcade columns, and steps 5 m wide. An engineer must check the columns, walls, opening and steps. |
+| The same block, wheelchair access | Nothing. No lift or ramp serves the raised levels. | 6 steps on the first floor, which a wheelchair cannot use. The roof of the block has no way up at all, at the client's request. Ask how it is reached for maintenance. |
 | Lift shafts | The printed car, 2000 × 1850 mm, does not fit in the drawn shaft, which is 1.85 m wide inside. | The shaft as drawn. |
 | Road frontage | The printed frontage is 112.25 m. The drawn line measures 160.3 m. | The drawn line. |
 | Site margin | The margin line cuts the back left corner of the building round the ship. | The building as drawn. |
@@ -36,7 +38,7 @@ The model follows the lines. `tests/architecture/rooms.json` holds the exact num
 
 - Building round the ship: three pipe shafts do not line up between the ground and the first floor. Two have no shaft above them, and one is 14 cm narrower upstairs.
 - Garden building, first floor: two windows on the wall between the front part and the court are drawn twice, slightly shifted. The model keeps the copy that stands above the window below.
-- Garden building: the columns and the front edge of the ground floor lobbies stand 60 cm further out than the floors above.
+- Garden building: the columns and the front edge of the ground floor lobbies stand 60 cm further out than the floors above. At the client's request the model's columns round the common lobby stand in one line on all floors, under the upper ones. The floor edge stays as drawn.
 - Staircases: the drawing does not say whether the core between two flights is solid or open. The model has a solid core.
 - Garden court: levels .15, .3, .45 and 1.2 are printed on walks, with no steps or ramps. The model keeps those walks flat.
 - Garden court: four walks run to the corners of the court, where no steps are drawn.

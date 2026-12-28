@@ -33,7 +33,7 @@ const BASE=at('src/base/'),CARVED=at('src/carved/'),ASSETS=at('assets/'),TOUR=at
 const EXPORTS=at('../exports/'),WEBSITE=at('../website/'),RENDER=at('render/')
 // Relief in the order the lightmap pack expects. The order is part of the output, so keep it.
 const RELIEF=['ashva.jpg','gaja.jpg','jala.jpg','jangha.jpg','nara.jpg','vela.jpg','padma.jpg']
-const MURTI=['front.jpg','back.jpg','outline.png','depth.bin']
+const MURTI=['front.jpg','back.jpg','outline.png','depth.bin'],ADINATH=['front.jpg','outline.png','depth.bin']
 
 const read=f=>fs.readFileSync(BASE+f,'utf8')
 const readCarved=f=>fs.readFileSync(CARVED+f,'utf8')
@@ -46,6 +46,8 @@ function assetPack(){
  const assets=Object.fromEntries(fs.readdirSync(ASSETS+'finishes').filter(f=>!f.endsWith('.gltf')).map(f=>[f,base64(ASSETS+'finishes/'+f)]))
  for(const f of RELIEF)assets[f]=base64(ASSETS+'relief/'+f)
  for(const f of MURTI)assets['murti-'+f]=base64(ASSETS+'murti/'+f)
+ for(const f of ADINATH)assets['adinath-'+f]=base64(ASSETS+'adinath/'+f)
+ assets['adinath-sides.json']=fs.readFileSync(ASSETS+'adinath/sides.json','utf8')
  assets['murti-sides.json']=fs.readFileSync(ASSETS+'murti/sides.json','utf8')
  const light=process.env.LIGHT??(ASSETS+'lightmap.jpg')
  if(fs.existsSync(light))assets['lightmap.jpg']=base64(light)
@@ -95,7 +97,7 @@ function liveSource(baseSource,start,navigation){
  const live=(baseSource.slice(start,navigation)+lightmap+carveLight(read('baked.js')).replaceAll('SHADOW_W',baking?'2048':web?'(LOW?3072:6144)':'6144')+reflections+readCarved('lake.js')+read('draw.js').replace('shrine.traverse','temple.roof.traverse').replace(/\/\/ Skip work[^]*?(?=\/\/ The blurred floor)/,'')+readCarved('steady.js').replaceAll('BAKING',String(baking)))
  .replace(/for\(const \{g,m,items\} of batches.values\(\)\)\{[^]*?\n\}/,()=>batches)
  .replace('new Set([foliage,...leafCards])','new Set([foliage,...leafCards,...blooms,...roomMaterials,temple.materials.statue,seated])')
- .replace('LM_SIZE=4096','LM_SIZE=5120')
+ .replace('LM_SIZE=4096','LM_SIZE=5120').replace('LM_TEXEL=.1,','LM_TEXEL=.102,')
  .replace('const count=r>1?10:4','const count=r>1?5:2')
  .replace('new T.SphereGeometry(1,10,7),batches','new T.SphereGeometry(1,7,5),batches')
  .replace('profileLine),66,.035,5','profileLine),36,.035,4')
@@ -112,7 +114,7 @@ function baseSourceText(main,daylight,temple){
  carveCampus(read('campus.js')).replace(/\bGATE\b/g,GATE).replace(/\bDOOR\.(\w+)/g,(_,k)=>DOOR[k]).replaceAll('EDGE_DATA',JSON.stringify(EDGE)).replace('/* PLANTS */',carvePlants(read('planting.js')))
 }
 
-const SITE=',courtHeight,inPool,inBasin,terrace,STAIRS,LEVELS,solids,slopes,roofSolids,inPlan,onRoof,within,backLine,roomList'
+const SITE=',courtHeight,inPool,inBasin,onMountain,terrace,STAIRS,LEVELS,floorAt,stepRise,solids,slopes,roofSolids,inPlan,onRoof,within,backLine,roomList'
 const assets=assetPack()
 const views=tour?tourViews():{details:{},panoramas:{}}
 const main=read('main.js')
@@ -131,7 +133,7 @@ const src=[...live.matchAll(/^import .*$/gm)].join("\n")+"\n"+read('tone.js')+ba
   ['function say(text){','function say(text){if(text.includes("Scroll to zoom"))text="";'],
   ['const x=M.x+i/4,z=M.z+j/4,h=','const x=M.x+i/4,z=M.z+j/4;gallery=onBridge(x,z)?"top":false;const h='],['let quality=Math.min(1,1.6/baseRatio())','let quality=1'],['invalidate()},200)','invalidate()},700)'],['quick>260','quick>1500'],['h>4?',`h>${DECK+.57}?`],['}else if(controls.enabled&&controls.update())busy=true','}else if(controls.enabled){busy=fly(dt);if(controls.update())busy=true}'])+readCarved('fly.js')+readCarved('rooms/menu.js').replace('ROOM_NAMES',()=>JSON.stringify(JSON.parse(readCarved('rooms/names.json'))))+
  '\nconst detailFiles='+JSON.stringify(views.details)+';const panoramaFiles='+JSON.stringify(views.panoramas)+';'+
- raise(read('tour.js'),['40,5.05,4.2',`40,${DECK+1.65},4.2`],['25.74,5.707,0',`23.9,${DECK+2.307},0`]).replace('39,5.68,-13.32','39,5.7,-11.5').replace('Math.atan2(15,-13.32)','Math.atan2(15,-11.5)').replace('102,1.65,-2','103.98,1.65,.2').replace(" ['gallery','Upper gallery'"," ['ship','Ship and basin',46.75,1.65,12.1,Math.atan2(9.55,12.1),.13],\n ['gallery','Upper gallery'").replaceAll('dirty=true','invalidate()')+
+ raise(read('tour.js'),['40,5.05,4.2',`40,${DECK+1.65},4.2`],['25.74,5.707,0',`23.9,${DECK+2.307},0`]).replace('39,5.68,-13.32','39,5.7,-11.5').replace('Math.atan2(15,-13.32)','Math.atan2(15,-11.5)').replace('102,1.65,-2','103.98,1.65,.2').replace(" ['gallery','Upper gallery'"," ['ship','Ship and mountain',46.75,1.65,12.1,Math.atan2(9.55,12.1),.13],\n ['gallery','Upper gallery'").replaceAll('dirty=true','invalidate()')+
  "\nonresize();if(!stops.length)$('tour').style.display='none';if(stops.length>5)stopAt(0);else change('orbit')"
 
 // The web module: the same scene with its files handed over by the page.
@@ -142,6 +144,9 @@ if(web){
   ["loader.load('data:image/jpeg;base64,'+files[name+'.jpg'])","loader.load(files[name+'.jpg'])"],
   ["img.src='data:image/jpeg;base64,'+files['lightmap.jpg']","img.src=files['lightmap.jpg']"],
   ["Uint8Array.from(atob(files['murti-depth.bin']),c=>c.charCodeAt(0))","new Uint8Array(files['murti-depth.bin'])"],
+  ["Uint8Array.from(atob(files['adinath-depth.bin']),c=>c.charCodeAt(0))","new Uint8Array(files['adinath-depth.bin'])"],
+  ["loader.load('data:image/jpeg;base64,'+files['adinath-front.jpg'])","loader.load(files['adinath-front.jpg'])"],
+  ["loader.load('data:image/png;base64,'+files['adinath-outline.png'])","loader.load(files['adinath-outline.png'])"],
   ["loader.load('data:image/'+type+';base64,'+files[name])",'loader.load(files[name])'],
   ['document.body.prepend(canvas)','options.host.prepend(canvas)'],
   ['clamp(lmUv,lmCell.xy+.5,lmCell.zw-.5)',"clamp(lmUv,lmCell.xy+${LOW?'1.':'.5'},lmCell.zw-${LOW?'1.':'.5'})"],
@@ -173,7 +178,7 @@ const html=read('shell.html').replace(/<button id="sun"[^]*?<\/button>/,'<button
 
 // The page explains the upgraded design, and its controls use plain sentence case.
 function redesign(html){
- const notes=`<h2>The ship on the garden's water</h2><p>The drawing gives two facts this design is built on: a <b>Jain Derasar</b> of 150 × 60 ft, and a <b>water body</b> at the centre of the second courtyard. Here the reservation itself becomes a basin, and the temple floats on it as a ship. You can walk all the way round it.</p><p>The second courtyard follows the architect's plan: the pool, its raised terrace, the diagonal walks and the planted edges. Like the drawing, it is about 28.5 m square. The small canopy in the water is a proposal, after the water shrine at Pawapuri.</p><p>In the hall, 24 pillars replace 36. Eight of them ring the main dome, so the nave is clear from the entrance to the sanctum. Parshvanath sits beneath the seven-hooded canopy. The image, friezes and bracket figures are placeholders for a Sompura sthapati to carve. Spans, structure, fire routes and step-free access have not been engineered.</p><p>The buildings follow the architect's floor plans: a 45 cm plinth, storeys of 3.6 m, and the walls, doors, windows, staircases, lifts and balconies where they are drawn. Every room can be entered and every staircase climbed. One room of each kind is furnished; open the Rooms list to step inside. The furniture is a proposal.</p>`
+ const notes=`<h2>The ship on the mountain</h2><p>The drawing gives two facts this design is built on: a <b>Jain Derasar</b> of 150 × 60 ft, and a <b>water body</b> at the centre of the second courtyard. Here the temple is a ship that rests on a mountain of black rock, on the reservation itself. You can walk all the way round it.</p><p>The second courtyard follows the architect's plan: the pool, its raised terrace, the diagonal walks and the planted edges. Like the drawing, it is about 28.5 m square. The small canopy in the water is a proposal, after the water shrine at Pawapuri.</p><p>In the hall, 24 pillars replace 36. Eight of them ring the main dome, so the nave is clear from the entrance to the sanctum. Parshvanath sits beneath the seven-hooded canopy. The image, friezes and bracket figures are placeholders for a Sompura sthapati to carve. Spans, structure, fire routes and step-free access have not been engineered.</p><p>The buildings follow the architect's floor plans: a 45 cm plinth, storeys of 3.6 m, and the walls, doors, windows, staircases, lifts and balconies where they are drawn. Every room can be entered and every staircase climbed. One room of each kind is furnished; open the Rooms list to step inside. The furniture is a proposal.</p>`
  html=raise(html,['Walk through the main gate and climb the stairs. Continue up the marble steps, then turn left. Follow the front path','Walk straight ahead over the small walkway and through the door in the ship. The staircase inside climbs to the deck. Terrace opens the roof with its nine small shrines on an open marble floor. Bridges at the bow and stern join the roof to the ship. Follow the front path'])
  html=html.replace(/<h2>The garden and the vessel[^]*?(?=<p>Drag within)/,()=>notes).replace('Kutch  /  Courtyard concept','Jain Derasar, Moti Khakhar, Kutch')
  html=html.replace('<dialog id="map">',()=>roomsDialog+'<dialog id="map">')
@@ -186,9 +191,18 @@ body.tour footer #spots button.active{background:#174d46}.panel,nav,#continue{bo
 
 // The dialog that lists the furnished rooms.
 const roomsDialog='<dialog id="rooms"><button onclick="this.parentElement.close()">✕</button><h2>Rooms</h2><p>One room of each kind on the architect’s plan is furnished, and all four treatment rooms for men. Choose one to step inside. The furniture is a proposal.</p><div id="roomgrid"></div></dialog><style>#roomgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}#roomgrid h3{grid-column:1/-1;margin:14px 0 2px;font-size:15px}#roomgrid button{display:block;float:none;position:static;text-align:left;width:100%;padding:11px 13px;background:#eef1ea;border-radius:9px}#roomgrid button:hover,#roomgrid button:focus-visible{background:#dfe8df}#roomgrid span{display:block;font-size:13px;font-weight:400;opacity:.8;margin-top:2px}#hint{white-space:normal;max-width:min(92vw,640px);text-align:center}</style>'
+// The dialog with every plan of the architect's drawing, one at a time; a click makes it larger. The pictures are client material: they come from the
+// git-ignored reference/plans/ (made by reference/plan-extract/sheets.py) and go into the preview only. Without them it shows the one plan in assets/.
+const plansDialog=()=>{
+ const dir=path.join(EXPORTS,'../reference/plans/'),named=[['1-site','Whole site','Ground floor · Whole site'],['2-ship-ground','Mandir side, ground','Ground floor · Building round the mandir'],['4-ship-first','Mandir side, first','First floor · Building round the mandir'],['3-garden-ground','Garden side, ground','Ground floor · Garden building'],['5-garden-first','Garden side, first','First floor · Garden building'],['6-garden-second','Garden side, second','Second floor · Garden building']].map(([f,...t])=>[dir+f+'.png',...t]).filter(([f])=>fs.existsSync(f))
+ const plans=named.length?named:[[ASSETS+'plan.png','Ground floor','Ground floor · Western block']],on=i=>i?'':' aria-pressed="true"'
+ return `<dialog id="map"><button onclick="this.parentElement.close()" aria-label="Close">✕</button><h2>${plans[0][2]}</h2><div id="planlist">${plans.map(([,b,t],i)=>`<button data-title="${t}"${on(i)}>${b}</button>`).join('')}</div><div id="planview">${plans.map(([f,,t],i)=>`<img alt="${t}, from the architect’s drawing" src="data:image/png;base64,${base64(f)}"${i?' hidden':''}>`).join('')}</div><p>Click the plan to make it larger, then scroll. These are the architect’s drawings. Changes made to the 3D model later are not on them.</p></dialog><style>#map{width:min(94vw,1240px);max-width:94vw;max-height:94vh}#planlist{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}#planlist button{float:none;padding:10px 14px;background:#eef1ea;border-radius:9px}#planlist button:hover{background:#dfe8df}#planlist button[aria-pressed]{background:#174d46;color:#fff}#planview{overflow:auto;height:calc(94vh - 270px);background:#fff;border-radius:8px}#planview img{display:block;width:100%;height:100%;max-height:none;object-fit:contain;cursor:zoom-in}#planview img[hidden]{display:none}#planview.large img{width:auto;height:auto;max-width:none;max-height:none;cursor:zoom-out}#map p{margin:12px 0 0}</style><script>{const view=document.getElementById('planview'),list=document.getElementById('planlist')
+list.onclick=e=>{const b=e.target.closest('button');if(!b)return;[...list.children].forEach((o,i)=>{o===b?o.setAttribute('aria-pressed','true'):o.removeAttribute('aria-pressed');view.children[i].hidden=o!==b});view.className='';document.querySelector('#map h2').textContent=b.dataset.title}
+view.onclick=e=>{if(e.target===view)return;const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;view.classList.toggle('large');view.scrollTo(x*view.scrollWidth-view.clientWidth/2,y*view.scrollHeight-view.clientHeight/2)}}</script>`
+}
 if(web)fs.writeFileSync(WEBSITE+'model-src/shell.html',redesign(html))
 else{
  const out=process.env.OUT_HTML??(baking?RENDER+'trace.html':tour?EXPORTS+'Paras Vatika.html':EXPORTS+'Paras Vatika - preview.html')
  fs.mkdirSync(path.dirname(out),{recursive:true})
- fs.writeFileSync(out,redesign(html).replace('PLAN_IMAGE','data:image/png;base64,'+base64(ASSETS+'plan.png')).replace('APP_CODE',()=>js.outputFiles[0].text.replaceAll('</script','<\\/script')))
+ fs.writeFileSync(out,redesign(html).replace(/<dialog id="map">[^]*?<\/dialog>/,plansDialog).replace('APP_CODE',()=>js.outputFiles[0].text.replaceAll('</script','<\\/script')))
 }

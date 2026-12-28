@@ -1,9 +1,9 @@
 // ---- The lower mandir, inside the hull, at the client's request. It fills the hull from the stern to the bow and follows its curve; only the stair hall is kept out of it.
-// It opens off the stair hall on the line of the main gate. Three idols stand side by side on the left-hand wall as one walks in, the largest in the middle, as the client asked,
-// and face east down the hall. White marble carved like the mandir above, whose pieces it borrows.
+// It opens off the stair hall on the line of the main gate. Three idols stand side by side on the left-hand wall as one walks in, the largest, Adinath, in the middle, as the client asked,
+// and face east down the hall. One smaller one stands on each of the side walls next to them. White marble carved like the mandir above, whose pieces it borrows.
 // Its outline and pillars are HOLD (carve.mjs); the walking rules are `inHold` in walk.js. Heights are the mandir's own: the floor is at FLOOR, lowered by `lift`.
 {
- const G=DOOR.x,{room,door,axis:CZ,row,posts}=HOLD,x0=room[0][0],z0=room[1][1],z1=room[0][1],xe=room[6][0],W=z1+.4,HEAD=FLOOR+2.36,CEIL=5.3,BAY=posts[1]-posts[0],R=1.85,held=temple.solid.length
+ const G=DOOR.x,{room,door,axis:CZ,row,posts,niches}=HOLD,x0=room[0][0],z0=room[1][1],z1=room[0][1],xe=room[6][0],W=z1+.4,HEAD=FLOOR+2.36,CEIL=5.3,BAY=posts[1]-posts[0],R=1.85,held=temple.solid.length
  lift=.68*deck/8.16-FLOOR
  const domes=posts.slice(1).map((x,i)=>(x+posts[i])/2)
  // Floor and ceiling in the outline of the hall; the ceiling is open where the domes are.
@@ -16,7 +16,7 @@
   at(0,(FLOOR+CEIL)/2,.02,l,CEIL-FLOOR,.04,mar)
   for(const [y,h,d,m] of [[.86,.36,.1,eleM],[1.08,.08,.16,mar],[4.6,.36,.1,danceM],[4.82,.08,.2,mar],[5.08,.4,.08,vineM]])at(0,y,d/2,l,h,d,m)
   if(!panels)return
-  const n=Math.max(1,Math.round(l/1.55)),p=l/n,w=Math.min(1.12,p-.2);for(let i=0;i<n;i++){const u=(i+.5)*p-l/2;at(u,2.76,.05,w,2.72,.1,mar);at(u,2.7,.09,w*.76,2.26,.08,figM);at(u,4.22,.09,w+.14,.1,.22,mar);at(u,1.36,.09,w+.14,.08,.22,mar)}
+  const n=Math.max(1,Math.round(l/1.55)),p=l/n,w=Math.min(1.12,p-.2);for(let i=0;i<n;i++){const u=(i+.5)*p-l/2;if(x+u*co<(z<0?10.2:11.6))continue;at(u,2.76,.05,w,2.72,.1,mar);at(u,2.7,.09,w*.76,2.26,.08,figM);at(u,4.22,.09,w+.14,.1,.22,mar);at(u,1.36,.09,w+.14,.08,.22,mar)}
  }
  // Every side of the outline from corner to corner. The first one is the wall of the idols; the last one holds the doorway.
  room.forEach(([x,z],i)=>{
@@ -55,15 +55,28 @@
   instance(smooth,saffronGilt,x,seat+1.55*k,A+.13,.56*k,.56*k,.03);instance(ring,brass,x,seat+1.55*k,A+.15,1.9*k,1.9*k,1.3*k)
   for(const [h,r] of [[2.06,.46],[2.18,.34],[2.29,.22]]){box(x,seat+h*k,A+.62*k,1.44*r*k,.03,1.44*r*k,brass,pi/4);instance(bowl,saffronGilt,x,seat+h*k+.03,A+.62*k,r*2.2*k,-.55*k,r*2.2*k)}
  }
- shrineAt(0,1,top,1.2,4.02)
+ // The main one is Adinath, after the client's picture (adinath.js): a carved seat under its cushion, a disc of marble behind the ring of light, and one parasol over the crown.
+ blockM(G-1.2,G+1.2,top,4.02,A+.02,A+.1,pinkS);blockM(G-.94,G+.94,top,top+.04,A+.1,A+.96);blockM(G-.9,G+.9,top+.04,top+.12,A+.1,A+.92,vineM);blockM(G-.94,G+.94,top+.12,top+.15,A+.1,A+.96)
+ adinath(x0+.12,top+.15+lift,CZ)
+ instance(smooth,mar,G,top+.15+1232/700,A+.1,.6,.6,.03);for(let i=0;i<40;i++){const a=i*pi/20;instance(pearl,mar,G+.63*Math.cos(a),top+.15+1232/700+.63*Math.sin(a),A+.11,.034,.034,.03)}
+ instance(bowl,saffronGilt,G,3.79,A+.34,.8,-.42,.8);for(let i=0;i<16;i++){const a=i*pi/8;instance(pearl,brass,G+.27*Math.cos(a),3.7,A+.34+.27*Math.sin(a),.016,.03,.016)}
  for(const s of [-1,1])shrineAt(s*2.3,.76,low,.72,3.34)
  // Carved posts, lintels and gables frame each of them.
  const post=(u,w,y,h,d)=>{blockM(G+u-w,G+u+w,y,h,A,A+d);box(G+u,(y+h)/2+.03,A+d+.01,1.4*w,h-y-1.2,.05,vineM);for(const v of [y+.12,h-.02])box(G+u,v,A+d*.66,2.7*w,.12,d+.18,mar)}
  for(const s of [-1,1]){post(s*1.36,.17,low,3.86,.3);post(s*3.1,.12,low,3.22,.24);const [p,q]=s>0?[G+1.53,G+3.32]:[G-3.32,G-1.53];blockM(p,q,3.26,3.4,A,A+.44);blockM(p,q-(s>0?.08:0),3.4,3.58,A,A+.34,vineM);instance(gableG,mar,G+s*2.3,3.3,A+.42,.7,.42,1)}
  blockM(G-1.72,G+1.72,3.9,4.06,A,A+.52);blockM(G-1.6,G+1.6,4.06,4.26,A,A+.4,vineM);instance(gableG,mar,G,3.94,A+.5,.9,.52,1)
  // Lamps: two standing ones and a row of small flames before the idols.
- for(const s of [-1,1]){const x=G+s*3.08,z=A+1.72,y=FLOOR+.14;instance(kalashG,brass,x,y,z,.3,.36,.3);box(x,y+.56,z,.035,.6,.035,brass);instance(bowl,brass,x,y+.86,z,.55,.55,.55);instance(smooth,flame,x,y+1.01,z,.026,.065,.026)}
- for(const u of [-2.9,-2.3,-1.9,-1.3,-.9,-.5,0,.5,.9,1.3,1.9,2.3,2.9]){const k=u?.3:.4,w=Math.abs(u)>1.6,y=w?low:top,z=A+(w?1.32:1.55);instance(bowl,brass,G+u,y+.05,z,k,k,k);instance(smooth,flame,G+u,y+.05+.34*k,z,.014,.036,.014)}
+ for(const s of [-1,1]){const x=G+s*1.72,z=A+1.78,y=FLOOR+.14;instance(kalashG,brass,x,y,z,.24,.2,.24);box(x,y+.3,z,.035,.2,.035,brass);instance(bowl,brass,x,y+.4,z,.5,.5,.5);instance(smooth,flame,x,y+.54,z,.026,.065,.026)}
+ for(const u of [-2.3,-1.9,-1.3,-.9,-.5,0,.5,.9,1.3,1.9,2.3]){const k=u?.3:.4,w=Math.abs(u)>1.6,y=w?low:top,z=A+(w?1.32:1.55);instance(bowl,brass,G+u,y+.05,z,k,k,k);instance(smooth,flame,G+u,y+.05+.34*k,z,.014,.036,.014)}
+ // The two on the side walls: the same shrine, a little smaller again, each on its own pedestal. h turns heights above the pedestal into the mandir's.
+ for(const [X,Z,a] of niches){
+  const c=Math.cos(a),n=Math.sin(a),y=FLOOR+.7,h=v=>y+v;squeeze=new T.Matrix4().makeRotationY(a).setPosition(X-G*c-A*n,0,Z+G*n-A*c)
+  blockM(G-.66,G+.66,FLOOR,FLOOR+.12,A,A+1.19);blockM(G-.6,G+.6,FLOOR+.12,y-.08,A,A+1.09,danceM);blockM(G-.66,G+.66,y-.08,y,A,A+1.15)
+  shrineAt(0,.68,y,.52,h(1.85))
+  for(const s of [-1,1]){blockM(G+s*.58-.07,G+s*.58+.07,y,h(1.85),A,A+.25);box(G+s*.58,h(.95),A+.255,.095,1.35,.03,vineM);for(const v of [.06,1.8])box(G+s*.58,h(v),A+.16,.2,.1,.35,mar)}
+  blockM(G-.74,G+.74,h(1.85),h(1.97),A,A+.44);blockM(G-.68,G+.68,h(1.97),h(2.21),A,A+.35,vineM);blockM(G-.74,G+.74,h(2.21),h(2.28),A,A+.42);instance(gableG,mar,G,h(2.28),A+.1,1.25,.76,1.7)
+  for(const u of [-.4,0,.4]){instance(bowl,brass,G+u,y+.05,A+1.06,.3,.3,.3);instance(smooth,flame,G+u,y+.152,A+1.06,.014,.036,.014)}
+ }
  squeeze=null
  // The doorway from the stair hall: marble lining, carved posts, a lintel with a gable, and pink stone doors standing open.
  blockM(G-door-.1,G+door+.1,HEAD,HEAD+.2,z1,W)
@@ -77,5 +90,5 @@
  // Nothing drawn here may stand in the way on the deck above.
  temple.solid.length=held
  for(const x of domes)lanterns.push([x,3.9,CZ,92,1,.85,.66])
- for(const [x,z,p] of [[domes[0],-5.1,30],[domes[1],-5.1,40],[domes[2],-5.1,40],[domes[3],-4.8,34],[domes[1]+.4,3.9,56],[domes[2],3.9,56],[domes[3],3.6,46],[xe-1.9,0,46],[11.2,CZ,46],[10.6,CZ-2.6,20],[10.6,CZ+2.6,20]])lanterns.push([x,3.7,z,p,1,.85,.66])
+ for(const [x,z,p] of [[domes[0],-5.1,30],[domes[1],-5.1,40],[domes[2],-5.1,40],[domes[3],-4.8,34],[domes[1]+.4,3.9,56],[domes[2],3.9,56],[domes[3],3.6,46],[xe-1.9,0,46],[11.2,CZ,46],[10.8,CZ-2.5,28],[11,CZ+2.1,28]])lanterns.push([x,3.7,z,p,1,.85,.66])
 }

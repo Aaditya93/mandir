@@ -3,6 +3,18 @@
 const PLAN=PLAN_DATA
 // Levels on the plan: ground 0.00, then 0.45, 4.05 and 7.65. The garden building has one storey more, so its roof is at 11.25.
 const LEVELS=[.45,4.05,7.65,11.25],STOREY=3.6,CLEAR=3.45,SILL=.9,HEAD=2.4,DOOR_TOP=2.1
+// The client's change to the drawing: the block between the ship and the garden building (trust office, dining hall, kitchen) has storeys of 15 ft (4.572 m)
+// instead of 3.6 m. The ground floor is one level throughout; from the first floor up the block stands higher, and steps lead up to it from the lobby. Its roof has no steps: the client had them removed.
+// [z0,z1,x]: between z0 and z1 the block begins at x. Steps: storey, x at the foot, x at the top, z from, z to, number of risers.
+const RAISED={storey:4.572,west:[[-36,-19.7,44.88],[-19.7,10,45.72]],steps:[[1,44.22,45.72,-17.84,-12.84,6]]},EXTRA=RAISED.storey-STOREY
+const raisedAt=(b,x,z)=>b==='w'&&x<64&&RAISED.west.some(([p,q,c])=>z>=p&&z<q&&x>=c-.01)
+// Floor of a storey, and its clear height, at a place in a building.
+const floorAt=(b,f,x,z)=>LEVELS[f]+(raisedAt(b,x,z)?f*EXTRA:0),clearAt=(b,x,z)=>CLEAR+(raisedAt(b,x,z)?EXTRA:0)
+const edgeMid=e=>[(e[0]+e[2])/2,(e[1]+e[3])/2]
+// A floor rectangle in parts that each lie on one level.
+const splitLevels=(b,q)=>b!=='w'||q[2]<44.9?[q]:RAISED.west.flatMap(([p,r,c])=>{const z0=Math.max(q[1],p),z1=Math.min(q[3],r);return [[q[0],z0,Math.min(q[2],c),z1],[Math.max(q[0],c),z0,q[2],z1]]}).filter(([x0,z0,x1,z1])=>x1-x0>.01&&z1-z0>.01)
+// How far the steps have risen at a place on them, from the lower floor. Null beside them.
+const stepRise=(f,x,z)=>{for(const [k,a,b,p,q,n] of RAISED.steps)if(k===f&&x>=a&&x<b&&z>=p&&z<=q)return f*EXTRA/n*(1+Math.floor((x-a)/(b-a)*n*.999999));return null}
 const floorsOf=b=>b==='w'?2:3,sheetOf=(b,f)=>PLAN.floors[b+f]
 // What a walker cannot pass, for each storey: [x0,z0,x1,z1, 1 when it is only a railing].
 const solids=[[],[],[]],roofSolids={w:[],e:[]}
@@ -75,11 +87,11 @@ function liftShaft([b,x0,z0,x1,z1,n],y,h,list){
 // ---- One storey
 const wallRect=([ax,c0,c1,lo,hi])=>ax?[c0,lo,c1,hi]:[lo,c0,hi,c1]
 function storey(b,f){
- const F=sheetOf(b,f),y=LEVELS[f],S=solids[f]
- for(const [x0,z0,x1,z1] of F.slab)box((x0+x1)/2,y-.075,(z0+z1)/2,x1-x0,.15,z1-z0,corridor)
+ const F=sheetOf(b,f),y0=LEVELS[f],S=solids[f],here=(x,z)=>[floorAt(b,f,x,z),clearAt(b,x,z)]
+ for(const [x0,z0,x1,z1] of F.slab.flatMap(q=>f?splitLevels(b,q):[q]))box((x0+x1)/2,(f?floorAt(b,f,(x0+x1)/2,(z0+z1)/2):y0)-.075,(z0+z1)/2,x1-x0,.15,z1-z0,corridor)
  const shafts=STAIRS.filter(s=>s.b===b)
  for(const w of F.walls){
-  const [ax,c0,c1,lo,hi,low]=w,t=c1-c0,c=(c0+c1)/2,mid=(lo+hi)/2
+  const [ax,c0,c1,lo,hi,low]=w,t=c1-c0,c=(c0+c1)/2,mid=(lo+hi)/2,[y,CLEAR]=ax?here(c,mid):here(mid,c)
   const outside=(q,s)=>{const p=s>0?c1+.3:c0-.3;return !(ax?inPlan(b,f,p,q):inPlan(b,f,q,p))}
   if(b==='w'&&!f&&!ax&&Math.abs(c-3.86)<.1&&lo>48&&hi<55){
    // The wash counter beside the ground-floor toilets.
@@ -106,14 +118,14 @@ function storey(b,f){
   put(from,hi,0,CLEAR);S.push(wallRect(w))
  }
  for(const [ax,c0,c1,lo,hi] of F.doors){
-  const c=(c0+c1)/2,t=c1-c0,L=hi-lo,{at}=frameOf(ax?1:0,c1,lo,hi)
+  const c=(c0+c1)/2,t=c1-c0,L=hi-lo,{at}=frameOf(ax?1:0,c1,lo,hi),[y,CLEAR]=ax?here(c,(lo+hi)/2):here((lo+hi)/2,c)
   at(L/2,y+(DOOR_TOP+CLEAR)/2,-t/2,L,CLEAR-DOOR_TOP,t,wallM)
   for(const k of [.035,L-.035])at(k,y+DOOR_TOP/2,-t/2,.07,DOOR_TOP,t+.07,pinkS)
   at(L/2,y+DOOR_TOP+.05,-t/2,L+.12,.1,t+.09,pinkS)
  }
  // Long blank walls beside a passage carry framed panels, one opposite each arch.
  for(const e of F.edges)if(e[5]){
-  const n=e[4],c=n%2?e[0]:e[1],lo=n%2?e[1]:e[0],hi=n%2?e[3]:e[2],into=n===0||n===1?-1:1,N=Math.max(1,Math.round((hi-lo)/4))
+  const n=e[4],c=n%2?e[0]:e[1],lo=n%2?e[1]:e[0],hi=n%2?e[3]:e[2],into=n===0||n===1?-1:1,N=Math.max(1,Math.round((hi-lo)/4)),[y]=here(...edgeMid(e))
   for(let j=0;j<N;j++){
    const q=lo+(j+.5)*(hi-lo)/N,near=k=>k[0]===(n%2?1:0)&&k[3]<q+.75&&k[4]>q-.75&&(c-(k[1]+k[2])/2)*-into>1&&(c-(k[1]+k[2])/2)*-into<3.6,w=F.walls.find(k=>near(k)&&k[3]<q-.6&&k[4]>q+.6)
    if(!w||F.win.some(near)||F.doors.some(near)||F.walls.some(k=>k!==w&&near(k)))continue
@@ -123,11 +135,12 @@ function storey(b,f){
  }
  // Doors stand open, as they are drawn.
  for(const [x0,z0,x1,z1] of F.leaves){
-  const w=Math.max(x1-x0,.045),d=Math.max(z1-z0,.045),x=(x0+x1)/2,z=(z0+z1)/2
+  const w=Math.max(x1-x0,.045),d=Math.max(z1-z0,.045),x=(x0+x1)/2,z=(z0+z1)/2,[y]=here(x,z)
   box(x,y+DOOR_TOP/2,z,w,DOOR_TOP-.05,d,oak);for(const h of [.6,1.5])w>d?box(x,y+h,z,w*.66,.6,d+.02,honey):box(x,y+h,z,w+.02,.6,d*.66,honey)
  }
  // Shafts for pipes and air: a pierced screen closes every side that shows. Where the drawing runs the outer wall past the shaft, it is that plain wall.
  for(const [x0,z0,x1,z1] of F.duct)for(const [n,c,p,q] of [[0,z1,x0,x1],[2,z0,x0,x1],[1,x1,z0,z1],[3,x0,z0,z1]]){
+  const [y,CLEAR]=here((x0+x1)/2,(z0+z1)/2),tall=CLEAR/3.45
   const edge=F.edges.some(e=>e[4]===n&&Math.abs((n%2?e[0]:e[1])-c)<.2&&(n%2?e[1]:e[0])<p+.1&&(n%2?e[3]:e[2])>q-.1),passage=b==='w'?n===1&&Math.abs(c-39.33)<.05||n===2&&Math.abs(c+6.93)<.05:n===0&&Math.abs(c+29.53)<.05||n===2&&Math.abs(c-4.54)<.05||n===3&&Math.abs(c-121.05)<.05
   if(!edge&&!passage||F.walls.some(w=>w[0]===n%2&&!w[5]&&w[1]<c+.03&&w[2]>c-.03&&w[3]<p+.1&&w[4]>q-.1))continue
   const past=F.edges.find(e=>e[4]===n&&Math.abs((n%2?e[0]:e[1])-c)>.1&&Math.abs((n%2?e[0]:e[1])-c)<.2&&(n%2?e[1]:e[0])<p+.1&&(n%2?e[3]:e[2])>q-.1),next=past&&F.walls.find(w=>w[0]===n%2&&!w[5]&&w[1]<c+.03&&w[2]>c-.03&&Math.abs(w[4]-p)<.03)
@@ -136,12 +149,13 @@ function storey(b,f){
    n%2?box(m,y+CLEAR/2,(p+q)/2,t,CLEAR,q-p,wallM):box((p+q)/2,y+CLEAR/2,m,q-p,CLEAR,t,wallM)
    S.push(n%2?[next[1],p,next[2],q]:[p,next[1],q,next[2]]);continue
   }
-  const {at,L}=frameOf(n,c,p,q);at(L/2,y+CLEAR/2,-.1,L,CLEAR,.06,jalaW);for(const h of [.05,1.2,2.3,3.38])at(L/2,y+h,-.1,L,.1,.14,h>3?trim:pinkS)
+  const {at,L}=frameOf(n,c,p,q);at(L/2,y+CLEAR/2,-.1,L,CLEAR,.06,jalaW);for(const h of [.05,1.2,2.3,3.38])at(L/2,y+h*tall,-.1,L,.1,.14,h>3?trim:pinkS)
   S.push(n%2?[c-.2,p,c+.05,q]:[p,c-.2,q,c+.05])
  }
- for(const s of shafts){stairs(s,y);if(b==='e')continue}
- for(const l of PLAN.lifts)if(l[0]===b)liftShaft(l,y,CLEAR,S)
+ for(const s of shafts){stairs(s,y0);if(b==='e')continue}
+ for(const l of PLAN.lifts)if(l[0]===b)liftShaft(l,y0,CLEAR,S)
  for(const [x,z,area] of F.lamps){
+  const [y,CLEAR]=here(x,z)
   box(x,y+CLEAR-.2,z,.018,.4,.018,bronze);instance(bowl,brass,x,y+CLEAR-.5,z);instance(smooth,flame,x,y+CLEAR-.34,z,.03,.075,.03)
   lanterns.push([x,y+CLEAR-.62,z,area>30?52:area>8?34:area>4?18:10,1,.84,.64])
  }
@@ -156,17 +170,33 @@ function postsOf(b,n,c,L,U){
  const stops=[0,...waysIn.filter(w=>w[0]===b&&w[1]===n&&w[2]===c).flatMap(w=>[U(w[4])-.24,U(w[3])+.24]).sort((p,q)=>p-q)];stops[stops.length-1]=L
  return [...stops.slice(1).flatMap((q,i)=>even(stops[i],q)),L]
 }
-function arcadeSide(b,f,e,open=[]){
- const n=e[4],c=n%2?e[0]:e[1],lo=n%2?e[1]:e[0],hi=n%2?e[3]:e[2],F=frameOf(n,c,lo,hi),{L,U,X,Z,a}=F,y=LEVELS[f],posts=postsOf(b,n,c,L,U),N=posts.length-1,v0=-.075
- const [,,,bare=[0,0],back=0]=arcadeEnds.find(q=>q[0]===b&&q[1]===n&&q[2]===c)??[]
- // Everything is drawn 10% lower than the 4 m bay it was designed for.
- const at=(u,h,v,w,d,t,m,g)=>F.at(u,y+h*.9,v+v0,w,d*.9,t,m,g),pushRect=(u0,u1,w,low,v=0)=>{const x=[X(u0,v0+v-w),X(u1,v0+v+w)],z=[Z(u0,v0+v-w),Z(u1,v0+v+w)];solids[f].push([Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z),low])}
- at(L/2,3.5,0,L,.06,.27,trim);F.at(L/2,y+3.43,v0,L,.06,.3,lime)
+// The way in to the dining hall from the east, between z -14.37 and -11.37, has a gate of its own in the design of the outer gates (drawn at the end of gate.js).
+// Its opening is the arcade's: only the two columns, the arch and the eave of that bay give way to it. DINING: middle, half the opening, width of a pier, its two faces.
+const DINING={z:-12.87,half:1.5,pier:.8,x0:59.83,x1:60.85}
+// The corner column beside the trust office's board has its base, carved panel and cap at the same heights as the column on the wall at the board's other end (see dress).
+const PAIR={wide:.56,cap:.58,c:9.43,x1:60.16,j:3}
+function cornerPier(at,u,v,y,E){
+ const {wide:w,cap:q}=PAIR,h=1.8+E,m=y+1.75+E/2
+ at(u,y+2.1,v,w,4.2,w,trim);at(u,m,v,.32,h,w+.06,velaP);at(u,m,v,w+.06,h,.32,velaP)
+ at(u,y+.15,v,q+.02,.26,q+.02,trim);at(u,y+.31,v,q+.04,.07,q+.04,pinkS);at(u,y+2.86+E,v,q,.12,q+.04,pinkS)
+}
+// Round the common lobby the plan sets the ground floor 60 cm back from the floors above. At the client's request its columns, arches and corner pilasters stand
+// under those of the upper floors, in one straight line: the columns come down to the ground beside the steps. Walls, floors and steps stay as drawn.
+const IN_LINE=[[-14.74,-14.14],[-.99,-1.59]],inLine=(b,f,e)=>b!=='e'||f||e[2]>80.67?e:e.map((v,i)=>i===1||i===3?(IN_LINE.find(q=>q[0]===v)??[0,v])[1]:v)
+function arcadeSide(b,f,e,open=[],drawn=e){
+ const n=e[4],c=n%2?e[0]:e[1],lo=n%2?e[1]:e[0],hi=n%2?e[3]:e[2],F=frameOf(n,c,lo,hi),{L,U,X,Z,a}=F,y=floorAt(b,f,...edgeMid(e)),clear=clearAt(b,...edgeMid(e)),k9=.9*clear/CLEAR,posts=postsOf(b,n,c,L,U),N=posts.length-1,v0=-.075
+ const [,,,bare=[0,0],back=0]=arcadeEnds.find(q=>q[0]===b&&q[1]===n&&q[2]===(n%2?drawn[0]:drawn[1]))??[],moved=c!==(n%2?drawn[0]:drawn[1])
+ const base=(u,w)=>{if(moved){F.at(u,.225,v0,w,.45,w,trim);F.at(u,.4,v0,w+.05,.07,w+.05,pinkS)}}
+ // Everything is drawn 10% lower than the 4 m bay it was designed for, and as much taller as the storey is.
+ const at=(u,h,v,w,d,t,m,g)=>F.at(u,y+h*k9,v+v0,w,d*k9,t,m,g),pushRect=(u0,u1,w,low,v=0)=>{const x=[X(u0,v0+v-w),X(u1,v0+v+w)],z=[Z(u0,v0+v-w),Z(u1,v0+v+w)];solids[f].push([Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z),low])}
+ at(L/2,3.5,0,L,.06,.27,trim);F.at(L/2,y+clear-.02,v0,L,.06,.3,lime)
+ const mine=u=>b==='w'&&!f&&n===1&&c===60.16&&Math.abs(Math.abs(Z(u,0)-DINING.z)-1.74)<.02
  for(let j=0;j<=N;j++){
   const u=posts[j],p=(posts[j+1]??0)-u,k=p/4
-  if(j===0||j===N){if(!bare[j?1:0]){const q=u+(j?-.2:.2),v=f?0:back;pier((U,Y,V,...r)=>at(U,Y,V+v,...r),q,0);pushRect(q-.28,q+.28,.28,0,v)}}
+  if(j===0||j===N){if(!bare[j?1:0]){const q=u+(j?-.2:.2),v=f?0:back;b==='w'&&c===60.16?cornerPier(F.at,q,v+v0,y,clear-CLEAR):pier((U,Y,V,...r)=>at(U,Y,V+v,...r),q,0);base(q,.6);pushRect(q-.28,q+.28,.28,0,v)}}
+  else if(mine(u)){const z=DINING.z+Math.sign(Z(u,0)-DINING.z)*(DINING.half+DINING.pier/2);solids[0].push([DINING.x0,z-DINING.pier/2,DINING.x1,z+DINING.pier/2])}
   else{
-   at(u,.23,0,.48,.46,.48,trim);at(u,.48,0,.42,.06,.42,pinkS);at(u,.5,0,1,1,1,trim,shaft)
+   base(u,.56);at(u,.23,0,.48,.46,.48,trim);at(u,.48,0,.42,.06,.42,pinkS);at(u,.5,0,1,1,1,trim,shaft)
    at(u,2.29,0,.42,.09,.42,pinkS);at(u,2.41,0,.56,.16,.56,trim);at(u,3.05,0,.36,1.14,.38,trim)
    for(const q of [-1,1]){at(u,2.99,q*.22,.44,.84,.08,janghaP);at(u,2.53,q*.25,.52,.07,.2,pinkS);at(u,3.45,q*.25,.52,.07,.2,pinkS)}
    for(const side of [-1,1]){at(u,2.47,.113,side,1,1,trim,corbel);at(u,2.47,-.285,side,1,1,trim,corbel);for(const q of [-.31,.315])at(u+side*.49,3.315,q,1,1,1,sand,roundel)}
@@ -174,8 +204,10 @@ function arcadeSide(b,f,e,open=[]){
   }
   if(j===N)continue
   const m=u+p/2
+  if(mine(u)&&mine(posts[j+1]))continue
   at(m,2.45,-.14,k,1,1,lime,arch);at(m,2.45,.162,k,1,1,trim,bead);at(m,2.45,-.17,k,1,1,trim,bead)
-  instance(eave,pinkS,X(u+p,0),y+3.27,Z(u+p,0),1,1,k,a-pi/2)
+  // The eave is short on the side that faces the bow of the boat, to leave open space there.
+  instance(eave,pinkS,X(u+p,0),y+clear-.18,Z(u+p,0),b==='w'&&n===3?.35:1,1,k,a-pi/2)
   const i0=u+(j?.2:bare[0]?0:.45),i1=u+p-(j<N-1?.2:bare[1]?0:.45)
   // A bay may be open over its whole width, or only over the part [from,to] the steps take.
   const gap=f?null:open.find(g=>g.x>u+.05&&g.x<u+p-.05)
@@ -185,7 +217,7 @@ function arcadeSide(b,f,e,open=[]){
 }
 // ---- Outer face: plinth, floor bands, pilasters between the windows, cornice and roof railing.
 function dress(b,f,e,skip=[]){
- const [x0,z0,x1,z1,n,open]=e,c=n%2?x0:z0,lo=n%2?z0:x0,hi=n%2?z1:x1,{at,L,U}=frameOf(n,c,lo,hi),y=LEVELS[f],F=sheetOf(b,f)
+ const [x0,z0,x1,z1,n,open]=e,c=n%2?x0:z0,lo=n%2?z0:x0,hi=n%2?z1:x1,{at,L,U}=frameOf(n,c,lo,hi),y=floorAt(b,f,...edgeMid(e)),E=clearAt(b,...edgeMid(e))-CLEAR,F=sheetOf(b,f)
  if(!f){
   let spans=[[-.2,L+.2]];for(const [p,q] of skip)spans=spans.flatMap(([a,d])=>[[a,Math.min(d,p)],[Math.max(a,q),d]].filter(([a,d])=>d-a>.05))
   for(const [p,q] of spans)footing((u,h,v,w,d,t,m)=>at(u,h*.62,v,w,d*.62,t,m),(p+q)/2,q-p-.4)
@@ -198,14 +230,16 @@ function dress(b,f,e,skip=[]){
   let u=Math.min(L-.24,Math.max(.24,L*j/N)),ok=false
   for(const d of [0,.3,-.3,.6,-.6,.9,-.9]){const q=u+d;if(q>.2&&q<L-.2&&!busy.some(([a,b])=>q+.52>a&&q-.52<b)){u=q;ok=true;break}}
   if(!ok)continue
-  at(u,y+(foot+3.1)/2,.05,.42,3.1-foot,.14,trim);at(u,y+1.75,.1,.28,1.8,.1,velaP);at(u,y+foot+.13,.09,.52,.26,.24,trim);at(u,y+foot+.29,.1,.56,.07,.28,pinkS);at(u,y+2.86,.1,.5,.12,.24,pinkS)
+  const pair=b==='w'&&n===0&&c===PAIR.c&&hi===PAIR.x1&&j===PAIR.j,w=pair?PAIR.wide-.42:0;if(pair)u+=w/2-.03
+  at(u,y+(foot+3.1+E)/2,.05,.42+w,3.1+E-foot,.14,trim);at(u,y+1.75+E/2,.1,pair?.32:.28,1.8+E,.1,velaP);at(u,y+foot+.13,.09,pair?PAIR.cap+.02:.52,.26,.24,trim);at(u,y+foot+.29,.1,pair?PAIR.cap+.04:.56,.07,.28,pinkS);at(u,y+2.86+E,.1,pair?PAIR.cap:.5,.12,.24,pinkS)
  }
 }
 function crownOf(b,e,gaps=[]){
- const [x0,z0,x1,z1,n]=e,c=n%2?x0:z0,lo=n%2?z0:x0,hi=n%2?z1:x1,{at,L,U}=frameOf(n,c,lo,hi),H=LEVELS[floorsOf(b)]-.16
- at(L/2,H-.2,.06,L+.12,.34,.2,velaP);at(L/2,H+.0,.12,L+.3,.1,.34,pinkS);at(L/2,H+.08,.1,L+.24,.08,.28,trim)
+ const [x0,z0,x1,z1,n]=e,c=n%2?x0:z0,lo=n%2?z0:x0,hi=n%2?z1:x1,{at,L,U}=frameOf(n,c,lo,hi),H=floorAt(b,floorsOf(b),...edgeMid(e))-.16
  let spans=[[0,L]];for(const [p,q] of gaps.map(g=>g.map(U).sort((p,q)=>p-q)))spans=spans.flatMap(([a,d])=>[[a,Math.min(d,p)],[Math.max(a,q),d]].filter(([a,d])=>d-a>.05))
- for(const [p,q] of spans){at((p+q)/2,H+.34,-.14,q-p,.74,.34,lime);at((p+q)/2,H+.34,.05,q-p,.4,.08,velaP);at((p+q)/2,H+.7,-.1,q-p+.02,.1,.46,pinkS);roofRail(at,p,q,H+.75)}
+ for(const [p,q] of spans){
+  const u=(p+q)/2,l=q-p;at(u,H-.2,.06,l+.12,.34,.2,velaP);at(u,H+.0,.12,l+.3,.1,.34,pinkS);at(u,H+.08,.1,l+.24,.08,.28,trim)
+  at((p+q)/2,H+.34,-.14,q-p,.74,.34,lime);at((p+q)/2,H+.34,.05,q-p,.4,.08,velaP);at((p+q)/2,H+.7,-.1,q-p+.02,.1,.46,pinkS);roofRail(at,p,q,H+.75)}
 }
 // ---- Steps and ramps from the ground to the floor at 0.45: three risers of 15 cm, treads of 30 cm, ramps 1:10.
 function stepsUp(n,c,lo,hi){
@@ -241,20 +275,20 @@ for(const b of ['w','e']){
   for(const e of sheetOf(b,f).edges){
    const n=e[4],c=n%2?e[0]:e[1],lo=n%2?e[1]:e[0],hi=n%2?e[3]:e[2],{U}=frameOf(n,c,lo,hi)
    const ways=f?[]:waysIn.filter(w=>w[0]===b&&w[1]===n&&Math.abs(w[2]-c)<.02&&w[3]>=lo-.1&&w[4]<=hi+.1).map(w=>[U(w[3]),U(w[4])].sort((p,q)=>p-q))
-   dress(b,f,e,b==='w'&&n===0&&c===-9.99&&!f?[...ways,[0,1.3]]:ways)
+   dress(b,f,e[5]?e:inLine(b,f,e),b==='w'&&n===0&&c===-9.99&&!f?[...ways,[0,1.3]]:ways)
    if(!e[5])continue
    // The forecourt's porches are open from end to end on the ground floor; elsewhere only the bay with the steps is.
    const N=Math.max(1,Math.round((hi-lo)/4)),wide=b==='e'&&Math.abs(c)<15&&!(n%2)&&c<0&&lo<70
    const open=f?[]:wide?Array.from({length:N},(_,j)=>({x:(j+.5)*(hi-lo)/N})):b==='w'&&n===0?[{x:1.6,w:3.2}]:ways.map(([p,q])=>({x:(p+q)/2,w:q-p}))
-   arcadeSide(b,f,e,open)
+   arcadeSide(b,f,inLine(b,f,e),open,e)
   }
  }
 }
 // Ends of the lobbies and passages, open under an arch: [building, storey, side, wall line, from, to, 1 with a railing].
 for(const [b,f,n,c,lo,hi,rail] of [['w',1,0,11.17,-16.44,-14.51,1],['w',0,0,9.43,45.87,48.92],['w',0,0,9.43,58.22,59.96],...[0,1,2].flatMap(f=>[['e',f,3,67.3,-16.16,-14.29,1],['e',f,3,67.3,-1.44,.72,1]])]){
- const {at,L}=frameOf(n,c,lo,hi),y=LEVELS[f],s=L/3.8
- at(L/2,y+2.2,-.21,s,.86,.6,lime,arch);at(L/2,y+2.2,-.02,s,.86,.6,trim,bead);at(L/2,y+3.36,-.08,L+.02,.2,.17,lime)
- for(const k of [.08,L-.08]){at(k,y+1.1,-.08,.16,2.2,.26,trim);at(k,y+2.22,-.08,.28,.12,.36,pinkS);at(k,y+.12,-.08,.28,.24,.36,pinkS)}
+ const {at,L}=frameOf(n,c,lo,hi),mid=n%2?[c,(lo+hi)/2]:[(lo+hi)/2,c],y=floorAt(b,f,...mid),E=clearAt(b,...mid)-CLEAR,s=L/3.8
+ at(L/2,y+2.2+E,-.21,s,.86,.6,lime,arch);at(L/2,y+2.2+E,-.02,s,.86,.6,trim,bead);at(L/2,y+3.36+E,-.08,L+.02,.2,.17,lime)
+ for(const k of [.08,L-.08]){at(k,y+1.1+E/2,-.08,.16,2.2+E,.26,trim);at(k,y+2.22+E,-.08,.28,.12,.36,pinkS);at(k,y+.12,-.08,.28,.24,.36,pinkS)}
  if(rail){guardRail(at,.16,L-.16,y,-.08);solids[f].push(n%2?[c,lo,c+.2,hi,1]:[lo,c-.2,hi,c,1])}
 }
 // Dining hall: 24 tables for four and the serving table, where the plan draws them.
@@ -269,9 +303,37 @@ for(const [b,f,n,c,lo,hi,rail] of [['w',1,0,11.17,-16.44,-14.51,1],['w',0,0,9.43
 }
 // ---- Roofs
 for(const b of ['w','e']){
- const top=floorsOf(b),Y=LEVELS[top]
- for(const [x0,z0,x1,z1] of PLAN[b].roof)box((x0+x1)/2,Y-.075,(z0+z1)/2,x1-x0,.15,z1-z0,courtP0)
+ const top=floorsOf(b)
+ for(const [x0,z0,x1,z1] of PLAN[b].roof.flatMap(q=>splitLevels(b,q)))box((x0+x1)/2,floorAt(b,top,(x0+x1)/2,(z0+z1)/2)-.075,(z0+z1)/2,x1-x0,.15,z1-z0,courtP0)
  for(const e of sheetOf(b,top-1).edges){
-  const [x0,z0,x1,z1,n]=e;crownOf(b,e,b==='w'&&(n===1&&x0===-3.2||n===3&&x0===45.72)?[[-1.62,1.62]]:[])
+  const [x0,z0,x1,z1,n]=e;crownOf(b,e,b==='w'&&n===1&&x0===-3.2?[[-1.62,1.62]]:[])
+ }
+}
+// ---- Where the 15 ft block rises above the rest: the walls that close the difference, railings along the edge, and the steps.
+{
+ const T=.15,[,,,s0,s1]=RAISED.steps[0],face=(n,c,lo,hi,y0,y1)=>{const {at,L}=frameOf(n,c,lo,hi);at(L/2,(y0+y1)/2,-T/2,L,y1-y0,T,wallM)}
+ // Ground floor: only the open passage needs one, above head height. First floor: over the whole open side of the lobby.
+ face(3,45.72,-19.7,-9.99,LEVELS[0]+CLEAR,LEVELS[0]+CLEAR+EXTRA)
+ const open=[[3,44.88,-23.9,-19.7],[0,-19.7,44.88,45.72],[3,45.72,-19.7,-9.99]],top=LEVELS[1]+CLEAR
+ for(const [n,c,lo,hi] of open)face(n,c,lo,hi,top,top+2*EXTRA)
+ const Y=LEVELS[1]+EXTRA
+ for(const [n,c,lo,hi] of [open[0],open[1],[3,45.72,-19.7,s0],[3,45.72,s1,-9.99]]){
+  const {at,L}=frameOf(n,c,lo,hi);guardRail(at,0,L,Y,-.14);solids[1].push(n?[c,lo,c+.27,hi,1]:[lo,c-.27,hi,c,1])
+ }
+ // The roof's edge, with its railing. The short side is taken a hair inside the block, so that it stands at the block's height.
+ for(const [x0,z0,x1,z1,n] of [[44.88,-28.56,44.88,-19.7,3],[44.88,-19.701,45.72,-19.701,0],[45.72,-19.7,45.72,-9.99,3]]){
+  crownOf('w',[x0,z0,x1,z1,n]);roofSolids.w.push(n?[x0,z0,x0+.3,z1]:[x0,z0-.3,x1,z0])
+ }
+ for(const [f,x0,x1,z0,z1,n] of RAISED.steps){
+  const y=LEVELS[f],h=f*EXTRA/n,g=(x1-x0)/n,z=(z0+z1)/2,w=z1-z0,H=h*(n-1),l=Math.hypot(x1-x0-g,H),t=Math.atan2(H,x1-x0-g),mx=(x0+x1)/2
+  for(let i=1;i<=n;i++){
+   const q=i*h,a=x0+(i-1)*g;const d=Math.min(q-.04,h+.1);box(a+g/2,y+q-.04-d/2,z,g,d,w-.02,pinkS);for(const Z of [z0+.06,z1-.06])box(a+g/2,y+(q-.04)/2,Z,g,q-.04,.12,pinkS);box(a+g/2-.01,y+q-.02,z,g+.02,.04,w+.02,trim)
+  }
+  // Brass handrails on bronze posts, one on either side.
+  for(const Z of [z0+.08,z1-.08]){
+   for(const k of [.55,.92])box(mx,y+h/2+(n*h)/2+k,Z,l,.045,.045,brass,0,t)
+   const N=f+1;for(let i=0;i<=N;i++){const X=x0+g*.5+(x1-x0-g)*i/N,b0=y+h*Math.round(1+(n-1)*i/N);box(X,b0+.46,Z,.06,.92,.06,bronze)}
+   solids[f].push([x0,Z-.05,x1,Z+.05,1])
+  }
  }
 }

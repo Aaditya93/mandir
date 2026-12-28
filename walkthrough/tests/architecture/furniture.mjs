@@ -76,9 +76,12 @@ function record() {
    parts.push({room: o.id, item, p: [W.elements[12], W.elements[13] + o.y, W.elements[14]]})
   }
  }
- const T = {...THREE}, run = vm.runInThisContext(`(function(T,RoundedBoxGeometry,pi,texture,scene,solids,LEVELS,REC){${code}\n})`, {filename: 'rooms.js'})
+ const T = {...THREE}, run = vm.runInThisContext(`(function(T,RoundedBoxGeometry,pi,texture,scene,solids,LEVELS,floorAt,clearAt,REC){${code}\n})`, {filename: 'rooms.js'})
+ // The heights of building.js, with the block that has storeys of 15 ft.
+ const up = JSON.parse(fs.readFileSync(new URL('rules.json', import.meta.url))).raised, high = (b, x, z) => b === up.building && x < 64 && up.west.some(([p, q, c]) => z >= p && z < q && x >= c - .01), extra = up.storey - 3.6
+ const floorAt = (b, f, x, z) => [.45, 4.05, 7.65, 11.25][f] + (high(b, x, z) ? f * extra : 0), clearAt = (b, x, z) => 3.45 + (high(b, x, z) ? extra : 0)
  const limit = Error.stackTraceLimit; Error.stackTraceLimit = 40
- run(T, RoundedBoxGeometry, Math.PI, () => null, {add() {}}, [[], [], []], [.45, 4.05, 7.65, 11.25], REC)
+ run(T, RoundedBoxGeometry, Math.PI, () => null, {add() {}}, [[], [], []], [.45, 4.05, 7.65, 11.25], floorAt, clearAt, REC)
  Error.stackTraceLimit = limit
  return parts
 }

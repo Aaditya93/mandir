@@ -268,11 +268,11 @@
   suite(r,82.04)
  })
 
- room({id:'court',name:'Common Lobby',english:'Open entrance court of the clinic',b:'e',f:0,drop:-.45,rect:[67.5,-14.0,79.0,-1.7],stand:[68.3,-7.85],look:[74,-7.85],
-  about:'The open court between the clinic wings, where visitors sit under the sky beside a tulsi planter.'},r=>{
+ room({id:'court',name:'Common Lobby',english:'Open entrance court of the clinic',b:'e',f:0,drop:-.45,rect:[67.5,-14.0,79.0,-1.7],stand:[69.5,-7.85],look:[74,-7.85],
+  about:'The open court between the clinic wings, where visitors sit under the sky, behind a carved gate, round a tulsi planter.'},r=>{
   const {M,box,rod,ball,turn,tube,stuff}=r
   const pink=stuff(0xc98a6e,{rough:.8}),lime=stuff(0xe9ddc8,{rough:.85}),bark=stuff(0x6b4a30,{rough:1}),leaf2=stuff(0x5d8c3a)
-  // The tulsi planter in the middle, on two low steps.
+  // The tulsi planter in the middle, on two low steps. The gate at the entrance is torana in gate.js.
   r.place(73.3,-7.85,0,()=>{box(pink,0,0,0,1.5,.12,1.5);box(lime,0,.12,0,1.1,.12,1.1);box(pink,0,.24,0,.66,.1,.66);box(lime,0,.34,0,.54,.5,.54);for(let i=0;i<4;i++)r.place(0,0,i*pi/2,()=>{box(pink,0,.44,.274,.34,.3,.012);box(M.brassy,0,.54,.283,.08,.1,.008)});box(pink,0,.84,0,.7,.09,.7);box(M.soil,0,.931,0,.56,.02,.56)
    for(let i=0;i<34;i++){const t=i*2.4,q=.05+.2*((i*7)%11)/11,h=.96+.5*((i*5)%17)/17;ball(i%3?M.leaf:leaf2,Math.sin(t)*q,h,Math.cos(t)*q,.13,.09,.13)}rod(bark,0,.93,0,.03,.4);r.solid(0,0,1.5,1.5)})
   // Four round planters, each with a small tree and benches round it.
@@ -283,7 +283,7 @@
    for(let k=0;k<18;k++){const t=k*2.4;ball([M.yellow,M.saffron,M.white,M.red][i],Math.sin(t)*(.2+.28*((k*5)%7)/7),.4,Math.cos(t)*(.2+.28*((k*3)%5)/5),.09,.07,.09)}
    for(let k=0;k<4;k++){const a=k*pi/2;r.bench(1.03*Math.sin(a),1.03*Math.cos(a),a,1.15)}})
   // Information board facing the road.
-  r.place(68.2,-10.3,-pi/2,()=>{for(const u of [-.65,.65]){box(M.walnut,u,0,0,.08,2.05,.08);box(pink,u,0,0,.24,.1,.3)}box(M.walnut,0,.9,0,1.3,1.0,.06);r.wall(r.picture(1.2,.9,card('#f7efd9','#7a2430','Clinic',['स्वागत','Reception and waiting hall: ramp or steps','Treatment rooms and medical shop: south side','Please keep the court clean'])),0,.95,.035,1.2,.9);box(pink,0,1.92,0,1.55,.09,.2);r.solid(0,0,1.4,.3)})
+  r.place(72.6,-10.3,-pi/2,()=>{for(const u of [-.65,.65]){box(M.walnut,u,0,0,.08,2.05,.08);box(pink,u,0,0,.24,.1,.3)}box(M.walnut,0,.9,0,1.3,1.0,.06);r.wall(r.picture(1.2,.9,card('#f7efd9','#7a2430','Clinic',['स्वागत','Reception and waiting hall: ramp or steps','Treatment rooms and medical shop: south side','Please keep the court clean'])),0,.95,.035,1.2,.9);box(pink,0,1.92,0,1.55,.09,.2);r.solid(0,0,1.4,.3)})
   // Bicycle stand between the two ramps.
   const bike=(x,z,m)=>r.place(x,z,0,()=>{for(const u of [-.5,.5]){ring(r,M.black,u,.31,0,.29,.022);ring(r,M.chrome,u,.31,0,.26,.007);for(let k=0;k<4;k++)box(M.chrome,u,.306,0,.52,.008,.008,0,0,k*pi/4)}
    for(const [p,q] of [[[-.5,.31],[-.1,.32]],[[-.1,.32],[-.22,.74]],[[-.5,.31],[-.2,.68]],[[-.2,.68],[.33,.72]],[[-.1,.32],[.34,.64]],[[.5,.31],[.3,.85]]])tube(m,[[p[0],p[1],0],[q[0],q[1],0]],.017)
@@ -292,9 +292,9 @@
   for(let i=0;i<4;i++){const z=-8.95+i*.6;for(const u of [-.06,.06])box(M.steel,78.55,0,z+u,.035,.45,.02);box(M.steel,78.55,.43,z,.035,.035,.14)}
   box(M.steel,78.55,.05,-8.05,.05,.05,1.9);r.solid(78.2,-8.05,1.35,1.9)
   // Waste bins, a bird bath and potted plants at the corners.
-  for(const [x,z] of [[68.0,-13.2],[68.0,-2.6],[78.4,-12.9]]){bin(r,x,z,M.green);bin(r,x+.4,z,M.blue)}
+  for(const [x,z] of [[71.4,-13.5],[71.4,-2.2],[78.4,-12.9]]){bin(r,x,z,M.green);bin(r,x+.4,z,M.blue)}
   r.place(73.3,-12.2,0,()=>{turn(lime,0,0,0,[[.001,0],[.26,0],[.24,.06],[.1,.14],[.08,.62],[.14,.7],[.42,.78],[.44,.84],[.36,.84],[.001,.78]]);r.disc(M.water,0,.815,0,.7);for(const [u,v] of [[.3,.2],[-.28,-.27]]){ball(M.grey,u,.84,v,.09,.07,.13);ball(M.grey,u,.89,v+.06,.055)}r.solid(0,0,.8,.8)})
   r.place(73.3,-3.4,0,()=>{turn(pink,0,0,0,[[.001,0],[.34,0],[.5,.32],[.55,.34],[.55,.4],[.45,.4],[.001,.34]]);r.disc(M.water,0,.385,0,.92);for(let k=0;k<6;k++){const t=k*2.4;r.disc(M.leaf,Math.sin(t)*.26,.39+k*.001,Math.cos(t)*.26,.2)}for(let k=0;k<8;k++){const t=k*pi/4;ball(M.rose,Math.sin(t)*.05,.39,Math.cos(t)*.05,.07,.06,.07)}ball(M.yellow,0,.41,0,.05);r.solid(0,0,1.0,1.0)})
-  for(const [x,z] of [[68.0,-12.4],[68.0,-3.4],[78.6,-11.3],[78.6,-4.5]])r.plant(x,z,1.2)
+  for(const [x,z] of [[69.4,-13.4],[69.4,-2.3],[78.6,-11.3],[78.6,-4.5]])r.plant(x,z,1.2)
  })
 }

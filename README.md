@@ -1,6 +1,6 @@
 # Paras Vatika
 
-A speculative design study for a Jain Derasar in the shape of a ship in a water basin. The site is a 150 x 60 ft reservation in Moti Khakhar, Kutch. The study is a Three.js walkthrough with baked light. It is a visual study only. It has not been checked for structure, accessibility, fire safety or ritual suitability.
+A speculative design study for a Jain Derasar in the shape of a ship on a rock mountain. The site is a 150 x 60 ft reservation in Moti Khakhar, Kutch. The study is a Three.js walkthrough with baked light. It is a visual study only. It has not been checked for structure, accessibility, fire safety or ritual suitability.
 
 It is delivered in two forms:
 
