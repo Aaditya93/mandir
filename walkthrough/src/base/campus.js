@@ -328,7 +328,7 @@ function change(m){
  controls.update()
  $('level').textContent=plan?'Roof cutaway':wide?'Paras Vatika campus':'Mandir courtyard'
  }
- $('meta').textContent=walk?'Eye level · 1.65 m':'Design study · 02'
+ $('meta').textContent=walk?'Eye level · 1.65 m':'Design study · 03'
  say(walk?'Click the floor to walk there  ·  WASD to move  ·  Drag to look  ·  Scroll to zoom':plan?'Drag to pan  ·  Scroll to zoom':'Drag to orbit  ·  Right-drag to pan  ·  Scroll to zoom')
  dirty=true
 }
