@@ -1,12 +1,16 @@
 # Bake indirect sunlight, skylight and lamps into the shared atlas. Direct sun is rendered live by the viewer.
-import bpy as b,numpy as np,json,base64,os,time
+# Sky, sun and lamps are saved apart, each for a plain white light of the strength below. bake-encode.py gives them colour and strength and adds them up,
+# so the balance of the light can change without a new bake. See daylight.py.
+import bpy as b,numpy as np,json,base64,os,sys,time
 from mathutils import Vector
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from daylight import hang
 root=Path(__file__).resolve().parent.parent;src=Path(os.getenv('BAKE_DIR','/tmp/carved-bake'))
 meta=json.loads((src/'meta.json').read_text());N=meta['size'];H=min(N,(int(meta.get('used',N))+15)//8*8)
 # The used rows are baked in strips, so Cycles never holds the whole atlas in memory.
 STRIPS=int(os.getenv('STRIPS','6'));R=-(-H//STRIPS)
-SPP=int(os.getenv('SPP','64'))
+SPP=int(os.getenv('SPP','64'));WHITE=float(os.getenv('WHITE','.88'))
 b.ops.wm.read_factory_settings(use_empty=True)
 s=b.context.scene;s.render.engine='CYCLES'
 p=b.context.preferences.addons['cycles'].preferences
@@ -19,18 +23,15 @@ def link(o):s.collection.objects.link(o);return o
 s.world=b.data.worlds.new('Sky');s.world.use_nodes=True;nt=s.world.node_tree
 sky=nt.nodes.new('ShaderNodeTexEnvironment');sky.image=b.data.images.load(str(root/'assets/finishes/sky.hdr'))
 bg=next(n for n in nt.nodes if n.type=='BACKGROUND');nt.links.new(sky.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=.41
-sun=link(b.data.objects.new('Sun',b.data.lights.new('Sun','SUN')));sun.data.energy=5.2;sun.data.angle=.022;sun.data.color=(1,.82,.59)
+sun=link(b.data.objects.new('Sun',b.data.lights.new('Sun','SUN')));sun.data.energy=5.2;sun.data.angle=.022;sun.data.color=(1,1,1)
 sun.rotation_euler=Vector((-44,36,-41)).to_track_quat('-Z','Y').to_euler()
-lamps=[]
-for x,y,z,*e in meta['lamps']:
- l=link(b.data.objects.new('Lamp',b.data.lights.new('Lamp','POINT')));l.location=(x,-z,y);l.data.energy=e[0] if e else 39;l.data.color=tuple(e[1:4]) if len(e)>3 else tuple(map(float,os.getenv('LAMP','1,.49,.17').split(',')));l.data.shadow_soft_size=.45;lamps.append(l)
 atlas=b.data.images.new('atlas',N,R,float_buffer=True,alpha=True);atlas.colorspace_settings.name='Non-Color'
 mats=[]
 for m in meta['materials']:
  mat=b.data.materials.new('m%d'%m['id']);mat.use_nodes=True;t=mat.node_tree;t.nodes.clear()
  out=t.nodes.new('ShaderNodeOutputMaterial');dif=t.nodes.new('ShaderNodeBsdfDiffuse')
- # Physically plausible reflectance: very bright finishes would otherwise wash out the shade.
- dif.inputs[0].default_value=[min(v,.82) for v in m['color']]+[1]
+ # Physically plausible reflectance. White marble and lime wash give back 60 to 75% of the light, not the 80% of their picture colour. With more, light runs round a white hall until nothing has a shape.
+ dif.inputs[0].default_value=[min(v*WHITE,.72) for v in m['color']]+[1]
  shader=dif.outputs[0]
  if m['plant'] and m.get('alpha'):
   f=src/('alpha%d.png'%m['id']);f.write_bytes(base64.b64decode(m['alpha']))
@@ -74,20 +75,34 @@ for i,m in enumerate(meta['materials']):
   o=build('plant%d'%i,sub,False)
   if m.get('alpha') and not m['flip']:
    l=o.data.uv_layers[0];a=np.empty(len(l.data)*2,'f');l.data.foreach_get('uv',a);a[1::2]=1-a[1::2];l.data.foreach_set('uv',a)
+lamps=hang(b,s,link,meta)
 b.context.view_layer.objects.active=solid;solid.select_set(True)
 bk=s.render.bake;bk.use_clear=True;bk.margin=0;bk.use_pass_color=False
-def bake(direct,indirect,sunlit,others,spp):
+def bake(name,direct,sunlit,sky_on,lamps_on,spp):
  sun.hide_render=not sunlit
- for l in lamps:l.hide_render=not others
- bg.inputs[1].default_value=.41 if others else 0
- c.samples=spp;bk.use_pass_direct=direct;bk.use_pass_indirect=indirect
- t=time.time();full=np.zeros((N,N,3),'f2');mask=np.zeros((N,N),bool);uv=solid.data.uv_layers['lm'];base=np.empty(len(uv.data)*2,'f');uv.data.foreach_get('uv',base);a=np.empty(N*R*4,'f')
+ for l in lamps:l.hide_render=not lamps_on
+ bg.inputs[1].default_value=.41 if sky_on else 0
+ c.samples=spp;c.seed+=1;bk.use_pass_direct=direct;bk.use_pass_indirect=True
+ t=time.time();full=np.zeros((H,N,3),'f2');mask=np.zeros((H,N),bool);uv=solid.data.uv_layers['lm'];base=np.empty(len(uv.data)*2,'f');uv.data.foreach_get('uv',base);a=np.empty(N*R*4,'f')
  for k in range(STRIPS):
   move=base.copy();move[1::2]-=k;uv.data.foreach_set('uv',move);solid.data.update()
-  b.ops.object.bake(type='DIFFUSE',pass_filter={q for q,v in {'DIRECT':direct,'INDIRECT':indirect}.items() if v},margin=0,use_clear=True)
-  atlas.pixels.foreach_get(a);y=k*R;n=min(R,N-y);v=a.reshape(R,N,4)[:n];full[y:y+n]=v[...,:3];mask[y:y+n]=v[...,3]>0
- uv.data.foreach_set('uv',base);print('baked',round(time.time()-t),'s mean',full.astype('f').mean(),flush=True);return full,mask
-A,mask=bake(True,True,False,True,SPP)
-B,_=bake(False,True,True,False,SPP)
+  b.ops.object.bake(type='DIFFUSE',pass_filter={q for q,v in {'DIRECT':direct,'INDIRECT':True}.items() if v},margin=0,use_clear=True)
+  atlas.pixels.foreach_get(a);y=k*R;n=min(R,H-y);v=a.reshape(R,N,4)[:n];full[y:y+n]=v[...,:3];mask[y:y+n]=v[...,3]>0
+ uv.data.foreach_set('uv',base);print('baked',name,round(time.time()-t),'s mean',full.astype('f').mean((0,1)),flush=True)
+ np.save(out/(name+'.npy'),full);return mask
 out=Path(os.getenv('BAKE_OUT',src))
-np.save(out/'light.npy',A+B);np.save(out/'mask.npy',mask)
+# A full bake is made in two halves with different noise. Their difference tells the cleaner how much of the variation in a place is noise. A draft saves that time.
+halves='ab' if SPP>=32 else 'a'
+for name,k in (('sky',(True,False,True,False)),('sun',(False,True,False,False)),('lamps',(True,False,False,True))):
+ (out/(name+'-b.npy')).unlink(missing_ok=True)
+ for part in halves:mask=bake(name+'-'+part,*k,max(1,SPP//len(halves)))
+np.save(out/'mask.npy',mask)
+# How much of each texel a neighbouring block covers: rays from there meet the back of a face, or a face pressed flat against it. Only those glow in this pass, so 1 is buried and 0 is clear. The fronts are white: a black face would take in no light and read 0 everywhere.
+for mat,m in zip(mats,meta['materials']):
+ t=mat.node_tree;end=next(n for n in t.nodes if n.type=='OUTPUT_MATERIAL');mix=t.nodes.new('ShaderNodeMixShader');front=t.nodes.new('ShaderNodeBsdfDiffuse');glow=t.nodes.new('ShaderNodeEmission');side=t.nodes.new('ShaderNodeNewGeometry')
+ front.inputs[0].default_value=(1,1,1,1);glow.inputs[1].default_value=0 if m['plant'] else 1;mat.cycles.emission_sampling='NONE'
+ path=t.nodes.new('ShaderNodeLightPath');touch=t.nodes.new('ShaderNodeMath');touch.operation='LESS_THAN';touch.inputs[1].default_value=.02;either=t.nodes.new('ShaderNodeMath');either.operation='MAXIMUM'
+ t.links.new(path.outputs['Ray Length'],touch.inputs[0]);t.links.new(side.outputs['Backfacing'],either.inputs[0]);t.links.new(touch.outputs[0],either.inputs[1]);t.links.new(either.outputs[0],mix.inputs[0]);t.links.new(front.outputs[0],mix.inputs[1]);t.links.new(glow.outputs[0],mix.inputs[2]);t.links.new(mix.outputs[0],end.inputs[0])
+c.max_bounces=1;c.diffuse_bounces=1
+bake('buried',True,False,False,False,32)
+if not np.load(out/'buried.npy').any():raise SystemExit('No hidden texels found. The pass that marks them has failed.')

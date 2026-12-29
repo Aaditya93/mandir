@@ -57,7 +57,8 @@ async function touch(context, page) {
 
 export async function mobile(t) {
   const {open, ready, settle, state, shoot, compare, sideBySide, fmt, check, note, sleep, press, assets, SITE} = t
-  const lowSet = new Set(Object.values(assets.low)), isModel = (u) => u.includes('/model/')
+  // The data files travel as packed copies, named like the plain file with .pack behind it.
+  const lowSet = new Set(Object.values(assets.low).flatMap((u) => [u, u + '.pack'])), isModel = (u) => u.includes('/model/')
 
   // The three phones run side by side; every line names its phone.
   await Promise.all(PHONES.map(async (p) => {
@@ -142,7 +143,7 @@ export async function mobile(t) {
 
     // Stick, stick plus a looking finger, tap to walk, pinch.
     const start = async () => {
-      await page.evaluate(() => { document.getElementById('walk').click(); window.viewAt(20.9, 16, 0, 0) })
+      await page.evaluate(() => { document.getElementById('walk').click(); window.viewAt(21.08, 16, 0, 0) })
       await settle(page, 250, 3000)
     }
     await page.bringToFront()
@@ -172,7 +173,8 @@ export async function mobile(t) {
     }
     await start()
     let a = await state(page)
-    const tapY = await page.evaluate(([x, h]) => [0.62, 0.58, 0.68, 0.54].map((f) => f * h).find((y) => document.elementFromPoint(x, y)?.tagName === 'CANVAS'), [W / 2, H])
+    // Low in the picture: higher up stands the rock that carries the ship, and a tap on it does nothing.
+    const tapY = await page.evaluate(([x, h]) => [0.76, 0.72, 0.68, 0.62].map((f) => f * h).find((y) => document.elementFromPoint(x, y)?.tagName === 'CANVAS'), [W / 2, H])
     await page.touchscreen.tap(W / 2, tapY)
     await sleep(1500)
     let b = await state(page)
@@ -201,7 +203,7 @@ export async function mobile(t) {
 
   // The low tier against the full files, everything else (phone settings of the engine) being equal.
   const views = [['forecourt', 'walk', [20.9, 12, 0, 0.05]], ['idol', 'roof', [13.2, 0, 1.57, 0.05]], ['deck', 'roof', [36, 0, 1.57, 0]], ['garden', 'garden'], ['orbit', 'orbit']]
-  const toFull = new Map(Object.entries(assets.low).map(([n, u]) => [u, assets.full[n]]))
+  const toFull = new Map(Object.entries(assets.low).flatMap(([n, u]) => [[u, assets.full[n]], [u + '.pack', assets.full[n] + '.pack']]))
   const pictures = await Promise.all([false, true].map(async (full) => {
     const s = await open(SITE, phone(PHONES[0]), {before: full ? (page) => page.route('**/model/**', (route) => {
       const u = new URL(route.request().url())

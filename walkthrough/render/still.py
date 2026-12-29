@@ -46,7 +46,7 @@ def loosen(p,nor):
   if not len(j):continue
   j=j[0];a=turn[j];R=np.array([[math.cos(a),0,math.sin(a)],[0,1,0],[-math.sin(a),0,math.cos(a)]]);o=seats[j]*[1,0,1]
   p[i]=(p[i]-o)@R.T+o+[push[j,0],0,push[j,1]];nor[i]=nor[i]@R.T
-GATE=19.68
+GATE=21.08
 def flat_brown(m):return not m['kind'] and not m['map'] and not m['room'] and not m['glow'] and not m['plant'] and m['color'][0]>1.5*m['color'][2] and m['metal']==0
 def furniture(m):return (m['kind'] and m['kind']['type']=='oak_wood_planks' and not m['kind'].get('relief')) or (m['room'] and m['room']['grain']=='wood') or (name=='dining' and flat_brown(m))
 t0=time.time()

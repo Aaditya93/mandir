@@ -106,10 +106,23 @@ for(const s of shrines)smallShrine(...s)
 function bench(x,z,a){for(const s of [-1,1])box(x+s*.62*Math.cos(a),.2,z-s*.62*Math.sin(a),.18,.4,.4,pinkS,a);box(x,.43,z,1.7,.07,.48,trim,a);roofStop(x,z,a?.5:1.7,a?1.7:.5)}
 for(const x of [1.1,8.9,24.5,32.3])bench(x,-17.1,0)
 for(const z of [-5.8,2])bench(-7.2,z,pi/2)
+// Beside the river floor (festival.js), after the client's picture: white marble eggs on the railing by the ship, and brass bowls with an egg on marble pedestals.
+{
+ const egg=new T.SphereGeometry(1,16,12),p=egg.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),k=1-.16*y;p.setXYZ(i,p.getX(i)*k,y,p.getZ(i)*k)}egg.computeVertexNormals()
+ for(let i=0;i<37;i++){const x=-2.4+i*1.27;box(x,1.325,-10.1,.2,.04,.2,trim);instance(egg,trim,x,1.475,-10.1,.095,.145,.095)}
+ for(const x of [-7.6,16.7,41.2]){
+  const z=-17.1;for(const [y,h,w] of [[.07,.14,.62],[.2,.12,.52],[.5,.5,.40],[.82,.1,.50],[.92,.1,.56]])box(x,y,z,w,h,w,trim);box(x,.5,z,.42,.36,.28,velaW);box(x,.5,z,.28,.36,.42,velaW)
+  box(x,1.0,z,.2,.06,.2,brass);instance(bowl,brass,x,1.10,z,1.9,1.9,1.9);instance(egg,trim,x,1.34,z,.13,.2,.13);roofStop(x,z,.62,.62)
+ }
+}
 // The client asked for a roof over every lift and staircase, first a pyramid, then a house roof that does not look like the mandir:
 // two slopes of clay tiles in the rust and sandstone of the floors, a ridge along the longer side, deep eaves and plain marble gable ends with a wooden vent.
 const clayM=surface(0xc4775a);clayM.vertexColors=true
 const PITCH=.62
+// A narrow scalloped edge of terracotta hangs from the eaves and the gables of these roofs, after the client's picture. `lace` is a strip of it along the eaves, `gableLace` follows both slopes of a gable.
+const edgeM=surface(0xb4573d),scallops=(line,x0,x1)=>{const n=Math.max(2,Math.round(Math.abs(x1-x0)/.2)),l=[];for(let i=0;i<n;i++)for(let j=i?1:0;j<=8;j++){const x=x0+(x1-x0)*(i+j/8)/n;l.push([x,line(x)-.05-.105*Math.pow(Math.sin(pi*j/8),.6)])}return l}
+const edging=points=>{const s=new T.Shape(points.map(q=>new T.Vector2(...q))),g=new T.ExtrudeGeometry(s,{depth:.035,bevelEnabled:false});g.translate(0,0,-.0175);return g}
+const lace=run=>edging([[-run/2,.015],...scallops(()=>0,-run/2,run/2),[run/2,.015]]),gableLace=(half,h)=>{const y=x=>h*(1-Math.abs(x)/half),g=edging([[-half,.03],...scallops(y,-half,0),...scallops(y,0,half).slice(1),[half,.03],[0,h+.03]]);g.userData.part='roofEdge';return g}
 // One slope of the profile runs from the eave (0) over the ridge to the other eave (1). Tiles are 22 cm wide and lap every 30 cm.
 function tiledRoof(half,len){
  const S=Math.hypot(1,PITCH),run=half*S,n=Math.round(run/.3),N=Math.round(len/.22),rows=[],pos=[],uv=[],col=[]
@@ -139,9 +152,16 @@ function houseRoof(x,z,w,d,y){
  // The boards under the tiles show as a white edge at the eaves and the gables.
  put(solid([[-half,-t],[0,h-t],[half,-t],[half,0],[0,h],[-half,0]],len-.03),trim,Y)
  put(tiledRoof(half+.03,len),clayM,Y-.02+.03);put(ridgeTiles(len+.04),clayM,Y+h+.05)
+ for(const s of [-1,1]){const o=s*(half+.045),v=s*(len/2+.022);instance(lace(len+.06),edgeM,turned?x:x+o,Y+.01,turned?z+o:z,1,1,1,a+pi/2);instance(gableLace(half+.04,h+.02),edgeM,turned?x+v:x,Y-.01,turned?z:z+v,1,1,1,a)}
  for(const s of [-1,1]){const o=s*L/2,at=(u,v,q,A,B,C,m)=>instance(cube,m,turned?x+o+s*q:x+u,y+v,turned?z+u:z+o+s*q,A,B,C,a),v=.12+W*PITCH*.17,k=W*.17
   at(0,v,.02,k+.12,k*.8+.12,.06,pinkS);at(0,v,.035,k,k*.8,.06,bronze);for(let i=0;i<4;i++)at(0,v+k*.8*((i+.5)/4-.5),.06,k,k*.8/4*.6,.05,oak)}
 }
+// Name plates over the doors of the lift and of the staircase beside it, near the Rayan tree. The client asked for LIFT ROOM on both.
+const liftSign=new T.MeshStandardMaterial({roughness:.5,map:texture(1040,280,c=>{
+ c.fillStyle='#e9e0d0';c.fillRect(0,0,1040,280);c.strokeStyle='#b88a3c';c.lineWidth=12;c.strokeRect(16,16,1008,248)
+ c.textAlign='center';c.textBaseline='middle';c.font='bold 150px Georgia';c.fillStyle='#fffaf0';c.fillText('LIFT ROOM',523,150,940);c.fillStyle='#5c0d14';c.fillText('LIFT ROOM',520,147,940)
+})});liftSign.userData.sign='Lift room'
+const liftPlate=(at,u,y,v)=>{at(u,y,v,1.36,.40,.05,trim);at(u,y,v+.029,1.3,.35,1,liftSign,panel);at(u,y+.215,v+.01,1.44,.035,.10,brass)}
 // Lift rooms stand over their shafts, and every staircase ends in a room with an open door onto the roof.
 function roofRoom(x0,z0,x1,z1,a,hoist){
  const x=(x0+x1)/2,z=(z0+z1)/2,turned=Math.abs(Math.sin(a))>.5,w=turned?z1-z0:x1-x0,d=turned?x1-x0:z1-z0,h=hoist?3.3:2.7,co=Math.cos(a),si=Math.sin(a)
@@ -150,30 +170,43 @@ function roofRoom(x0,z0,x1,z1,a,hoist){
  at(0,h-.3,0,w+.08,.3,d+.08,velaP);at(0,h-.08,0,w+.36,.1,d+.36,pinkS);at(0,h+.02,0,w+.5,.1,d+.5,trim);at(0,h+.13,0,w+.16,.14,d+.16,pinkS);at(0,h+.23,0,w+.26,.06,d+.26,trim)
  for(const p of [-1,1])for(const q of [-1,1]){at(p*(w/2-.1),h/2+.1,q*(d/2-.1),.3,h-1,.3,trim)}
  houseRoof(x,z,x1-x0,z1-z0,h+.26)
+ if(hoist&&x0===-16.59)liftPlate(at,0,2.62,d/2+.04)
  const D=hoist?1.1:1.3,f=d/2
- at(0,1.1,f+.02,D+.3,2.2,.1,pinkS);at(0,1.06,f+.05,D,2.1,.1,hoist?brass:oak);at(0,1.06,f+.095,.03,2.08,.03,bronze);at(0,2.26,f+.12,D+.6,.1,.36,pinkS);at(0,2.33,f+.1,D+.5,.06,.3,trim)
+ at(0,1.1,f+.02,D+.3,2.2,.1,pinkS);at(0,1.06,f+.05,D,2.1,.1,hoist?bronze:oak);if(!hoist)at(0,1.06,f+.095,.03,2.08,.03,bronze);at(0,2.26,f+.12,D+.6,.1,.36,pinkS);at(0,2.33,f+.1,D+.5,.06,.3,trim)
+ // The two leaves of a lift door: brass panels in a bronze frame, with a call plate beside them and a sill.
+ if(hoist){for(const s of [-1,1])for(const [y,H] of [[.55,.86],[1.52,.98]])at(s*D/4,y,f+.1,D/2-.09,H,.03,brass);at(D/2+.27,1.15,f+.03,.12,.24,.04,bronze);at(D/2+.27,1.18,f+.055,.04,.04,.02,brass);at(0,.02,f+.2,D+.3,.04,.3,trim)}
  if(!hoist)for(const s of [-1,1]){for(const y of [.6,1.55])at(s*.32,y,f+.11,.46,.78,.04,oak);at(s*.09,1.05,f+.14,.03,.2,.03,brass)}
  for(const s of [-1,1])if(d>3){at(s*(w/2+.02),1.5,0,.08,.9,1.5,jalaW);at(s*(w/2+.05),2.0,0,.16,.08,1.7,pinkS);at(s*(w/2+.05),1.0,0,.16,.08,1.7,trim)}
 }
-// Walls 20 cm thick round the stairwell, with a doorway 1.3 m wide on side n and a canopy over it.
-function headRoom(b,[x0,z0,x1,z1],n){
- const H=2.7,t=.2,W=1.3,x=(x0+x1)/2,z=(z0+z1)/2,{at,L}=frameOf(n,n===0?z1:n===2?z0:n===1?x1:x0,n%2?z0:x0,n%2?z1:x1),D=n%2?x1-x0:z1-z0,list=roofSolids[b],m=L/2
- for(const s of [0,1])at(s?L-t/2:t/2,H/2,-D/2,t,H,D,lime);at(m,H/2,-D+t/2,L-.02,H,t,lime)
- for(const s of [-1,1])at(m+s*(W/2+(L-W)/4),H/2,-t/2,(L-W)/2,H,t,lime);at(m,(DOOR_TOP+H)/2,-t/2,W,H-DOOR_TOP,t,lime)
- for(const s of [-1,1]){at(m+s*(W/2-.03),DOOR_TOP/2,-.08,.07,DOOR_TOP,.3,pinkS);at(m+s*(W/2-.02),DOOR_TOP/2,.42,.05,DOOR_TOP-.06,.66,oak);for(const h of [.6,1.5])at(m+s*(W/2-.02),h,.42,.07,.6,.44,honey)}
- at(m,DOOR_TOP+.05,-.02,W+.4,.12,.4,pinkS);at(m,DOOR_TOP+.14,.25,W+.7,.07,.8,trim)
+// The doorway of a staircase room, where the middle of the side that plan.json names is no use: [staircase, side, from, to]. The drawing has no sheet of the roof, so these places are a design choice.
+// Each doorway lies beside the top step and opens onto the free roof: the first three clear of the lift room that stands before the middle, the last beside the lift, because its other side faces the railing 34 cm away.
+const ROOF_DOORS=[[2,0,102.48,103.78],[3,2,104.24,105.54],[4,3,-14.02,-12.72],[5,0,81.2,82.32]]
+// Walls 20 cm thick round the stairwell, with a doorway 1.3 m wide in the middle of side n, or the one of ROOF_DOORS, and a canopy over it.
+function headRoom(b,[x0,z0,x1,z1],n,own){
+ if(own)n=own[1]
+ const H=2.7,t=.2,x=(x0+x1)/2,z=(z0+z1)/2,{at,L,U}=frameOf(n,n===0?z1:n===2?z0:n===1?x1:x0,n%2?z0:x0,n%2?z1:x1),D=n%2?x1-x0:z1-z0,list=roofSolids[b]
+ const mid=own?(own[2]+own[3])/2:n%2?z:x,W=own?own[3]-own[2]:1.3,m=U(mid),leaf=W/2,over=own?.3:.7
+ for(const s of [0,1])at(s?L-t/2:t/2,H/2,-D/2,t,H,D,lime);at(L/2,H/2,-D+t/2,L-.02,H,t,lime)
+ for(const [p,q] of [[0,m-W/2],[m+W/2,L]])if(q-p>t+.01)at((p+q)/2,H/2,-t/2,q-p,H,t,lime);at(m,(DOOR_TOP+H)/2,-t/2,W,H-DOOR_TOP,t,lime)
+ // Two oak leaves stand open, square to the wall, with panels and brass handles.
+ for(const s of [-1,1]){const u=m+s*(W/2-.025),v=.08+leaf/2;at(m+s*(W/2-.03),DOOR_TOP/2,-.08,.07,DOOR_TOP,.3,pinkS);at(u,DOOR_TOP/2,v,.05,DOOR_TOP-.06,leaf,oak);for(const [h,k] of [[.55,.7],[1.5,.86]])at(u,h,v,.07,k,leaf-.2,honey);at(u-s*.05,1.05,v+leaf/2-.05,.05,.2,.025,brass)}
+ at(m,.02,-.02,W-.1,.04,.44,trim);at(m,DOOR_TOP+.05,-.02,W+over-.1,.12,.4,pinkS);at(m,DOOR_TOP+.14,.25,W+over,.07,.8,trim)
  box(x,H+.06,z,x1-x0+.4,.12,z1-z0+.4,trim);box(x,H-.1,z,x1-x0+.14,.22,z1-z0+.14,velaP);box(x,H+.17,z,x1-x0+.24,.1,z1-z0+.24,pinkS)
+ // It stands on the front edge of the canopy, which leaves no room on the wall.
+ if(x0===-14.49)liftPlate((u,y,v,W,H,D,m,g=cube)=>g===cube?at(u,y,v,W,H,D,m):instance(g,m,x0+u,y,z1+v,W,H,1),m,DOOR_TOP+.385,.58)
  // A pierced opening on each long side gives the landing daylight and air.
  for(const s of [0,1]){const u=s?L-t/2:t/2;at(u,1.7,-D*.55,t+.06,.8,1.4,jalaW);at(u,2.14,-D*.55,t+.12,.08,1.6,pinkS);at(u,1.26,-D*.55,t+.12,.08,1.6,trim)}
  houseRoof(x,z,x1-x0-.1,z1-z0-.1,H+.22)
  instance(bowl,brass,x,H-.6,z);instance(smooth,flame,x,H-.44,z,.03,.075,.03);lanterns.push([x,lift+H-.7,z,8])
  // Walls for walking, with the doorway left out.
  list.push([x0,z0,x0+t,z1],[x1-t,z0,x1,z1],[x0,z0,x1,z0+t],[x0,z1-t,x1,z1])
- const k=list.length-(n===0?1:n===2?2:n===3?4:3),[a,c,d,e]=list[k];list.splice(k,1,...(n%2?[[a,c,d,(c+e)/2-W/2],[a,(c+e)/2+W/2,d,e]]:[[a,c,(a+d)/2-W/2,e],[(a+d)/2+W/2,c,d,e]]))
+ const k=list.length-(n===0?1:n===2?2:n===3?4:3),[a,c,d,e]=list[k];list.splice(k,1,...(n%2?[[a,c,d,mid-W/2],[a,mid+W/2,d,e]]:[[a,c,mid-W/2,e],[mid+W/2,c,d,e]]))
 }
 for(const b of ['w','e']){
  lift=LEVELS[floorsOf(b)]
- for(const s of STAIRS)if(s.b===b)headRoom(b,s.head,s.door)
+ STAIRS.forEach((s,i)=>{if(s.b!==b)return;headRoom(b,s.head,s.door,ROOF_DOORS.find(d=>d[0]===i))
+  // A railing before the drop beside the top step, over the lower flight.
+  const {at,L}=frameOf(s.ax?1-s.s:2-s.s,s.a[2],s.a[0],s.a[1]);guardRail(at,.02,L-.02,0,-.12)})
  for(const [q,x0,z0,x1,z1,n] of PLAN.lifts)if(q===b){roofRoom(x0,z0,x1,z1,[0,pi/2,pi,-pi/2][n],1);roofSolids[b].push([x0-.1,z0-.1,x1+.1,z1+.1])}
 }
 lift=0

@@ -2,6 +2,8 @@
 import bpy as b,numpy as np,json,math,os,sys,time
 from mathutils import Vector
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from daylight import SUN,SUN_COLOR,SKY,EXPOSURE,LAMPS,WARMTH,hang
 root=Path(__file__).resolve().parent.parent;src=Path('/tmp/carved-tour');out=Path(os.getenv('OUT',src));out.mkdir(exist_ok=True,parents=True)
 meta=json.loads((src/'meta.json').read_text())
 b.ops.wm.read_factory_settings(use_empty=True)
@@ -11,15 +13,13 @@ for d in p.devices:d.use=d.type=='METAL'
 c=s.cycles;c.device='GPU';c.use_adaptive_sampling=True;c.adaptive_threshold=.05;c.use_denoising=True;c.denoising_use_gpu=os.getenv('GPUCLEAN','0')=='1'
 c.max_bounces=6;c.diffuse_bounces=4;c.glossy_bounces=3;c.transparent_max_bounces=8;c.sample_clamp_indirect=4;c.use_auto_tile=False
 s.render.use_persistent_data=os.getenv('KEEP','0')=='1';c.texture_limit_render='2048';s.render.image_settings.file_format='JPEG';s.render.image_settings.quality=90
-s.view_settings.view_transform='AgX';s.view_settings.look='AgX - Medium High Contrast';s.view_settings.exposure=.06
+s.view_settings.view_transform='AgX';s.view_settings.look='AgX - Medium High Contrast';s.view_settings.exposure=math.log2(EXPOSURE)
 def obj(name,d):
  o=b.data.objects.new(name,d);s.collection.objects.link(o);return o
 s.world=b.data.worlds.new('Sky');s.world.use_nodes=True;nt=s.world.node_tree
 sky=nt.nodes.new('ShaderNodeTexEnvironment');sky.image=b.data.images.load(str(root/'assets/finishes/sky.hdr'))
-bg=next(n for n in nt.nodes if n.type=='BACKGROUND');nt.links.new(sky.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=.41
-sun=obj('Sun',b.data.lights.new('Sun','SUN'));sun.data.energy=5.2;sun.data.angle=.022;sun.data.color=(1,.82,.59);sun.rotation_euler=Vector((-44,36,-41)).to_track_quat('-Z','Y').to_euler()
-for x,y,z,*e in meta['lamps']:
- l=obj('Lamp',b.data.lights.new('Lamp','POINT'));l.location=(x,-z,y);l.data.energy=39;l.data.color=(1,.49,.17);l.data.shadow_soft_size=.45
+bg=next(n for n in nt.nodes if n.type=='BACKGROUND');nt.links.new(sky.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=SKY
+sun=obj('Sun',b.data.lights.new('Sun','SUN'));sun.data.energy=SUN;sun.data.angle=.022;sun.data.color=SUN_COLOR;sun.rotation_euler=Vector((-44,36,-41)).to_track_quat('-Z','Y').to_euler()
 def load(path,raw=False):
  im=b.data.images.load(str(path),check_existing=True)
  if raw:im.colorspace_settings.name='Non-Color'
@@ -137,6 +137,7 @@ mu=new('ShaderNodeMixRGB');mu.blend_type='MULTIPLY';mu.inputs[0].default_value=1
 fade=new('ShaderNodeMapRange');fade.interpolation_type='SMOOTHSTEP';fade.inputs['From Min'].default_value=70;fade.inputs['From Max'].default_value=620;link(new('ShaderNodeCameraData').outputs['View Distance'],fade.inputs[0])
 haze=new('ShaderNodeEmission');haze.inputs[0].default_value=(.27,.252,.252,1);mx=new('ShaderNodeMixShader');link(fade.outputs[0],mx.inputs[0]);link(bs.outputs[0],mx.inputs[1]);link(haze.outputs[0],mx.inputs[2]);link(mx.outputs[0],output.inputs[0])
 obj('Land',me).data.materials.append(mat)
+for l in hang(b,s,lambda o:(s.collection.objects.link(o),o)[1],meta):l.data.energy*=LAMPS;l.data.color=[a*b for a,b in zip(l.data.color,WARMTH)]
 print('Scene ready',flush=True)
 # Draw a large picture in small overlapping pieces, so memory stays low, then blend the overlaps.
 def pieces(w,h,path,grid,lap=32):
@@ -157,7 +158,7 @@ def pieces(w,h,path,grid,lap=32):
  im.filepath_raw=str(path);im.file_format='JPEG';im.save(quality=90);b.data.images.remove(im);r.use_border=r.use_crop_to_border=False
 cam=s.camera=obj('Camera',b.data.cameras.new('Tour'));cam.data.clip_start=.012;cam.data.clip_end=9000
 base_exposure=s.view_settings.exposure
-DECK=7.65 # as in carve.mjs
+DECK=10.698 # DECKTOP in carve.mjs: the deck of the ship on its rock
 views={'ship':((46.75,12.1,1.65),(37.2,0),.13),'gallery':((39,-11.5,5.7),(24,0),.06),'hall':((22.68,0,DECK+2.307),(10.78,0),.035),'boat':((38.78,4.2,DECK+1.65),(17.78,0),.13),'garden':((103.98,.2,1.65),(97,-14),.16),'court':((45,37,26),(22,0),-.41)}
 for name in sys.argv[sys.argv.index('--')+1:]:
  (x,z,y),(ax,az),tilt=views[name];cam.location=(x,-z,y);s.view_settings.exposure=base_exposure+(.75 if name=='garden' else 0)

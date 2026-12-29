@@ -1,5 +1,6 @@
 model-src
 tests
 CONTRACT.md
+public/live.txt
 node_modules
 .next

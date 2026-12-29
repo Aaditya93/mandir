@@ -3,13 +3,15 @@ import { handle } from './walkthrough-handle'
 
 export type BootState =
   | { phase: 'loading'; progress: number; label: string }
-  | { phase: 'error'; message: string }
+  | { phase: 'error'; message: string; offerLow?: boolean }
 
 const NO_WEBGL = 'This browser cannot show 3D graphics. Update Safari or Chrome, or turn on hardware acceleration, then try again.'
+const NO_FRAME = 'The browser could not draw the first view. Try again with fewer graphics effects.'
 const NO_DOWNLOAD = 'The walkthrough did not finish downloading. Check your connection and try again.'
 // Share of the bar given to each stage.
 const DATA = 0.55
 const ENGINE = 0.62
+const TEXTURES = 0.95
 const STALL_MS = 60_000
 
 let state: BootState = { phase: 'loading', progress: 0, label: 'Loading the model' }
@@ -35,10 +37,12 @@ let stallTimer: number | undefined
 
 // Progress only ever moves forward. A long silence is reported instead of leaving a frozen bar.
 function progress(value: number, label: string) {
-  if (state.phase === 'error') return
+  if (state.phase === 'error' || state.progress === 1) return
   window.clearTimeout(stallTimer)
   stallTimer = window.setTimeout(() => {
-    if (document.body.classList.contains('loading')) set({ phase: 'error', message: NO_DOWNLOAD })
+    if (!document.body.classList.contains('loading')) return
+    if (value >= TEXTURES) renderFailed()
+    else set({ phase: 'error', message: NO_DOWNLOAD })
   }, STALL_MS)
   set({ phase: 'loading', progress: Math.max(state.progress, Math.min(1, value)), label })
 }
@@ -47,6 +51,13 @@ function fail(message: string, error?: unknown) {
   window.clearTimeout(stallTimer)
   if (error) console.error(error)
   set({ phase: 'error', message })
+}
+
+function renderFailed(error?: unknown) {
+  window.clearTimeout(stallTimer)
+  if (error) console.error(error)
+  const offerLow = !isLowPower()
+  set({ phase: 'error', message: offerLow ? NO_FRAME : NO_WEBGL, offerLow })
 }
 
 function isLowPower() {
@@ -63,32 +74,17 @@ function isLowPower() {
 
 async function download(urls: Record<string, string>) {
   const names = assets.binary
-  const share = names.map(() => 0)
-  const report = () => progress((share.reduce((a, b) => a + b, 0) / names.length) * DATA, 'Loading the model')
-
+  let complete = 0
+  const packed = 'DecompressionStream' in window
   const entries = await Promise.all(
-    names.map(async (name, i) => {
-      const response = await fetch(urls[name])
+    names.map(async (name) => {
+      const response = await fetch(packed ? urls[name] + '.pack' : urls[name])
       if (!response.ok || !response.body) throw new Error(`${name}: ${response.status}`)
-      // With compression the length is smaller than what arrives, so the share is capped.
-      const length = Number(response.headers.get('content-length')) || 0
-      const reader = response.body.getReader()
-      const chunks: Uint8Array<ArrayBuffer>[] = []
-      let received = 0
-      for (;;) {
-        const { done, value } = await reader.read()
-        if (done) break
-        chunks.push(value)
-        received += value.length
-        if (length) {
-          share[i] = Math.min(0.99, received / length)
-          report()
-        }
-      }
-      share[i] = 1
-      report()
-      const blob = new Blob(chunks)
-      return [name, name.endsWith('.json') ? await blob.text() : await blob.arrayBuffer()] as const
+      // Inflate as bytes arrive, without holding a second copy of the download in a Blob.
+      const plain = packed ? new Response(response.body.pipeThrough(new DecompressionStream('gzip'))) : response
+      const data = name.endsWith('.json') ? await plain.text() : await plain.arrayBuffer()
+      progress((++complete / names.length) * DATA, 'Loading the model')
+      return [name, data] as const
     }),
   )
   return Object.fromEntries(entries)
@@ -111,6 +107,13 @@ async function run(host: HTMLElement) {
     return fail(NO_DOWNLOAD, error)
   }
 
+  // Start the largest shared images before synchronous geometry construction blocks the main thread.
+  for (const name of ['lightmap.jpg', 'plant.jpg', 'white_marble.jpg', 'dressed_stone.jpg', 'grass_ground.jpg']) {
+    if (urls[name]) {
+      const image = new Image()
+      image.src = urls[name]
+    }
+  }
   progress(ENGINE, 'Building the temple')
   await painted()
   try {
@@ -118,16 +121,27 @@ async function run(host: HTMLElement) {
       host,
       files: { ...urls, ...data },
       low,
-      onProgress: (done, all) => progress(ENGINE + (1 - ENGINE) * (done / all), 'Loading stone, wood and water'),
+      onProgress: (done, all) => {
+        if (done === all) progress(TEXTURES, 'Drawing the first view')
+        else progress(ENGINE + (TEXTURES - ENGINE) * (done / all), 'Loading stone, wood and water')
+      },
+      onFirstFrame: () => {
+        // A slow draw can still succeed after the stall warning has appeared.
+        window.clearTimeout(stallTimer)
+        set({ phase: 'loading', progress: 1, label: 'Ready' })
+      },
+      onRenderError: renderFailed,
     })
   } catch (error) {
-    fail(NO_WEBGL, error)
+    renderFailed(error)
   }
 }
 
 /** Starts the engine once per page load. React strict mode calls effects twice. */
 export function boot(host: HTMLElement) {
   if (started) return
+  // In development a new model arrives by hot reload while the old one is still running. Load the page again instead of starting two.
+  if (host.querySelector('canvas')) return location.reload()
   started = true
   void run(host).catch((error) => fail(NO_DOWNLOAD, error))
 }

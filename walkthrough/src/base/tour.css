@@ -1,7 +1,7 @@
 #spots,#continue,body.tour #tour,body.tour #modes,body.tour footer>nav:last-child,body.tour #sun{display:none}
 body.tour #spots,body.tour #continue{display:flex}
 #spots{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
-#continue{pointer-events:auto;background:#184b41;color:white;box-shadow:0 3px 14px #2117;padding:16px 20px}
+#continue{pointer-events:auto;background:#7a2430;color:white;box-shadow:0 3px 14px #2117;padding:16px 20px}
 body.tour header,body.tour footer{background:linear-gradient(#13120f75,transparent)}
 body.tour footer{background:linear-gradient(transparent,#13120f80)}
 body.tour header>.row,body.tour #status{color:#fff;text-shadow:0 1px 6px #17100fa6;background:none}
@@ -19,7 +19,7 @@ body.tour #spots{max-width:calc(100vw - 30px)}
 
 #minimap{position:fixed;left:3%;bottom:104px;padding:7px;line-height:0;transition:opacity .25s;display:none}body.walk #minimap{display:block}#minimap.off{display:none!important}#chart{width:234px;height:108px;border-radius:8px;cursor:crosshair}
 #fade{position:fixed;inset:0;background:#efe6d6;opacity:0;pointer-events:none}#fade.run{animation:fade .42s ease-out}@keyframes fade{from{opacity:.95}to{opacity:0}}
-#loader{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#1b302be0;color:#fff;border-radius:20px;padding:12px 20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}body.loading #loader{opacity:1}
+#loader{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#3b1518e0;color:#fff;border-radius:20px;padding:12px 20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}body.loading #loader{opacity:1}
 canvas{touch-action:none}body.walk>canvas,body.tour>canvas{cursor:grab}body.dragging>canvas{cursor:grabbing!important}
 @media(max-width:1050px){#minimap{bottom:170px}}@media(max-width:560px){#chart{width:156px;height:72px}#minimap{left:auto;right:3%;bottom:178px}}@media(prefers-reduced-motion:reduce){#fade.run{animation:none}}
 body.walk header{background:linear-gradient(#13120f66,transparent)}body.walk footer{background:linear-gradient(transparent,#13120f55)}

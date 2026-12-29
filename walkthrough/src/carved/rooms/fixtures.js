@@ -10,7 +10,8 @@
    box(M.walnut,0,0,-.01,w,2.08,.05)
    for(const i of [-1,1]){const u=i*w/4,q=w/2-.02;box(M.teak,u,.06,.02,q,1.99,.022);for(const [h,t] of [[.16,.78],[1.06,.88]])box(M.walnut,u,h,.032,q-.16,t,.008);rod(M.brassy,i*.05,.98,.05,.018,.14)}
    r.solid(0,-.05,w+.1,.16,false)})}
- const tiles=(r,x,z,a,w)=>{const k=Math.round(w*10)/10;if(!tiled.has(k))tiled.set(k,r.picture(k,1.5,(c,W,H)=>{c.fillStyle='#dfe9e6';c.fillRect(0,0,W,H);c.strokeStyle='#a9b8b4';c.lineWidth=1.5;const q=W/k*.3;for(let i=q;i<W;i+=q){c.beginPath();c.moveTo(i,0);c.lineTo(i,H);c.stroke()}for(let j=H-q;j>0;j-=q){c.beginPath();c.moveTo(0,j);c.lineTo(W,j);c.stroke()}},.2));r.place(x,z,a,()=>r.wall(tiled.get(k),0,0,.008,w,1.5))}
+ // Where a room file has already tiled a wall, that tiling stays in front.
+ const tiles=(r,x,z,a,w)=>{const k=Math.round(w*10)/10;if(!tiled.has(k)){const m=r.picture(k,1.5,(c,W,H)=>{c.fillStyle='#f1ede3';c.fillRect(0,0,W,H);c.strokeStyle='#c9c1b0';c.lineWidth=Math.max(1.4,W/k*.004);const q=W/k*.3;for(let i=0;i<W;i+=q)for(let j=H;j>0;j-=q){c.fillStyle=`rgba(${(i*7+j*3|0)%2?'255,255,255':'60,80,80'},${((i*13+j*29|0)%7)*.007})`;c.fillRect(i,j-q,q,q)}for(let i=q;i<W;i+=q){c.beginPath();c.moveTo(i,0);c.lineTo(i,H);c.stroke()}for(let j=H-q;j>0;j-=q){c.beginPath();c.moveTo(0,j);c.lineTo(W,j);c.stroke()}trimTiles(c,W,H,W/k)},.2);m.polygonOffset=true;m.polygonOffsetFactor=-.5;m.polygonOffsetUnits=-2;tiled.set(k,m)}r.place(x,z,a,()=>r.wall(tiled.get(k),0,0,.008,w,1.5))}
  const washroom=(r,[,kind,x0,z0,x1,z1,face,a,b,c,d])=>{
   const {M,box}=r,X=(x0+x1)/2,Z=(z0+z1)/2,u=(a+c)/2,v=(b+d)/2
   // Walls by the side they face: 0 is the north wall, 1 the west, 2 the south, 3 the east. The doorway is in wall `gate`.

@@ -1,30 +1,46 @@
 // ---- A steady, light picture: nothing pops or fights as the camera moves, and nothing smaller than a pixel is drawn.
-// Shadows fade out at the border of the shadow map, where trees would otherwise be cut off in a straight line.
-if(!T.ShaderChunk.shadowmap_pars_fragment.includes('float rim=')){
- const s=T.ShaderChunk.shadowmap_pars_fragment;if(!s.includes('shadow/=16.;'))throw Error('Shadow code changed')
- T.ShaderChunk.shadowmap_pars_fragment=s.replace('shadow/=16.;','shadow/=16.;vec2 inner=min(shadowCoord.xy,1.-shadowCoord.xy);shadow=mix(1.,shadow,clamp(min(inner.x,inner.y*.5)*22.,0.,1.));')
-}
 renderer.shadowMap.needsUpdate=true
 // A lighter version of a shape for when it is only a few pixels tall: corners closer than `cell` become one. It shares the original's data.
 function coarse(g,cell){
- const p=g.attributes.position,n=g.attributes.normal,c=g.attributes.lcell,l=g.attributes.luv??g.attributes.uv,idx=g.index,count=idx?idx.count:p.count,first=new Map(),to=new Uint32Array(p.count),out=[],q=v=>Math.round(v/cell),side=v=>v>.5?2:v<-.5?0:1
+ const p=g.attributes.position,n=g.attributes.normal,c=g.attributes.lcell,l=g.attributes.luv??g.attributes.uv,idx=g.index,count=idx?idx.count:p.count,first=new Map(),to=new Uint32Array(p.count),out=[],ids=new Map(),id=v=>{let k=ids.get(v);if(k===undefined)ids.set(v,k=ids.size);return k},q=v=>Math.round(v/cell)+8192,side=v=>v>.5?2:v<-.5?0:1
  for(let i=0;i<p.count;i++){
-  const k=[q(p.getX(i)),q(p.getY(i)),q(p.getZ(i)),n?side(n.getX(i))*9+side(n.getY(i))*3+side(n.getZ(i)):0,c?c.getX(i)+','+c.getY(i):0,l?(c?(l.getX(i)-c.getX(i))/(c.getZ(i)-c.getX(i))>.5:l.getX(i)>.5):0].join()
-  if(!first.has(k))first.set(k,i);to[i]=first.get(k)
+  // One number for the place (14 bits an axis), the side it faces and the half of the light cell. The light cell itself gets a small number of its own. Joining these as text took five times as long.
+  const x=q(p.getX(i)),y=q(p.getY(i)),z=q(p.getZ(i));if(!(x>=0&&x<16384&&y>=0&&y<16384&&z>=0&&z<16384))return g
+  const k=((x*16384+y)*16384+z)*54+((n?side(n.getX(i))*9+side(n.getY(i))*3+side(n.getZ(i)):0)*2+(l&&(c?(l.getX(i)-c.getX(i))/(c.getZ(i)-c.getX(i))>.5:l.getX(i)>.5)?1:0))
+  const own=c?id(c.getX(i))*65536+id(c.getY(i)):0;let m=first.get(own);if(!m)first.set(own,m=new Map())
+  const was=m.get(k);if(was===undefined){m.set(k,i);to[i]=i}else to[i]=was
  }
  const at=i=>to[idx?idx.getX(i):i],same=(a,b)=>p.getX(a)===p.getX(b)&&p.getY(a)===p.getY(b)&&p.getZ(a)===p.getZ(b)
  for(let i=0;i<count;i+=3){const a=at(i),b=at(i+1),d=at(i+2);if(!same(a,b)&&!same(b,d)&&!same(a,d))out.push(a,b,d)}
  if(out.length<3||out.length>count*.75)return g
  const low=shellOf(g);low.setIndex(p.count<65536?new T.Uint16BufferAttribute(out,1):new T.Uint32BufferAttribute(out,1));low.clearGroups();return low
 }
+let lighter=null,drawnAt=0
 canvas.style.background='#000' // Soft leaf edges are partly see-through; the page must not shine through them.
-const parts=[],tiny=.7,siteBox=new T.Box3(new T.Vector3(-60,-1,-75),new T.Vector3(162,24,75)),keep={value:new T.Vector2(1,.16)},sculpted=[]
+// Pieces that stand far apart but are drawn together all take the detail of the nearest one. Groups of carved pieces are cut into squares of 8 m, so each square takes its own. The light atlas is laid out before this, so it does not change.
+if(!BAKING){
+ const own=new Set(thin.map(e=>e.mesh)),wide=[],m=new T.Matrix4()
+ scene.traverse(o=>{if(o.isInstancedMesh&&!own.has(o)&&o.geometry.type!=='BoxGeometry'&&!plantMaterials.has(o.material)&&!o.morphTexture&&o.count>1&&(o.geometry.index?.count??o.geometry.attributes.position.count)/3*o.count>40000)wide.push(o)})
+ for(const o of wide){
+  const squares=new Map();for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);if(m.getMaxScaleOnAxis()<1e-6)continue;const e=m.elements,k=Math.floor(e[12]/8)+','+Math.floor(e[14]/8);if(!squares.has(k))squares.set(k,[]);squares.get(k).push(i)}
+  if(squares.size<2)continue
+  const pick=(a,list)=>{const n=a.itemSize,to=new a.array.constructor(list.length*n);list.forEach((i,j)=>to.set(a.array.subarray(i*n,i*n+n),j*n));return new T.InstancedBufferAttribute(to,n,a.normalized,a.meshPerAttribute)}
+  for(const list of squares.values()){
+   const g=shellOf(o.geometry);for(const [k,a] of Object.entries(g.attributes))if(a.isInstancedBufferAttribute)g.setAttribute(k,pick(a,list))
+   const q=new T.InstancedMesh(g,o.material,0);T.Object3D.prototype.copy.call(q,o,false);q.count=list.length;q.instanceMatrix=pick(o.instanceMatrix,list);if(o.instanceColor)q.instanceColor=pick(o.instanceColor,list);o.parent.add(q)
+  }
+  o.removeFromParent()
+ }
+}
+if(POST){shadePane(clearGlass,false);shadePane(M.mirror,true)}
+const parts=[],tiny=.7,siteBox=new T.Box3(new T.Vector3(-60,-1,-75),new T.Vector3(162,27,75)),keep={value:new T.Vector2(1,.16)},sculpted=[],statues=[]
 {
  scene.updateMatrixWorld(true)
- const own=new Map(thin.map(e=>[e.mesh,e])),m=new T.Matrix4(),soft=new Map(),ship=new T.Vector3(22,6,0),pond=new T.Vector3(waters[0].x,0,waters[0].z)
- for(const o of [sun,...scene.children.filter(o=>o.isLight)]){o.layers.enable(2);o.layers.enable(3)}
+ const own=new Map(thin.map(e=>[e.mesh,e])),m=new T.Matrix4(),soft=new Map(),ship=new T.Vector3(22,6+RISE,0),pond=new T.Vector3(waters[0].x,0,waters[0].z)
+ for(const o of [sun,...scene.children.filter(o=>o.isLight)]){o.layers.enable(2);o.layers.enable(3);o.layers.enable(4)}
  scene.traverse(o=>{
   if(!o.isMesh||o===mirror||o===lake)return
+  indexPane(o)
   o.matrixAutoUpdate=false
   const g=o.geometry,e=own.get(o);if(!g.boundingSphere)g.computeBoundingSphere()
   let r=0;if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);r=Math.max(r,m.getMaxScaleOnAxis())}o.computeBoundingSphere()}
@@ -33,11 +49,19 @@ const parts=[],tiny=.7,siteBox=new T.Box3(new T.Vector3(-60,-1,-75),new T.Vector
   if(o.layers.isEnabled(0)&&(r>.5||o.material===flame)&&Math.min(s.center.distanceTo(ship)-s.radius,s.center.distanceTo(pond)-s.radius)<34)o.layers.enable(2)
   // Leaf edges blend into what is behind them instead of switching on and off.
   if(o.material.alphaTest>0)o.material.alphaToCoverage=true
+  if(o.material.transparent)o.material.defines={...o.material.defines,SEE_THROUGH:''}
   if(o.layers.isEnabled(0)&&r>.3&&!e?.plant&&!plantMaterials.has(o.material))o.layers.enable(3)
-  parts.push({o,r,x:s.center.x,y:s.center.y,z:s.center.z,R:s.radius,crown:!!o.userData.crown,near:e&&!e.plant&&g.near?g.near*1.8:0,full:null})
+  // Vertical mirrors also see furniture, which is excluded from the room probes.
+  if(POST&&o.layers.isEnabled(0)&&r>.12&&!e?.plant&&(!plantMaterials.has(o.material)||o.material.userData.room))o.layers.enable(4)
+  // Which side of a closed wall it is on: 1 wholly inside the lower mandir, 2 on the ship above its deck, 3 in the sanctum there, 0 anything else.
+  if(o.isInstancedMesh)o.computeBoundingBox();else if(!g.boundingBox)g.computeBoundingBox()
+  const b=(o.isInstancedMesh?o.boundingBox:g.boundingBox).clone().applyMatrix4(o.matrixWorld),room=b.min.x>HOLD.room[1][0]-.5&&b.max.x<HOLD.end+.1&&b.min.z>-HOLD.wall&&b.max.z<HOLD.door&&b.max.y<deckTop?1:b.min.x>8&&b.max.x<12.6&&Math.max(-b.min.z,b.max.z)<4&&b.min.y>deckTop+.3&&b.max.y<deckTop+4.7?3:b.min.y>deckTop+.5&&b.min.x>-3&&b.max.x<44&&Math.max(-b.min.z,b.max.z)<9?2:0
+  parts.push({o,r,room,box:b.expandByScalar(.3),x:s.center.x,y:s.center.y,z:s.center.z,R:s.radius,crown:!!o.userData.crown,near:e&&!e.plant&&g.near?g.near*1.8:0,full:null})
   if(o.isInstancedMesh&&g.type!=='BoxGeometry'&&!e?.plant&&(g.index?.count??g.attributes.position.count)>360)sculpted.push(parts.at(-1))
+  if(!o.isInstancedMesh&&(g.index?.count??g.attributes.position.count)>24000&&s.radius<6)statues.push(parts.at(-1))
  })
  const made=new Map(),light=(g,cell)=>{const k=g.attributes.position.array;if(!made.has(k))made.set(k,new Map());const m=made.get(k);if(!m.has(cell))m.set(cell,coarse(g,cell));const c=m.get(cell);if(c===g||!c.index)return g;const s=shellOf(g);s.setIndex(c.index);s.clearGroups();return s}
+ lighter=light
  for(const p of BAKING?[]:sculpted){const g=p.o.geometry,R=g.boundingSphere.radius;p.full=g;p.mid=light(g,R/9);p.low=light(g,R/3.5)}
  // Distant planting thins out plant by plant. Each one shrinks away over a few steps, so none blinks.
  for(const e of thin)if(e.plant){
@@ -56,17 +80,42 @@ const parts=[],tiny=.7,siteBox=new T.Box3(new T.Vector3(-60,-1,-75),new T.Vector
   o.material=soft.get(was)
  }
 }
+// Closed rooms are not drawn from where no line of sight reaches them. The lower mandir has one way in for the eye: the ship's door. A piece counts when a line from the eye through that opening meets its box.
+function sight1({x,y,z}){
+ if(gallery==='stair'||mode==='plan'||typeof tapeOn!=='undefined'&&tapeOn)return ()=>true
+ const door=DOORWAY.back,X=DOORWAY.x,w=DOORWAY.half+.35,front=DOORWAY.front-.6,foot=RISE,head=RISE+BOWSTAIR.pass*deck/8.16+.4
+ if(z<front+.4){const near=Math.abs(x-X)<3&&z>door-1&&y<deckTop&&y>foot;return ()=>near}
+ const meets=({min,max})=>[min.z,max.z].reduce((a,q)=>{const k=(z-q)/(z-front),b=[x+(X-w-x)*k,x+(X+w-x)*k,y+(foot-y)*k,y+(head-y)*k];return a?[Math.min(a[0],b[0]),Math.max(a[1],b[1]),Math.min(a[2],b[2]),Math.max(a[3],b[3])]:b},null).every((v,i)=>[v<max.x,v>min.x,v<max.y,v>min.y][i])
+ return meets({min:{x:X-w,y:foot,z:door},max:{x:X+w,y:head,z:door}})?meets:()=>false
+}
+// The sanctum on the deck opens to the east only, into the hall, whose own doors all lie east of x = 24. From the ground a line of sight through them climbs over the idols unless one stands far off.
+const seesSanctum=({x,y})=>mode==='plan'||typeof tapeOn!=='undefined'&&tapeOn||x>(y<deckTop?24+2.4*(deckTop-y):slimX(9.2+TRIO.fore+1.15))
+// Statues have up to 280 000 triangles, far more than pixels at a distance. Each gets lighter versions, [cell, used below this size in pixels]: a cell is about a pixel wide when its version takes over. They are made one at a time while the view rests, so neither the start nor a movement waits.
+const LEVELS_OF=[[72,80],[40,44],[22,24],[9,9],[3.5,3.5]]
+function lightenStatues(){
+ const p=statues[0];if(!p)return
+ if(!drawnAt||performance.now()-drawnAt<250||document.hidden){setTimeout(lightenStatues,120);return}
+ const g=p.source??=p.o.geometry,R=g.boundingSphere.radius,n=(p.made??=[]).length,[cell]=LEVELS_OF[n];p.made.push(lighter(g,R/cell))
+ if(p.made.length===LEVELS_OF.length){p.steps=LEVELS_OF.map(([,under],i)=>[under,p.made[i]]).reverse();p.mid=p.made[3];p.low=p.made[4];p.full=g;statues.shift()}
+ setTimeout(lightenStatues,0)
+}
+if(!BAKING)setTimeout(lightenStatues,600)
+const drawnRooms=[...roomList,...shellList]
+// Skipped pieces are out for one picture only. draw() puts them back, so between pictures the model is whole.
+const skipped=[],skip=o=>{o.visible=false;skipped.push(o)}
 function cull(){
  const {x,y,z}=camera.position,walk=mode==='walk'
- covered=walk&&(!gallery||gallery==='top')&&y>deck+2.2&&x>7.78&&x<29.38&&Math.abs(z)<3.6
- const lens=70/camera.fov,sight=innerHeight*baseRatio()/2/Math.tan(camera.fov*pi/360)
+ covered=walk&&(!gallery||gallery==='top')&&y>deckTop+2.2&&x>7.78&&x<29.38&&Math.abs(z)<3.6
+ const below=walk&&gallery==='stair'&&!aloft&&z<HOLD.door&&inside(HOLD.hall,x,z),meets=sight1(camera.position),holy=seesSanctum(camera.position)&&!below
+ const lens=70/camera.fov,sight=innerHeight*renderer.getPixelRatio()/2/Math.tan(camera.fov*pi/360)
  for(const p of parts){
   const d=Math.max(.1,Math.hypot(p.x-x,p.y-y,p.z-z)-p.R)
-  const size=p.r*sight/d;p.o.visible=size>tiny&&!(covered&&p.crown)&&!(p.near&&walk&&d>p.near*lens)
-  if(p.full)p.o.geometry=size<8?p.low:size<26?p.mid:p.full
+  const size=p.size=p.r*sight/d;p.o.visible=size>tiny&&!(covered&&p.crown)&&!(p.near&&walk&&d>p.near*lens)
+  if(p.room&&p.o.visible&&!(p.room===1?meets(p.box):p.room===2?!below:holy))skip(p.o)
+  if(p.full)p.o.geometry=p.steps?(p.steps.find(([under])=>size<under)?.[1]??p.full):size<8?p.low:size<26?p.mid:p.full
  }
  // A furnished room is drawn only from inside it or close by, on the same storey.
- for(const o of roomList){const [a,b,c,e]=o.rect;o.group.visible=walk&&Math.abs(y-1.6-o.y)<2.4&&Math.hypot(Math.max(a-x,0,x-c),Math.max(b-z,0,z-e))<(o.near??14)}
+ for(const o of drawnRooms){const [a,b,c,e]=o.rect;if(o.make&&walk&&Math.abs(y-1.6-o.y)<2.4&&Math.hypot(Math.max(a-x,0,x-c),Math.max(b-z,0,z-e))<(o.near??14)+2)o.make();o.group.visible=walk&&Math.abs(y-1.6-o.y)<2.4&&Math.hypot(Math.max(a-x,0,x-c),Math.max(b-z,0,z-e))<(o.near??14);if(o.glow)o.glow.visible=o.group.visible}
  keep.value.set(1/Math.max(lens,.5),walk?.16:.4)
  for(const e of thin)if(e.plant){
   const d=Math.max(0,Math.hypot(e.x-x,e.z-z)-e.r)*keep.value.x
@@ -81,25 +130,63 @@ function clip(){
  near*=camera.userData.depth??1 // Changed only by flicker.mjs.
  if(camera.near!==near||camera.far!==4300){camera.near=near;camera.far=4300;camera.updateProjectionMatrix()}
 }
-// The polished floor of the room a visitor stands in, drawn by the mirror of the ship's hall. Stone is less of a mirror than water: softer, and stronger only at a low angle.
-const sheen={value:0}
-{const m=mirror.material,swap=(a,b)=>{if(!m.fragmentShader.includes(a))throw Error('Mirror changed: '+a);m.fragmentShader=m.fragmentShader.replace(a,b)}
- m.uniforms.sheen=sheen;swap('uniform sampler2D tDiffuse;','uniform sampler2D tDiffuse;uniform float sheen;')
- swap('vec2 d=vec2(.0015,.003)*(1.+f);','vec2 d=vec2(.0015,.003)*(1.+f)*(1.+1.4*sheen);');swap('.06+.42*f','mix(.06+.42*f,.08+.74*pow(1.-abs(normalize(eye).y),3.),sheen)')}
+// A mirror's picture is small and soft. It leaves out what would be two pixels high in it, takes the lighter shapes, and in a room or hall what is well outside. Ripples hide more than polish does. Returns the way back to the full scene.
+const turned=new T.Box3()
+function lighten(m){
+ const scale=(m===lake?640:384)/(innerHeight*renderer.getPixelRatio()),was=[],{x,y,z}=mirror.position,[beyond,high,small,light]=m===lake?[0,0,2,90]:sheen.value?[.3,5,3,40]:[2.5,14,1.6,40],w=mirror.scale.x/2+beyond,d=mirror.scale.y/2+beyond
+ for(const p of parts){
+  if(!p.o.visible)continue
+  const s=p.size*scale,g=p.o.geometry,{min,max}=p.box
+  // What the picture of the mirror shows is what the eye would see of a building turned upside down under its plane.
+  turned.min.set(min.x,2*m.position.y-max.y,min.z);turned.max.set(max.x,2*m.position.y-min.y,max.z)
+  if(s<small||!seen.intersectsBox(turned)||m===mirror&&(min.x>x+w||max.x<x-w||min.z>z+d||max.z<z-d||max.y<y||min.y>y+high)){was.push([p.o,g]);p.o.visible=false}
+  else if(p.full&&s<light){was.push([p.o,g]);p.o.geometry=s<light*.3?p.low:p.mid}
+ }
+ return ()=>{for(const [o,g] of was){o.visible=true;o.geometry=g}}
+}
+// The polished floor of the room a visitor stands in, drawn by the mirror of the ship's hall. Rooms and lobbies of the west block open into each other, so there one mirror serves all floors of the same height: no line shows where one room ends.
+const westFloors=new Map(),westFloor=o=>{const k=o.f+','+o.y.toFixed(2);if(!westFloors.has(k))westFloors.set(k,shellList.filter(q=>q.b==='w'&&q.f===o.f&&Math.abs(q.y-o.y)<.01).reduce((m,q)=>[Math.min(m[0],q.zone[0]),Math.min(m[1],q.zone[1]),Math.max(m[2],q.zone[2]),Math.max(m[3],q.zone[3])],[1e9,1e9,-1e9,-1e9]));return westFloors.get(k)}
 function roomReflection(){
- sheen.value=0;if(mirror.visible||mode!=='walk'||typeof LOW!=='undefined'&&LOW)return
- const {x,y,z}=camera.position,o=roomList.find(o=>!o.plain&&x>o.rect[0]&&x<o.rect[2]&&z>o.rect[1]&&z<o.rect[3]&&Math.abs(y-1.65-o.y)<.7);if(!o)return
- const [a,b,c,e]=o.rect;sheen.value=1;mirror.visible=true;mirror.scale.set(c-a,e-b,1);mirror.position.set((a+c)/2,o.y+.004,(b+e)/2);mirror.updateMatrix();mirror.updateMatrixWorld(true)
+ sheen.value=0;spread.value=.016;if(mode!=='walk'||typeof LOW!=='undefined'&&LOW)return
+ const {x,y,z}=camera.position,here=o=>x>o.rect[0]&&x<o.rect[2]&&z>o.rect[1]&&z<o.rect[3]&&Math.abs(y-1.65-o.y)<.7,zone=shellList.find(here),o=zone??roomList.find(o=>!o.plain&&here(o));if(!o||mirror.visible&&!(gallery===true&&zone?.b==='w'))return
+ const [a,b,c,e]=o.zone&&o.b==='w'?westFloor(o):o.zone??o.rect;sheen.value=1;spread.value=.012;mirror.visible=true;mirror.scale.set(c-a,e-b,1);mirror.position.set((a+c)/2,o.y+.004,(b+e)/2);mirror.updateMatrix();mirror.updateMatrixWorld(true)
+}
+// The eye gets used to a place, so the picture is set a little lighter or darker by where one is. How much follows from where one stands, so nothing has to be measured in the picture. It changes over about a second and then rests.
+// DIM holds the rooms with little light for their size, by name (or by id where the plan has no name), with the value that brings their walls to the brightness of the others. tools/rooms-light.mjs measures them after a bake.
+const bright=renderer.toneMappingExposure,INDOORS={room:.92,hall:.97,lower:.75,gallery:1.15},eyeWas=new T.Vector3(1e9,0,0),DIM={"Bhojnalay":1.08,"Changing Room":.88,"Kitchen":.96,"Meditation Room":1.05,"Sadhu Bhagwant Upashray":1.22,"Sadhvi Bhagwant Upashray":1.0,"Storage":.84,"Vividhalakshi Hall":1.08,"Waiting hall":1.52,"court":1.45}
+let eased=1,easedAt=0,inRoom=0,roomGoal=0
+function wanted(){
+ roomGoal=0;if(mode!=='walk')return 1
+ const {x,y,z}=camera.position,deepIn=(a,b,c,d,over)=>clamp(Math.min(x-a,c-x,z-b,d-z)/over+.5,0,1)
+ if(gallery==='stair'){if(!inHold(x,z))return 1;roomGoal=1;return INDOORS.lower}
+ if(covered)return INDOORS.hall
+ const r=roomAt(x,z);if(!r){const s=shellList.find(o=>x>o.rect[0]&&x<o.rect[2]&&z>o.rect[1]&&z<o.rect[3]&&Math.abs(y-1.65-o.y)<.9&&!/^court/i.test(o.name));if(s)roomGoal=1;const o=roomList.find(o=>DIM[o.id]&&x>o.rect[0]&&x<o.rect[2]&&z>o.rect[1]&&z<o.rect[3]&&Math.abs(y-1.65-o.y)<.7);return o?1+(DIM[o.id]-1)*deepIn(...o.rect,2):gallery===true||gallery===2?INDOORS.gallery:1}
+ roomGoal=deepIn(r[2],r[3],r[4],r[5],.9);return 1+((DIM[r[6]]??INDOORS.room)-1)*roomGoal
+}
+function adapt(){
+ const goal=grade.exposure?wanted():1,now=performance.now(),jump=eyeWas.distanceToSquared(camera.position)>4;eyeWas.copy(camera.position)
+ const slow=jump||BAKING?0:Math.exp(-Math.min(50,now-easedAt)/300);eased=goal+(eased-goal)*slow;inRoom=roomGoal+(inRoom-roomGoal)*slow;easedAt=now
+ if(Math.abs(eased-goal)<.006&&Math.abs(inRoom-roomGoal)<.01){eased=goal;inRoom=roomGoal}else invalidate()
+ renderer.toneMappingExposure=bright*eased;if(POST){lastUniforms.indoors.value=inRoom;const air=mode==='walk'&&(covered||gallery)?1:roomGoal;dusty.value=air+(dusty.value-air)*slow;if(Math.abs(dusty.value-air)<.01)dusty.value=air;else invalidate()}
+}
+// three.js leaves out what lies outside the picture by a sphere round each piece. Walls and rows of pillars are long, so many were drawn behind one's back. Their boxes tell exactly. Mirrors and probes look elsewhere, so this comes after them.
+function inPicture(){
+ if(BAKING)return
+ camera.updateMatrixWorld();seen.setFromProjectionMatrix(seenMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+ for(const p of parts)if(p.o.visible&&!seen.intersectsBox(p.box))skip(p.o)
 }
 let warm=false
 function draw(){
  clip()
  // The shadow map is drawn once, so it needs the complete model.
- if(BAKING||renderer.shadowMap.needsUpdate){covered=false;for(const p of parts){p.o.visible=true;if(p.full)p.o.geometry=p.full}for(const e of thin)e.mesh.count=e.all}
- else cull()
+ if(BAKING||renderer.shadowMap.needsUpdate){covered=false;for(const p of parts){p.o.visible=true;if(p.full)p.o.geometry=p.full}for(const e of thin)e.mesh.count=e.all;if(!BAKING)sunShadow()}
+ if(!BAKING)cull()
+ adapt() // After cull(), which knows whether one stands in the hall.
  // Prepare every material and picture behind the loading screen, so the first turn of the head does not stutter.
- if(!warm){warm=true;renderer.compile(scene,camera);const seen=new Set();scene.traverse(o=>{if(o.isMesh)for(const k of ['map','normalMap','alphaMap','roughnessMap'])if(o.material[k]?.image)seen.add(o.material[k])});if(lmTexture.image)seen.add(lmTexture);for(const t of seen)renderer.initTexture(t)}
- floorReflection();roomReflection();lakeReflection()
- renderer.render(scene,camera)
+ if(!warm){warm=true;if(POST){fitPictures();renderer.setRenderTarget(canvasPicture)}renderer.compile(scene,camera);renderer.setRenderTarget(null);const seen=new Set();scene.traverse(o=>{if(o.isMesh)for(const k of ['map','normalMap','alphaMap','roughnessMap'])if(o.material[k]?.image)seen.add(o.material[k])});if(lmTexture.image)seen.add(lmTexture);for(const t of surfaceTextures)if(t.image)seen.add(t);for(const t of seen)renderer.initTexture(t)}
+ paneMap.value=null;panePlane.value.set(0,0,0,1000)
+ updateProbes();floorReflection();roomReflection();lakeReflection()
+ present()
+ for(const o of skipped)o.visible=true;skipped.length=0;drawnAt=performance.now()
 }
 for(const m of [mirror,lake]){const get=m.getReflectionCamera;m.getReflectionCamera=function(c){const v=get.call(this,c);v.layers.set(m===mirror&&sheen.value?3:2);return v}}

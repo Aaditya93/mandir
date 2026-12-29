@@ -18,7 +18,7 @@ function pier(at,k,y){
  at(k,y+1.98,0,.32,2.1,.62,velaP);at(k,y+1.98,0,.62,2.1,.32,velaP)
  at(k,y+3.14,0,.76,.12,.76,pinkS);at(k,y+3.26,0,.68,.12,.68,trim)
 }
-const finialG=lathe([[.24,0],[.27,.04],[.16,.1],[.13,.14],[.23,.24],[.25,.33],[.19,.43],[.08,.49],[.1,.53],[.04,.6],[0,.72]],18)
+const finialG=lathe([[0,0],[.24,0],[.27,.04],[.16,.1],[.13,.14],[.23,.24],[.25,.33],[.19,.43],[.08,.49],[.1,.53],[.04,.6],[0,.72]],18)
 // The ends of passages and lobbies stay open: an arch on two posts above a low pierced railing.
 function openBay(at,u,y,f,w){
  const s=w/3.76,low=f?.03:.7

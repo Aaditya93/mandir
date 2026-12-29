@@ -7,14 +7,31 @@ const GROW=1+2.438/7.607,WIDE=1.22
  const {x:X,z:Z,r:R}=RAYAN;lift=TERRACE
  let seed=7351;const chance=()=>(seed=seed*16807%2147483647)/2147483647,{noise}=boulders,mixv=(a,b,t)=>a+(b-a)*t
  const own=(c,o={})=>{const m=new T.MeshStandardMaterial({color:c,roughness:.8,...o});blooms.push(m);return m}
- // Kerb: red sandstone with a pale cap, as round a village tree. The earth lies just below the cap.
- const N=32;for(let i=0;i<N;i++){const a=(i+.5)*2*pi/N,l=2*R*Math.tan(pi/N)+.012;box(X+R*Math.cos(a),.2,Z-R*Math.sin(a),.2,.4,l,pinkS,a);box(X+R*Math.cos(a),.425,Z-R*Math.sin(a),.32,.05,l+.03,trim,a);box(X+(R+.06)*Math.cos(a),.06,Z-(R+.06)*Math.sin(a),.2,.12,l+.03,trim,a)}
+ // Kerb: pink sandstone with a lotus in a square on every stone, after the client's picture.
+ const kerbP=surface(0xf2c6b6);reliefs.push([kerbP,'padma',{aspect:1,tile:.4}])
+ // The earth lies just below the cap.
+ const N=32;for(let i=0;i<N;i++){const a=(i+.5)*2*pi/N,l=2*R*Math.tan(pi/N)+.012;box(X+R*Math.cos(a),.2,Z-R*Math.sin(a),.2,.4,l,kerbP,a);box(X+R*Math.cos(a),.425,Z-R*Math.sin(a),.34,.05,l+.03,pinkS,a);box(X+(R+.06)*Math.cos(a),.04,Z-(R+.06)*Math.sin(a),.2,.08,l+.03,pinkS,a)}
  const earth=own(0x4a3324,{roughness:1}),disc=new T.CylinderGeometry(R-.08,R-.08,.3,48);instance(disc,earth,X,.23,Z)
  const petalsR=[0xb3122c,0xd02a44,0x8e0f22].map(c=>own(c,{side:T.DoubleSide}))
  for(let i=0;i<900;i++){const a=chance()*6.283,r=.45+(R-.62)*Math.sqrt(chance()),keep=noise(3*r*Math.cos(a)+9,0,3*r*Math.sin(a));if(keep<-.25+.3*chance())continue;const s=.022+.02*chance();instance(bud,petalsR[i%3],X+r*Math.cos(a),.387,Z+r*Math.sin(a),s,s*.6,s,chance()*6)}
- // Brass railing on the kerb.
- for(let i=0;i<72;i++){const a=i*2*pi/72,post=i%9===0;instance(cube,brass,X+R*Math.cos(a),.45+(post?.42:.39),Z-R*Math.sin(a),post?.05:.018,post?.84:.78,post?.05:.018,a);if(post)instance(smooth,brass,X+R*Math.cos(a),1.32,Z-R*Math.sin(a),.05,.05,.05)}
- for(const [y,t] of [[.54,.022],[1.05,.018],[1.2,.032]])instance(new T.TorusGeometry(R,t,8,72).rotateX(pi/2),brass,X,y,Z)
+ // The railing on the kerb, after the client's picture: gilded vines with broad leaves climb between eight posts, under two rails.
+ const gilt=own(0xe8b84e,{metalness:.42,roughness:.36,side:T.DoubleSide})
+ {
+  const parts=[],P=2*pi/8,bend=g=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i)/R,q=R+p.getZ(i);p.setXYZ(i,q*Math.cos(a),p.getY(i),-q*Math.sin(a))}g.computeVertexNormals();parts.push(g)}
+  // A stem through points [along, up] and a leaf at a place, turned by t, l long; leaves lean out of the plane by turns.
+  const stem=(pts,r)=>{const c=new T.CatmullRomCurve3(pts.map(([u,y],i)=>new T.Vector3(u,y,.018*(i%2?1:-1))));bend(new T.TubeGeometry(c,pts.length*6,r,5));return c}
+  let n=0;const leaf=(u,y,t,l)=>{const o=n++%2?.02:-.02,v=[],N=7,w=k=>l*.36*Math.sin(pi*Math.pow(k,.8))*(1-.25*k);const at=(k,s)=>{const a=k*l,b=s*w(k);return [u+a*Math.cos(t)-b*Math.sin(t),y+a*Math.sin(t)+b*Math.cos(t),o+Math.abs(s)*.022*Math.sin(pi*k)+(n%3-1)*.02*k]}
+   for(let i=0;i<N;i++)for(const s of [-1,1]){const A=at(i/N,0),B=at((i+1)/N,0),C=at(i/N,s),D=at((i+1)/N,s);v.push(...A,...B,...D,...A,...D,...C)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));bend(g)}
+  const L=P*R;for(let i=0;i<4;i++){
+   const u=(i+.5)*L/4-L/2,s=i%2?-1:1,pts=[[u-s*.10,.47],[u+s*.02,.62],[u+s*.13,.76],[u+s*.03,.90],[u-s*.10,1.03]];stem(pts,.010)
+   stem([[u+s*.02,.62],[u-s*.10,.70],[u-s*.17,.82]],.007);stem([[u+s*.03,.90],[u+s*.13,.97],[u+s*.17,1.04]],.007)
+   for(const [a,y,t,l] of [[-.10,.52,2.5,.13],[.05,.60,-.1,.14],[-.17,.82,1.9,.16],[-.09,.70,-2.6,.12],[.13,.76,.5,.15],[.10,.83,2.3,.13],[.0,.92,3.4,.14],[.15,.98,-.6,.12],[-.10,1.02,2.7,.13],[-.04,.99,.9,.10]])leaf(u+s*a,y,s>0?t:pi-t,l*1.3)
+  }
+  const vine=joined(parts);vine.userData.part='leaf railing';for(let i=0;i<8;i++){const a=(i+.5)*P;instance(vine,gilt,X,0,Z,1,1,1,a);const b=i*P;instance(cube,brass,X+R*Math.cos(b),.88,Z-R*Math.sin(b),.045,.86,.045,b);instance(smooth,brass,X+R*Math.cos(b),1.33,Z-R*Math.sin(b),.045,.045,.045)}
+  for(const [y,t] of [[.47,.018],[1.09,.016],[1.2,.030]])instance(new T.TorusGeometry(R,t,8,72).rotateX(pi/2),brass,X,y,Z)
+  // Low green plants in the bed, behind the railing.
+  for(let i=0;i<150;i++){const a=i*2.4,r=1.05+.68*Math.sqrt(((i*7)%150)/150);instance(tuft,lawnGreen,X+r*Math.cos(a),.36,Z+r*Math.sin(a),.17,.16+.10*((i*3)%5)/5,.17,a*3)}
+ }
  // ---- Wood. A limb is a rough tube along a curve, grooved lengthwise, with swellings. Colour runs from dark grooves to pale lichen, with a few ochre patches.
  const bark2=own(0xffffff,{vertexColors:true,roughness:.95})
  const curveOf=pts=>new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),false,'centripetal')

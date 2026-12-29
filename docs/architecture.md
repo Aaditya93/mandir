@@ -45,7 +45,7 @@ For the same reason:
 
 ### Baked light
 
-`src/base/lightmap.js` gives every opaque surface a rectangle in one square atlas. The atlas size is `LM_SIZE`: 4096 pixels in the base scene. `build.mjs` sets it to 5120 for the current design, and sets the texel size `LM_TEXEL` to .102 m. Rectangles are packed on shelves, tallest first.
+`src/base/lightmap.js` gives every opaque surface a rectangle in one square atlas. The atlas size is `LM_SIZE`: 4096 pixels in the base scene. `build.mjs` sets it to 5120 for the current design, and sets the texel size `LM_TEXEL` to .1055 m. Rectangles are packed on shelves, tallest first.
 
 Each rectangle is tied to the surface's place in the scene order. Any change to geometry, materials, the sun, or the order in which surfaces are created moves the layout. An old `lightmap.jpg` then no longer lines up with the model. Re-bake after any of these changes.
 
@@ -53,9 +53,13 @@ The bake, from `render/bake.sh`:
 
 1. `node build.mjs --bake` writes `walkthrough/render/trace.html`.
 2. `render/bake-export.mjs` opens that page in Chrome and saves the atlas data to `BAKE_DIR`.
-3. `render/bake.py` runs in Blender. It bakes sky light, bounced sunlight, lamps and contact shadow. It works in `STRIPS` strips, so Cycles never holds the whole atlas at once.
-4. `render/bake-encode.py` runs in Blender's own Python, which has NumPy. It cleans the atlas and writes `LIGHTMAP`, which defaults to `walkthrough/assets/lightmap.jpg`.
+3. `render/bake.py` runs in Blender. It bakes sky light, bounced sunlight and lamps, each into a file of its own, and how much of each texel lies hidden inside a neighbouring block. It works in `STRIPS` strips, so Cycles never holds the whole atlas at once.
+4. `render/bake-encode.py` runs in Blender's own Python, which has NumPy. It corrects the partly hidden texels, stops the light from dying to black beside touching blocks (`contact`, `slivers` and `nearby`), cleans the atlas, mixes the three parts at the strengths set in `render/daylight.py` and writes `LIGHTMAP`, which defaults to `walkthrough/assets/lightmap.jpg`.
 5. `node build.mjs` runs again with `LIGHT` set to that file, so the build embeds the new light.
+
+`bake.sh --mix` repeats only steps 4 and 5 on the parts in `BAKE_DIR`. It changes the strength or colour of sun, sky and lamps in about a minute.
+
+The bake also writes `lightmap.mark`, a short code for the layout the picture was baked for. When the model has another layout, for example after a wall moved, the viewer shows one even light and writes an error to the console, because the picture would put light on the wrong walls. Commit both files together.
 
 Environment variables are listed in [workflow.md](workflow.md#light-bake).
 
@@ -65,9 +69,28 @@ Environment variables are listed in [workflow.md](workflow.md#light-bake).
 
 `tone.js` matches the AgX Medium High Contrast look of Blender. It also replaces the noisy shadow filter that Three.js uses by default.
 
-Two kinds of surface are not baked:
+### Materials, reflections and the finished picture
+
+| File in `walkthrough/src/` | What it does |
+| --- | --- |
+| `base/surface.js` | The library of texture sets and the shader text that every material shares: colour, relief, occlusion, roughness and metal, with sizes in metres. |
+| `base/probes.js` | A small picture of the room a visitor stands in, drawn once from its middle, for reflections where the sky does not reach. |
+| `base/reflections.js`, `carved/lake.js` | Floors and water use planar reflections. Marble roughness controls the spread of the floor reflection. Water uses the Fresnel response of an air and water boundary. |
+| `base/haze.js` | Haze that thins with height, in place of the fog of Three.js. |
+| `base/post.js` | The steps between the scene and the screen: the light at 10 bits per colour with four samples, contact shade, shafts of sunlight, the glow of lamps, then AgX, lens and grain. In the views from above it also calms lines thinner than a pixel, which would twinkle when the camera moves. |
+| `carved/rooms/light.js`, `carved/rooms/day.js` | Light on the furniture from the lamps and windows of its room. |
+| `carved/steady.js` | Also sets the exposure: `INDOORS` holds it for rooms, the hall and the lower mandir, and it changes over about a second. |
+
+On the full rendering tier, nearby mirrors and windows share one extra reflection camera. It follows the pane with the largest projected area, giving mirrors priority. Other panes keep their room or sky reflections. Layer 4 includes nearby furniture and omits minor details. The camera stays out of the scene and never enters the light atlas. Clear glass lets sunlight through while its frame casts a shadow.
+
+The marble and brass normal maps encode slopes at four times their strength to preserve shallow surface detail through JPEG compression. The material shader scales them back and rotates the slopes with the slab. Run the white_marble and brass jobs in `walkthrough/tools/surfaces.py` to reproduce them.
+
+Textures of colour are sRGB. Files ending in `_n` (normal, OpenGL direction) and `_orm` are data. Text that `build.mjs --web` must change, such as the atlas lookup, has to stand in a template literal.
+
+Three kinds of surface are not baked:
 
 - The murti uses its own light (`MeshBasicMaterial` with `toneMapped: false`), so the bake leaves it out.
+- `src/carved/facade.js` hangs the carved dress on the outside of the two buildings and the compound wall. `building.js` hands it the outer faces (`FACES`) and the gallery bays (`BAYS`). It is lit live and takes no place in the light atlas, so changing it needs no new bake. `tools/facades.py` makes its textures from the pictures in `reference/exterior/textures/`.
 - `src/carved/court-floor.glsl` is a surface pattern. Changing it needs no new bake.
 
 ## Panorama tour
@@ -85,13 +108,14 @@ The two images share one camera origin, orientation and geometry. The viewer fad
 - `src/carved/steady.js` decides what each frame draws. It skips anything smaller than a pixel, uses lighter shapes in the distance, thins plants leaf by leaf, and fits the depth range to the camera.
 - `src/base/draw.js` hides the roof from inside the hall and skips sub-pixel detail far away.
 - `src/carved/settle.js` runs at load. When two box faces would coincide, the later one steps back 6 mm. Carved faces win, then larger faces. Boxes can therefore sit flush without checks.
+- `src/carved/prepare.js` asks for every shader of the first picture at once, while pictures still load, so the browser prepares them side by side. The website waits for them before the first draw (`firstFrame` in `build.mjs`). Shader logs are read only with `?debug`.
 - `src/base/nav.js` draws only when something changes (`invalidate()`). While the view moves, it draws at reduced pixel density, which matters most on Retina displays. After sustained slow frames it lowers the density further. A short timer sharpens the picture again once the view settles.
 - `src/carved/lake.js` is the mirror in the pool of the garden court. The mirror is drawn only while the water is close, and never when nothing moves.
-- The phone tier (`low`) uses a smaller shadow map, a pixel ratio cap of 1.75, and no floor reflection.
+- The phone tier (`low`) uses a smaller shadow map, a pixel ratio cap of 1.75, and half the light atlas. It has no floor reflection, room probes, normal maps or `_orm` maps, and draws straight to the screen without the steps of `post.js`.
 
 ## Measurements
 
-The preview shows the sizes of the current model in two ways. Measurements (or the T key) draws dimension lines on the 3D view. Measured plans opens a dimensioned drawing of every floor, the main mandir, the mandir inside the ship and the whole site. The website does not have them.
+The site and the preview show the sizes of the current model in two ways. Measurements (or the T key) draws dimension lines on the 3D view. Measured plans opens a dimensioned drawing of every floor, the main mandir, the mandir inside the ship and the whole site. On phones the site hides both buttons.
 
 Both views show the same six kinds, in the same colours: overall, rooms, heights, walls, doors and windows. Each kind can be switched on or off, in each view on its own. The unit, feet and inches or metres, is shared. A plan can be zoomed, printed and saved as an SVG file.
 

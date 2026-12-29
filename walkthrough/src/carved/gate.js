@@ -1,33 +1,42 @@
 // The client asked for colour on it, in the theme of the project: maroon, the ship's indigo and brass, laid as bands in the white mouldings, on the canopies and on the crest.
 // Entrance gate in pink stone. `more` adds whole carved panels to the piers, `plate` and `wide` are the height and width of the name plate in metres.
-function gate(x,more=0,plate=.87,wide=4.73){
- const P=1.53,E=more*P,N=plate+.09,D=N-.96,Y=6.01+E
+// The client had it made narrower: 22 ft (`total`) from outside to outside, columns and cornice included. It was 28 ft 6 in, and 16 ft for a short time. The height of the arch stayed.
+// GATE_PIER is the middle of each pier, counted from the middle of the gate, and w its width and depth: the client asked for pillars of 2 x 2 ft and then 2.5 x 2.5 ft (.762 m). They grew outwards. The way between them stays 16 ft. The client then wanted the top wider: it is 25 ft (`total`) with a plate of 19 ft, and its pavilions stand further out than the piers (`top`).
+const GATE_PIER={u:2.88,w:.762,top:3.3372}
+function gate(x,more,plate,wide,total){
+ const P=1.53,E=more*P,N=plate+.09,D=N-.96,Y=6.01+E,{u:U,w:W,top:TOP}=GATE_PIER
  for(const s of [-1,1]){
-  const u=x+s*3.44
-  box(u,(6+E)/2,18,1.45,6+E,1.38,pinkS);stop(u,18,1.45,1.38)
-  for(const y of [.22,.58,1.38,4.66+E,5.57+E,5.94+E,6.22+E])box(u,y,18,1.78,.18,1.7,trim)
-  for(const [y,m] of [[.58,indigoM],[1.38,bandM],[4.66+E,bandM],[5.57+E,indigoM]])box(u,y,18,1.81,.08,1.73,m)
-  box(u,.98,18,1.53,.56,1.46,gajaP);box(u,5.12+E,18,1.53,.6,1.46,velaP)
-  for(let k=0;k<2+more;k++){
-   const y=2.26+P*k
-   for(const q of [-1,1]){box(u,y,18+q*.71,1.35,1.35,.1,janghaP);box(u,y+.73,18+q*.74,1.5,.09,.2,trim);box(u+q*.74,y,18,.1,1.35,.9,janghaP);box(u+q*.76,y+.73,18,.2,.09,1.1,trim)}
+  const u=x+s*U,o=x+s*TOP
+  box(u,(6+E)/2,18,W,6+E,W,pinkS);stop(u,18,W,W)
+  for(const y of [.22,.58,1.38,4.66+E])box(u,y,18,W+.14,.18,W+.14,trim)
+  for(const [y,m] of [[.58,indigoM],[1.38,bandM],[4.66+E,bandM]])box(u,y,18,W+.17,.08,W+.17,m)
+  // One whole elephant on each side: the panel is as wide as one of them.
+  box(u,.98,18,.69,.56,W+.02,gajaP);box(u,.98,18,W+.02,.56,.69,gajaP)
+  // The cornice, the plate and the elephants keep their depth, so brackets step out from the slim pillar to the front, the back and the outer side.
+  for(let k=0;k<4;k++){const y=4.75+E+.183*k,d=W+.30+.30*k,e=.11*(k+1),c=u+s*e/2;box(c,y+.075,18,W+.03*k+e,.15,d,pinkS);box(c,y+.1665,18,W+.05+.03*k+e,.033,d+.06,trim)}
+  box(u+s*.22,5.57+E,18,W+.58,.18,1.7,trim);for(const y of [5.94+E,6.22+E])box(o,y,18,W+.14,.18,1.7,trim);box(u+s*.22,5.57+E,18,W+.61,.08,1.73,indigoM)
+  // Two small panels in the place of each square one, so that the carving is not squeezed. All four sides are alike.
+  for(let k=0;k<2*(2+more);k++){
+   const y=1.8775+P/2*k,e=W/2+.02
+   for(const q of [-1,1]){box(u,y,18+q*e,W-.06,.62,.1,janghaP);box(u+q*e,y,18,.1,.62,W-.06,janghaP)}
+   box(u,y+.3475,18,W+.13,.075,W+.13,trim)
   }
   // Small canopy on each pier, as tall as the name plate beside it.
-  for(const v of [-.52,.52])for(const t of [-.52,.52]){box(u+v,6.84+E+D/2,18+t,.16,1.24+D,.16,pinkS);for(const y of [6.4+E,7.3+E+D])box(u+v,y,18+t,.2,.07,.2,brass)}
-  for(let j=0;j<5;j++)box(u,7.45+E+D+.14*j,18,1.95-j*.32,.15,1.95-j*.32,j%2?bandM:trim)
-  instance(smooth,brass,u,8.29+E+D,18,.18,.31,.18)
+  for(const v of [.04-W/2,W/2-.04])for(const t of [-.52,.52]){box(o+v,6.84+E+D/2,18+t,.1,1.24+D,.16,pinkS);for(const y of [6.4+E,7.3+E+D])box(o+v,y,18+t,.14,.07,.2,brass)}
+  for(let j=0;j<5;j++)box(o,7.45+E+D+.14*j,18,W+.04-j*.10,.15,1.7-j*.28,j%2?bandM:trim)
+  instance(smooth,brass,o,8.29+E+D,18,.15,.31,.15)
  }
- instance(arch,pinkS,x,3.58+E,17.56,1.51,1.52,2.9)
- for(const y of [5.68,5.97])box(x,y+E,18,9.25,.18,1.85,trim)
- box(x,5.825+E,18,7.4,.11,1.9,velaP);box(x,5.97+E,18,9.28,.08,1.88,bandM)
- for(const s of [-1,1])flower(x+2.2*s,5.15+E,18.48,.36,brass)
- box(x,Y+N/2,18.42,wide+(wide>4.8?.2:.27),N,.67,pinkS)
+ instance(arch,pinkS,x,3.58+E,18-.95*.145,(U-W/2+.3)/2,1.52,1.9)
+ for(const y of [5.68,5.97])box(x,y+E,18,total-.03,.18,1.85,trim)
+ box(x,5.825+E,18,2*TOP-.4,.11,1.9,velaP);box(x,5.97+E,18,total,.08,1.88,bandM)
+ for(const s of [-1,1])flower(x+1.95*s,5.17+E,18.36,.32,brass)
+ box(x,Y+N/2,18.42,wide+.06,N,.67,pinkS)
  // A brass edge round the plate.
  box(x,Y+N/2,18.757,wide+.08,plate+.08,.012,brass)
- for(let j=0;j<3;j++)box(x,7.05+E+D+.2*j,18,4.6-1.1*j,.2,.9-.16*j,j%2?bandM:pinkS)
+ for(let j=0;j<3;j++)box(x,7.05+E+D+.2*j,18,wide-.98-.92*j,.2,.9-.16*j,j%2?bandM:pinkS)
  // The sign stands forward, so the cornice does not hide the lettering from the road.
- instance(panel,new T.MeshStandardMaterial({map:plate>1?tallplate:nameplate}),x,Y+N/2,18.77,wide,plate,1)
- instance(finialG,brass,x,7.55+E+D,18,1.7,1.7,1.7);for(const q of [-1.55,1.55])instance(finialG,brass,x+q,7.15+E+D,18,.8,.8,.8)
+ instance(panel,new T.MeshStandardMaterial({map:tallplate}),x,Y+N/2,18.77,wide,plate,1)
+ instance(finialG,brass,x,7.55+E+D,18,1.7,1.7,1.7);for(const q of [-1.7,1.7])instance(finialG,brass,x+q,7.15+E+D,18,.8,.8,.8)
 }
 // Main gate's plate: the trust's name above, the place's name below. Drawn at 1.5 times size, so the small lettering stays sharp.
 // `wide` is its width when it is 400 high: a wider plate has wider letters and a longer vine, in the same design.
@@ -60,7 +69,7 @@ const trustPlate=(wide,letters=.79,line=false,vine=true,place=false,own=typeof l
  }
  c.restore()}
  c.fillStyle='#fff2d1';c.translate(wide/2,!vine?272:line?300:321);c.scale(Math.min(1.12,letters/.79),1);c.font=own?'bold 70px Georgia':(line?112:98)+'px Georgia';if(own)c.scale(1/Math.min(1.12,letters/.79),1.2);c.fillText(own?line:'PARAS  VATIKA',0,0,wide-150)
-}),tallplate=trustPlate(1600,.79,'Vaiyavach Kendra, Upashray Ane Vihar Dham Sankul Na Mukhya Data',false,true)
+}),tallplate=trustPlate(1900,.79,'Vaiyavach Kendra, Upashray Ane Vihar Dham Sankul Na Mukhya Data',false,{name:'bold 54px',own:'bold 78px'})
 // The trust's name in one line across the top of a plate 1640 wide, its middle at y, and the place's name below it at y2, between two rules, as on the main gate.
 const trustLine=(c,y,tall,y2,size)=>{
  c.save();c.translate(820,y);c.scale(1,tall);c.fillStyle='#fff2d1';c.textAlign='center';c.textBaseline='middle';c.font='bold 50px Georgia';c.fillText('Shree Akhil Bhartiya Parshvachandra Jain Charitable Trust',0,0,1490);c.restore()
@@ -173,10 +182,12 @@ function torana(X,at=null){
  instance(finialG,brass,60.68,y+H/2+.35,C,.93,.93,.93);for(const q of [-.85,.85])instance(finialG,trim,60.68,y+H/2+.13,C+q,.44,.44,.44)
 }
 // The main gate's plate again, over the way in to the ship and its mandir (the frame is in stair.js). It is longer than that one, 5.4 : 1, at the client's request.
+onShip(true,lanterns)
 {
  const k=deck/8.16,W=4,H=.74,y=(DOOR.head+.42+DOOR.head+1.32)/2*k,z=DOOR.front,name='Adinath Jinalay Mandir Na Mukhya Data',sign=new T.MeshStandardMaterial({map:trustPlate(2160,1,name,false,{name:'bold 52px',own:'bold 96px',tall:1.26})});sign.userData.sign='Mandir';sign.userData.text=name
  box(DOOR.x,y,z+.02,W+.1,H+.08,.08,pinkS);instance(panel,sign,DOOR.x,y,z+.066,W,H,1)
 }
+onShip(false,lanterns)
 const PLOT=[-48.5,1.5,.7]
 // Name plate of the public plot, on a pole on the lawn at the west end, as the client asked. It is turned towards the road and the ship and can be read from both sides.
 {

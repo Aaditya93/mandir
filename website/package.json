@@ -7,6 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "live": "node scripts/live.mjs",
     "assets": "pnpm --dir ../walkthrough run build:web && node scripts/assets.mjs",
     "test": "node tests/site.mjs",
     "typecheck": "tsc --noEmit"

@@ -6,6 +6,7 @@ const layerFiles=n=>[n+'.jpg',n+'-outline.png',n+'-depth.bin',n+'-sides.json'],G
 const FREE={'bhairav-figure':[75,1195],'padmavati-figure':[95,1080]}
 // The picture brings its own light. A lamp above and before the murti adds what a flat picture cannot: soft shade round the forms, and a shine on polished marble and gold that moves as one walks past.
 function polished(m,x,y,z){
+  y+=uplift // It is called while the ship is being drawn.
  m.onBeforeCompile=s=>{
   s.uniforms.lampAt={value:new T.Vector3(x,y,z)}
   s.vertexShader='varying vec3 vAt,vOut;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvAt=(modelMatrix*vec4(transformed,1.)).xyz;vOut=mat3(modelMatrix)*normal;')

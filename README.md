@@ -15,10 +15,10 @@ Needs Node 24 (see `.nvmrc`) and pnpm 12.30.1 (set in `package.json`). Blender a
 
 ```sh
 pnpm bootstrap        # installs the walkthrough and website packages
-pnpm build        # writes exports/Paras Vatika - preview.html
+pnpm live         # builds the model and serves it on http://localhost:3150
 ```
 
-Open `exports/Paras Vatika - preview.html` in a WebGL 2 browser. No server or network is needed.
+Open http://localhost:3150 in a WebGL 2 browser. Run `pnpm live` again after a change, and the open page reloads by itself.
 
 ## Folders
 
@@ -37,7 +37,8 @@ Run from the repo root.
 | Command | What it does |
 | --- | --- |
 | `pnpm bootstrap` | Installs both packages. |
-| `pnpm build` | Writes the preview HTML. |
+| `pnpm live` | Updates the one local version at http://localhost:3150 and starts its server if needed. |
+| `pnpm build` | Writes the preview HTML that the tests use. |
 | `pnpm bake:draft` | Draft light (10 samples, about 75 s), then rebuilds the preview. Use while the design changes. |
 | `pnpm bake` | Full light bake (192 samples by default). Uses Blender. |
 | `pnpm build:tour` | Writes `exports/Paras Vatika.html` with the 360 panoramas embedded. |

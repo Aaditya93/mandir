@@ -224,8 +224,8 @@ let quality=Math.min(1,1.6/baseRatio()),sharpen=false,slow=0,quick=0,applied=0
 function pace(gap){
  if(gap>120)return
  if(gap>26){slow++;quick=0}else{slow=Math.max(0,slow-.4);quick++}
- const floor=Math.min(1,1.15/baseRatio())
- if(slow>9&&quality>floor){quality=Math.max(floor,quality*.86);slow=0}
+ const floor=Math.min(1,.88/baseRatio())
+ if(slow>5&&quality>floor){quality=Math.max(floor,quality*(gap>40?.76:.88));slow=0;quick=0}
  if(quick>260&&quality<1){quality=Math.min(1,quality*1.08);quick=0}
 }
 function baseRatio(){return Math.min(devicePixelRatio,2,Math.sqrt(5200000/(innerWidth*innerHeight)))}
@@ -307,9 +307,9 @@ function drawMap(){
  pen.clearRect(0,0,chart.width,chart.height);pen.imageSmoothingEnabled=true;pen.drawImage(plate,0,0,chart.width,chart.height)
  pen.save();pen.translate(x,y);pen.rotate(-yaw)
  const half=Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect),R=52
- const g=pen.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,'#17594fd0');g.addColorStop(1,'#17594f00')
+ const g=pen.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,'#7a2430d0');g.addColorStop(1,'#7a243000')
  pen.fillStyle=g;pen.beginPath();pen.moveTo(0,0);pen.arc(0,0,R,-Math.PI/2-half,-Math.PI/2+half);pen.fill()
- pen.restore();pen.beginPath();pen.arc(x,y,7,0,TAU);pen.fillStyle='#17594f';pen.fill();pen.lineWidth=3;pen.strokeStyle='#fff';pen.stroke()
+ pen.restore();pen.beginPath();pen.arc(x,y,7,0,TAU);pen.fillStyle='#7a2430';pen.fill();pen.lineWidth=3;pen.strokeStyle='#fff';pen.stroke()
 }
 chart.onclick=e=>{
  const b=chart.getBoundingClientRect(),x=M.x+(e.clientX-b.left)/b.width*M.w,z=M.z+(e.clientY-b.top)/b.height*M.h

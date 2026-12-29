@@ -3,6 +3,7 @@
 // Usage: node tests/architecture/furniture.mjs [file.html] [--self-test]   (default file: exports/Paras Vatika - preview.html)
 // The model holds pieces without names. To name them, the room sources are also run here without a browser, and each piece of the model
 // takes the name and source line of the call that stands at the same place. Everything that is measured comes from the model.
+// --only=text checks just the rooms whose id has this text, for work on one of them. The full test has no such limit.
 // --self-test then pushes a table into a wall, lifts it off the floor and puts it in a doorway, and expects each to be noticed.
 import fs from 'node:fs'
 import vm from 'node:vm'
@@ -12,12 +13,14 @@ import {launch, openScene, resolveFile} from '../helpers.mjs'
 import {installSection} from './section.mjs'
 import {ROOM_FILES} from '../../src/carved/carve.mjs'
 const at = f => new URL(f, import.meta.url), text = f => fs.readFileSync(at(f), 'utf8')
-const args = process.argv.slice(2), self = args.includes('--self-test'), file = args.find(a => !a.startsWith('--'))
+const args = process.argv.slice(2), self = args.includes('--self-test'), file = args.find(a => !a.startsWith('--')), only = args.find(a => a.startsWith('--only='))?.slice(7)
 const plan = JSON.parse(text('../../src/carved/plan.json')), cells = JSON.parse(text('../../src/carved/rooms/cells.json'))
+const zones = JSON.parse(text('./rooms.json')).rooms.map(q => [q.floor, q.name, ...q.clear])
 
 // Sizes in metres: the helper that draws a piece, what is measured and the range that is believable.
 const SIZES = {bed: ['length', 1.9, 2.1], bedPaat: ['length', 1.9, 2.1], table: ['top', .70, .78], desk: ['top', .70, .78],
- chair: ['seat', .40, .48], officeChair: ['seat', .40, .48], bench: ['seat', .40, .48], stool: ['seat', .40, .48], wc: ['wc', .38, .45], basin: ['rim', .78, .90]}
+ chair: ['seat', .40, .48], officeChair: ['seat', .40, .48], bench: ['seat', .40, .48], stool: ['seat', .40, .48], wc: ['wc', .38, .45], basin: ['rim', .78, .90],
+ caneChair: ['seat', .40, .48], settee: ['cushion', .40, .48], marbleBench: ['seat', .40, .48], roundBench: ['seat', .40, .48]}
 // Pieces that are meant to differ. `when` looks at what was measured.
 const EXCEPT = [
  {name: 'table', when: (v, size) => size[0] * size[1] < .25, why: 'small side table'},
@@ -31,7 +34,7 @@ const EXCEPT = [
 ]
 
 // Pieces that stand on the floor. A wall beside them does not hold them up.
-const GROUNDED = ['table', 'desk', 'bed', 'bedPaat', 'chair', 'officeChair', 'kidChair', 'stool', 'bench', 'cupboard', 'shelf', 'bookcase']
+const GROUNDED = ['table', 'desk', 'bed', 'bedPaat', 'chair', 'officeChair', 'kidChair', 'stool', 'bench', 'cupboard', 'shelf', 'bookcase', 'caneChair', 'settee', 'marbleBench', 'roundBench', 'pew', 'diwan', 'arched', 'sideboard', 'counter', 'planter', 'palm', 'urn', 'sofa', 'plant']
 
 // Toilets and baths that a room's own source furnishes beyond its rectangle: [x0, z0, x1, z1].
 const ATTACHED = {sadhu: [[-10.95, 4.9, -8.7, 8.1]], mohri: [[55.85, -35.05, 58.1, -32.1]], meditation: [[67.4, -38.15, 69.6, -33.3]]}
@@ -45,9 +48,12 @@ function record() {
   if (f === 'kit') {
    const swap = (a, b) => {if (!s.includes(a)) throw Error('furniture.mjs: kit.js changed, cannot find ' + a); s = s.replace(a, () => b)}
    swap('BAKING_ROOMS', 'false')
+   // The repeated rooms are made when a visitor comes near. Here all of them are made at once, as viewModel() does in the page.
+   swap('let dry=!!o.lazy', 'let dry=false;if(o.lazy)o.placed=true')
    swap('lots.get(k).all.push(frames.at(-1).clone().multiply(tmp.matrix))}', 'const W=frames.at(-1).clone().multiply(tmp.matrix);lots.get(k).all.push(W);REC.part(o,g,m===blotMaterial,W)}')
    swap('Object.assign(r,furniture(r));build(r)', 'Object.assign(r,furniture(r));REC.wrap(o,r);build(r)')
   }
+  if (f === 'repeats') {if (!s.includes('zones=ZONES')) throw Error('furniture.mjs: repeats.js changed, cannot find zones=ZONES'); s = s.replace('zones=ZONES', () => 'zones=' + JSON.stringify(zones))}
   if (f === 'fixtures') s = s.replace('CELLS', () => JSON.stringify(cells))
   const from = code.split('\n').length; code += s + '\n'; lines.push([from, f])
  }
@@ -61,8 +67,10 @@ function record() {
     r[key] = (...a) => {
      if (item) return fn(...a)
      // The call in the room's own text: the last frame of these sources before room() itself.
-     const stack = new Error().stack.split('\n'), end = stack.findIndex(l => /at room \(/.test(l)), frame = stack.slice(0, end).filter(l => l.includes('rooms.js:')).at(-1)
-     const [line, column] = frame.match(/rooms\.js:(\d+):(\d+)/).slice(1).map(Number), name = source[line - 1].slice(column - 1).match(/^(?:r\.)?([A-Za-z_]\w*)/)?.[1] ?? key
+     const stack = new Error().stack.split('\n'), end = stack.findIndex(l => /at room \(/.test(l)), frame = stack.slice(0, end).filter(l => l.includes('rooms.js:'))
+     const read = l => {const [line, column] = l.match(/rooms\.js:(\d+):(\d+)/).slice(1).map(Number); return [line, column, source[line - 1].slice(column - 1).match(/^(?:r\.)?([A-Za-z_]\w*)/)?.[1] ?? key]}
+     // repeats.js calls its pieces through helpers that only choose the place, so the piece is the next call inside them.
+     const calls = frame.map(read).reverse(), [line, column, name] = (where(calls[0][0]).startsWith('repeats') && calls.find(q => !['make', 'inFrame', 'fn', 'forEach', 'for'].includes(q[2]))) || calls[0]
      item = {n: serial++, room: o.id, name: ['r', 'for', 'forEach', 'if'].includes(name) ? key : name, at: where(line), site: line + ':' + column, yaw: null}
      items.push(item)
      try {return fn(...a)} finally {item = null}
@@ -76,12 +84,15 @@ function record() {
    parts.push({room: o.id, item, p: [W.elements[12], W.elements[13] + o.y, W.elements[14]]})
   }
  }
- const T = {...THREE}, run = vm.runInThisContext(`(function(T,RoundedBoxGeometry,pi,texture,scene,solids,LEVELS,floorAt,clearAt,REC){${code}\n})`, {filename: 'rooms.js'})
+ // Pictures are not drawn here: a canvas that takes every stroke and gives back an empty picture.
+ const pen = new Proxy({}, {get: (t, k) => k === 'getImageData' || k === 'createImageData' ? (x, y, w = x, h = y) => ({width: w, height: h, data: new Uint8ClampedArray(w * h * 4)}) : k === 'measureText' ? () => ({width: 0}) : t[k] ?? (() => pen), set: (t, k, v) => {t[k] = v; return true}})
+ const page = {createElement: () => ({width: 0, height: 0, getContext: () => pen})}, picture = () => new THREE.Texture()
+ const T = {...THREE}, run = vm.runInThisContext(`(function(T,RoundedBoxGeometry,pi,texture,scene,solids,LEVELS,floorAt,clearAt,REC,PLAN,sheetOf,document,texCache){${code}\n})`, {filename: 'rooms.js'})
  // The heights of building.js, with the block that has storeys of 15 ft.
  const up = JSON.parse(fs.readFileSync(new URL('rules.json', import.meta.url))).raised, high = (b, x, z) => b === up.building && x < 64 && up.west.some(([p, q, c]) => z >= p && z < q && x >= c - .01), extra = up.storey - 3.6
  const floorAt = (b, f, x, z) => [.45, 4.05, 7.65, 11.25][f] + (high(b, x, z) ? f * extra : 0), clearAt = (b, x, z) => 3.45 + (high(b, x, z) ? extra : 0)
  const limit = Error.stackTraceLimit; Error.stackTraceLimit = 40
- run(T, RoundedBoxGeometry, Math.PI, () => null, {add() {}}, [[], [], []], [.45, 4.05, 7.65, 11.25], floorAt, clearAt, REC)
+ run(T, RoundedBoxGeometry, Math.PI, picture, {add() {}}, [[], [], []], [.45, 4.05, 7.65, 11.25], floorAt, clearAt, REC, plan, (b, f) => plan.floors[b + f], page, {})
  Error.stackTraceLimit = limit
  return parts
 }
@@ -100,7 +111,7 @@ function collect() {
     parts.push({k, i, m: m.toArray(), lo: g.boundingBox.min.toArray(), hi: g.boundingBox.max.toArray()})
    }
   })
-  return {id: r.id, name: r.name, b: r.b, f: r.f, rect: r.rect, plain: r.plain, look: window.viewLooks?.[r.id], stand: r.stand, y: r.group.position.y, parts}
+  return {id: r.id, name: r.name, b: r.b, f: r.f, rect: r.rect, plain: r.plain, repeat: r.repeat, look: window.viewLooks?.[r.id], stand: r.stand, y: r.group.position.y, parts}
  })
 }
 
@@ -125,7 +136,10 @@ function analyse({room, parts, items, doors, stairs, main, want, cubicles, attac
  const label = q => `${q.name} at x ${fx((q.box.min.x + q.box.max.x) / 2)}, z ${fx((q.box.min.z + q.box.max.z) / 2)} (${q.at})`
  for (const q of items) {q.box = new T.Box3(); q.parts = []}
  for (const p of boxes) {const q = itemAt.get(p.item); q.box.union(p.box); q.parts.push(p)}
- const itemHolding = (x, h, z) => boxes.find(p => holds(p, x, h, z))?.item
+ // The boxes by squares of 20 cm, in their first order, so that a point asks only those that can hold it.
+ const squares = new Map(), square = v => Math.floor(v / .2)
+ for (const p of boxes) if (!p.flat) for (let i = square(p.box.min.x - .013); i <= square(p.box.max.x + .013); i++) for (let j = square(p.box.min.z - .013); j <= square(p.box.max.z + .013); j++) {const k = i + ',' + j; if (!squares.has(k)) squares.set(k, []); squares.get(k).push(p)}
+ const itemHolding = (x, h, z) => squares.get(square(x) + ',' + square(z))?.find(p => holds(p, x, h, z))?.item
 
  // Walls: furniture and building cut at many heights, close enough to meet a table top or a bed frame; a cell counts when the building is solid 2 cm round it as well.
  const wallHeights = [.1, .2, .33, .45, .5, .62, .73, .86, 1.0, 1.2, 1.4, 1.6, 1.9, 2.2], building = new Map(), deepIn = new Map(), taken = new Map()
@@ -181,16 +195,20 @@ function analyse({room, parts, items, doors, stairs, main, want, cubicles, attac
  // Floating: pieces that touch are one group; a group stands on the floor or touches the building.
  const near = []
  {
-  const m = new T.Matrix4(), b = new T.Box3(), reach = all.clone().expandByScalar(.5)
-  scene.traverse(o => {
-   if (!o.isMesh || furniture.has(o.parent) || o.material.transparent && !o.material.alphaTest) return
-   o.geometry.computeBoundingBox()
-   for (let i = 0; i < (o.isInstancedMesh ? o.instanceMatrix.count : 1); i++) {
-    if (o.isInstancedMesh) {o.getMatrixAt(i, m); m.premultiply(o.matrixWorld)} else m.copy(o.matrixWorld)
-    b.copy(o.geometry.boundingBox).applyMatrix4(m)
-    if (b.intersectsBox(reach) && (o.isInstancedMesh || b.getSize(new T.Vector3()).length() < 12)) near.push(b.clone())
-   }
-  })
+  // The building's own pieces do not change from room to room, so their boxes are worked out once.
+  const reach = all.clone().expandByScalar(.5), size = new T.Vector3()
+  if (!window.buildingBoxes) {
+   const m = new T.Matrix4(), list = window.buildingBoxes = []
+   scene.traverse(o => {
+    if (!o.isMesh || furniture.has(o.parent) || o.material.transparent && !o.material.alphaTest) return
+    o.geometry.computeBoundingBox()
+    for (let i = 0; i < (o.isInstancedMesh ? o.instanceMatrix.count : 1); i++) {
+     if (o.isInstancedMesh) {o.getMatrixAt(i, m); m.premultiply(o.matrixWorld)} else m.copy(o.matrixWorld)
+     const b = o.geometry.boundingBox.clone().applyMatrix4(m); if (o.isInstancedMesh || b.getSize(size).length() < 12) list.push(b)
+    }
+   })
+  }
+  for (const b of window.buildingBoxes) if (b.intersectsBox(reach)) near.push(b)
  }
  // A piece is held as a whole, so a chair's back need not touch its seat. It is held by the floor, or by resting on a held piece or a step.
  // Anything that does not stand on legs may also hang from a wall or ceiling, or lean on a held piece. A shallow thing on a wall
@@ -287,7 +305,7 @@ function analyse({room, parts, items, doors, stairs, main, want, cubicles, attac
   const top = (limit, least) => Math.max(...local.filter(b => area(b) >= least && b.max.y < limit).map(b => b.max.y))
   const big = limit => Math.max(...local.filter(b => b.max.y < limit).map(area))
   const value = what === 'length' ? Math.max(...size) : what === 'top' ? local.reduce((m, b) => area(b) > area(m) ? b : m).max.y
-   : what === 'seat' ? top(.65, big(.65) * .6) : what === 'wc' ? top(.6, .12) : top(1.0, .12)
+   : what === 'seat' ? top(.65, big(.65) * .6) : what === 'cushion' ? top(.65, big(.65) * .25) : what === 'wc' ? top(.6, .12) : top(1.0, .12)
   sizes.push({n: q.n, name: q.name, what, value, size, text: label(q)})
  }
  return {faults, notes, sizes, doors: own.length, mainName}
@@ -306,7 +324,11 @@ for (const p of recorded) {const k = p.room + '|' + key(p.p); if (!byPlace.has(k
 const browser = await launch(); let failed = 0
 try {
  const {page, errors} = await openScene(browser, resolveFile(file), {width: 600, height: 400}); page.setDefaultTimeout(120000)
- await page.evaluate(() => document.getElementById('walk').click()); await page.evaluate(installSection)
+ // The rooms are shared between three pages of one browser, because one page measures on a single core. Each page holds the whole model.
+ const ready = async page => {page.setDefaultTimeout(120000); await page.evaluate(() => document.getElementById('walk').click()); await page.evaluate(installSection); return page}
+ await ready(page)
+ const more = only ? [] : await Promise.all([1, 2].map(() => openScene(browser, resolveFile(file), {width: 600, height: 400}).then(async q => {await ready(q.page); await q.page.evaluate(() => viewModel().scene.updateMatrixWorld(true)); return q})))
+ const pages = [page, ...more.map(q => q.page)]
  // Where the visitor looks in each room, taken from the sources.
  const looks = {}; for (const f of ROOM_FILES) for (const m of text(`../../src/carved/rooms/${f}.js`).matchAll(/room\(\{id:'([^']+)'[^\n]*?look:\[([-\d.]+),([-\d.]+)\]/g)) looks[m[1]] = [+m[2], +m[3]]
  const rooms = await page.evaluate(collect)
@@ -345,8 +367,8 @@ try {
   const doors = floor.doors.filter(([ax, c0, c1, lo, hi]) => {const x = ax ? (c0 + c1) / 2 : (lo + hi) / 2, z = ax ? (lo + hi) / 2 : (c0 + c1) / 2; return !shut.some(c => x > c[7] - .2 && x < c[9] + .2 && z > c[8] - .2 && z < c[10] + .2)})
   return {cubicles: cells.filter(c => c[0] === room.b + room.f && (c[1] === 'wc' || c[1] === 'bath')), attached: ATTACHED[room.id] ?? [], room: {...room, parts: undefined}, parts: room.parts, items: used, doors, stairs: plan.stairs.filter(s => s.b === room.b), main, want: SIZES, grounded: GROUNDED, walls: [...floor.walls, ...floor.win].map(([ax, c0, c1, lo, hi]) => ax ? [c0, lo, c1, hi] : [lo, c0, hi, c1]).concat(floor.duct)}
  }
- const check = async data => {
-  const r = await page.evaluate(analyse, data)
+ const check = async (data, on = page) => {
+  const r = await on.evaluate(analyse, data)
   for (const s of r.sizes) {
    const [, lo, hi] = SIZES[s.name]; if (s.value >= lo - .006 && s.value <= hi + .006) continue
    if (EXCEPT.some(e => e.name === s.name && (!e.room || e.room === data.room.id) && e.when(s.value, s.size))) continue
@@ -354,10 +376,15 @@ try {
   }
   return r
  }
- const data = rooms.map(prepare), furnished = data.filter(d => !d.room.plain), other = data.filter(d => d.room.plain)
+ // The middle of a repeated room is what a visitor is shown.
+ for (const r of rooms) if (r.repeat) looks[r.id] ??= [(r.rect[0] + r.rect[2]) / 2, (r.rect[1] + r.rect[3]) / 2]
+ const data = rooms.filter(r => !only || r.id.includes(only)).map(prepare), furnished = data.filter(d => !d.room.plain), other = data.filter(d => d.room.plain)
  console.log(`${furnished.length} furnished rooms and ${other.length} groups of fittings; ${unnamed} pieces without a name`)
+ // Every page takes the next room that waits. The results keep the order of the rooms.
+ const measured = new Map(), waiting = [...furnished, ...other]
+ await Promise.all(pages.map(async on => {for (let d; (d = waiting.shift());) measured.set(d, await check(d, on))}))
  for (const d of furnished) {
-  const r = await check(d)
+  const r = measured.get(d)
   console.log(`${d.room.id} (${d.room.name}, ${d.room.b}${d.room.f}): ${d.items.length} pieces, ${r.doors} doorways, ${r.sizes.length} sizes, way to ${r.mainName ?? 'nothing'}: ${r.faults.length ? r.faults.length + ' faults' : 'ok'}`)
   for (const f of r.faults) console.log(`  ${f.kind}: ${f.text}`)
   if (r.notes.length) console.log(`  note, not failed: ${r.notes.length} curtain pieces cross a window's stone sill or frame, which stands up to 8 cm proud of the wall`)
@@ -365,12 +392,12 @@ try {
  }
  const rest = []
  let noted = 0
- for (const d of other) {const r = await check(d); for (const f of r.faults) rest.push(`  ${d.room.b}${d.room.f} ${f.kind}: ${f.text}`)}
+ for (const d of other) {const r = measured.get(d); for (const f of r.faults) rest.push(`  ${d.room.b}${d.room.f} ${f.kind}: ${f.text}`)}
  // Neighbouring groups see the same doorway.
  const once = [...new Set(rest.map(l => l))]
  console.log(`fittings in the small spaces: ${once.length ? once.length + ' faults' : 'ok'}`); for (const l of once) console.log(l)
  failed += once.length
- for (const e of errors) {console.log('page error:', e); failed++}
+ for (const e of [...errors, ...more.flatMap(q => q.errors)]) {console.log('page error:', e); failed++}
 
  if (self) {
   console.log('\nSelf-test: moving one table in the model.')

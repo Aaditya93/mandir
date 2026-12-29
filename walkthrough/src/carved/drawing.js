@@ -3,7 +3,7 @@
 // openMeasured(id) opens the dialog: sheet tabs, feet or metres, kinds of measurement, zoom and pan, schedules, download and print.
 // Helpers start with dr or DR so they do not clash with the navigation code.
 
-const DR_INK='#1c1c1c', DR_RED='#a3201d', DR_BLUE='#4f6d7a', DR_SLAB='#eef1ea', DR_FONT='Arial, Helvetica, sans-serif'
+const DR_INK='#1c1c1c', DR_RED='#a3201d', DR_BLUE='#4f6d7a', DR_SLAB='#f3ece1', DR_FONT='Arial, Helvetica, sans-serif'
 const DR_MAXFS=.62, DR_MINFS=.16
 const DR_TONE={col:DR_INK,halo:'#fff'}
 
@@ -150,7 +150,7 @@ function drLeaf(l,walls,doors){
  const w=[pp[0]*s,pp[1]*s]
  const p2=[hinge[0]+w[0]*L,hinge[1]+w[1]*L]
  const sweep=u[0]*w[1]-u[1]*w[0]>0?1:0
- return drLine([hinge,free],Math.max(.05,t),DR_INK)+`<path d="M${drN(free[0])} ${drN(free[1])}A${drN(L)} ${drN(L)} 0 0 ${sweep} ${drN(p2[0])} ${drN(p2[1])}" fill="none" stroke="#5f6b66" stroke-width=".025" stroke-dasharray=".15 .12"/>`
+ return drLine([hinge,free],Math.max(.05,t),DR_INK)+`<path d="M${drN(free[0])} ${drN(free[1])}A${drN(L)} ${drN(L)} 0 0 ${sweep} ${drN(p2[0])} ${drN(p2[1])}" fill="none" stroke="#6f625c" stroke-width=".025" stroke-dasharray=".15 .12"/>`
 }
 
 // A window: a thin double line, drawn as an outline with two glazing lines along its length.
@@ -391,7 +391,7 @@ function drBuild(S,on){
  }
  let pre='',walls='',post='',labels='',open=''
  for(const r of (S.slabs||[])) pre+=drRect(r,DR_SLAB,'none',0)
- for(const r of (S.low||[])) pre+=drRect(r,'#dde3d8',DR_INK,.05)
+ for(const r of (S.low||[])) pre+=drRect(r,'#e6dccf',DR_INK,.05)
  for(const l of (S.lines||[])){if(l.kind=='wall') walls+=drPolyLine(l); else if(l.kind=='thin') post+=drPolyLine(l); else pre+=drPolyLine(l)}
  for(const r of (S.treads||[])) post+=drRect(r,'none',DR_INK,.025)
  for(const r of (S.ducts||[])) pre+=drRect(r,'#fff',DR_INK,.05)+drCross(r,.04)
@@ -496,44 +496,44 @@ function drBuild(S,on){
 
 // The dialog's styles. They override the page's global button, dialog and svg rules.
 const DR_CSS=`
-#measured{box-sizing:border-box;width:96vw;max-width:96vw;height:94vh;max-height:94vh;margin:auto;padding:0;border:0;border-radius:14px;background:#fbfcfa;color:#253e39;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 12px 40px #1d2a2640}
-#measured::backdrop{background:#1d2a2666}
+#measured{box-sizing:border-box;width:96vw;max-width:96vw;height:94vh;max-height:94vh;margin:auto;padding:0;border:0;border-radius:14px;background:#fdfaf5;color:#35231f;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 12px 40px #2e1a1740}
+#measured::backdrop{background:#2e1a1766}
 #measured .ms-wrap{box-sizing:border-box;display:flex;flex-direction:column;gap:10px;height:100%;padding:16px 18px;min-height:0}
 #measured .ms-head{display:flex;align-items:center;gap:12px;flex:none}
-#measured h2{flex:1;min-width:0;margin:0;font-size:19px;font-weight:650;color:#253e39;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#measured h3{margin:12px 0 4px;font-size:14px;color:#174d46}
-#measured button{float:none;box-sizing:border-box;margin:0;padding:9px 13px;border:0;border-radius:9px;background:#eef1ea;color:#253e39;font:inherit;line-height:1.2;cursor:pointer}
-#measured button:hover{background:#dfe8df}
-#measured button[aria-pressed="true"]{background:#174d46;color:#fff}
+#measured h2{flex:1;min-width:0;margin:0;font-size:19px;font-weight:650;color:#35231f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#measured h3{margin:12px 0 4px;font-size:14px;color:#7a2430}
+#measured button{float:none;box-sizing:border-box;margin:0;padding:9px 13px;border:0;border-radius:9px;background:#f3ece1;color:#35231f;font:inherit;line-height:1.2;cursor:pointer}
+#measured button:hover{background:#e9dccb}
+#measured button[aria-pressed="true"]{background:#7a2430;color:#fff}
 #measured .ms-close{padding:6px 12px;font-size:18px}
 #measured .ms-tabs{display:flex;gap:6px;flex:none;overflow-x:auto;padding:2px 0 4px;white-space:nowrap}
-#measured .ms-sep{flex:none;width:1px;margin:6px 4px;background:#c7d1c6}
+#measured .ms-sep{flex:none;width:1px;margin:6px 4px;background:#d8c8b8}
 #measured .ms-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:none}
 #measured .ms-seg{display:inline-flex;gap:4px}
 #measured .ms-kinds{display:inline-flex;flex-wrap:wrap;gap:4px}
-#measured .ms-kinds button{display:inline-flex;gap:7px;background:none;box-shadow:inset 0 0 0 1px #253e3940;color:#4f6b64}
+#measured .ms-kinds button{display:inline-flex;gap:7px;background:none;box-shadow:inset 0 0 0 1px #35231f40;color:#6b5650}
 #measured .ms-kinds button i{width:9px;height:9px;border-radius:50%;background:var(--c);opacity:.35}
-#measured .ms-kinds button[aria-pressed="true"]{background:#fff;color:#253e39;box-shadow:inset 0 0 0 1.5px var(--c)}
+#measured .ms-kinds button[aria-pressed="true"]{background:#fff;color:#35231f;box-shadow:inset 0 0 0 1.5px var(--c)}
 #measured .ms-kinds button[aria-pressed="true"] i{opacity:1}
-#measured button:focus-visible{outline:2px solid #174d46;outline-offset:2px}
-#measured .ms-side dl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:0 0 6px;padding:11px 13px;border-radius:9px;background:#eef1ea}
+#measured button:focus-visible{outline:2px solid #7a2430;outline-offset:2px}
+#measured .ms-side dl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:0 0 6px;padding:11px 13px;border-radius:9px;background:#f3ece1}
 #measured .ms-side dd{margin:0;text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
 #measured tr[data-room]{cursor:pointer}
-#measured tr[data-room]:hover{background:#eef1ea}
+#measured tr[data-room]:hover{background:#f3ece1}
 #measured tr[data-room] button{all:unset;cursor:pointer}
-#measured tr[data-room] button:focus-visible{outline:2px solid #174d46;outline-offset:2px}
-#measured tr[aria-selected="true"]{background:#dfe8df}
+#measured tr[data-room] button:focus-visible{outline:2px solid #7a2430;outline-offset:2px}
+#measured tr[aria-selected="true"]{background:#e9dccb}
 #measured .ms-body{flex:1 1 auto;display:flex;gap:14px;min-height:0}
 #measured .ms-view{position:relative;flex:1 1 auto;min-width:0;min-height:160px;overflow:hidden;background:#fff;border-radius:10px;touch-action:none;cursor:grab;user-select:none}
 #measured .ms-view.ms-drag{cursor:grabbing}
 #measured .ms-view svg{display:block;width:100%;height:100%;fill:none;stroke:none;stroke-width:0}
 #measured .ms-side{flex:0 0 390px;min-height:0;overflow:auto;font-size:14px}
 #measured table{width:100%;border-collapse:collapse}
-#measured th,#measured td{padding:6px;text-align:left;vertical-align:top;border-bottom:1px solid #dfe5dc}
-#measured th{position:sticky;top:0;background:#fbfcfa;color:#174d46;font-weight:600}
+#measured th,#measured td{padding:6px;text-align:left;vertical-align:top;border-bottom:1px solid #e8ddd0}
+#measured th{position:sticky;top:0;background:#fdfaf5;color:#7a2430;font-weight:600}
 #measured td:nth-child(n+2){white-space:nowrap}
 #measured ul{margin:6px 0;padding-left:18px}
-#measured .ms-note{flex:none;margin:0;font-size:13px;color:#4f6b64}
+#measured .ms-note{flex:none;margin:0;font-size:13px;color:#6b5650}
 @media (max-width:700px){
 #measured .ms-body{flex-direction:column}
 #measured .ms-view{flex:1 1 58%}
@@ -610,7 +610,7 @@ function drFind(i){
  if(!R) return
  drDlg.querySelectorAll('[data-room]').forEach(t=>t.setAttribute('aria-selected',String(+t.dataset.room===i)))
  svg.querySelector('.ms-mark')?.remove()
- svg.insertAdjacentHTML('beforeend',`<rect class="ms-mark" x="${R.x0}" y="${R.z0}" width="${R.x1-R.x0}" height="${R.z1-R.z0}" fill="#174d46" fill-opacity=".14" stroke="#174d46" stroke-width=".07"/>`)
+ svg.insertAdjacentHTML('beforeend',`<rect class="ms-mark" x="${R.x0}" y="${R.z0}" width="${R.x1-R.x0}" height="${R.z1-R.z0}" fill="#7a2430" fill-opacity=".14" stroke="#7a2430" stroke-width=".07"/>`)
  const w=Math.max(R.x1-R.x0,(R.z1-R.z0)*view.width/view.height,3)*1.9, h=w*drBaseVB[3]/drBaseVB[2]
  drVB=[(R.x0+R.x1)/2-w/2,(R.z0+R.z1)/2-h/2,w,h]
  drApplyVB()

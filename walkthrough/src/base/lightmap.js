@@ -18,7 +18,7 @@ function unwrap(g,scale){
  const p=g.attributes.position,uv=g.attributes.uv,n=p.count,luv=new Float32Array(n*2),cell=new Float32Array(n*4)
  g.computeBoundingBox()
  const size=g.boundingBox.getSize(new T.Vector3()).multiply(scale),low=g.boundingBox.min
- const put=(i,x,y,w,h,u,v)=>{luv.set([x+u*w,y+v*h],i*2);cell.set([x,y,x+w,y+h],i*4)}
+ const put=(i,x,y,w,h,u,v)=>{const a=i*2,b=i*4;luv[a]=x+u*w;luv[a+1]=y+v*h;cell[b]=x;cell[b+1]=y;cell[b+2]=x+w;cell[b+3]=y+h}
  if(g.type==='ExtrudeGeometry'){
   const o=g.parameters.options,layers=(o.steps??1)+(o.bevelEnabled===false?0:2*(o.bevelSegments??3))
   const lids=g.groups[0].count,quads=(n-lids)/6,edges=quads/layers
@@ -87,11 +87,13 @@ function unwrap(g,scale){
  })
  // Shelf packing, tallest first. Array sort is stable, so the layout is identical on every load.
  let x=0,y=0,shelf=0,area=0
- for(const j of [...jobs].sort((a,b)=>b.h-a.h||b.w-a.w)){
+ for(const j of jobs.sort((a,b)=>b.h-a.h||b.w-a.w)){
   if(x+j.w>LM_SIZE){x=0;y+=shelf;shelf=0}
-  shelf=Math.max(shelf,j.h);j.origin.set([x,y],j.i*2);x+=j.w;area+=j.w*j.h
+  shelf=Math.max(shelf,j.h);j.origin[j.i*2]=x;j.origin[j.i*2+1]=y;x+=j.w;area+=j.w*j.h
  }
  lightmapped.used=y+shelf;lightmapped.area=area
+ // The mark of this layout. A light picture baked for another one would put light on the wrong walls, so the bake keeps its mark beside it (lightmap.mark).
+ let mark=2166136261;for(const e of lightmapped)for(const v of e.origin)mark=Math.imul(mark^v,16777619);lightmapped.mark=(mark>>>0).toString(16)
  for(const {o,box,dims,origin,scales,n} of lightmapped){
   const g=o.geometry
   if(o.isInstancedMesh){

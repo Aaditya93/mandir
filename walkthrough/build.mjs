@@ -17,7 +17,7 @@ import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {build} from 'esbuild'
 import {sheets} from './src/carved/measures.mjs'
-import {carveTemple,carveCampus,carvePlants,carveLight,returned,DECK,GATE,DOOR,SHIP} from './src/carved/carve.mjs'
+import {carveTemple,carveCampus,carvePlants,carveLight,returned,RISE,DECKTOP,BRIDGE,GATE,ROAD_GATE,DOOR,ENTRY,SHIP} from './src/carved/carve.mjs'
 
 const FLAGS=['--tour','--bake','--profile','--web']
 const unknown=process.argv.slice(2).filter(a=>!FLAGS.includes(a))
@@ -44,15 +44,19 @@ const raise=(s,...k)=>{for(const [a,b] of k){if(!s.includes(a))throw Error('Sour
 
 // Data the page loads: finishes (in directory order, without the glTF), relief, murti, then the lightmap.
 function assetPack(){
- const assets=Object.fromEntries(fs.readdirSync(ASSETS+'finishes').filter(f=>!f.endsWith('.gltf')).map(f=>[f,base64(ASSETS+'finishes/'+f)]))
- for(const f of RELIEF)assets[f]=base64(ASSETS+'relief/'+f)
- for(const f of MURTI)assets['murti-'+f]=base64(ASSETS+'murti/'+f)
- for(const [m,f] of PICTURED){for(const e of ['.jpg','-outline.png','-depth.bin'])assets[`${m}-${f}${e}`]=base64(ASSETS+`${m}/${f}${e}`);assets[`${m}-${f}-sides.json`]=fs.readFileSync(ASSETS+`${m}/${f}-sides.json`,'utf8')}
+ const binary=web?f=>fs.readFileSync(f):base64
+ const assets=Object.fromEntries(fs.readdirSync(ASSETS+'finishes').filter(f=>!f.endsWith('.gltf')).map(f=>[f,binary(ASSETS+'finishes/'+f)]))
+ for(const f of RELIEF)assets[f]=binary(ASSETS+'relief/'+f)
+ for(const f of MURTI)assets['murti-'+f]=binary(ASSETS+'murti/'+f)
+ for(const [m,f] of PICTURED){for(const e of ['.jpg','-outline.png','-depth.bin'])assets[`${m}-${f}${e}`]=binary(ASSETS+`${m}/${f}${e}`);assets[`${m}-${f}-sides.json`]=fs.readFileSync(ASSETS+`${m}/${f}-sides.json`,'utf8')}
+ for(const f of ['parshva','shyam'])assets[`side-${f}.bin`]=binary(ASSETS+`side-murtis/${f}.bin`)
+ for(const f of ['bhandar.jpg','bhandar.bin'])assets[f]=binary(ASSETS+'bhandar/'+f)
+ for(const f of ['a','b'])assets[`vidyadevi-${f}.bin`]=binary(ASSETS+`vidyadevi/${f}.bin`)
  assets['elephant.json']=fs.readFileSync(ASSETS+'figurehead/standing.json','utf8')
  assets['figurehead.json']=fs.readFileSync(ASSETS+'figurehead/skin.json','utf8')
  assets['murti-sides.json']=fs.readFileSync(ASSETS+'murti/sides.json','utf8')
- const light=process.env.LIGHT??(ASSETS+'lightmap.jpg')
- if(fs.existsSync(light))assets['lightmap.jpg']=base64(light)
+ const light=lightFile()
+ if(fs.existsSync(light))assets['lightmap.jpg']=binary(light)
  return assets
 }
 
@@ -89,17 +93,20 @@ function shrineSource(){
  return carveTemple(temple)
 }
 
+// The light picture, and the mark of the layout it was baked for (lightmap.js). Without a mark nothing is checked.
+const lightFile=()=>process.env.LIGHT??(ASSETS+'lightmap.jpg')
+const lightMark=()=>{const f=lightFile().replace(/\.[^.\/]+$/,'.mark');return !baking&&fs.existsSync(f)?fs.readFileSync(f,'utf8').trim():''}
 // First entry builds the lit scene: lightmap, baked light, reflections, drawing and steady tuning.
 function liveSource(baseSource,start,navigation){
  const lightmap=raise(read('lightmap.js'),['return Math.min(max,Math.max(min,Math.ceil(metres/(metres>30?.16:LM_TEXEL))))','return 2*Math.ceil(Math.min(max,Math.max(min,Math.ceil(metres/(metres>30?.16:LM_TEXEL))))/2)'],['const hidden=flat&&depth>.01','const hidden=flat&&depth>.01&&!g.shown'],['if(box)dims.set([texels(v.x,2,900),texels(v.y,2,240),texels(v.z,2,900)],i*3)','if(box){const q=o.material.userData.coarse??1;dims.set([texels(v.x*q,2,900),texels(v.y*q,2,240),texels(v.z*q,2,900)],i*3)}'],['c.rotatedUp=g.rotatedUp;','c.rotatedUp=g.rotatedUp;c.shown=g.shown;'],['H=texels(l,Math.min(24,pts.length*2),64)}','H=texels(l,Math.min(24,pts.length*2),64)}\n // Even sizes, so the half-size lightmap for phones never mixes two pieces.'])
- const reflections=raise(read('reflections.js'),['if(!gallery){mirror','if(!gallery||gallery==="top"){mirror'],['(gallery||','(gallery===true||'],['y>5.65&&x>6.8&&x<32.8','y>deck+2.25&&x>13.18&&x<30.18'],['25.72,8.31,1','21.92,8.32,1'],['19.89,4.077,0','19.08,deck+.677,0'])
+ const reflections=raise(read('reflections.js'),['if(!gallery){mirror','if(!gallery||gallery==="top"){mirror'],['(gallery||','(gallery===true||'],['y>5.65&&x>6.8&&x<32.8','y>deckTop+2.25&&x>13.18&&x<30.18'],['25.72,8.31,1','21.92,8.32,1'],['19.89,4.077,0','19.08,deckTop+.677,0'])
  const batches=raise(read('live-batches.js'),['||g===roundel)','||g===roundel||g.near)'],['limit:','limit:g.near??'],
   // Tiles are as large as useful: each one costs a draw call. Trees beyond the site share very large ones.
   ["Math.floor(e[12]/(g.isPlant?15:20))+','+Math.floor(e[14]/14)","(far=>far?'far'+Math.floor(e[12]/90)+','+Math.floor(e[14]/90):Math.floor(e[12]/(g.isPlant?26:42))+','+Math.floor(e[14]/(g.isPlant?22:34)))(Math.abs(e[14])>46||e[12]<-42||e[12]>144)"],['const {g,m,items} of','const {g,m,items,top} of'],['scene.add(mesh)','(top?temple.roof:scene).add(mesh);mesh.userData.crown=top===1'])+readCarved('settle.js')
- const live=(baseSource.slice(start,navigation)+lightmap+carveLight(read('baked.js')).replaceAll('SHADOW_W',baking?'2048':web?'(LOW?3072:6144)':'6144')+reflections+readCarved('lake.js')+read('draw.js').replace('shrine.traverse','temple.roof.traverse').replace(/\/\/ Skip work[^]*?(?=\/\/ The blurred floor)/,'')+readCarved('steady.js').replaceAll('BAKING',String(baking)))
+ const live=(baseSource.slice(start,navigation)+lightmap+read('surface.js')+read('probes.js')+carveLight(read('baked.js')).replaceAll('SHADOW_W',baking?'2048':web?'(LOW?3072:6144)':'6144')+reflections+readCarved('lake.js')+read('draw.js').replace('shrine.traverse','temple.roof.traverse').replace(/\/\/ Skip work[^]*?(?=\/\/ The blurred floor)/,'')+read('post.js')+readCarved('steady.js').replaceAll('BAKING',String(baking))+readCarved('prepare.js')).replaceAll('LIGHT_MARK',"'"+lightMark()+"'")
  .replace(/for\(const \{g,m,items\} of batches.values\(\)\)\{[^]*?\n\}/,()=>batches)
  .replace('new Set([foliage,...leafCards])','new Set([foliage,...leafCards,...blooms,...roomMaterials,temple.materials.statue,seated])')
- .replace('LM_SIZE=4096','LM_SIZE=5120').replace('LM_TEXEL=.1,','LM_TEXEL=.102,')
+ .replace('LM_SIZE=4096','LM_SIZE=5120').replace('LM_TEXEL=.1,','LM_TEXEL=.1055,')
  .replace('const count=r>1?10:4','const count=r>1?5:2')
  .replace('new T.SphereGeometry(1,10,7),batches','new T.SphereGeometry(1,7,5),batches')
  .replace('profileLine),66,.035,5','profileLine),36,.035,4')
@@ -113,18 +120,18 @@ function liveSource(baseSource,start,navigation){
 function baseSourceText(main,daylight,temple){
  return main.split('const ground=')[0].replace('x,49,-38','x,39,32').replace('lighting(-34)','lighting(62)').replace('0xc9b89d,1.55','0xdac7ac,1.3').replace('0xfff4de,2.7','0xfff0da,2.7').replace('0xfffaff','0xe2edff').replace('left:-56,right:56,top:49,bottom:-49','left:-68,right:68,top:58,bottom:-58')+
  'function buildShrine(shrine){\n'+temple+'\nreturn {roof,solid,height,materials:{clay,cream,rose,dark,wood,polish,gold'+returned+'}}}\n'+daylight+
- carveCampus(read('campus.js')).replace(/\bGATE\b/g,GATE).replace(/\bSHIP\b/g,`(${SHIP})`).replace(/\bDOOR\.(\w+)/g,(_,k)=>DOOR[k]).replace('/* PLANTS */',carvePlants(read('planting.js')))
+ carveCampus(read('campus.js')).replace(/\bROAD_GATE\b/g,ROAD_GATE).replace(/\bGATE\b/g,GATE).replace(/\bSHIP\b/g,`(${SHIP})`).replace(/\bDOOR\.(\w+)/g,(_,k)=>DOOR[k]).replace(/\bENTRY\.(\w+)/g,(_,k)=>ENTRY[k]).replace('/* PLANTS */',carvePlants(read('planting.js')))
 }
 
-// The measurements of the model: dimension lines on the 3D view and measured plans. The preview has them, the website does not.
-const measuring=()=>web?'':`
+// The measurements of the model: dimension lines on the 3D view and measured plans. The website and the preview both have them.
+const measuring=()=>`
 const SHEETS=${JSON.stringify(sheets())}
 let feet=true
 const inches=m=>{const n=Math.round(m/.0254);return n<12?n+' in':n%12?Math.floor(n/12)+' ft '+n%12+' in':n/12+' ft'},size=m=>feet?inches(m):m.toFixed(2)+' m',sq=a=>feet?Math.round(a/.09290304).toLocaleString('en-IN')+' sq ft':a.toFixed(1)+' sq m'
 // The kinds of measurement, with their colours: the same in the 3D view and on the plans.
-const KINDS=[['overall','Overall','#a3201d'],['rooms','Rooms','#174d46'],['heights','Heights','#6b4a91'],['walls','Walls','#6a4d2c'],['doors','Doors','#a34a08'],['windows','Windows','#1d5f8a']],kindColour=Object.fromEntries(KINDS.map(([id,,c])=>[id,c]))
+const KINDS=[['overall','Overall','#a3201d'],['rooms','Rooms','#3a3a3a'],['heights','Heights','#6b4a91'],['walls','Walls','#6a4d2c'],['doors','Doors','#a34a08'],['windows','Windows','#1d5f8a']],kindColour=Object.fromEntries(KINDS.map(([id,,c])=>[id,c]))
 `+(fs.existsSync(CARVED+'drawing.js')?readCarved('drawing.js'):'function openMeasured(){}')+'\n'+readCarved('tape.js')
-const SITE=',courtHeight,inPool,inBasin,terrace,STAIRS,LEVELS,floorAt,stepRise,solids,slopes,roofSolids,inPlan,onRoof,within,backLine,roomList'
+const SITE=',courtHeight,inPool,inBasin,terrace,STAIRS,LEVELS,floorAt,stepRise,solids,slopes,roofSolids,inPlan,onRoof,within,backLine,roomList,prepareShaders'
 const assets=assetPack()
 const views=tour?tourViews():{details:{},panoramas:{}}
 const main=read('main.js')
@@ -134,18 +141,25 @@ const start=baseSource.indexOf('const stone=')
 const navigation=baseSource.indexOf('let mode,yaw')
 const live=liveSource(baseSource,start,navigation)
 
-const src=[...live.matchAll(/^import .*$/gm)].join("\n")+"\n"+(web?"":"import {LineSegments2} from 'three/addons/lines/LineSegments2.js'\nimport {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js'\nimport {LineMaterial} from 'three/addons/lines/LineMaterial.js'\n")+read('tone.js')+baseSource.slice(0,start).replace('antialias:true','antialias:true,powerPreference:"high-performance"')+
+const src=[...live.matchAll(/^import .*$/gm)].join("\n")+"\n"+"import {LineSegments2} from 'three/addons/lines/LineSegments2.js'\nimport {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js'\nimport {LineMaterial} from 'three/addons/lines/LineMaterial.js'\n"+`const RISE=${RISE},deckTop=${DECKTOP},BRIDGE=${JSON.stringify(BRIDGE)} // The rock under the ship, and the ship's deck.\n`+read('tone.js')+read('haze.js')+baseSource.slice(0,start).replace('antialias:true','antialias:true,powerPreference:"high-performance"')+
  'let temple,deck,obstacles,beam,draw'+SITE+';function ensureScene(){if(draw)return;({temple,deck,obstacles,beam,draw'+SITE+'}=makeScene())}function makeScene(){\n'+live.replace(/^import .*$/gm,'')+
  (baking?'\nwindow.model={scene,T,lightmapped,boxCells,plantMaterials,branches,lamps,kinds,LM_SIZE}':'')+(profile?'\nwindow.lmStats=()=>({used:lightmapped.used,area:lightmapped.area,settled:scene.userData.settled,by:Object.entries(lightmapped.reduce((a,e)=>{const k=e.o.geometry.type+" "+e.o.material.color.getHexString();let t=0;for(let i=0;i<e.n;i++){if(e.box){const [w,h]=boxRect(e.dims.subarray(i*3,i*3+3));t+=w*h}else t+=e.shape.w*e.shape.h}a[k]=(a[k]??0)+t/1e6;return a},{})).sort((a,b)=>b[1]-a[1]).slice(0,22).map(([k,v])=>k+" "+v.toFixed(2)).join(" | "),n:Object.fromEntries([...new Set(lightmapped.map(e=>e.o.geometry.type))].map(t=>[t,lightmapped.filter(e=>e.o.geometry.type===t).reduce((a,e)=>a+e.n,0)]))});window.dbg={T,controls,sun,waters:typeof lake==="undefined"?null:lake,renderer,scene,camera,draw,mirror,basic:new T.MeshLambertMaterial()}':'')+'\nreturn {temple,deck,obstacles,beam,draw'+SITE+'}}\n'+
  baseSource.slice(navigation).replace('function change(m){','function change(m){resetMotion();leaveTour();if(!sceneReady)document.body.classList.add("loading");ensureScene();').replace(',dirty=true','').replaceAll('dirty=true','invalidate()')+
  raise(read('nav.js'),
-  ...(web?[]:[['draw();drawMap()','tapeCut();draw();drawMap();drawTape()']]),
+  ['draw();drawMap()','tapeCut();draw();drawMap();drawTape()'],
   // No instruction bar on entering a view. Only real messages show, such as a spot that cannot be reached.
   ['function say(text){','function say(text){if(text.includes("Scroll to zoom"))text="";'],
-  ['const x=M.x+i/4,z=M.z+j/4,h=','const x=M.x+i/4,z=M.z+j/4;gallery=onBridge(x,z)?"top":false;const h='],['let quality=Math.min(1,1.6/baseRatio())','let quality=1'],['invalidate()},200)','invalidate()},700)'],['quick>260','quick>1500'],['h>4?',`h>${DECK+.57}?`],['}else if(controls.enabled&&controls.update())busy=true','}else if(controls.enabled){busy=fly(dt);if(controls.update())busy=true}'])+readCarved('fly.js')+readCarved('rooms/menu.js').replace('ROOM_NAMES',()=>JSON.stringify(JSON.parse(readCarved('rooms/names.json'))))+measuring()+
+  ['const x=M.x+i/4,z=M.z+j/4,h=','const x=M.x+i/4,z=M.z+j/4;gallery=onBridge(x,z)?"top":false;const h='],['invalidate()},200)','invalidate()},700)'],['h>4?',`h>${(DECKTOP+.5).toFixed(2)}?`],['}else if(controls.enabled&&controls.update())busy=true','}else if(controls.enabled){busy=fly(dt);if(controls.update())busy=true}'])+readCarved('fly.js')+readCarved('rooms/menu.js').replace('ROOM_NAMES',()=>JSON.stringify(JSON.parse(readCarved('rooms/names.json'))))+measuring()+
  '\nconst detailFiles='+JSON.stringify(views.details)+';const panoramaFiles='+JSON.stringify(views.panoramas)+';'+
- raise(read('tour.js'),['40,5.05,4.2',`${40+SHIP},${DECK+1.65},4.2`],['25.74,5.707,0',`${23.9+SHIP},${DECK+2.307},0`]).replace('39,5.68,-13.32','39,5.7,-11.5').replace('Math.atan2(15,-13.32)','Math.atan2(15,-11.5)').replace('102,1.65,-2','103.98,1.65,.2').replace(" ['gallery','Upper gallery'"," ['ship','Ship and lake',46.75,1.65,12.1,Math.atan2(9.55,12.1),.13],\n ['gallery','Upper gallery'").replaceAll('dirty=true','invalidate()')+
+ raise(read('tour.js'),['40,5.05,4.2',`${40+SHIP},${(DECKTOP+1.65).toFixed(3)},4.2`],['25.74,5.707,0',`${23.9+SHIP},${(DECKTOP+2.307).toFixed(3)},0`]).replace('39,5.68,-13.32','39,5.7,-11.5').replace('Math.atan2(15,-13.32)','Math.atan2(15,-11.5)').replace('102,1.65,-2','103.98,1.65,.2').replace(" ['gallery','Upper gallery'"," ['ship','Ship and lake',46.75,1.65,12.1,Math.atan2(9.55,12.1),.13],\n ['gallery','Upper gallery'").replaceAll('dirty=true','invalidate()')+
  "\nonresize();if(!stops.length)$('tour').style.display='none';if(stops.length>5)stopAt(0);else change('orbit')"
+
+// Preserve mtimes for Next's file watcher, including on a code-only rebuild.
+function writeChanged(file,data){
+ const bytes=Buffer.isBuffer(data)?data:Buffer.from(data)
+ if(fs.statSync(file,{throwIfNoEntry:false})?.size===bytes.length&&fs.readFileSync(file).equals(bytes))return
+ fs.writeFileSync(file,bytes)
+}
 
 // The web module: the same scene with its files handed over by the page.
 if(web){
@@ -156,6 +170,9 @@ if(web){
   ["img.src='data:image/jpeg;base64,'+files['lightmap.jpg']","img.src=files['lightmap.jpg']"],
   ["Uint8Array.from(atob(files['murti-depth.bin']),c=>c.charCodeAt(0))","new Uint8Array(files['murti-depth.bin'])"],
   ["Uint8Array.from(atob(files[deep]),c=>c.charCodeAt(0))","new Uint8Array(files[deep])"],
+  ["Uint8Array.from(atob(files[carving]),c=>c.charCodeAt(0)).buffer","files[carving]"],
+  ["Uint8Array.from(atob(files[chest]),c=>c.charCodeAt(0)).buffer","files[chest]"],
+  ["Uint8Array.from(atob(files[name]),c=>c.charCodeAt(0)).buffer","files[name]"],
   ["loader.load('data:image/jpeg;base64,'+files[photo])","loader.load(files[photo])"],
   ["loader.load('data:image/png;base64,'+files[cut])","loader.load(files[cut])"],
   ["loader.load('data:image/'+type+';base64,'+files[name])",'loader.load(files[name])'],
@@ -163,19 +180,38 @@ if(web){
   ['clamp(lmUv,lmCell.xy+.5,lmCell.zw-.5)',"clamp(lmUv,lmCell.xy+${LOW?'1.':'.5'},lmCell.zw-${LOW?'1.':'.5'})"],
   ['Math.min(devicePixelRatio,2,Math.sqrt(5200000/','Math.min(devicePixelRatio,LOW?1.75:2,Math.sqrt((LOW?1600000:5200000)/'],
   ["mirror.visible=mode==='walk'&&","mirror.visible=!LOW&&mode==='walk'&&"],
+  // Let Three.js prepare only the materials in view. The offline viewer preloads every room.
+  ['let warm=false','let warm=true'],
+  ['if(!probe.cubes.length)probeWarm()', ''],
+  ['const want=probeRoom()', 'const want=probeRoom();if(want&&!probe.cubes.length)probeWarm()'],
+  ['requestAnimationFrame(frame)', 'requestAnimationFrame(firstFrame)'],
   ['loading.onLoad=()=>','loading.onProgress=(_,done,all)=>options.onProgress?.(done,all);loading.onLoad=()=>'],
   ['r=Number(!!keys.KeyD)-Number(!!keys.KeyA)\n','r=Number(!!keys.KeyD)-Number(!!keys.KeyA)\n f+=stick.y;r+=stick.x\n'],
   [' if(typing())r=f=u=0\n',' r+=stick.x;f+=stick.y\n if(typing())r=f=u=0\n'])
  const imports=[...new Set([...src.matchAll(/^import .*$/gm)].map(m=>m[0]))].join('\n')
  const out=await build({stdin:{contents:imports+'\nexport function start(options){\nconst LOW=options.low,stick={x:0,y:0}\n'+code+`
+// The first draw happens asynchronously, outside start()'s try/catch.
+let shadersReady=null,shadersBy=0
+function firstFrame(t){
+ if(!document.body.classList.contains('loading'))return frame(t)
+ if(renderer.getContext().isContextLost()){queued=false;options.onRenderError?.();return}
+ try{
+  // Reading the logs of nearly 200 shaders takes a quarter of a second. Only ?debug asks for them.
+  if(!shadersReady){renderer.debug.checkShaderErrors=location.search.includes('debug');shadersReady=prepareShaders();shadersBy=performance.now()+15000}
+  if(!shadersReady()&&performance.now()<shadersBy){setTimeout(()=>requestAnimationFrame(firstFrame),4);return}
+  frame(t)
+ }catch(error){options.onRenderError?.(error);return}
+ if(renderer.getContext().isContextLost()){document.body.classList.add('loading');options.onRenderError?.();return}
+ if(!document.body.classList.contains('loading'))options.onFirstFrame?.()
+}
 canvas.addEventListener('webglcontextrestored',()=>{renderer.shadowMap.needsUpdate=true;invalidate()})
 return {setStick(x,y){stick.x=x;stick.y=y;if(x||y){press=null;invalidate()}},redraw:invalidate}
 }`,resolveDir:BASE},absWorkingDir:BASE,bundle:true,format:'esm',external:['three','three/addons/*'],write:false,charset:'utf8'})
  const model=WEBSITE+'model-src/'
  fs.mkdirSync(model,{recursive:true});fs.mkdirSync(WEBSITE+'src/engine',{recursive:true})
- fs.writeFileSync(WEBSITE+'src/engine/walkthrough.js','// Generated by walkthrough/build.mjs --web. Do not edit by hand.\n'+out.outputFiles[0].text)
- for(const [name,data] of Object.entries(assets))fs.writeFileSync(model+name,name.endsWith('.json')?data:Buffer.from(data,'base64'))
- fs.copyFileSync(ASSETS+'plan.png',model+'plan.png')
+ writeChanged(WEBSITE+'src/engine/walkthrough.js','// Generated by walkthrough/build.mjs --web. Do not edit by hand.\n'+out.outputFiles[0].text)
+ for(const [name,data] of Object.entries(assets))writeChanged(model+name,data)
+ writeChanged(model+'plan.png',fs.readFileSync(ASSETS+'plan.png'))
 }
 
 // The minified page script.
@@ -190,29 +226,29 @@ const html=read('shell.html').replace(/<button id="sun"[^]*?<\/button>/,'<button
 // The page explains the upgraded design, and its controls use plain sentence case.
 function redesign(html){
  const notes=`<h2>The ship on the lake</h2><p>The drawing gives two facts this design is built on: a <b>Jain Derasar</b> of 150 × 60 ft, and a <b>water body</b> at the centre of the second courtyard. Here the reservation itself becomes a lake, and the temple floats on it as a ship. You can walk all the way round it.</p><p>The second courtyard follows the architect's plan: the pool, its raised terrace, the diagonal walks and the planted edges. Like the drawing, it is about 28.5 m square. The small canopy in the water is a proposal, after the water shrine at Pawapuri.</p><p>In the hall, 24 pillars replace 36. Eight of them ring the main dome, so the nave is clear from the entrance to the sanctum. Parshvanath sits beneath the seven-hooded canopy. The image, friezes and bracket figures are placeholders for a Sompura sthapati to carve. Spans, structure, fire routes and step-free access have not been engineered.</p><p>The buildings follow the architect's floor plans: a 45 cm plinth, storeys of 3.6 m, and the walls, doors, windows, staircases, lifts and balconies where they are drawn. Every room can be entered and every staircase climbed. One room of each kind is furnished; open the Rooms list to step inside. The furniture is a proposal.</p>`
- html=raise(html,['Walk through the main gate and climb the stairs. Continue up the marble steps, then turn left. Follow the front path','Walk to the door in the ship, a little to the right of the gate. It opens into the lower mandir. Turn right for the two rooms and the staircase that climbs to the deck. Terrace opens the roof with its nine small shrines on an open marble floor. Bridges at the bow and stern join the roof to the ship. Follow the front path'])
+ html=raise(html,['Walk through the main gate and climb the stairs. Continue up the marble steps, then turn left. Follow the front path','Walk to the door in the ship, a little to the right of the gate. It opens into the lower mandir. The two rooms are on the right. Before the door of the mandir, the staircase on the right climbs to the deck. Terrace opens the roof with its nine small shrines on an open marble floor. Bridges at the bow and stern join the roof to the ship. Follow the front path'])
  html=html.replace(/<h2>The garden and the vessel[^]*?(?=<p>Drag within)/,()=>notes).replace('Kutch  /  Courtyard concept','Jain Derasar, Moti Khakhar, Kutch')
- if(!web)html=raise(html,['<button id="info"','<button id="tape" title="Sizes on the 3D model (T)"><svg viewBox="0 0 24 24"><path d="M2 8h20v8H2zM6 8v4m4-4v3m4-3v4m4-4v3"/></svg><span>Measurements</span></button><button id="measuredplans" title="Plans of the current model with all sizes"><svg viewBox="0 0 24 24"><path d="M4 9h16v11H4zM12 9v5M4 4h16M4 2v4m16-4v4"/></svg><span>Measured plans</span></button><button id="info"']).replace('<dialog id="map">','<dialog id="measured"></dialog><dialog id="map">')
+ html=raise(html,['<button id="info"','<button id="tape" title="Sizes on the 3D model (T)"><svg viewBox="0 0 24 24"><path d="M2 8h20v8H2zM6 8v4m4-4v3m4-3v4m4-4v3"/></svg><span>Measurements</span></button><button id="measuredplans" title="Plans of the current model with all sizes"><svg viewBox="0 0 24 24"><path d="M4 9h16v11H4zM12 9v5M4 4h16M4 2v4m16-4v4"/></svg><span>Measured plans</span></button><button id="info"']).replace('<dialog id="map">','<dialog id="measured"></dialog><dialog id="map">')
  html=html.replace('<dialog id="map">',()=>roomsDialog+'<dialog id="map">')
- return html.replace('</style>',`body:not(.tour):not(.walk) #pad{display:grid;position:fixed;left:20px;bottom:110px;grid-template-columns:repeat(3,44px);touch-action:none}#pad button{background:#fbfcfae6}small{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;opacity:.86}
-header,footer,body.walk header,body.walk footer,body.tour header,body.tour footer{background:none}header>.row,body.walk header>.row,body.tour header>.row{background:#fbfcfaf2;color:inherit;text-shadow:none;padding:9px 18px 9px 13px;border-radius:13px;box-shadow:0 2px 10px #1d2a2622}
-body.tour footer #spots button.active{background:#174d46}.panel,nav,#continue{box-shadow:0 2px 10px #1d2a2622}nav,.panel{border:0;background:#fbfcfaf2}#status{background:#fbfcfaf0}dialog{background:#fbfcfa}dialog button{position:relative;z-index:1}#hint:empty{display:none}
+ return html.replace('</style>',`body:not(.tour):not(.walk) #pad{display:grid;position:fixed;left:20px;bottom:110px;grid-template-columns:repeat(3,44px);touch-action:none}#pad button{background:#fdfaf5e6}small{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;opacity:.86}
+header,footer,body.walk header,body.walk footer,body.tour header,body.tour footer{background:none}header>.row,body.walk header>.row,body.tour header>.row{background:#fdfaf5f2;color:inherit;text-shadow:none;padding:9px 18px 9px 13px;border-radius:13px;box-shadow:0 2px 10px #2e1a1722}
+body.tour footer #spots button.active{background:#7a2430}.panel,nav,#continue{box-shadow:0 2px 10px #2e1a1722}nav,.panel{border:0;background:#fdfaf5f2}#status{background:#fdfaf5f0}dialog{background:#fdfaf5}dialog button{position:relative;z-index:1}#hint:empty{display:none}
 @media(max-width:840px){small{font-size:12px;letter-spacing:0}}
 </style>`)
 }
 
 // The dialog that lists the furnished rooms.
-const roomsDialog='<dialog id="rooms"><button onclick="this.parentElement.close()">✕</button><h2>Rooms</h2><p>One room of each kind on the architect’s plan is furnished, and all four treatment rooms for men. Choose one to step inside. The furniture is a proposal.</p><div id="roomgrid"></div></dialog><style>#roomgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}#roomgrid h3{grid-column:1/-1;margin:14px 0 2px;font-size:15px}#roomgrid button{display:block;float:none;position:static;text-align:left;width:100%;padding:11px 13px;background:#eef1ea;border-radius:9px}#roomgrid button:hover,#roomgrid button:focus-visible{background:#dfe8df}#roomgrid span{display:block;font-size:13px;font-weight:400;opacity:.8;margin-top:2px}#hint{white-space:normal;max-width:min(92vw,640px);text-align:center}</style>'
+const roomsDialog='<dialog id="rooms"><button onclick="this.parentElement.close()">✕</button><h2>Rooms</h2><p>Every room on the architect’s plan is furnished. The list has one of each kind, and all four treatment rooms for men. Choose one to step inside. The furniture is a proposal.</p><div id="roomgrid"></div></dialog><style>#roomgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}#roomgrid h3{grid-column:1/-1;margin:14px 0 2px;font-size:15px}#roomgrid button{display:block;float:none;position:static;text-align:left;width:100%;padding:11px 13px;background:#f3ece1;border-radius:9px}#roomgrid button:hover,#roomgrid button:focus-visible{background:#e9dccb}#roomgrid span{display:block;font-size:13px;font-weight:400;opacity:.8;margin-top:2px}#hint{white-space:normal;max-width:min(92vw,640px);text-align:center}</style>'
 // The dialog with every plan of the architect's drawing, one at a time; a click makes it larger. The pictures are client material: they come from the
 // git-ignored reference/plans/ (made by reference/plan-extract/sheets.py) and go into the preview only. Without them it shows the one plan in assets/.
 const plansDialog=()=>{
  const dir=path.join(EXPORTS,'../reference/plans/'),named=[['1-site','Whole site','Ground floor · Whole site'],['2-ship-ground','Mandir side, ground','Ground floor · Building round the mandir'],['4-ship-first','Mandir side, first','First floor · Building round the mandir'],['3-garden-ground','Garden side, ground','Ground floor · Garden building'],['5-garden-first','Garden side, first','First floor · Garden building'],['6-garden-second','Garden side, second','Second floor · Garden building']].map(([f,...t])=>[dir+f+'.png',...t]).filter(([f])=>fs.existsSync(f))
  const plans=named.length?named:[[ASSETS+'plan.png','Ground floor','Ground floor · Western block']],on=i=>i?'':' aria-pressed="true"'
- return `<dialog id="map"><button onclick="this.parentElement.close()" aria-label="Close">✕</button><h2>${plans[0][2]}</h2><div id="planlist">${plans.map(([,b,t],i)=>`<button data-title="${t}"${on(i)}>${b}</button>`).join('')}</div><div id="planview">${plans.map(([f,,t],i)=>`<img alt="${t}, from the architect’s drawing" src="data:image/png;base64,${base64(f)}"${i?' hidden':''}>`).join('')}</div><p>Click the plan to make it larger, then scroll. These are the architect’s drawings. Changes made to the 3D model later are not on them.</p></dialog><style>#map{width:min(94vw,1240px);max-width:94vw;max-height:94vh}#planlist{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}#planlist button{float:none;padding:10px 14px;background:#eef1ea;border-radius:9px}#planlist button:hover{background:#dfe8df}#planlist button[aria-pressed]{background:#174d46;color:#fff}#planview{overflow:auto;height:calc(94vh - 270px);background:#fff;border-radius:8px}#planview img{display:block;width:100%;height:100%;max-height:none;object-fit:contain;cursor:zoom-in}#planview img[hidden]{display:none}#planview.large img{width:auto;height:auto;max-width:none;max-height:none;cursor:zoom-out}#map p{margin:12px 0 0}</style><script>{const view=document.getElementById('planview'),list=document.getElementById('planlist')
+ return `<dialog id="map"><button onclick="this.parentElement.close()" aria-label="Close">✕</button><h2>${plans[0][2]}</h2><div id="planlist">${plans.map(([,b,t],i)=>`<button data-title="${t}"${on(i)}>${b}</button>`).join('')}</div><div id="planview">${plans.map(([f,,t],i)=>`<img alt="${t}, from the architect’s drawing" src="data:image/png;base64,${base64(f)}"${i?' hidden':''}>`).join('')}</div><p>Click the plan to make it larger, then scroll. These are the architect’s drawings. Changes made to the 3D model later are not on them.</p></dialog><style>#map{width:min(94vw,1240px);max-width:94vw;max-height:94vh}#planlist{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}#planlist button{float:none;padding:10px 14px;background:#f3ece1;border-radius:9px}#planlist button:hover{background:#e9dccb}#planlist button[aria-pressed]{background:#7a2430;color:#fff}#planview{overflow:auto;height:calc(94vh - 270px);background:#fff;border-radius:8px}#planview img{display:block;width:100%;height:100%;max-height:none;object-fit:contain;cursor:zoom-in}#planview img[hidden]{display:none}#planview.large img{width:auto;height:auto;max-width:none;max-height:none;cursor:zoom-out}#map p{margin:12px 0 0}</style><script>{const view=document.getElementById('planview'),list=document.getElementById('planlist')
 list.onclick=e=>{const b=e.target.closest('button');if(!b)return;[...list.children].forEach((o,i)=>{o===b?o.setAttribute('aria-pressed','true'):o.removeAttribute('aria-pressed');view.children[i].hidden=o!==b});view.className='';document.querySelector('#map h2').textContent=b.dataset.title}
 view.onclick=e=>{if(e.target===view)return;const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;view.classList.toggle('large');view.scrollTo(x*view.scrollWidth-view.clientWidth/2,y*view.scrollHeight-view.clientHeight/2)}}</script>`
 }
-if(web)fs.writeFileSync(WEBSITE+'model-src/shell.html',redesign(html))
+if(web)writeChanged(WEBSITE+'model-src/shell.html',redesign(html))
 else{
  const out=process.env.OUT_HTML??(baking?RENDER+'trace.html':tour?EXPORTS+'Paras Vatika.html':EXPORTS+'Paras Vatika - preview.html')
  fs.mkdirSync(path.dirname(out),{recursive:true})

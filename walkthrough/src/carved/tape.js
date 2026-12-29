@@ -11,17 +11,17 @@ let tapeCutY=null
 const tapeStyle=document.createElement('style')
 tapeStyle.textContent=`
 #tapebar{position:fixed;top:96px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);z-index:9;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;box-sizing:border-box;width:max-content;max-width:min(calc(100vw - 20px),660px);padding:7px 9px;pointer-events:auto}
-#tapebar select,#tapebar button{height:30px;font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#253e39;background:#eef1ea;border:0;border-radius:8px;padding:0 11px;white-space:nowrap}
+#tapebar select,#tapebar button{height:30px;font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#35231f;background:#f3ece1;border:0;border-radius:8px;padding:0 11px;white-space:nowrap}
 #tapebar select{max-width:min(290px,62vw);padding-right:8px}
 #tapebar button{cursor:pointer;gap:6px}
-#tapebar button:hover{background:#dfe8df}
-#tapebar button[aria-pressed="true"]{background:#174d46;color:#fff}
+#tapebar button:hover{background:#e9dccb}
+#tapebar button[aria-pressed="true"]{background:#7a2430;color:#fff}
 #tapebar .tape-row{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;flex:1 1 100%}
-#tapebar .tape-row button{--c:#253e39;background:none;box-shadow:inset 0 0 0 1px #253e3940;color:#4f6b64}
+#tapebar .tape-row button{--c:#35231f;background:none;box-shadow:inset 0 0 0 1px #35231f40;color:#6b5650}
 #tapebar .tape-row button i{width:9px;height:9px;border-radius:50%;background:var(--c);opacity:.35}
-#tapebar .tape-row button[aria-pressed="true"]{background:#fff;color:#253e39;box-shadow:inset 0 0 0 1.5px var(--c)}
+#tapebar .tape-row button[aria-pressed="true"]{background:#fff;color:#35231f;box-shadow:inset 0 0 0 1.5px var(--c)}
 #tapebar .tape-row button[aria-pressed="true"] i{opacity:1}
-#tapebar button:focus-visible,#tapebar select:focus-visible{outline:2px solid #174d46;outline-offset:2px}
+#tapebar button:focus-visible,#tapebar select:focus-visible{outline:2px solid #7a2430;outline-offset:2px}
 #tapebar p:empty{display:none}
 #tapebar p{flex:1 1 100%;margin:0;text-align:center;font:600 13px/18px system-ui,-apple-system,sans-serif}
 #tapelabels{position:fixed;inset:0;z-index:4;overflow:hidden;pointer-events:none;font:600 12px/15px system-ui,-apple-system,"Segoe UI",sans-serif}

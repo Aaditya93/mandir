@@ -8,6 +8,8 @@ declare module '@/engine/walkthrough' {
     host: HTMLElement
     files: Record<string, string | ArrayBuffer>
     low: boolean
+    onFirstFrame?(): void
+    onRenderError?(error?: unknown): void
     onProgress?(done: number, all: number): void
   }): Walkthrough
 }

@@ -1,12 +1,11 @@
 // ---- The gates of the main temple, after the client's photograph of a carved Jain temple door, in the colours of this project: white marble, pink stone and brass.
 // A band of vines runs round the opening. Outside it stand pillars of small niches with dancers, on a guardian under an arch of leaves. The lintel has a seated
-// figure in its middle under a deep eave, and over it stands a crest of small shrines that steps down to both sides. The leaves are framed in a grid of sunk
-// panels with brass studs, and carry a pierced brass lattice, two rings and a bolt.
+// figure in its middle under a deep eave, and over it stands a crest of small shrines that steps down to both sides. The leaves carry a brass tree of life, after a second picture from the client.
 // The figures are small sculpture: they are lit live and take no place in the light atlas. Their hollows are darkened once, when the shapes are made.
-const sculptM=new T.MeshStandardMaterial({color:0xe9e3d8,roughness:.66,vertexColors:true}),latticeM=new T.MeshStandardMaterial({color:0xd0963a,metalness:.25,roughness:.36}),leafM=new T.MeshStandardMaterial({color:0xcf9270,roughness:.6,vertexColors:true});blooms.push(sculptM,latticeM,leafM)
+const sculptM=new T.MeshStandardMaterial({color:0xe9e3d8,roughness:.66,vertexColors:true}),latticeM=new T.MeshStandardMaterial({color:0xd0963a,metalness:.25,roughness:.36}),leafM=new T.MeshStandardMaterial({color:0xc07465,roughness:.6,vertexColors:true});blooms.push(sculptM,latticeM,leafM)
 // The sky would colour these pieces blue in the shade, where the baked stone round them has the warm light of the floor. So they take the strength of the sky light only, in the
 // tone of that stone, a little brighter and warmer inside the hall, where the lamps burn. carve.mjs calls this last, because everything in `blooms` is first lit as leaves are.
-function dvaraLight(){for(const [m,out,hall] of [[sculptM,'vec3(1.86,1.62,1.32)','vec3(2.12,1.72,1.24)'],[latticeM,'vec3(1.95,1.62,1.12)','vec3(2.1,1.7,1.12)'],[leafM,'vec3(1.5,1.38,1.2)','vec3(1.7,1.45,1.12)']]){
+function dvaraLight(){for(const [m,out,hall] of [[sculptM,'vec3(1.86,1.62,1.32)','vec3(4.1,3.55,2.85)'],[latticeM,'vec3(1.95,1.62,1.12)','vec3(2.1,1.7,1.12)'],[leafM,'vec3(1.5,1.38,1.2)','vec3(1.7,1.45,1.12)']]){
  m.onBeforeCompile=s=>{
   s.vertexShader='varying vec3 dvaraAt;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
   #ifdef USE_INSTANCING
@@ -18,7 +17,8 @@ function dvaraLight(){for(const [m,out,hall] of [[sculptM,'vec3(1.86,1.62,1.32)'
   {vec3 tone=dvaraAt.x>13.08&&dvaraAt.x<23.68&&abs(dvaraAt.z)<4.?${hall}:${out},l=vec3(.3,.5,.2);
    vec3 own=max(material.diffuseContribution,vec3(.001));reflectedLight.indirectDiffuse=own*dot(reflectedLight.indirectDiffuse/own,l)*tone;reflectedLight.indirectSpecular=vec3(dot(reflectedLight.indirectSpecular,l))*tone;}`)}
  m.customProgramCacheKey=()=>'dvara'+out;m.roughness=m===latticeM?.36:.64;m.envMapIntensity=1
-}}
+}
+liveFinish()}
 // The gate in the middle of each long side of the hall. The client asked for it to be 5 ft (1.524 m) wide in the finished mandir, which is drawn a little larger and
 // then brought to size (SLIM in marble.js). It was 2.47 m wide before. DOOR_LEAF is the width of one of its two leaves.
 const SIDE_GATE={w:1.524/(1-.3048/24.14),h:2.4},DOOR_LEAF=SIDE_GATE.w/2-.04
@@ -76,7 +76,7 @@ const DVARA=(()=>{
    for(let i=0;i<pos.length;i+=9){
     const q=[0,3,6].map(k=>[(pos[i+k]-b[0])/cell,(pos[i+k+1]-b[1])/cell,pos[i+k+2]]),[p0,p1,p2]=q,D=(p1[0]-p0[0])*(p2[1]-p0[1])-(p2[0]-p0[0])*(p1[1]-p0[1]);if(Math.abs(D)<1e-6)continue
     const lo=k=>Math.max(0,Math.floor(Math.min(...q.map(p=>p[k])))),hi=(k,n)=>Math.min(n-1,Math.ceil(Math.max(...q.map(p=>p[k]))))
-    for(let y=lo(1);y<=hi(1,H);y++)for(let x=lo(0);x<=hi(0,W);x++){const s=((x-p0[0])*(p2[1]-p0[1])-(p2[0]-p0[0])*(y-p0[1]))/D,t=((p1[0]-p0[0])*(y-p0[1])-(x-p0[0])*(p1[1]-p0[1]))/D;if(s<-.02||t<-.02||s+t>1.02)continue;const z=p0[2]+s*(p1[2]-p0[2])+t*(p2[2]-p0[2]);if(z>top[y*W+x])top[y*W+x]=z}
+    const y1=hi(1,H),x0=lo(0),x1=hi(0,W);for(let y=lo(1);y<=y1;y++)for(let x=x0;x<=x1;x++){const s=((x-p0[0])*(p2[1]-p0[1])-(p2[0]-p0[0])*(y-p0[1]))/D,t=((p1[0]-p0[0])*(y-p0[1])-(x-p0[0])*(p1[1]-p0[1]))/D;if(s<-.02||t<-.02||s+t>1.02)continue;const z=p0[2]+s*(p1[2]-p0[2])+t*(p2[2]-p0[2]);if(z>top[y*W+x])top[y*W+x]=z}
    }
    const col=new Float32Array(pos.length),look=[...Array(24)].map((_,i)=>{const a=i*2.39996,r=soft*Math.sqrt((i+.5)/24);return [r*Math.cos(a)/cell,r*Math.sin(a)/cell+.25*soft/cell]})
    for(let i=0;i<pos.length;i+=3){
@@ -116,38 +116,67 @@ const DVARA=(()=>{
    for(const [x,y,R] of [[.36,.80,.04],[.44,.70,.035],[.66,.63,.04],[.80,.585,.03],[1.0,.47,.035],[1.12,.43,.028],[1.3,.33,.03],[.27,.56,.07],[.25,.70,.05],[.62,.50,.055],[.62,.38,.06],[.61,.22,.05],[.94,.36,.052],[.94,.23,.055],[.95,.11,.04],[1.225,.25,.045],[1.225,.14,.045],[1.51,.17,.05],[1.53,.09,.035]]){c.curl(e*x,y,.07,e,R);c.ball(e*(x+R*.3),y+R*1.35,.06,R*.35,R*.6,R*.35,-e*.4,6)}
    c.turned(e*1.62,.06,.09,[[.05,0],[.06,.02],[.035,.05],[.07,.09],[.075,.12],[.04,.17],[.03,.19],[.012,.26],[0,.27]],10)}
  },'gateCrest',.055)
- // The lion face of the threshold, about 1 wide.
+ // The lion face at the foot of the steps before a side gate, about 1 wide.
  const lion=make(c=>{
   c.ball(0,.48,.05,.36,.34,.2,0,12);c.ball(0,.36,.2,.17,.13,.14,0,10);c.ball(0,.44,.33,.06,.045,.05);c.slab(0,.2,.2,.36,.05,.14);for(let i=0;i<6;i++)c.rod([(i-2.5)*.06,.28,.3],[(i-2.5)*.06,.2,.3],.022,.008,5)
   for(const e of [-1,1]){c.ball(e*.15,.53,.2,.085,.08,.07);c.ball(e*.15,.53,.255,.038);c.cord([[e*.05,.62,.2],[e*.16,.68,.21],[e*.28,.6,.14]],.03,8);c.ball(e*.22,.36,.17,.11,.09,.09);c.curl(e*.42,.62,.06,e,.13);c.curl(e*.46,.34,.05,e,.12);c.curl(e*.38,.12,.05,e,.10);c.curl(e*.2,.86,.06,e,.10)}
   c.ball(0,.86,.08,.07,.13,.06)
  },'lion',.10)
- // Half of the brass lattice, .36 x .72, its inner edge at x = 0: a frame with four-leaved openings.
- const lattice=(()=>{const c=chisel(),n=5,k=.66/n;for(const [x,y,w,h] of [[.18,.345,.36,.03],[.18,-.345,.36,.03],[.345,0,.03,.72],[.006,0,.012,.72]])c.slab(x,y,.02,w,h,.04)
-  for(let i=0;i<3;i++)for(let j=0;j<n;j++){const x=i*k,y=(j-(n-1)/2)*k,arc=i?2*pi:pi;const g=new T.TorusGeometry(k*.36,.0095,5,14,arc);if(!i)g.rotateZ(-pi/2);g.translate(x,y,.02);c.add(g)
-   for(const e of i?[-1,1]:[1])for(const f of [-1,1]){c.rod([x+e*k*.22,y+f*k*.22,.02],[x+e*k*.5,y+f*k*.5,.02],.0095,.0095,5);if(i<2||e<0)c.ball(x+e*k*.5,y+f*k*.5,.026,.019,.019,.014,0,6)}}
-  const g=c.done('lattice');g.deleteAttribute('color');return g})()
- // A ring on a lotus boss, and the bolt with its lock.
- const metal=f=>{const c=chisel();f(c);const g=c.done();g.deleteAttribute('color');return g}
- const handle=metal(c=>{for(let i=0;i<8;i++){const a=i*pi/4;c.ball(.045*Math.cos(a),.045*Math.sin(a),.01,.026,.015,.012,a,6)}c.ball(0,0,.02,.026,.026,.025);c.ring(0,-.07,.035,.065,.0095)})
- const bolt=metal(c=>{c.rod([-.33,0,.03],[.33,0,.03],.014,.014,8);for(const x of [-.3,-.12,.12,.3])c.slab(x,0,.02,.03,.055,.05);c.ball(-.34,0,.03,.022);c.ball(.34,0,.03,.022);c.ring(0,-.045,.045,.03,.008);c.slab(0,-.115,.045,.085,.09,.035);c.ball(0,-.16,.045,.042,.02,.018)})
- // One leaf of a door, W x H, from its lower middle: a grid of sunk panels with a lotus in each.
- const leaf=(W,H,cols,rows)=>make(c=>{const b=.075,cw=(W-b)/cols,ch=(H-b)/rows
-  c.slab(0,H/2,.004,W-.02,H-.02,.012);for(let i=0;i<=cols;i++)c.slab(b/2+i*cw-W/2,H/2,.024,b,H,.052);for(let j=0;j<=rows;j++)c.slab(0,b/2+j*ch,.022,W,b,.048)
-  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const x=b/2+(i+.5)*cw-W/2,y=b/2+(j+.5)*ch,R=Math.min(cw,ch)-b
-   for(const [w,h,u,v] of [[cw-b-.03,.012,0,(ch-b)/2-.02],[.012,ch-b-.03,(cw-b)/2-.02,0]])for(const e of [-1,1])c.slab(x+e*u,y+e*v,.012,w,h,.018)
-   for(let k=0;k<8;k++){const a=k*pi/4;c.ball(x+.24*R*Math.cos(a),y+.24*R*Math.sin(a),.012,.13*R,.062*R,.02,a,6)}
-   c.ball(x,y,.018,.085*R,.085*R,.022,0,8)}
- },undefined,.05)
- return {leaves:{closed:leaf(DOOR_LEAF,2.35,2,7),open:leaf(.95,2.6,2,6)},niches:[0,1,2].map(p=>[-1,1].map(m=>niche(p,m))),guardians:[-1,1].map(guardian),patron,crest,plate,lion,lattice,handle,bolt}
+ const metal=(f,part)=>{const c=chisel();f(c);const g=c.done(part);g.deleteAttribute('color');return g}
+ // The doors, after the client's picture: a brass tree of life that grows across both leaves of rose stone colour, with its trunk where they meet, so each leaf carries half of it. Under it an elephant among scrolls,
+ // over it a cusped arch. The long handles stand where the trunk divides. x runs from the edge where the leaves meet, to the side s. Each leaf is a carved board and the brass on it.
+ const treeOf=(W,H,s)=>{
+  const a=W/.732,b=H/2.35,X=u=>s*u*a,Y=v=>v*b
+  const board=make(c=>{
+   c.slab(s*W/2,H/2,.004,W-.01,H-.01,.012);for(const [u,v,w,h] of [[.016,H/2,.032,H],[W-.032,H/2,.064,H],[W/2,.05,W,.1],[W/2,H-.034,W,.068]])c.slab(s*u,v,.022,w,h,.046)
+   for(let i=0,n=Math.round(W/.045);i<n;i++)c.ball(s*(i+.5)*W/n,.05,.046,.016,.03,.012,0,6);for(let i=0,n=Math.round(H/.06);i<n;i++)c.ball(s*(W-.032),(i+.5)*H/n,.046,.018,.024,.012,0,6)
+   c.slab(s*W/2,.125,.016,W-.08,.018,.03)
+   // The arch: five cusps on this half, from a slender column at the side to the middle.
+   const R=W-.10,P=k=>{const q=k*pi/2/4.5;return [R*Math.cos(q),H-.62+.50*Math.sin(q)]};let last=null
+   for(let k=0;k<5;k++){const p=P(k),q=k<4?P(k+1):[.0,H-.10],l=[];for(let i=0;i<=6;i++){const t=i/6,o=.030*Math.sin(pi*t),d=Math.hypot(q[0]-p[0],q[1]-p[1]);l.push([s*Math.max(.034,p[0]+(q[0]-p[0])*t+(q[1]-p[1])/d*o),p[1]+(q[1]-p[1])*t-(q[0]-p[0])/d*o,.02])}c.cord(l,.013,10);if(k)c.ball(s*p[0],p[1],.024,.017,.017,.014,0,6)}
+   c.rod([s*R,.16,.018],[s*R,H-.62,.018],.013);for(const v of [.2,.62,1.05,1.48,H-.64])c.ball(s*R,v,.02,.022,.016,.018,0,6)
+   for(const [u,v,r] of [[W-.115,H-.13,.034],[W-.12,H-.24,.03],[W-.24,H-.105,.026],[W-.105,H-.35,.022]])c.curl(s*u,v,.018,s,r)
+   // Scrolls over the elephant.
+   for(const [u,v,r,e] of [[.20,.66,.055,-1],[.33,.72,.065,1],[.47,.66,.055,1],[.57,.75,.045,1],[.27,.86,.05,-1],[.41,.88,.055,1],[.54,.90,.042,1],[.34,1.01,.042,-1],[.47,1.03,.04,1],[.58,.36,.034,1],[.59,.52,.038,1]]){c.curl(X(u),Y(v),.016,s*e,r*a);c.ball(X(u+e*r*.9),Y(v+r*.9),.018,.013,.028,.012,-s*e*.7,6)}
+   c.cord([[X(.24),Y(.56),.014],[X(.36),Y(.80),.014],[X(.44),Y(.95),.014],[X(.42),Y(1.08),.014]],.010);c.cord([[X(.56),Y(.60),.014],[X(.50),Y(.78),.014],[X(.56),Y(1.0),.014]],.009)
+   // The elephant walks to the middle with its trunk up.
+   const E=(u,v,z=.02)=>[X(.40+u),Y(.145+v),z],o=(u,v,z,p,q,r,m=0)=>c.ball(...E(u,v,z),p*a,q*b,r,s*m,10)
+   o(0,.255,.02,.125,.088,.045);o(.075,.245,.02,.078,.088,.043);o(-.145,.305,.03,.058,.064,.044);o(-.105,.295,.060,.034,.052,.014,.2)
+   c.limb([E(-.185,.29,.04),E(-.215,.21,.045),E(-.250,.215,.045),E(-.262,.30,.045),E(-.238,.35,.045)],.025,.011);c.limb([E(-.18,.255,.06),E(-.215,.262,.07)],.008,.004)
+   for(const [u,r] of [[-.085,.030],[-.030,.026],[.070,.026],[.118,.031]]){c.limb([E(u,.19,.025),E(u-.004,.09,.027),E(u,.012,.025)],r,r*.86);o(u,.010,.03,.034,.014,.03)}
+   c.cord([E(.150,.28),E(.178,.20),E(.172,.12)],.007);o(.172,.105,.02,.010,.02,.01);o(.005,.285,.046,.070,.062,.026);for(let i=0;i<7;i++){const q=pi*i/6;o(.005+.075*Math.cos(q),.268-.055*Math.sin(q),.066,.009,.009,.008)}o(.005,.355,.03,.05,.016,.03)
+  },'tree door',.045)
+  const brassTree=metal(c=>{
+   const z=.040,p=(u,v,k=z)=>[X(u),Y(v),k],along=(l,r,e,leaves,from=.2)=>{
+    const q=new T.CatmullRomCurve3(l.map(([u,v])=>new T.Vector3(...p(u,v)))),n=9;c.limb(q.getPoints(n).map(v=>[v.x,v.y,v.z]),r,e)
+    for(let i=0;i<leaves;i++){
+     const t=from+(1-from)*(i+.6)/leaves,g=q.getPoint(Math.min(1,t)),d=q.getTangent(Math.min(1,t)),m=i%2?1:-1,w=i===leaves-1?0:m*.95,ux=d.x*Math.cos(w)-d.y*Math.sin(w),uy=d.x*Math.sin(w)+d.y*Math.cos(w),L=(i===leaves-1?.03:.052)+.012*((i*.618)%1)
+     const x=g.x+ux*L,y=g.y+uy*L;if(s*x<.034||s*x>W-.08||y>H-.10)continue
+     c.rod([g.x,g.y,z],[x,y,z],.0036,.0036,4);c.ball(x+ux*.024,y+uy*.024,z+.002,.0175,.034,.007,Math.atan2(-ux,uy),6)
+    }}
+   // Trunk with two strands, and its roots.
+   c.limb([p(.052,.36),p(.058,.62),p(.046,.92),p(.042,1.20),p(.046,1.46)],.036,.022);c.cord([p(.075,.34,.066),p(.066,.62,.068),p(.056,.92,.064),p(.052,1.42,.056)],.007,16);c.cord([p(.040,.36,.068),p(.050,.70,.068),p(.036,1.0,.062),p(.040,1.42,.056)],.006,16)
+   for(const [l,r] of [[[[.056,.40],[.10,.25],[.18,.175],[.27,.155]],.026],[[[.052,.38],[.075,.24],[.11,.16]],.024],[[[.046,.36],[.042,.22],[.045,.15]],.022]])c.limb(l.map(q=>p(...q)),r,.007)
+   along([[.10,.26],[.15,.33],[.20,.44]],.007,.004,4,.3)
+   along([[.046,1.38],[.18,1.53],[.40,1.56],[.61,1.45]],.018,.005,13);along([[.30,1.555],[.46,1.44],[.55,1.29],[.53,1.12]],.010,.004,9);along([[.20,1.54],[.32,1.40],[.38,1.27],[.35,1.16]],.009,.004,7,.35)
+   along([[.046,1.46],[.15,1.70],[.35,1.79],[.61,1.72]],.016,.005,13);along([[.34,1.785],[.46,1.70],[.52,1.62],[.61,1.60]],.008,.004,6)
+   along([[.044,1.52],[.10,1.82],[.26,1.98],[.48,1.95]],.014,.005,12);along([[.14,1.88],[.24,1.86],[.36,1.90],[.46,1.86]],.007,.004,6)
+   along([[.042,1.56],[.052,1.88],[.10,2.06],[.22,2.13]],.012,.005,9);along([[.044,1.60],[.09,1.70],[.17,1.80],[.22,1.90]],.007,.004,5)
+   for(const [u,v] of [[.60,1.38],[.47,2.02],[.36,1.09]]){for(let i=0;i<6;i++){const q=i*pi/3;c.ball(X(u)+.018*Math.cos(q),Y(v)+.018*Math.sin(q),z,.015,.009,.008,q,6)}c.ball(...p(u,v,z+.006),.010)}
+   // A bird on the second branch.
+   {const [u,v]=[.47,1.83];c.ball(...p(u,v,z+.008),.034*a,.020*b,.014,s*.35,8);c.ball(...p(u-.032,v+.022,z+.010),.014,.014,.012);c.rod(p(u-.044,v+.022,z+.01),p(u-.062,v+.018,z+.01),.005,.001,5);c.limb([p(u+.025,v-.008,z+.008),p(u+.075,v-.028,z+.006)],.010,.004)}
+   // The handle: a turned bar on two lotus bosses.
+   {const u=X(.155),y=Y(.93);c.turned(u,y,.092,[[0,-.02],[.014,-.012],[.012,0],[.020,.03],[.012,.055],[.015,.075],[.021,.15],[.024,.22],[.021,.29],[.015,.365],[.013,.385],[.022,.41],[.012,.44],[.014,.452],[0,.46]],12);for(const h of [.03,.41]){c.rod([u,y+h,.02],[u,y+h,.092],.011,.011,8);for(let i=0;i<8;i++){const q=i*pi/4;c.ball(u+.030*Math.cos(q),y+h+.030*Math.sin(q),.034,.018,.011,.010,q,6)}c.ball(u,y+h,.04,.018,.018,.014)}}
+  },'brass tree')
+  return [board,brassTree]
+ }
+ const pair=(W,H)=>[-1,1].map(s=>treeOf(W,H,s))
+ return {trees:{closed:pair(DOOR_LEAF,2.35),open:pair(.95,2.6)},niches:[0,1,2].map(p=>[-1,1].map(m=>niche(p,m))),guardians:[-1,1].map(guardian),patron,crest,plate,lion,make}
 })()
 // Live pieces that carry no shade of their own.
 const plainly=g=>{const o=new T.BufferGeometry().copy(g);o.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(o.attributes.position.count*3).fill(1),3));return o},beadS=plainly(new T.SphereGeometry(1,10,7))
-// A leaf W wide and h high, its middle at u and its face at v, with brass studs where the bars cross.
-function panelled(at,u,y0,v,shape,W,h,cols,rows){
- const b=.075,cw=(W-b)/cols,ch=(h-b)/rows;at(u,y0,v,1,1,1,leafM,shape)
- for(let i=0;i<=cols;i++)for(let j=0;j<=rows;j++)at(u-W/2+b/2+i*cw,y0+b/2+j*ch,v+.049,.021,.021,.017,latticeM,pearl)
-}
+// One leaf of a door at height y0 with its face at v: `u` is the edge where the two leaves meet, and the leaf lies on the side s of it.
+function treeLeaf(at,u,y0,v,trees,s){const [board,tree]=trees[s<0?0:1];at(u,y0,v,1,1,1,leafM,board);at(u,y0,v,1,1,1,latticeM,tree)}
 // A gate of w x h at height y0. `at` draws in the frame of the wall: u along it, v out of it. o: pier is the width of the pillars, lintel and crest the heights over the opening,
 // vine the width of the band round the opening, closed draws the two leaves in it. only: 1 or -1 draws the pillar on that side alone, where the gate shares the other one with its neighbour;
 // the eave then ends at the shared pillar, the crest stands over the opening, and a small pot crowns the pillar.
@@ -175,20 +204,6 @@ function dvara(at,w,h,y0,{pier=.42,vine=.19,lintel=.32,crest=.92,closed=true,onl
  if(only){at(only*(full-pier/2),Y+.09,.2,pier*.8,.08,.2,mar);at(only*(full-pier/2),Y+.13,.2,.17,.2,.17,mar,kalashG)}
  if(!closed)return
  at(0,y0+h/2,.1,w,h,.12,pinkS)
- for(const s of [-1,1]){panelled(at,s*(DOOR_LEAF/2+.004),y0+.04,.16,DVARA.leaves.closed,DOOR_LEAF,2.35,2,7);fittings(at,0,y0+h*.56,.205,s,.74)}
- at(0,y0+h*.56-.335,.205,.78,.9,1,latticeM,DVARA.bolt);at(0,y0+.02,.16,w,.04,.3,mar)
-}
-// The brass on one leaf, s to the right or the left of the edge u where the leaves meet: half the lattice on a dark board, and a ring.
-const latticeL=(()=>{const g=DVARA.lattice.clone(),p=g.attributes.position,n=g.attributes.normal;g.userData={...DVARA.lattice.userData}
- for(let i=0;i<p.count;i++){p.setX(i,-p.getX(i));n.setX(i,-n.getX(i))}
- for(let i=0;i<p.count;i+=3)for(const a of [p,n]){const v=[a.getX(i+1),a.getY(i+1),a.getZ(i+1)];a.setXYZ(i+1,a.getX(i+2),a.getY(i+2),a.getZ(i+2));a.setXYZ(i+2,...v)}
- return g})()
-function fittings(at,u,y,v,s,k=1){at(u+s*.182*k,y,v+.004,.35*k,.71*k,.02,bronze);at(u,y,v+.01,k,k,1,latticeM,s<0?latticeL:DVARA.lattice);at(u+s*(.36*k+.12),y+.06,v,1.05,1.05,1,latticeM,DVARA.handle)}
-// It stays slim, so that the platform keeps the size the client chose (mandir-size).
-// The threshold of a gate that stands on the edge of a platform H high, whose face is at v: a round lotus step between two lion faces, on a half-round stone.
-const lotusStepG=plainly(lathe([[.0,0],[.33,0],[.35,.05],[.31,.1],[.24,.15],[.22,.2],[.27,.27],[.33,.36],[.35,.42],[.36,.46],[.36,.5],[0,.5]],28)),moonG=plainly(lathe([[0,0],[.62,0],[.62,.03],[.58,.045],[.56,.045],[.54,.06],[0,.06]],36))
-function threshold(at,v,H){
- at(0,0,v,1,1,1,sculptM,moonG);at(0,.05,v-.06,.72,(H-.1)/.5,.72,sculptM,lotusStepG);at(0,H-.025,v,1.9,.05,.34,mar)
- for(let i=0;i<9;i++){const a=pi*(i+.5)/9;at(.223*Math.cos(a),.37,v-.06+.223*Math.sin(a),.034,.09,.034,sculptM,beadS)}
- for(const s of [-1,1]){at(s*.66,.32,v-.045,.56,.5,.12,mar);at(s*.66,.08,v+.01,.44,.47,.24,sculptM,DVARA.lion)}
+ for(const s of [-1,1])treeLeaf(at,s*.004,y0+.04,.16,DVARA.trees.closed,s)
+ at(0,y0+.02,.16,w,.04,.3,mar)
 }

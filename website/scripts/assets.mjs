@@ -3,6 +3,7 @@
 // Run `pnpm assets` here. It first runs `build:web` in ../walkthrough, which writes src/engine/walkthrough.js and model-src/; this script then reads them.
 import fs from 'node:fs'
 import path from 'node:path'
+import {gzipSync} from 'node:zlib'
 import {createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import sharp from 'sharp'
@@ -16,12 +17,12 @@ const engine = fs.readFileSync(path.join(root, 'src/engine/walkthrough.js'), 'ut
 
 // The murtis made from pictures: each layer is a picture, an outline, a depth map and its sides.
 const LAYERS = ['guru-back', 'guru-front', 'guru-white-back', 'guru-white-front', 'bhairav-figure', 'nakoda-figure', 'padmavati-figure', 'archer-figure', 'saraswati-figure']
-const BINARY = ['sky.hdr', 'plant.bin', 'murti-depth.bin', 'murti-sides.json', ...LAYERS.flatMap((n) => [n + '-depth.bin', n + '-sides.json']), 'figurehead.json', 'elephant.json']
+const BINARY = ['pilgrimage.bin', 'sky.hdr', 'plant.bin', 'murti-depth.bin', 'murti-sides.json', ...LAYERS.flatMap((n) => [n + '-depth.bin', n + '-sides.json']), 'figurehead.json', 'elephant.json', 'bhandar.bin', 'side-parshva.bin', 'side-shyam.bin', 'vidyadevi-a.bin', 'vidyadevi-b.bin']
 // Used by the page, not the engine.
 const PAGE = ['plan.png']
-// Numbers, not pictures: carving vectors + cavity, normal maps, alpha masks, the log-encoded light atlas.
+// Numbers, not pictures: carving vectors + cavity, normal maps, packed occlusion, roughness and metalness, alpha masks, the log-encoded light atlas.
 const RELIEF = ['jangha', 'nara', 'padma', 'ashva', 'gaja', 'jala', 'vela'].map((n) => n + '.jpg')
-const isData = (n) => RELIEF.includes(n) || /_n\.jpg$/.test(n) || n === 'alpha.jpg' || n === 'murti-outline.png' || LAYERS.some((l) => n === l + '-outline.png') || n === 'lightmap.jpg'
+const isData = (n) => RELIEF.includes(n) || /_(n|orm)\.jpg$/.test(n) || n === 'alpha.jpg' || n === 'murti-outline.png' || LAYERS.some((l) => n === l + '-outline.png') || n === 'lightmap.jpg'
 
 // A file ships when the engine names it (directly, as photo("x"), or as the normal map of a finish with relief).
 function used(n) {
@@ -131,7 +132,7 @@ async function tiers(name) {
     // Normal maps come at about q99: re-encoding without subsampling at q95 is far smaller and still very close.
     const again = await jpeg(sharp(original), 95, channels)
     if (again.length < original.length * 0.7 && await psnr(original, again) >= 40) full = {data: again, ext: 'jpg'}
-    low = {data: await jpeg(await halve(original), /_n\.jpg$/.test(name) ? 95 : 92, channels), ext: 'jpg'}
+    low = {data: await jpeg(await halve(original), /_(n|orm)\.jpg$/.test(name) ? 95 : 92, channels), ext: 'jpg'}
   } else {
     for (const q of [92, 95]) {
       const data = await webp(sharp(original), q)
@@ -141,6 +142,16 @@ async function tiers(name) {
   }
   if (low.data.length >= full.data.length) low = full
   return {full, low}
+}
+
+// Cache the output metadata, keeping the actual bytes in public/model only.
+// Validate both tiers and their packed copies so a checkout or missing file repairs itself.
+const cache = path.join(root, 'node_modules/.cache/model'), kept = new Set()
+const recipe = createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest()
+const digest = data => createHash('sha256').update(data).digest('hex')
+function matches(file, hash) {
+  const target = path.join(out, file)
+  return fs.existsSync(target) && digest(fs.readFileSync(target)) === hash
 }
 
 async function gpu(name, data) {
@@ -158,35 +169,70 @@ for (const m of engine.matchAll(/files\["([^"]+)"\]|bytes\("([^"]+)"\)|photo\("(
   if (!names.includes(n)) throw new Error(`the engine loads ${n}, which is not in model-src/`)
 }
 
-// Remove only what an earlier run wrote: <stem of a source file>.<8 hex>.<ext>.
 fs.mkdirSync(out, {recursive: true})
-const stems = new Set(names.map((n) => n.replace(/\.[^.]+$/, '')))
-for (const f of fs.readdirSync(out)) {
-  const m = f.match(/^(.+)\.[0-9a-f]{8}\.(webp|jpg|png|hdr|bin|json)$/)
-  if (m && stems.has(m[1])) fs.rmSync(path.join(out, f))
-}
 
 const maps = {full: {}, low: {}}, bytes = {full: 0, low: 0}, memory = {full: 0, low: 0}, rows = []
 for (const name of ship) {
-  const t = await tiers(name), row = {name}
+  const original = read(name)
+  const key = createHash('sha256').update(recipe).update(name).update('\0').update(original).digest('hex')
+  const record = path.join(cache, key)
+  kept.add(key)
+  let row
+  try { row = JSON.parse(fs.readFileSync(record, 'utf8')) } catch (error) {
+    if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error
+  }
+  if (!row || !Object.entries(row.hashes).every(([file, hash]) => matches(file, hash))) {
+    const t = await tiers(name)
+    row = {name, hashes: {}}
+    const save = (file, data) => {
+      const hash = digest(data)
+      if (!matches(file, hash)) fs.writeFileSync(path.join(out, file), data)
+      row.hashes[file] = hash
+    }
+    for (const tier of ['full', 'low']) {
+      const {data, ext} = t[tier]
+      const file = `${name.replace(/\.[^.]+$/, '')}.${digest(data).slice(0, 8)}.${ext}`
+      row[tier + 'File'] = file
+      if (tier === 'low' && row.fullFile === file) {
+        for (const field of ['', 'Gpu', 'Note']) row['low' + field] = row['full' + field]
+        continue
+      }
+      save(file, data)
+      let sent = data.length
+      if (BINARY.includes(name)) {
+        const small = gzipSync(data, {level: 9})
+        save(file + '.pack', small)
+        sent = small.length
+      }
+      row[tier] = sent
+      row[tier + 'Gpu'] = await gpu(name, data)
+      row[tier + 'Note'] = data.equals(original) ? 'original' : ext
+    }
+    fs.mkdirSync(cache, {recursive: true})
+    fs.writeFileSync(record, JSON.stringify(row))
+  }
   for (const tier of ['full', 'low']) {
-    const {data, ext} = t[tier]
-    const file = `${name.replace(/\.[^.]+$/, '')}.${createHash('sha256').update(data).digest('hex').slice(0, 8)}.${ext}`
-    fs.writeFileSync(path.join(out, file), data)
-    maps[tier][name] = '/model/' + file
-    bytes[tier] += data.length
-    const m = await gpu(name, data)
-    memory[tier] += m
-    row[tier] = data.length
-    row[tier + 'Gpu'] = m
-    row[tier + 'Note'] = data.equals(read(name)) ? 'original' : ext
+    maps[tier][name] = '/model/' + row[tier + 'File']
+    bytes[tier] += row[tier]
+    memory[tier] += row[tier + 'Gpu']
   }
   rows.push(row)
 }
 
-fs.writeFileSync(path.join(root, 'src/engine/assets.ts'), `// Generated by scripts/assets.mjs. Do not edit by hand.
+const manifest = path.join(root, 'src/engine/assets.ts')
+const source = `// Generated by scripts/assets.mjs. Do not edit by hand.
 export const assets: { full: Record<string, string>; low: Record<string, string>; binary: readonly string[]; bytes: { full: number; low: number } } = ${JSON.stringify({...maps, binary: BINARY, bytes}, null, 2)}
-`)
+`
+if (!fs.existsSync(manifest) || fs.readFileSync(manifest, 'utf8') !== source) fs.writeFileSync(manifest, source)
+
+// Remove only what an earlier run wrote: <stem of a source file>.<8 hex>.<ext>. This comes last, so an open page never loses its files.
+const stems = new Set(names.map((n) => n.replace(/\.[^.]+$/, '')))
+const current = new Set([...Object.values(maps.full), ...Object.values(maps.low)].map((f) => path.basename(f)))
+for (const f of fs.readdirSync(out)) {
+  const m = f.match(/^(.+)\.[0-9a-f]{8}\.(webp|jpg|png|hdr|bin|json)(\.pack)?$/)
+  if (m && stems.has(m[1]) && !current.has(f.replace(/\.pack$/, ''))) fs.rmSync(path.join(out, f))
+}
+for (const f of fs.existsSync(cache) ? fs.readdirSync(cache) : []) if (!kept.has(f)) fs.rmSync(path.join(cache, f), {recursive: true})
 
 const kb = (n) => (n / 1024).toFixed(0).padStart(7) + ' KB', mb = (n) => n ? (n / 1048576).toFixed(1).padStart(6) + ' MB' : '      –  '
 console.log('name'.padEnd(24), 'full'.padStart(10), 'low'.padStart(10), 'GPU full'.padStart(10), 'GPU low'.padStart(10), '  full / low as')

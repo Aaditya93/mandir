@@ -11,13 +11,13 @@ const mar=white(),vineM=white('vela',{aspect:4,tile:.9}),eleM=white('gaja',{aspe
 // The floor of the courtyard and the roofs, used on the ship as well.
 const courtP=temple.materials.terraceP
 const doorM=surface(0xd19a7a);reliefs.push([doorM,'padma',{aspect:1,tile:1}])
-const kalashG=lathe([[.34,0],[.38,.06],[.2,.13],[.16,.2],[.33,.34],[.36,.47],[.24,.64],[.12,.72],[.17,.79],[.07,.88],[.012,1.3]],24)
+const kalashG=lathe([[0,0],[.34,0],[.38,.06],[.2,.13],[.16,.2],[.33,.34],[.36,.47],[.24,.64],[.12,.72],[.17,.79],[.07,.88],[.012,1.3]],24)
 const bellG=lathe([[1,0],[1.03,.1],[.97,.22],[.84,.5],[.58,.82],[.3,.97],[.2,1.02],[.3,1.12],[.24,1.22],[.09,1.32],[0,1.42]],12)
 const blockM=(x0,x1,y0,y1,z0,z1,m=mar)=>box((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,m)
 // Under every murti lies a carved marble slab, at the client's request: a foot, a band of vines, a gilt line, a row of lotus petals and a plain top. u0 to u1 is its width, y its underside, h its height,
 // v0 to v1 its depth from the back to the front. With `east` it faces +x and its width runs along z; otherwise it faces +z.
 // With `bold` it is the gadi, the seat of a murti, which the client wants to see from the hall, first for the three murtis upstairs and then for all: brighter marble, a gilt band of vines and a wider top.
-const platM=white(),platVineM=white('vela',{aspect:4,tile:.9});platM.color.set(0xffffff);platVineM.userData.paint='diffuseColor.rgb=vec3(.74,.43,.13);gild=.7;'
+const platM=white(),platVineM=white('vela',{aspect:4,tile:.9});platM.color.set(0xffffff);platM.userData.finish={color:new T.Color(1,1,1)};platVineM.userData.paint='diffuseColor.rgb=vec3(.74,.43,.13);gild=.7;'
 const murtiSlab=(u0,u1,y,h,v0,v1,east,bold)=>{
  const b=(e,p,q,m)=>east?blockM(v0,v1+e,y+p*h,y+q*h,u0-e,u1+e,m):blockM(u0-e,u1+e,y+p*h,y+q*h,v0,v1+e,m)
  if(bold){b(.02,0,.22,platM);b(-.03,.22,.6,platVineM);b(-.015,.6,.63,brass);b(-.035,.63,.8,platM);b(.03,.8,1,platM)}
@@ -44,15 +44,33 @@ const keepOut=(x0,z0,x1,z1)=>{if(squeeze)[x0,z0,x1,z1]=[slimX(x0),slimZ(z0),slim
 // The sanctum holds three murtis side by side, and three doors in the wall before it, one before each murti, at the client's request. TRIO holds them: z of the side ones, half the width of the middle and
 // the side doors, their heights over the floor, and half the width of the room inside (its walls were thicker before; outside nothing changed).
 // One pillar stands between the middle door and each side door, at the client's request (`one`: its width). z follows from it: the three doors stand as close as that pillar and the bands of vines allow.
-// The client wants to see all three murtis from the middle of the hall. The lines of sight spread behind the doors, so the side murtis stand further out than their doors (`murti`: their z) and nearer to them
-// (`fore`: how far the wall behind all three murtis stands before the end of the room, so that they are in one line), and the wall with the doors is .45 m thick up to `wall`, not .85 m.
-const TRIO={z:1.95,mid:.88,side:.56,midH:2.69,sideH:2.3,room:3,one:.22,murti:2.53,fore:2.2,wall:14.2}
-const P={x0:8.06,xs:13.8,x1:32.2,z:4.72,zs:3.62},step=(d)=>FLOOR*(3-Math.floor(d/.35))/4
+// The client wants to see all three murtis from the hall. The lines of sight spread behind the doors, so the side murtis stand further out than their doors (`murti`: their z), and the wall with the doors is .45 m thick up to `wall`, not .85 m.
+// `fore` is how far the wall behind all three murtis stands before the end of the room. The client then had them moved back as far as they go, so that no space is lost behind them: it was 2.2. The recess of the main one
+// takes up .84. All three now show whole from the front door of the hall, and no longer from its middle.
+const TRIO={z:1.95,mid:.88,side:.56,midH:2.69,sideH:2.3,room:3,one:.22,murti:2.46,fore:.87,wall:14.2}
+// GATE_STEPS: the steps before the gate in the middle of each long side, at the client's request, like those of the porch: their middle and half their free width. With their side walls they are as wide as the carved frame of the gate.
+const GATE_STEPS={x:19.7,half:1.05},P={x0:8.06,xs:13.8,x1:32.2,z:4.72,zs:3.62},step=(d)=>FLOOR*(3-Math.floor(d/.35))/4
 temple.height=(u,v)=>{
  const X=34-u*.59,Z=Math.abs(.59*(9.144-v))
- const x=AMID+(X-SHIP-AMID)/SLIM.x,z=Z/SLIM.z,h=(x>=P.x0&&x<=P.x1&&z<=(x<P.xs?P.zs:P.z)?FLOOR:x>P.x1&&x<P.x1+1.05&&z<3?step(x-P.x1):z>P.z&&z<P.z+1.05&&x>26.3&&x<30.5?step(z-P.z):0)
+ const x=AMID+(X-SHIP-AMID)/SLIM.x,z=Z/SLIM.z,h=(x>=P.x0&&x<=P.x1&&z<=(x<P.xs?P.zs:P.z)?FLOOR:x>P.x1&&x<P.x1+1.05&&z<3?step(x-P.x1):z>P.z&&z<P.z+1.05&&Math.abs(x-GATE_STEPS.x)<GATE_STEPS.half?step(z-P.z):0)
  return h/.73
 }
+// Lamps of both mandirs, at the client's request for brighter interiors: polished brass and a bowl of lit glass, so that they read as lamps from below too.
+const giltM=surface(0xd9a35e),altarM=surface(0x7a2320),archM=surface(0xd9a35e),coveM=new T.MeshBasicMaterial({color:0xffd9a0}),glassM=new T.MeshBasicMaterial({vertexColors:true});glassM.color.multiplyScalar(2.6);reliefs.push([giltM],[archM])
+// White carved scrolls for the friezes indoors, and white marble inlaid with small maroon and indigo stones.
+const scrollM=white('vela',{aspect:4,tile:1.15}),inlayM=white()
+// Two gilt lines and an inlaid band along a wall, and a thin gilt line round a carved panel. `at` is (u, y, v, w, h, d, material): u along the wall, v out of it.
+const gildWall=(at,u,l,lift=0)=>{for(const [y,h,d] of [[.675,.022,.115],[1.043,.018,.13],[3.735+lift,.022,.12],[4.052+lift,.018,.125]])at(u,y,d/2,l,h,d,giltM);at(u,1.165,.055,l,.09,.11,inlayM)},gildPanel=(at,u,y,v,w,h)=>{for(const s of [-1,1]){at(u+s*w/2,y,v,.014,h,.014,giltM);at(u,y+s*h/2,v,w,.014,.014,giltM)}}
+const LOWER={} // Where the domes of the mandir inside the hull are, for the paint in festival.js.
+const lampRim=lathe([[.93,-.02],[1.0,-.05],[1.06,0],[1.06,.10],[1.0,.16],[.93,.12],[.93,-.02]],32),frosted=g=>{ // Frosted glass: brightest where the light stands behind it, warmer towards the rim, with soft ribs.
+ g=g.clone();g.computeBoundingBox();const {min,max}=g.boundingBox,p=g.attributes.position,c=[];for(let i=0;i<p.count;i++){const t=(p.getY(i)-min.y)/(max.y-min.y),r=Math.cos(Math.atan2(p.getZ(i),p.getX(i))*16),k=(1.08-.42*t*t)*(1-.05*(r<0?1:0));c.push(k,k*(.86-.10*t),k*(.66-.20*t))}g.setAttribute('color',new T.Float32BufferAttribute(c,3));return g},globeG=frosted(new T.SphereGeometry(1,14,10)),lampGlass=frosted(lathe([[0,-.62],[.16,-.61],[.30,-.58],[.45,-.52],[.58,-.44],[.70,-.35],[.80,-.24],[.88,-.12],[.93,0]],32)),lampCrown=lathe([[.05,.62],[.10,.60],[.16,.52],[.08,.45],[.07,.38],[.22,.30],[.26,.24],[.09,.19],[.06,0]],16),lampDrop=lathe([[0,-.90],[.03,-.86],[.10,-.78],[.05,-.71],[.12,-.66],[.16,-.61],[.0,-.58]],14)
+lampGlass.userData={part:'hanging lamp'};globeG.userData={part:'lamp globe'}
+// A hanging lamp: r the radius of its rim, y the height of the rim, top where its rod is fixed. Six small lights stand round the rim of a large one.
+const hangLamp=(x,y,z,r,top,lights=0)=>{for(const [g,m] of [[lampRim,giltM],[lampGlass,glassM],[lampDrop,giltM],[lampCrown,giltM]])instance(g,m,x,y+(g===lampCrown?.42*r:0),z,r,r,r);box(x,(y+r+top)/2,z,.02,top-y-r,.02,giltM);instance(pearl,giltM,x,top-.03,z,.09,.05,.09)
+ for(let i=0;i<3;i++){const a=i*2*pi/3+.5,g=[.5*r*Math.cos(a),.5*r*Math.sin(a)],l=Math.hypot(r,.84*r);instance(cube,giltM,x+g[0],y+.50*r,z-g[1],.012,l,.012,a,Math.atan2(r,.84*r))}
+ for(let i=0;i<lights;i++){const a=i*2*pi/lights,u=x+1.16*r*Math.cos(a),v=z-1.16*r*Math.sin(a);instance(bowl,giltM,u,y+.10*r,v,.32,.32,.32);instance(globeG,glassM,u,y+.10*r+.085,v,.042,.062,.042)}}
+// A small lamp on a wall: the wall's face is at (x, z) and looks along a. It hangs from a carved bracket.
+const wallLamp=(x,y,z,a)=>{const co=Math.cos(a),si=Math.sin(a),at=(g,m,u,v,d,w,h,k)=>instance(g,m,x+u*co+d*si,y+v,z-u*si+d*co,w,h,k,a);at(cube,giltM,0,0,.012,.10,.34,.024);at(pearl,giltM,0,.17,.02,.05,.06,.03);at(pearl,giltM,0,-.17,.02,.05,.06,.03);at(cube,giltM,0,-.02,.09,.022,.022,.16);at(bowl,giltM,0,.0,.17,.44,.5,.44);at(globeG,glassM,0,.125,.17,.062,.085,.062)}
 lift=deck
 // ---- Platform, steps and rail
 for(const [y,h,e,m] of [[.05,.1,.16,mar],[.14,.08,.08,mar],[.34,.32,.02,eleM],[.54,.08,.1,mar],[.612,.08,.14,mar]]){
@@ -61,16 +79,18 @@ for(const [y,h,e,m] of [[.05,.1,.16,mar],[.14,.08,.08,mar],[.34,.32,.02,eleM],[.
 // Tiles lie indoors and in the porch only. The rim outside the walls is plain marble, 8 mm lower: settle.js would push a closer face under it.
 box(19.7,FLOOR-.02,0,11,.04,8.2,courtP);box(28.675,FLOOR-.02,0,6.95,.04,9.3,courtP);box(11.5,FLOOR-.02,0,4.9,.04,6.2,courtP);for(const [z,w] of [[0,TRIO.mid],[-TRIO.z,TRIO.side],[TRIO.z,TRIO.side]])box(14.17,FLOOR-.02,z,.5,.04,2*w+.1,courtP)
 // People keep a hand's breadth away from the walls of the platform.
-for(const s of [-1,1]){const side=(x0,x1,z)=>keepOut(x0,s>0?z-.1:-z-.22,x1,s>0?z+.22:-z+.1);side(P.x0-.22,P.xs,P.zs);side(P.xs-.22,26.1,P.z);keepOut(P.xs-.22,s>0?P.zs:-P.z-.22,P.xs+.1,s>0?P.z+.22:-P.zs)}
+for(const s of [-1,1]){const side=(x0,x1,z)=>keepOut(x0,s>0?z-.1:-z-.22,x1,s>0?z+.22:-z+.1);side(P.x0-.22,P.xs,P.zs);side(P.xs-.22,GATE_STEPS.x-GATE_STEPS.half,P.z);side(GATE_STEPS.x+GATE_STEPS.half,26.1,P.z);keepOut(P.xs-.22,s>0?P.zs:-P.z-.22,P.xs+.1,s>0?P.z+.22:-P.zs)}
 keepOut(P.x0-.22,-P.zs-.2,P.x0+.1,P.zs+.2)
 for(let i=0;i<3;i++){
  const h=FLOOR*(3-i)/4,d=.175+.35*i
  box(P.x1+d,h/2,0,.35,h,6,mar)
- for(const s of [-1,1])box(28.4,h/2,s*(P.z+d),4.2,h,.35,mar)
+ for(const s of [-1,1])box(GATE_STEPS.x,h/2,s*(P.z+d),2*GATE_STEPS.half+.02,h,.35,mar)
 }
 // Low side walls of the steps, with a row of rosettes.
 const cheek=(x,z,w,d)=>{box(x,.3,z,w,.6,d,mar);box(x,.63,z,w+.1,.08,d+.1,mar);box(x,.04,z,w+.08,.08,d+.08,mar);const n=3;for(let i=0;i<n;i++){const t=(i-1)*.36;for(const s of [-1,1])w>d?box(x+t,.32,z+s*d/2,.28,.28,.05,rosetteM):box(x+s*w/2,.32,z+t,.05,.28,.28,rosetteM)}keepOut(x-w/2,z-d/2,x+w/2,z+d/2)}
-for(const s of [-1,1]){cheek(P.x1+.56,s*3.17,1.12,.3);for(const x of [26.13,30.67])cheek(x,s*(P.z+.56),.3,1.12)}
+for(const s of [-1,1]){cheek(P.x1+.56,s*3.17,1.12,.3)
+ // The side walls of the steps before the gates end in the lion faces that stood on their thresholds.
+ for(const e of [-1,1]){const x=GATE_STEPS.x+e*(GATE_STEPS.half+.16);cheek(x,s*(P.z+.56),.32,1.12);instance(DVARA.lion,sculptM,x,.13,s*(P.z+1.115),.27,.42,.24,s>0?0:pi)}}
 function rail(x0,z0,x1,z1){
  const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/1.5)),a=x0===x1?pi/2:0,X=(x0+x1)/2,Z=(z0+z1)/2
  box(X,FLOOR+.07,Z,L,.1,.2,mar,a);box(X,FLOOR+.38,Z,L,.5,.06,screenM,a);box(X,FLOOR+.68,Z,L,.09,.19,mar,a);box(X,FLOOR+.74,Z,L,.04,.13,mar,a)
@@ -78,7 +98,8 @@ function rail(x0,z0,x1,z1){
  keepOut(Math.min(x0,x1)-.1,Math.min(z0,z1)-.1,Math.max(x0,x1)+.1,Math.max(z0,z1)+.1)
 }
 // Only the open porch needs a rail; elsewhere the platform is no wider than the walls.
-for(const s of [-1,1]){const z=s*(P.z-.1);rail(25.55,z,26.1,z);rail(30.7,z,32.05,z);rail(32.05,s*3.2,32.05,z)}
+// It runs unbroken along both sides: the client had the wide steps there removed, so the way into the porch is from the front.
+for(const s of [-1,1]){const z=s*(P.z-.1);rail(25.55,z,32.05,z);rail(32.05,s*3.2,32.05,z)}
 // ---- Pillars and arches
 const shaftM=lathe([[.27,0],[.29,.05],[.27,.1],[.22,.14],[.22,.3],[.26,.34],[.26,.4],[.2,.45],[.2,.95],[.24,.99],[.24,1.06],[.2,1.1],[.19,1.6],[.23,1.64],[.25,1.71],[.23,1.78],[.18,1.83],[.18,2.0],[.27,2.12],[.3,2.22],[.27,2.3]],20)
 const fluteM=facet([[.225,0],[.225,.46]],12)
@@ -90,9 +111,11 @@ function column(x,z,k=1){
  for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){box(x+u*.4*k,y+3.6,z+v*.4*k,u?.34:.26,.2,v?.34:.26,mar);instance(pearl,mar,x+u*.5*k,y+3.46,z+v*.5*k,.09,.09,.09)}
  keepOut(x-.3*k,z-.3*k,x+.3*k,z+.3*k)
 }
+// Gilt rings round a pillar indoors: k as in column().
+const ringG=lathe([[.985,-.5],[1.03,-.35],[1.05,0],[1.03,.35],[.985,.5],[.985,-.5]],24),gildColumn=(x,z,k=1)=>{for(const [y,r,h] of [[.43,.268,.03],[1.025,.247,.05],[1.71,.257,.05],[2.22,.306,.045]])instance(ringG,giltM,x,FLOOR+.79+y,z,r*k,h,r*k);box(x,FLOOR+.75,z,.65*k,.035,.65*k,giltM);box(x,FLOOR+3.76,z,.73*k,.035,.73*k,giltM)}
 const TOP=4.52,arches=new Map()
 // A round arch in a pierced plate, with a scalloped edge. With `foils` its edge is cut into that many large cusps, after the client's photograph.
-function toran(x,z,span,a,spring=2.55,foils=0){
+function toran(x,z,span,a,spring=2.55,foils=0,edgeM=mar){
  const k=span+','+spring+','+foils,rise=Math.min(TOP-.32-spring,span/2)
  if(!arches.has(k)){
   const s=new T.Shape();s.moveTo(-span/2,spring);const n=48,line=[]
@@ -106,7 +129,9 @@ function toran(x,z,span,a,spring=2.55,foils=0){
  }
  const [plate,edge,line]=arches.get(k),co=Math.cos(a),si=Math.sin(a)
  instance(plate,laceM,x-.1*si,0,z-.1*co,1,1,1,a)
- for(const v of [-.1,.1])instance(edge,mar,x+v*si,0,z+v*co,1,1,1,a)
+ for(const v of [-.1,.1])instance(edge,edgeM,x+v*si,0,z+v*co,1,1,1,a)
+ // A plain arch springs beside its pillars, so each foot rests on a small block that reaches back into the pillar.
+ if(!foils)for(const s of [-1,1]){const u=s*(span/2+.11);box(x+u*co,spring-.05,z-u*si,.38,.12,.36,mar,a)}
  for(let i=foils?4:2;i<line.length-1;i+=foils?8:2){const p=line[i];instance(pearl,mar,x+p.x*.985*co,p.y-.03,z-p.x*.985*si,.075,.075,.13,a)}
 }
 // Porch: open on three sides, a wide arch to the north, south and east.
@@ -137,8 +162,8 @@ function face(x,z,L,a,doors=[],windows=[]){
  for(const [p,q] of gaps){runs.push([from,p]);from=q}runs.push([from,L/2])
  for(const [p,q] of runs)for(const [y,h,d,m] of [[.774,.252,.34,mar],[.95,.1,.2,mar],[1.12,.24,.26,eleM],[1.29,.1,.18,mar],[1.41,.14,.28,vineM],[1.52,.08,.36,mar]])at((p+q)/2,y,0,q-p,h,d*2,m)
  for(const [y,h,d,m] of [[3.62,.08,.17,mar],[3.76,.2,.1,vineM],[3.9,.08,.22,mar],[4.14,.38,.07,danceM],[4.38,.1,.2,mar]])at(0,y,0,L+d,h,d*2,m)
- for(const u of doors){const on=(p,...k)=>at(u+p,...k);dvara(on,SIDE_GATE.w,SIDE_GATE.h,FLOOR);threshold(on,P.z-4.4+.02,FLOOR)}
- for(const u of windows){at(u,1.56,.0,1,1,1,mar,windowG[0]);at(u,1.6,.06,1,1,1,screenM,windowG[1])}
+ for(const u of doors){const on=(p,...k)=>at(u+p,...k);dvara(on,SIDE_GATE.w,SIDE_GATE.h,FLOOR)}
+ for(const u of windows){at(u,1.56,.0,1,1,1,mar,windowG[0]);at(u,1.55,.06,1,1.023,1,screenM,windowG[1])}
  for(const [p,q] of runs){
   const n=Math.max(1,Math.round((q-p)/.92)),w=(q-p)/n
   for(let i=0;i<n;i++){
@@ -166,31 +191,46 @@ blockM(24.8,25.2,FLOOR+2.75,TOP,-1,1)
 // An `at` for a gate that faces the porch, on a wall whose face is at x.
 const eastward=x=>(u,y,v,w,h,d,m,g=cube)=>instance(g,m,x+v,y,-u,w,h,d,pi/2)
 dvara(eastward(25.2),2,2.75,FLOOR,{pier:.37,lintel:.27,crest:.78,closed:false})
-// Its two leaves stand open against the sides of the passage, with the same panels, studs and brass as the closed ones.
+// Its two leaves stand open against the sides of the passage, with the same carved tree as the closed ones.
 for(const s of [-1,1]){
  const on=(u,y,v,w,h,d,m,g=cube)=>instance(g,m,24.3-s*u,y,s*(1.0-v),w,h,d,s>0?pi:0)
- box(24.3,FLOOR+1.32,s*1.04,.95,2.62,.08,pinkS);panelled(on,0,FLOOR+.01,0,DVARA.leaves.open,.95,2.6,2,6);fittings(on,s*.45,FLOOR+1.4,.045,-s)
+ box(24.3,FLOOR+1.32,s*1.05,.95,2.62,.08,pinkS);treeLeaf(on,s*.475,FLOOR+.01,0,DVARA.trees.open,-s)
 }
 // ---- Inside the hall
 for(const s of [-1,1]){
- for(const [y,h,d,m] of [[.86,.36,.1,eleM],[1.08,.08,.16,mar],[3.9,.3,.1,danceM],[4.1,.08,.18,mar]])box(19.7,y,s*(4-d/2),10,h,d,m)
+ for(const [y,h,d,m] of [[.86,.36,.1,eleM],[1.08,.08,.16,mar],[3.9,.3,.1,danceM],[4.1,.08,.18,mar]])box(19.7,y,s*(4-d/2),10,h,d,m===danceM?scrollM:m)
+ {const at=(u,y,v,w,h,d,m)=>box(19.7+u,y,s*(4-v),w,h,d,m);gildWall(at,0,10);for(let i=0;i<8;i++)gildPanel(at,15.6+i*1.17-19.7,2.4,.125,.67,1.73)}
  for(let i=0;i<8;i++){const x=15.6+i*1.17;box(x,2.45,s*3.96,.86,2.1,.1,mar);box(x,2.4,s*3.92,.64,1.7,.08,figM);box(x,3.6,s*3.92,.98,.09,.2,mar);box(x,1.36,s*3.92,.98,.08,.2,mar)}
  // These pillars stand near the side walls, at the client's request, so that nothing hides the three doors of the sanctum. They stood at 2.75 before.
- for(const x of [17,22.4])column(x,s*3.25,.86)
- for(const [y,h,d,m] of [[.9,.4,.08,eleM],[1.14,.08,.13,mar],[3.75,.26,.08,vineM]])box(11.5,y,s*(TRIO.room-d/2),4.5,h,d,m)
- for(const x of [10.1,11.5,12.9])box(x,2.45,s*(TRIO.room-.04),1,1.9,.08,figM)
+ for(const x of [17,22.4]){column(x,s*3.25,.86);gildColumn(x,s*3.25,.86)}
+ // The lower bands and the panels of the last room end before the altar, so that nothing is cut off behind the shrines.
+ for(const [y,h,d,m,x] of [[.9,.4,.08,eleM,11.3],[1.14,.08,.13,mar,11.3],[3.75,.26,.08,vineM,9.25]])box((x+13.75)/2,y,s*(TRIO.room-d/2),13.75-x,h,d,m)
+ for(const x of [11.6,12.9]){const w=TRIO.room;box(x,2.45,s*(w-.02),.86,2.1,.06,mar);box(x,2.4,s*(w-.05),.64,1.7,.06,figM);box(x,3.55,s*(w-.06),.98,.09,.14,mar);box(x,1.36,s*(w-.06),.98,.08,.14,mar)}
+}
+// The two end walls of the hall wear the carving of its long sides, at the client's request; they were bare. u runs along the wall in z, `x` is its face and `out` the way into the hall.
+{
+ const end=(x,out,z0,z1,panels,w,plinth=true)=>{for(const s of [-1,1]){const at=(y,h,d,m,p=z0,q=z1)=>box(x+out*d/2,y,s*(p+q)/2,d,h,q-p,m)
+  if(plinth){at(.86,.36,.1,eleM);at(1.08,.08,.16,mar)}at(3.9,.3,.1,scrollM);at(4.1,.08,.18,mar)
+  {const on=(u,y,v,w,h,d,m)=>box(x+out*v,y,s*u,d,h,w,m),l=z1-z0,mid=(z0+z1)/2;if(plinth)gildWall(on,mid,l);else for(const y of [3.735,4.052])on(mid,y,.06,l,.02,.12,giltM);for(const z of panels)gildPanel(on,z,2.4,.125,w*.74+.03,1.73)}
+  for(const z of panels){at(2.45,2.1,.09,mar,z-w/2,z+w/2);at(2.4,1.7,.12,figM,z-w*.37,z+w*.37);at(3.6,.09,.18,mar,z-w*.57,z+w*.57);at(1.36,.08,.18,mar,z-w*.57,z+w*.57)}}}
+ end(24.8,-1,1.34,4,[1.96,3.12],.86);end(14.6,1,3.02,4,[3.45],.84);end(14.2,1,1.36,3,[],0,false)
+ // The front door from inside: carved posts, a lintel with a band of vines, a gable and its kalash.
+ for(const s of [-1,1]){const at=(y,h,d,m,p,q)=>box(24.8-d/2,y,s*(p+q)/2,d,h,q-p,m);at(FLOOR+1.40,2.80,.12,mar,1,1.32);at(FLOOR+1.55,2.3,.16,vineM,1.06,1.26);at(FLOOR+.17,.34,.2,mar,.99,1.34)}
+ box(24.73,FLOOR+2.90,0,.14,.26,2.72,mar);box(24.71,FLOOR+2.91,0,.18,.17,2.5,vineM);box(24.68,FLOOR+3.06,0,.24,.07,2.84,mar);instance(gableG,mar,24.74,FLOOR+3.09,0,2.1,.56,1.1,-pi/2);instance(kalashG,giltM,24.66,FLOOR+3.6,0,.1,.1,.1)
+ for(const s of [-1,1]){for(const x of [16.185,18.525,20.865,23.205])wallLamp(x,2.72,s*4,s>0?pi:0);wallLamp(24.8,2.72,s*2.54,-pi/2)}
 }
 blockM(13.75,TRIO.wall,FLOOR+TRIO.midH,TOP,-TRIO.mid,TRIO.mid);// The way into the sanctum wears the frame of the gates, without leaves, so that the idol is seen from the hall.
 dvara(eastward(TRIO.wall),2*TRIO.mid,TRIO.midH,FLOOR,{pier:TRIO.one,vine:.11,lintel:.27,crest:.78,closed:false})
 for(const s of [-1,1]){const on=eastward(TRIO.wall);dvara((u,...k)=>on(s*TRIO.z+u,...k),2*TRIO.side,TRIO.sideH,FLOOR,{pier:.22,vine:.09,lintel:.25,crest:.55,closed:false,only:s})}
-{const o=scene.children.find(o=>o.geometry?.type==='CircleGeometry'&&o.geometry.parameters.segments===72);for(const [x,k] of [[19.7,.86],[28.5,.6]]){const c=o.clone();c.position.set(slimX(x),deck+FLOOR+.012,0);c.scale.setScalar(k*2.7/o.geometry.parameters.radius);scene.add(c)}}
+{const o=scene.children.find(o=>o.geometry?.type==='CircleGeometry'&&o.geometry.parameters.segments===72);for(const [x,k] of [[19.7,.86],[28.5,.6]]){const c=o.clone();c.userData={};c.material=hallMandala;c.position.set(slimX(x),deck+FLOOR+.012,0);c.scale.setScalar(k*2.7/o.geometry.parameters.radius);scene.add(c)}}
 /* MURTI */
 // ---- Ceilings. `roofed` puts a piece in the roof, which the plan view lifts off: 1 is hidden from indoors, 2 is the ceiling itself.
 roofed=2
 // The ceiling of the last room is .68 m higher than before, up to the roof slab, because the client asked for a bigger murti.
 blockM(9.2,13.75,4.98,5.1,-TRIO.room,TRIO.room);blockM(13.75,TRIO.wall,TOP-.02,5.1,-3.3,3.3);for(const s of [-1,1])blockM(9.2,13.75,TOP-.02,5.1,s>0?TRIO.room:-3.3,s>0?3.3:-TRIO.room)
-blockM(24.8,31.4,4.5,4.7,-4.4,4.4)
-for(const s of [-1,1]){blockM(14.2,25.2,4.5,4.7,s>0?2.65:-4.4,s>0?4.4:-2.65);blockM(s<0?14.2:22.35,s<0?17.05:25.2,4.5,4.7,-2.65,2.65)}
+// They reach over the inner edge of the eave, so no slit into the roof shows between the two.
+blockM(24.8,31.4,4.5,4.7,-4.55,4.55)
+for(const s of [-1,1]){blockM(14.2,25.2,4.5,4.7,s>0?2.65:-4.55,s>0?4.55:-2.65);blockM(s<0?14.2:22.35,s<0?17.05:25.2,4.5,4.7,-2.65,2.65)}
 {
  // Corbelled dome over the hall: each ring steps in and up, edged with a bead.
  const pts=[[0,6.28],[.32,6.26],[.34,6.1]];for(let i=7;i>=0;i--){const t=(i+1)/9,r=2.6*Math.cos(t*pi/2*.93),y=4.6+1.55*Math.sin(t*pi/2);pts.push([r-.03,y],[r,y-.07],[r+.07,y-.09],[r+.09,y-.02])}
@@ -200,8 +240,9 @@ for(const s of [-1,1]){blockM(14.2,25.2,4.5,4.7,s>0?2.65:-4.4,s>0?4.4:-2.65);blo
  instance(lathe([[0,-.7],[.05,-.62],[.16,-.5],[.2,-.38],[.12,-.28],[.3,-.12],[.42,0]],24),mar,19.7,6.25,0)
  for(const r of [1.5,1.05,.6])instance(lathe([[r-.09,.06],[r-.06,-.03],[r,-.06],[r+.06,-.03],[r+.09,.06]],48),mar,28.5,4.5,0)
 }
+/* CEILING */
 // The ceiling of the side porches.
-for(const s of [-1,1]){const {x,ex,ez}=SIDE_PORCH;blockM(x-ex,x+ex,4.5,4.7,s>0?4.4:-ez,s>0?ez:-4.4)}
+for(const s of [-1,1]){const {x,ex,ez}=SIDE_PORCH;blockM(x-ex,x+ex,4.5,4.7,s>0?4.55:-ez,s>0?ez:-4.55)}
 // ---- Eaves and parapet follow one outline, round the side porches too
 const jut=s=>[-1,1].flatMap(e=>{const X=SIDE_PORCH.x-s*e*SIDE_PORCH.ex,p=[[X,s*4.7],[X,s*SIDE_PORCH.ez]];return e<0?p:p.reverse()}),outline=[[8.1,-3.6],[14,-3.6],[14,-4.7],...jut(-1),[31.55,-4.7],[31.55,4.7],...jut(1),[14,4.7],[14,3.6],[8.1,3.6]]
 roofed=1
@@ -301,9 +342,13 @@ function peakM(x,y,z,w,h,gold=false){
 }
 roofed=0
 // ---- Lamps
-for(const [x,z] of [[17.7,0],[21.7,0],[28.5,0],[12.9,-1.4],[12.9,1.4]]){const y=x<14?3.5:3.55;{const t=x<14?5:4.6;box(x,(y+t)/2,z,.018,t-y,.018,brass)};instance(bowl,brass,x,y,z,1.35,1.35,1.35);instance(smooth,flame,x,y+.2,z,.035,.085,.035)}
+for(const [x,z] of [[17.7,0],[21.7,0],[28.5,0],[12.9,-1.4],[12.9,1.4]]){const y=x<14?3.62:3.72;hangLamp(x,y,z,x<14?.17:.30,x<14?5:x>25?4.5:4.95,x<14?0:8)}
 lift=0
 // The first temple's hall lamps go. These burn paler, so the marble reads white indoors.
 {shrine.updateMatrixWorld(true);const old=[];shrine.traverse(o=>{if(o.isPointLight&&o.getWorldPosition(new T.Vector3()).x>14)old.push(o)});for(const o of old)o.removeFromParent()}
-for(const [x,z,p] of [[17.7,0,60],[21.7,0,60],[28.5,0,16],[19.7,2.9,34],[19.7,-2.9,34],[12.2,0,24]])lanterns.push([slimX(x),deck+3.35,slimZ(z),p,1,.8,.58])
+// A small pool of light on the wall round each wall lamp.
+for(const s of [-1,1]){for(const x of [16.185,18.525,20.865,23.205])lanterns.push([slimX(x),deck+2.98,slimZ(s*3.68),4.5,1,.70,.40]);lanterns.push([slimX(24.48),deck+2.98,slimZ(s*2.54),4.5,1,.70,.40])}
+for(const [x,z,p] of [[17.7,0,60],[21.7,0,60],[28.5,0,16],[19.7,2.9,34],[19.7,-2.9,34]])lanterns.push([slimX(x),deck+3.30,slimZ(z),p,1,.89,.74])
+// Three separate lights behind the lintels of the three doors of the sanctum, one for each murti, warmer than the lamps of the hall. The one before the black Jina is stronger, so that all three read alike from the hall.
+for(const [z,p] of [[0,15],[2.2,9],[-2.2,12]])lanterns.push([slimX(12.75),deck+3.5,slimZ(z),p,1,.70,.38])
 squeeze=null

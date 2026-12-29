@@ -20,10 +20,13 @@
     "test:measures": "pnpm --dir walkthrough run test:measures",
     "test:fps": "pnpm --dir walkthrough run test:fps",
     "site:assets": "pnpm --dir website run assets",
+    "live": "node website/scripts/live.mjs",
+    "live:watch": "node website/scripts/watch.mjs",
     "site:dev": "pnpm --dir website run dev",
     "site:build": "pnpm --dir website run build",
     "site:start": "pnpm --dir website run start -p 3140",
     "site:typecheck": "pnpm --dir website run typecheck",
+    "site:load": "node website/tests/load.mjs",
     "site:test": "pnpm --dir website run test",
     "site:deploy": "pnpm test:plan && pnpm --dir website exec vercel deploy --prod"
   }

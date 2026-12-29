@@ -1,5 +1,6 @@
 import { Engine } from '@/components/engine'
 import { Joystick } from '@/components/joystick'
+import { LiveReload } from '@/components/live-reload'
 import { MapToggle } from '@/components/map-toggle'
 import { Mark } from '@/components/mark'
 import { PageBehaviour } from '@/components/page-behaviour'
@@ -16,6 +17,8 @@ export default function Page() {
       <header><div className="row"><Mark id="mark" /><div><h1>Paras Vatika</h1><small>Jain Derasar, Moti Khakhar, Kutch</small></div></div><nav>
       <button id="tour" className="active">360° tour</button>
       <button id="source" aria-label="Original drawing"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM10 4v10H3m7-5h11m-5 0v6"/></svg><span>Drawing</span></button>
+      <button id="tape" aria-label="Measurements" title="Sizes on the 3D model (T)"><svg viewBox="0 0 24 24"><path d="M2 8h20v8H2zM6 8v4m4-4v3m4-3v4m4-4v3"/></svg><span>Measurements</span></button>
+      <button id="measuredplans" aria-label="Measured plans" title="Plans of the current model with all sizes"><svg viewBox="0 0 24 24"><path d="M4 9h16v11H4zM12 9v5M4 4h16M4 2v4m16-4v4"/></svg><span>Measured plans</span></button>
       <button id="info" aria-label="Study notes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg><span>Study notes</span></button>
       <ShareButton /></nav></header>
       <aside className="panel">
@@ -62,7 +65,7 @@ export default function Page() {
       <p>The buildings follow the architect&apos;s floor plans: a 45 cm plinth, storeys of 3.6 m, and the walls, doors, windows, staircases, lifts and balconies where they are drawn. Every room can be entered and every staircase climbed. One room of each kind is furnished; open the Rooms list to step inside. The furniture is a proposal.</p>
       <p>The walkthrough is interactive WebGL, with sky, bounce and lamp light baked in Cycles and simplified relief details.</p>
       <h3>Getting around</h3>
-      <p>Click any floor to walk there, or use the map to jump. From the gate, walk straight ahead over the small walkway and through the door in the ship. The mandir is straight ahead, with the murtis on the left and two rooms on the right. Before its door, a passage on the right leads to the staircase, which climbs to the deck. Follow the front path to the opening at the second block to enter its garden.</p>
+      <p>Click any floor to walk there, or use the map to jump. From the gate, walk straight ahead over the small walkway and through the door in the ship. The mandir is straight ahead, with the murtis on the left and two rooms on the right. Before its door, the staircase starts on the right and climbs along the hull to the deck. Follow the front path to the opening at the second block to enter its garden.</p>
       <p><b>Garden</b> opens the second courtyard, <b>Gallery</b> the first-floor arcade and <b>Inside</b> the hall. <b>Terrace</b> opens the roof with its nine small shrines on an open marble floor; bridges at the bow and stern join it to the ship. <b>Campus</b> frames the full site and <b>Plan</b> removes the temple roof.</p>
       <dl className="keys">
       <dt>W A S D</dt><dd>Move</dd>
@@ -75,14 +78,17 @@ export default function Page() {
       <p className="credit">CC0 materials, sky and planting from Poly Haven · Kloppenheim 06 Pure Sky, Shrub 03, Grass Ground, Marble 01, White Plaster 02, Oak Wood Planks and Clean Asphalt.</p></dialog>
       <dialog id="rooms"><form method="dialog">
       <button aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-      </form><h2>Rooms</h2><p>One room of each kind on the architect&apos;s plan is furnished, and all four treatment rooms for men. Choose one to step inside. The furniture is a proposal.</p>
+      </form><h2>Rooms</h2><p>Every room on the architect&apos;s plan is furnished. The list has one of each kind, and all four treatment rooms for men. Choose one to step inside. The furniture is a proposal.</p>
       {/* The engine fills this list when it first opens. */}
       <div id="roomgrid" /></dialog>
+      {/* The engine fills this dialog when it first opens. */}
+      <dialog id="measured" />
       <dialog id="map"><form method="dialog">
       <button aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </form><h2>Ground floor · Western block</h2><img alt="Ground floor drawing from the supplied PDF" src={assets.full['plan.png']} loading="lazy" />
       <p className="full-size"><a href={assets.full['plan.png']} target="_blank" rel="noopener">Open full size</a></p></dialog>
       <PageBehaviour />
+      {process.env.NODE_ENV === 'development' && <LiveReload />}
     </>
   )
 }

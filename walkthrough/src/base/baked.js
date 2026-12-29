@@ -6,31 +6,43 @@ lmTexture.colorSpace=T.NoColorSpace
 const lmUniform={value:lmTexture}
 if(files['lightmap.jpg']){
  const done=()=>loading.itemEnd('lightmap');loading.itemStart('lightmap')
- const img=new Image();img.onload=()=>{lmTexture.image=img;lmTexture.needsUpdate=true;done()};img.onerror=done
+ const img=new Image();img.onload=()=>{lmTexture.image=img;if(LIGHT_MARK&&LIGHT_MARK!==lightmapped.mark)evenLight(img);lmTexture.needsUpdate=true;done()};img.onerror=done
+ // The light does not fit the model: show one even light, not patches on the wrong walls, and say so.
+ function evenLight(img){
+  console.error('The baked light belongs to another state of the model ('+LIGHT_MARK+', this is '+lightmapped.mark+'). Bake again: pnpm bake:draft')
+  // The mean of the picture is mostly shade and drew white marble as dead grey, so this is the light of a well-lit hall: warm white, .60, .57 and .52, kept as bake-encode.py keeps light.
+  const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='rgb('+[.60,.57,.52].map(v=>Math.round(255*Math.log(v/.004)/Math.log(3/.004))).join()+')';x.fillRect(0,0,64,64);lmTexture.image=c
+ }
  img.src='data:image/jpeg;base64,'+files['lightmap.jpg']
 }
 for(const l of scene.children.filter(o=>o.isHemisphereLight))scene.remove(l)
 const lamps=[];shrine.updateMatrixWorld(true)
 shrine.traverse(o=>{if(o.isPointLight)lamps.push(o.getWorldPosition(new T.Vector3()).toArray())})
 shrine.children.filter(o=>o.isPointLight).forEach(l=>shrine.remove(l))
-scene.environmentIntensity=scene.backgroundIntensity=.41
+scene.environmentIntensity=scene.backgroundIntensity=.42
 scene.environmentRotation.y=scene.backgroundRotation.y=pi
-renderer.toneMappingExposure=1.0425
-sun.intensity=5.2;sun.color.setRGB(1,.82,.59)
+renderer.toneMappingExposure=.88
+sun.intensity=6.2;sun.color.setRGB(1,.89,.73)
 sun.shadow.camera.up.set(1,0,0).cross(new T.Vector3(44,41,36)).negate().normalize()
 sun.target.position.set(51,2,-3);sun.position.set(51+88,2+82,-3+72)
 Object.assign(sun.shadow.camera,{left:-82,right:82,top:41,bottom:-41,near:10,far:270})
 sun.shadow.camera.updateProjectionMatrix()
 sun.shadow.mapSize.set(SHADOW_W,SHADOW_W/2);sun.shadow.bias=-.00012;sun.shadow.normalBias=.028;sun.shadow.radius=1.15
 const kinds=new Map()
-function kind(m,type,repeat,strength,color,rough){kinds.set(m,{type,map:means[type],repeat,strength,color,rough})}
-// Means are linear averages of each photograph, so the texture varies the finish without shifting its colour.
-const means={marble_01:'vec3(.4418,.3368,.1929)',white_plaster_02:'vec3(.2695,.2440,.1958)',oak_wood_planks:'vec3(.3628,.1821,.0889)'}
+// Gives a baked material its finish. kind(m,{set,metres,color,rough,...}) names a set of surface.js; every field but set is optional.
+// least: the baked light never falls below this. lamps: a floor that the lamps of its rooms light evenly, at about this strength; the bake keeps its shade, but softer. dull: a surface too rough to mirror its room. soften: takes brightness off dark wood in strong room light, so its colour stays deep.
+// color: the mean colour (default the material's own). rough: the mean roughness. metres: one tile. grain, hue, wide: how the picture shows (surfaceRead). spread: how much its roughness shows. bump: how much its relief shows.
+// shown: the colour to draw where the material itself must keep the colour it was given, which the tests and the bake read. pictured: the bake multiplies that colour by the picture's mean.
+// sunlit: how much of the direct sun shows, for a stone that the sun would bleach. metal: 1 for metals. apart: every piece is its own block. along: grain runs along the longer side. vary: brightness between pieces. joint: 'floor', 'court' or 'wall'. relief, aspect, tile, world, turns: a carving.
+// The older form kind(m,set,1/metres,grain,color,rough) still works.
+function kind(m,type,repeat,strength,color,rough){
+ // A file that makes a material can set m.userData.finish to the same fields. They win over the choice made here.
+ const o={...(typeof type==='string'?{set:type,metres:1/repeat,grain:strength,color,rough,bump:0}:type),...m.userData.finish},{set,metres,grain=1,...rest}=o,t=SETS[set]
+ if(!t)throw Error('No surface set called '+set)
+ kinds.set(m,{hue:.25,...rest,type:set,map:glslVec(t[3]),repeat:1/(metres??t[5]),strength:grain,color:o.color??m.color.clone(),rough:o.rough??t[4]})
+}
 const {clay,cream,rose,dark,wood,polish}=temple.materials,gold=temple.materials.gold
-for(const m of [clay,cream,rose])kind(m,'white_plaster_02',.5,.5,m.color.clone().multiplyScalar(.79),.39)
-kind(dark,'white_plaster_02',.5,.4,dark.color,.35)
-for(const [m,hex] of [[lime,0xf4e6ca],[trim,0xfff6e3],[sand,0xceb18c]])kind(m,'white_plaster_02',.31,.62,new T.Color(hex).multiplyScalar(.86),.72)
-for(const m of [oak,wood])kind(m,'oak_wood_planks',.55,1,new T.Color(m===wood?0x743113:0x78452b),.42)
+for(const m of [clay,rose,dark])kind(m,{set:'dressed_stone',color:m.color.clone().multiplyScalar(.8),rough:.62,apart:1,bump:.8})
 for(const m of [polish,tileDeck,corridor]){m.color.setRGB(1.12,1.16,1.24);m.roughness=.27}
 for(const m of [gold,brass]){m.metalness=.86;m.roughness=.3}
 glass.roughness=.07

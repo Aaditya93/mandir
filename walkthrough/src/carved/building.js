@@ -87,6 +87,8 @@ function liftShaft([b,x0,z0,x1,z1,n],y,h,list){
  list.push([x0,z0,x1,z1])
 }
 // ---- One storey
+// The carved panels on passage walls: [building, storey, x, z]. rooms/shell.js keeps clear of them.
+const wallPanels=[]
 const wallRect=([ax,c0,c1,lo,hi])=>ax?[c0,lo,c1,hi]:[lo,c0,hi,c1]
 function storey(b,f){
  const F=sheetOf(b,f),y0=LEVELS[f],S=solids[f],here=(x,z)=>[floorAt(b,f,x,z),clearAt(b,x,z)]
@@ -131,7 +133,7 @@ function storey(b,f){
   for(let j=0;j<N;j++){
    const q=lo+(j+.5)*(hi-lo)/N,near=k=>k[0]===(n%2?1:0)&&k[3]<q+.75&&k[4]>q-.75&&(c-(k[1]+k[2])/2)*-into>1&&(c-(k[1]+k[2])/2)*-into<3.6,w=F.walls.find(k=>near(k)&&k[3]<q-.6&&k[4]>q+.6)
    if(!w||F.win.some(near)||F.doors.some(near)||F.walls.some(k=>k!==w&&near(k)))continue
-   const {at}=frameOf(n,into<0?w[2]:w[1],q-1,q+1)
+   const {at,X,Z}=frameOf(n,into<0?w[2]:w[1],q-1,q+1);wallPanels.push([b,f,X(1,0),Z(1,0)])
    at(1,y+1.72,.03,.86,1.3,.07,janghaP);for(const s of [-1,1])at(1+s*.5,y+1.72,.04,.12,1.42,.1,trim);at(1,y+1.02,.07,1.24,.1,.18,pinkS);at(1,y+2.45,.08,1.3,.1,.2,pinkS);at(1,y+2.54,.07,1.0,.08,.16,trim)
   }
  }
@@ -185,6 +187,8 @@ function cornerPier(at,u,v,y,E){
 // Round the common lobby the plan sets the ground floor 60 cm back from the floors above. At the client's request its columns, arches and corner pilasters stand
 // under those of the upper floors, in one straight line: the columns come down to the ground beside the steps. Walls, floors and steps stay as drawn.
 const IN_LINE=[[-14.74,-14.14],[-.99,-1.59]],inLine=(b,f,e)=>b!=='e'||f||e[2]>80.67?e:e.map((v,i)=>i===1||i===3?(IN_LINE.find(q=>q[0]===v)??[0,v])[1]:v)
+// The bays of the arcades, for facade.js: [placing function, middle, floor, width, height against 3.45 m, depth].
+const BAYS=[]
 function arcadeSide(b,f,e,open=[],drawn=e){
  const n=e[4],c=n%2?e[0]:e[1],lo=n%2?e[1]:e[0],hi=n%2?e[3]:e[2],F=frameOf(n,c,lo,hi),{L,U,X,Z,a}=F,y=floorAt(b,f,...edgeMid(e)),clear=clearAt(b,...edgeMid(e)),k9=.9*clear/CLEAR,posts=postsOf(b,n,c,L,U),N=posts.length-1,v0=-.075
  const [,,,bare=[0,0],back=0]=arcadeEnds.find(q=>q[0]===b&&q[1]===n&&q[2]===(n%2?drawn[0]:drawn[1]))??[],moved=c!==(n%2?drawn[0]:drawn[1])
@@ -192,21 +196,28 @@ function arcadeSide(b,f,e,open=[],drawn=e){
  // Everything is drawn 10% lower than the 4 m bay it was designed for, and as much taller as the storey is.
  const at=(u,h,v,w,d,t,m,g)=>F.at(u,y+h*k9,v+v0,w,d*k9,t,m,g),pushRect=(u0,u1,w,low,v=0)=>{const x=[X(u0,v0+v-w),X(u1,v0+v+w)],z=[Z(u0,v0+v-w),Z(u1,v0+v+w)];solids[f].push([Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z),low])}
  at(L/2,3.5,0,L,.06,.27,trim);F.at(L/2,y+clear-.02,v0,L,.06,.3,lime)
+ // The front and the back bracket meet in the middle and are wide enough for the scallops at the foot of the arch to end inside them.
+ // The one on the other side is turned round, not mirrored: a mirrored copy in a batch shows its inside.
+ const bracket=(u,side)=>{for(const v of [-.031,-.312]){const D=1.5,q=v0+(side>0?v+.027*D:v+.207*D);instance(corbel,trim,X(u,q),y+2.47*k9,Z(u,q),1.15,k9,D,a+(side>0?0:pi))}}
  const mine=u=>b==='w'&&!f&&n===1&&c===60.16&&Math.abs(Math.abs(Z(u,0)-DINING.z)-1.74)<.02
  for(let j=0;j<=N;j++){
   const u=posts[j],p=(posts[j+1]??0)-u,k=p/4
-  if(j===0||j===N){if(!bare[j?1:0]){const q=u+(j?-.2:.2),v=f?0:back;b==='w'&&c===60.16?cornerPier(F.at,q,v+v0,y,clear-CLEAR):pier((U,Y,V,...r)=>at(U,Y,V+v,...r),q,0);base(q,.6);pushRect(q-.28,q+.28,.28,0,v)}}
+  if(j===0||j===N){if(!bare[j?1:0]){const q=u+(j?-.2:.2),v=f?0:back;b==='w'&&c===60.16?cornerPier(F.at,q,v+v0,y,clear-CLEAR):pier((U,Y,V,...r)=>at(U,Y,V+v,...r),q,0);base(q,.6);pushRect(q-.28,q+.28,.28,0,v)}
+   // Where a wall takes the place of the pier, the arch springs from a bracket on it, above head height.
+   else{const s=j?-1:1;bracket(u,s);at(u+s*.15,2.41,0,.3,.12,.68,trim);at(u+s*.12,2.32,0,.24,.07,.56,pinkS)}}
   else if(mine(u)){const z=DINING.z+Math.sign(Z(u,0)-DINING.z)*(DINING.half+DINING.pier/2);solids[0].push([DINING.x0,z-DINING.pier/2,DINING.x1,z+DINING.pier/2])}
   else{
    base(u,.56);at(u,.23,0,.48,.46,.48,trim);at(u,.48,0,.42,.06,.42,pinkS);at(u,.5,0,1,1,1,trim,shaft)
    at(u,2.29,0,.42,.09,.42,pinkS);at(u,2.41,0,.56,.16,.56,trim);at(u,3.05,0,.36,1.14,.38,trim)
-   for(const q of [-1,1]){at(u,2.99,q*.22,.44,.84,.08,janghaP);at(u,2.53,q*.25,.52,.07,.2,pinkS);at(u,3.45,q*.25,.52,.07,.2,pinkS)}
-   for(const side of [-1,1]){at(u,2.47,.113,side,1,1,trim,corbel);at(u,2.47,-.285,side,1,1,trim,corbel);for(const q of [-.31,.315])at(u+side*.49,3.315,q,1,1,1,sand,roundel)}
+   // The carved panel stands on the face of the brackets, between the two rings.
+   for(const q of [-1,1]){at(u,2.99,q*.31,.44,.84,.08,janghaP);at(u,2.53,q*.28,.52,.07,.2,pinkS);at(u,3.45,q*.28,.52,.07,.2,pinkS)}
+   for(const side of [-1,1]){bracket(u,side);for(const q of [-.31,.315])at(u+side*.49,3.315,q,1,1,1,sand,roundel)}
    pushRect(u-.24,u+.24,.24)
   }
   if(j===N)continue
   const m=u+p/2
   if(mine(u)&&mine(posts[j+1]))continue
+  BAYS.push([F.at,m,y,p,clear/CLEAR,v0])
   at(m,2.45,-.14,k,1,1,lime,arch);at(m,2.45,.162,k,1,1,trim,bead);at(m,2.45,-.17,k,1,1,trim,bead)
   // The eave is short on the side that faces the bow of the boat, to leave open space there.
   instance(eave,pinkS,X(u+p,0),y+clear-.18,Z(u+p,0),b==='w'&&n===3?.35:1,1,k,a-pi/2)
@@ -217,8 +228,11 @@ function arcadeSide(b,f,e,open=[],drawn=e){
   for(const [q,r] of runs)if(r-q>.2){guardRail(F.at,q,r,y,v0);pushRect(q,r,.11,1)}
  }
 }
+// What facade.js needs to dress an outer face: building, storey, edge, the middles of its pilasters and the stretches with a way in.
+const FACES=[]
 // ---- Outer face: plinth, floor bands, pilasters between the windows, cornice and roof railing.
 function dress(b,f,e,skip=[]){
+ const own={b,f,e,posts:[],skip};FACES.push(own)
  const [x0,z0,x1,z1,n,open]=e,c=n%2?x0:z0,lo=n%2?z0:x0,hi=n%2?z1:x1,{at,L,U}=frameOf(n,c,lo,hi),y=floorAt(b,f,...edgeMid(e)),E=clearAt(b,...edgeMid(e))-CLEAR,F=sheetOf(b,f)
  if(!f){
   let spans=[[-.2,L+.2]];for(const [p,q] of skip)spans=spans.flatMap(([a,d])=>[[a,Math.min(d,p)],[Math.max(a,q),d]].filter(([a,d])=>d-a>.05))
@@ -233,6 +247,7 @@ function dress(b,f,e,skip=[]){
   for(const d of [0,.3,-.3,.6,-.6,.9,-.9]){const q=u+d;if(q>.2&&q<L-.2&&!busy.some(([a,b])=>q+.52>a&&q-.52<b)){u=q;ok=true;break}}
   if(!ok)continue
   const pair=b==='w'&&n===0&&c===PAIR.c&&hi===PAIR.x1&&j===PAIR.j,w=pair?PAIR.wide-.42:0;if(pair)u+=w/2-.03
+  own.posts.push(u)
   at(u,y+(foot+3.1+E)/2,.05,.42+w,3.1+E-foot,.14,trim);at(u,y+1.75+E/2,.1,pair?.32:.28,1.8+E,.1,velaP);at(u,y+foot+.13,.09,pair?PAIR.cap+.02:.52,.26,.24,trim);at(u,y+foot+.29,.1,pair?PAIR.cap+.04:.56,.07,.28,pinkS);at(u,y+2.86+E,.1,pair?PAIR.cap:.5,.12,.24,pinkS)
  }
 }
@@ -287,16 +302,19 @@ for(const b of ['w','e']){
  }
 }
 // Ends of the lobbies and passages, open under an arch: [building, storey, side, wall line, from, to, 1 with a railing].
-for(const [b,f,n,c,lo,hi,rail] of [['w',1,0,11.17,-16.44,-14.51,1],['w',0,0,9.43,45.87,48.92],['w',0,0,9.43,58.22,59.96],...[0,1,2].flatMap(f=>[['e',f,3,67.3,-16.16,-14.29,1],['e',f,3,67.3,-1.44,.72,1]])]){
+const OPEN_ENDS=[['w',1,0,11.17,-16.44,-14.51,1],['w',0,0,9.43,45.87,48.92],['w',0,0,9.43,58.22,59.96],...[0,1,2].flatMap(f=>[['e',f,3,67.3,-16.16,-14.29,1],['e',f,3,67.3,-1.44,.72,1]])]
+for(const [b,f,n,c,lo,hi,rail] of OPEN_ENDS){
  const {at,L}=frameOf(n,c,lo,hi),mid=n%2?[c,(lo+hi)/2]:[(lo+hi)/2,c],y=floorAt(b,f,...mid),E=clearAt(b,...mid)-CLEAR,s=L/3.8
  at(L/2,y+2.2+E,-.21,s,.86,.6,lime,arch);at(L/2,y+2.2+E,-.02,s,.86,.6,trim,bead);at(L/2,y+3.36+E,-.08,L+.02,.2,.17,lime)
  for(const k of [.08,L-.08]){at(k,y+1.1+E/2,-.08,.16,2.2+E,.26,trim);at(k,y+2.22+E,-.08,.28,.12,.36,pinkS);at(k,y+.12,-.08,.28,.24,.36,pinkS)}
  if(rail){guardRail(at,.16,L-.16,y,-.08);solids[f].push(n%2?[c,lo,c+.2,hi,1]:[lo,c-.2,hi,c,1])}
 }
 // Dining hall: 24 tables for four and the serving table, where the plan draws them.
+// The boxes here are what the bake sees. Visitors see the shaped pieces of rooms/dining.js at the same places (light.js takes these boxes out).
+const standIns=[],standIn=(x,h,z,...q)=>{standIns.push([x,h,z]);box(x,h,z,...q)}
 {
- const y=LEVELS[0],seat=(x,z,s)=>{box(x,y+.44,z,.44,.05,.42,oak);box(x,y+.7,z+s*.2,.44,.5,.04,oak);for(const u of [-.18,.18])for(const v of [-.17,.17])box(x+u,y+.21,z+v,.04,.42,.04,bronze)}
- const table=(x,z,w,d)=>{box(x,y+.74,z,w,.05,d,honey);box(x,y+.67,z,w-.16,.09,d-.16,oak);for(const u of [-1,1])box(x+u*(w/2-.25),y+.32,z,.09,.64,d-.3,oak)}
+ const y=LEVELS[0],seat=(x,z,s)=>{standIn(x,y+.44,z,.44,.05,.42,oak);standIn(x,y+.7,z+s*.2,.44,.5,.04,oak);for(const u of [-.18,.18])for(const v of [-.17,.17])standIn(x+u,y+.21,z+v,.04,.42,.04,bronze)}
+ const table=(x,z,w,d)=>{standIn(x,y+.74,z,w,.05,d,honey);standIn(x,y+.67,z,w-.16,.09,d-.16,oak);for(const u of [-1,1])standIn(x+u*(w/2-.25),y+.32,z,.09,.64,d-.3,oak)}
  for(let j=0;j<8;j++)for(const x of [50.56,53.42,56.5]){
   const z=-20.98+2.656*j;table(x,z,1.6,1.04);for(const u of [-.33,.33])for(const s of [-1,1])seat(x+u,z+s*.78,s)
   solids[0].push([x-.8,z-.95,x+.8,z+.95,1])

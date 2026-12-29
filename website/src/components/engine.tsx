@@ -24,8 +24,13 @@ export function Engine() {
         {state.phase === 'error' ? (
           <div className="splash-error" role="alert">
             <p>{state.message}</p>
-            <button type="button" onClick={() => location.reload()}>
-              Try again
+            <button type="button" onClick={() => {
+              if (!state.offerLow) return location.reload()
+              const url = new URL(location.href)
+              url.searchParams.set('quality', 'low')
+              location.assign(url)
+            }}>
+              {state.offerLow ? 'Try lighter graphics' : 'Try again'}
             </button>
           </div>
         ) : (

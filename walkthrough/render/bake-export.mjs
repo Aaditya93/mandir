@@ -12,6 +12,7 @@ try{
  await p.waitForTimeout(1500)
  const meta=await p.evaluate(async()=>{
   const {scene,T,lightmapped,boxCells,plantMaterials,branches,lamps,kinds,LM_SIZE}=window.model
+  await save('mark',btoa(lightmapped.mark)) // Which layout this light is for; bake.sh keeps it beside the picture.
   scene.updateMatrixWorld(true)
   const mats=new Map(),means=new Map()
   function mean(t){
@@ -27,7 +28,7 @@ try{
   function material(m,solid){
    if(!mats.has(m)){
     const t=solid?[1,1,1]:mean(m.map),e={id:mats.size,color:m.color.toArray().map((v,i)=>v*t[i]),plant:plantMaterials.has(m)&&!m.userData.statue,cut:m.alphaTest,jali:m.name==='jali'}
-    if(m.alphaTest){
+    if(m.alphaTest&&(m.alphaMap??m.map)?.image){
      const c=document.createElement('canvas'),src=m.alphaMap??m.map;c.width=src.image.width;c.height=src.image.height
      const x=c.getContext('2d');x.drawImage(src.image,0,0);const d=x.getImageData(0,0,c.width,c.height)
      for(let i=0;i<d.data.length;i+=4){const v=m.alphaMap?d.data[i+1]:d.data[i+3];d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}
@@ -81,5 +82,5 @@ try{
  })
  fs.writeFileSync(out+'meta.json',JSON.stringify(meta))
  console.log('groups',meta.groups.length,'atlas rows',meta.used,'texels',(meta.area/1e6).toFixed(1)+'M','lamps',meta.lamps.length)
- if(meta.used>meta.size)console.error('ATLAS OVERFLOW');for(const m of meta.materials)console.log(m.id,m.plant?'plant':'',m.color.map(v=>v.toFixed(2)).join(' '))
+ if(meta.used>meta.size)throw Error('ATLAS OVERFLOW: raise LM_TEXEL in build.mjs, or some surfaces get no light');for(const m of meta.materials)console.log(m.id,m.plant?'plant':'',m.color.map(v=>v.toFixed(2)).join(' '))
 }finally{await b.close();fs.unlinkSync(new URL('trace.html',import.meta.url))}

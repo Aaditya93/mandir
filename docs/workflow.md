@@ -17,6 +17,21 @@ This installs the walkthrough and website packages. Use Node 24 (`.nvmrc`) and p
    - Surface pattern only, such as `court-floor.glsl`: no bake. Run `pnpm build`.
    - Geometry, material colour, lamps, the sun, or the order in which surfaces are created: bake. The atlas layout follows scene order, so an old `lightmap.jpg` no longer fits.
 
+## The one local version
+
+```sh
+pnpm live              # update http://localhost:3150
+pnpm live:watch        # update on save until Ctrl+C
+pnpm site:load         # time one low-quality visit and two reloads
+pnpm live --serve      # only start the server, for example after a restart of the Mac
+```
+
+`pnpm live` runs the plan test, builds the source into the website, and starts the development server if it is down. After a successful build it writes the model version to `website/public/live.txt`. An open page reloads when the engine or asset list changes. Rebuilding identical content keeps your camera in place. The build checks the files in `website/public/model/` against hashes in `website/node_modules/.cache/model/`. A missing or changed file only requires reprocessing its own source. A new encoding script or an empty cache requires one full pass.
+
+For a series of edits, run `pnpm live:watch` once. It groups saves that land within 250 ms and queues another update if you save during a build. It watches the walkthrough source, assets and build scripts. Next.js handles website edits. Lighting still needs a draft bake after geometry changes.
+
+All sessions share this version. One update runs at a time, and the others wait. If a build fails, the page may keep the old version. The server log is `website/node_modules/.cache/live.log`.
+
 ## Draft and preview
 
 While the design is still changing, use a draft light:
@@ -27,7 +42,7 @@ pnpm bake:draft        # 10 samples, about 75 s; ends by writing the preview
 
 When the model has changed, run `pnpm measure`. It measures the preview and builds it again with the new sizes.
 
-Open `exports/Paras Vatika - preview.html` in a WebGL 2 browser. Walk the gate, the hall, the deck and the roof terrace. Then run `pnpm test`.
+Run `pnpm live` and open http://localhost:3150. Walk the gate, the hall, the deck and the roof terrace. Then run `pnpm test`.
 
 A draft bake replaces `walkthrough/assets/lightmap.jpg`, because that is the default `LIGHTMAP`. Before you commit, run a full `pnpm bake`, or set `LIGHTMAP` to a scratch file while you draft.
 
@@ -70,15 +85,20 @@ Before the tour render, check the known gaps in [design.md](design.md#known-gaps
 | `SPP` | 192 | Samples per pixel. `SPP=10` is the draft. Earlier notes say `SPP=96` is enough for a final bake. |
 | `STRIPS` | 6 | Atlas strips baked one at a time. More strips use less memory. |
 | `LIGHTMAP` | `walkthrough/assets/lightmap.jpg` | Output file. The final build reads it. |
-| `BAKE_DIR` | `/tmp/carved-bake` | Scratch folder for the bake. |
+| `BAKE_DIR` | `/tmp/carved-bake` | Scratch folder for the bake, about 1 GB. Keep it while you tune the light, then delete it. |
+| `LAMPS`, `WARMTH` | 1.95, `1,.87,.68` | Strength and colour of the lamps. |
+| `OUT_HTML` | the preview | Where the final build goes. |
+| `TRIAL` | none | `TRIAL=1` refuses to start unless `LIGHTMAP`, `BAKE_DIR` and `OUT_HTML` all lie outside the project. |
 | `BLENDER` | `~/.local/bin/one-blender` | Blender launcher. |
+
+To change only the strength or colour of the light, run `zsh walkthrough/render/bake.sh --mix` with the `BAKE_DIR` of the last bake. It takes about a minute.
 
 ## Website
 
-After a design change, the website must show the same design as the approved preview.
+The local version and the public website are the same site. The public one changes only with `pnpm site:deploy`, when the user asks.
 
 ```sh
-pnpm site:assets       # runs build --web, then writes public/model and src/engine/assets.ts
+pnpm site:assets       # runs build --web, then writes public/model and src/engine/assets.ts, with a packed copy (.pack) of every data file
 pnpm site:build        # production build; writes next-env.d.ts
 pnpm site:typecheck    # run after the build, because tsc reads next-env.d.ts
 pnpm site:start        # in its own terminal, serves port 3140 and keeps running
@@ -97,7 +117,7 @@ The architecture tests come first, because the design is meant to be built:
 | Command | What it checks | Time |
 | --- | --- | --- |
 | `pnpm test:plan` | `plan.json` against the drawing: the size printed in every room, doors, windows, wall joints, stairs, lifts, shafts, levels, a way into every room, and the approval lock. Then it breaks the plan on purpose in many ways and checks that each break is caught. No browser. | seconds |
-| `pnpm test:model` | The finished 3D model, by cutting through it. `model.mjs` measures every wall, door, window, room, stair and lift against the plan. `choices.mjs` measures what the client asked for, such as the ship at roof level, the stair in the ship, the nine shrines, the 15 ft block, the bridge and the gates. `furniture.mjs` checks that furniture keeps clear of walls and doors. | about a minute |
+| `pnpm test:model` | The finished 3D model, by cutting through it. `model.mjs` measures every wall, door, window, room, stair and lift against the plan. `choices.mjs` measures what the client asked for, such as the ship on its rock, the stair in the ship, the nine shrines, the 15 ft block, the bridge and the gates. `furniture.mjs` checks that furniture keeps clear of walls and doors. | about a minute |
 | `pnpm test:measures` | The sizes shown in Measurements and Measured plans. Every one is measured again in the model and compared. Then both views are used in a browser: kinds, units, labels and tables. | under a minute |
 
 `pnpm build`, `pnpm site:assets` and `pnpm site:deploy` run the plan test first and stop when it fails. GitHub runs it for every push to `main` and every pull request.
@@ -118,6 +138,12 @@ To change the approved plan, on the word of the client or the architect:
 - Test the website with `pnpm site:test` (see [Website](#website)).
 
 Each walkthrough test takes a built file as its first argument. Without one, it uses `exports/Paras Vatika - preview.html`.
+
+### Pictures and frame cost
+
+- `node tools/views.mjs <file.html> <prefix>` in `walkthrough/` takes the 12 key views, always from the same cameras. Use it to compare two builds.
+- `node tools/rooms-light.mjs <file.html>` finds the rooms that look dim after a bake and prints the exposure each needs, for `DIM` in `src/carved/steady.js`.
+- `node tools/cost.mjs <profile.html>` measures one frame in each of those views at a fixed picture size. `fps.mjs` lowers the picture size when frames are slow, so it can hide a costly effect. This one cannot. It needs a profiled build, as below.
 
 ### Flicker check
 

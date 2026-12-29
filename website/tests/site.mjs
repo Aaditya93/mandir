@@ -1,5 +1,5 @@
 // Regression checks for the website against the single-file walkthrough.
-// node tests/site.mjs [baseURL] [--only=visual,walk,ui,mobile]     (default http://localhost:3140)
+// node tests/site.mjs [baseURL] [--only=startup,retry,visual,walk,ui,mobile]     (default http://localhost:3140)
 // Exit code 1 on any failure. Failed pictures are saved side by side in OUT (default: the temp folder).
 import fs from 'node:fs'
 import os from 'node:os'
@@ -295,7 +295,54 @@ async function ui() {
 // ---- mobile ----
 const {mobile} = await import('./mobile.mjs')
 
-const parts = {visual, walk, ui, mobile: () => mobile({open, ready, settle, state, shoot, compare, sideBySide, fmt, check, note, sleep, press, assets, base, SITE, PLACES})}
+async function startup() {
+  const site = await open(SITE, undefined, {wait: false, before: (page) => page.addInitScript(() => {
+    // Simulate the stall timer firing between the last texture and the first render.
+    const schedule = window.setTimeout
+    window.setTimeout = function (fn, ms, ...args) {
+      if (ms === 60000) window.expireLoading = fn
+      return schedule.call(window, fn, ms, ...args)
+    }
+    new MutationObserver(() => {
+      if (window.lastStage || !document.body?.classList.contains('loading')) return
+      const status = document.querySelector('.splash-status')?.textContent
+      if (status?.includes('100%') || status?.includes('Drawing the first view')) {
+        window.lastStage = status
+        window.expireLoading()
+      }
+    }).observe(document, {subtree: true, childList: true, characterData: true})
+  })})
+  try {
+    await ready(site.page)
+    const stage = await site.page.evaluate(() => window.lastStage)
+    check('startup: reserves completion for the first frame', stage?.includes('Drawing the first view') && !stage.includes('100%'), stage)
+    await site.page.waitForSelector('#loader', {state: 'hidden', timeout: 3000})
+    await site.page.click('#walk')
+    check('startup: later textures leave the first frame ready', await site.page.locator('.splash-status span').first().textContent() === 'Ready')
+    check('startup: Walk works after a delayed first frame', await site.page.locator('body.walk').count() === 1 && !site.errors.length, site.errors.join(' | '))
+  } finally {
+    await site.close()
+  }
+}
+
+async function retry() {
+  const site = await open(base + '/?quality=high', undefined, {wait: false, before: (page) => page.addInitScript(() => {
+    if (new URLSearchParams(location.search).get('quality') !== 'high') return
+    WebGL2RenderingContext.prototype.linkProgram = () => { throw Error('Simulated shader failure') }
+  })})
+  try {
+    await site.page.getByRole('button', {name: 'Try lighter graphics'}).click()
+    await site.page.waitForURL(/quality=low/)
+    await site.page.waitForSelector('body:not(.loading) #stage canvas', {timeout: 45000})
+    await site.page.waitForSelector('#loader', {state: 'hidden'})
+    await site.page.click('#walk')
+    check('retry: lighter graphics opens after a rendering failure', await site.page.locator('body.walk').count() === 1 && site.requests.some(url => url.endsWith(assets.low['lightmap.jpg'])))
+  } finally {
+    await site.close()
+  }
+}
+
+const parts = {startup, retry, visual, walk, ui, mobile: () => mobile({open, ready, settle, state, shoot, compare, sideBySide, fmt, check, note, sleep, press, assets, base, SITE, PLACES})}
 const run = async (name) => {
   if (only && !only.includes(name)) return
   const start = Date.now()
@@ -306,6 +353,8 @@ const run = async (name) => {
 try {
   // visual and walk do not depend on timing, so they share the wait. The others run alone.
   await Promise.all([run('visual'), run('walk')])
+  await run('startup')
+  await run('retry')
   await run('ui')
   await run('mobile')
 } finally {

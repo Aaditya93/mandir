@@ -10,8 +10,8 @@ try{
  // Walk starts at the garden approach, by the gate.
  await p.click('#walk');await p.waitForTimeout(600)
  let a=await state()
- // Click the floor ahead.
- await p.mouse.click(550,470);await p.waitForTimeout(4200)
+ // Click the floor ahead, in front of the rock that carries the ship.
+ await p.mouse.click(550,560);await p.waitForTimeout(4200)
  let c=await state();console.log('click to walk',Math.hypot(c.x-a.x,c.z-a.z).toFixed(2),'m')
  assert(Math.hypot(c.x-a.x,c.z-a.z)>1);assert(!c.path)
  // Drag, then let go while moving. The view should follow the pointer and glide briefly.
@@ -22,8 +22,8 @@ try{
  // W walks forward and returns a zoomed lens to its normal field of view.
  await p.keyboard.down('w');await p.waitForTimeout(900);await p.keyboard.up('w');await p.waitForTimeout(500);let w=await state()
  console.log('W walked',Math.hypot(w.x-z.x,w.z-z.z).toFixed(2),'m');assert(Math.hypot(w.x-z.x,w.z-z.z)>.5);assert(Math.abs(w.fov-70)<14)
- // Routes on the ground from the gate (19.68, 21): to the garden court (103.98, -2), and around the shrine to the rear (22, -11.5).
- await p.click('#walk');await p.waitForTimeout(300);await p.evaluate(()=>window.viewAt(19.68,21));await p.waitForTimeout(300)
+ // Routes on the ground from the gate (21.08, 21): to the garden court (103.98, -2), and around the shrine to the rear (22, -11.5).
+ await p.click('#walk');await p.waitForTimeout(300);await p.evaluate(()=>window.viewAt(21.08,21));await p.waitForTimeout(300)
  const t=await p.evaluate(()=>{const t=performance.now(),r=window.viewRoute(103.98,-2);return {n:r?.length,ms:performance.now()-t}});console.log('route to garden',t);assert(t.n)
  const u=await p.evaluate(()=>{const t=performance.now(),r=window.viewRoute(22,-11.5);return {n:r?.length,ms:performance.now()-t}});console.log('route around shrine',u);assert(u.n)
  // On the deck, from the foredeck (34.78, -3) to the mandapa (18.48, 0). A single route from the ground is not expected: the ship stair is climbed leg by leg (routes.mjs).

@@ -7,6 +7,17 @@ Paras Vatika is a public speculative design study with a Three.js walkthrough an
 - Work directly on `main`. Do not create branches or pull requests unless the user asks for one.
 - Commit and push to `main` when the user asks.
 
+## One version, one link
+
+The user looks at one local version: http://localhost:3150. Every session updates that version.
+
+- When a change works, run `pnpm live`. It builds the source in this folder into the site, starts the server if it is down, and any open tab reloads by itself.
+- Give the user this link and no other. Never hand over an HTML file, and never save a new named copy in `exports/`, unless the user asks for an offline copy.
+- The preview HTML is only a file for the tests. A trial build goes to your scratch folder through `OUT_HTML`. Delete it when you are done.
+- Work done in a worktree must be merged into this folder before you run `pnpm live`. Do not run it while your own edit is half done.
+- After a geometry change, bake a draft light first, or tell the user that the light does not fit yet.
+- `pnpm live` changes nothing online. The public website changes only when the user asks for a deploy.
+
 ## Commands
 
 - Run everything from the repo root with `pnpm <script>`. The list is in `package.json` and README.md.
@@ -30,7 +41,7 @@ This building is meant to be built. The plan data must match the architect's dra
 
 - Never format or lint `walkthrough/src/`. `carve.mjs` matches its text exactly, so any reflow breaks the build.
 - Never edit generated files by hand: `exports/`, `walkthrough/render/trace.html`, `website/src/engine/`, `website/public/model/`, `website/model-src/`. Change the source and rebuild.
-- The website must follow the preview. After a design change, run `pnpm site:assets`, `pnpm site:build`, then `pnpm site:deploy`.
+- When the user asks to update the public website, run `pnpm live`, `pnpm site:build`, then `pnpm site:deploy`.
 
 ## Design
 

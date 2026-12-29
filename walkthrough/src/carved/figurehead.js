@@ -1,11 +1,15 @@
 // ---- The elephant on the bow, after the client's photograph: its head thrown back and its trunk curled up over the brow, with a crown, a gilt cloth on the forehead,
 // low ears and a carved breastplate that tapers down over the tip of the hull. The skin is sculpted by tools/figurehead.mjs into one flowing surface; its colours and the shade in its folds are in the points.
-// It took the place of the plain bow. It reaches no further than 43.4, so the open space between the boat and the block behind it stays open.
+// It took the place of the plain bow. It reaches no further than 43.7, so the open space between the boat and the block behind it stays open.
 // Lit live, so it takes no place in the light atlas.
+onShip(true,lanterns)
 {
  const F0=43.52+SHIP,live=(color,o={})=>{const m=new T.MeshStandardMaterial({color,roughness:.5,...o});m.userData.figurehead=true;blooms.push(m);return m}
  const hide=live(0xffffff,{vertexColors:true,roughness:.62}),gold=live(0xd49a38,{metalness:.6,roughness:.33}),indigo=live(0x27336f),red=live(0x8e2a23),ivory=live(0xf3ead8,{roughness:.35}),dark=live(0x1a0f0a,{roughness:.12,side:T.DoubleSide}),lash=live(0x4a4358,{roughness:.6}),white=live(0xf1ece6,{roughness:.25,side:T.DoubleSide}),iris=live(0x6a3d18,{roughness:.15,side:T.DoubleSide}),lidM=live(0x8d88a8,{roughness:.6})
- const group=new T.Group(),small=[],dress=[];group.position.set(F0,deck,0);scene.add(group)
+ // Which finish each one gets (liveFinish in festival.js).
+ for(const [m,k] of [[hide,'hide'],[gold,'gilt'],[indigo,'paint'],[red,'paint'],[ivory,'ivory']])m.userData.skin=k
+ // The client asked for it a little bigger: 1.2 times its first size.
+ const group=new T.Group(),small=[],dress=[];group.position.set(F0-.10,deck,0);group.scale.setScalar(1.2);scene.add(group)
  const add=(g,m)=>{const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;group.add(o);return o},piece=(g,m)=>{g.m=m;small.push(g)}
  const along=rows=>{const n=rows.length-1;return t=>{const q=Math.min(n-1e-6,Math.max(0,t*n)),i=Math.floor(q),f=q-i,at=k=>rows[Math.min(n,Math.max(0,k))];return rows[0].map((_,c)=>{const [a,b,d,e]=[at(i-1)[c],at(i)[c],at(i+1)[c],at(i+2)[c]];return b+.5*f*(d-a+f*(2*a-5*b+4*d-e+f*(3*(b-d)+e-a)))})}}
  const grid=(f,nu,nv)=>{const p=[],uv=[],idx=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){p.push(...f(i/nu,j/nv));uv.push(i/nu,j/nv)}for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1;idx.push(a,b,c,b,c+1,c)}
@@ -47,6 +51,7 @@
  {
   const rows=data.cloth,at=(i,j,o)=>{const p=rows[i][j];return [p[0]+p[3]*o,p[1]+p[4]*o,p[2]+p[5]*o]},N=rows.length-1,M=rows[0].length-1
   const m=live(0xffffff,{side:T.DoubleSide,metalness:.45,roughness:.4,...art(1024,256,(g,r)=>{g.fillStyle=r?'#777':'#c98f34';g.fillRect(0,0,1024,256);g.lineWidth=5;g.strokeStyle=r?'#fff':'#f0cf7c';for(let x=-256;x<1024;x+=32)for(const s of [1,-1]){g.beginPath();g.moveTo(s>0?x:x+256,0);g.lineTo(s>0?x+256:x,256);g.stroke()}for(let x=0;x<1024;x+=32)for(let y=0;y<=256;y+=32){g.fillStyle=r?'#333':(x+y)%64?'#8e2a23':'#27336f';g.beginPath();g.arc(x+16,y+16,5,0,7);g.fill()}})})
+  m.userData.skin='gilt'
   dress.push([grid((a,b)=>at(Math.round(a*N),Math.round(b*M),.012+.012*Math.sin(b*pi)),N,M),m]);add(...dress[0])
   for(let i=0;i<N;i++)for(const k of [0,.5]){const p=at(i,M,.02),q=at(i+1,M,.02);ball(...p.map((v,c)=>v+(q[c]-v)*k),.019,.019,.019,gold,8)}
   const p=at(N/2,M-3,.03);ball(...p,.03,.055,.04,red);for(let i=0;i<10;i++){const a=i*pi/5;ball(p[0]-.01+.02*Math.cos(a),p[1]+.07*Math.cos(a),p[2]+.055*Math.sin(a),.014,.014,.014,gold,7)}
@@ -87,13 +92,13 @@
    band(.18,.25,G);band(.25,.41,c('#7e261f','#555'));band(.41,.47,G)
    for(let i=0;i<64;i++){const x=(i+.5)*W/64;g.fillStyle=G;g.beginPath();g.ellipse(x,Y(.33),20,42,0,0,7);g.fill();g.fillStyle=c(i%2?'#27336f':'#f3ece0','#fff');g.beginPath();g.arc(x,Y(.33),9,0,7);g.fill()}
    for(let i=0;i<96;i++){const x=(i+.5)*W/96;leaf(x,Y(.47),-pi/2,Y(.47)-Y(.72),24,G);leaf(x,Y(.48),-pi/2,Y(.47)-Y(.66),9,L)}band(.735,.80,G)}
-  add(grid((a,b)=>chest(a*2*pi,Y0+b*(TOP-Y0),.02),96,72),live(0xffffff,{roughness:.42,metalness:.18,...art(W,H,draw)}))
+  add(grid((a,b)=>chest(a*2*pi,Y0+b*(TOP-Y0),.02),96,72),(m=>{m.userData.skin='gilt';return m})(live(0xffffff,{roughness:.42,metalness:.18,...art(W,H,draw)})))
   add(grid((a,b)=>{const k=1-b*.35;const p=chest(a*2*pi,TOP,.02);return [(p[0]+.05)*k-.05,TOP+.0*b,p[2]*k]},64,1),gold)
   const roll=(y,r)=>piece(grid((a,b)=>chest(a*2*pi,Math.min(TOP,y+r*Math.sin(b*2*pi)),.02+r*Math.cos(b*2*pi)),80,8),gold);for(const [y,r] of [[.775,.028],[.44,.02],[.215,.022],[.025,.024],[-.375,.026]])roll(y,r)
   for(let i=0;i<66;i++)ball(...chest(2*pi*(i+.5)/66,.79,.045),.022,.022,.022,gold,7);for(let i=0;i<44;i++)ball(...chest(2*pi*(i+.5)/44,.33,.03),.026,.026,.026,gold,8)
   ball(...chest(pi,-1.72,.02),.1,.17,.1,gold)
  }
- deckStop(43.05+SHIP,0,1.2,1.9)
+ deckStop(43.05+SHIP,0,1.4,2.2)
  // Small parts go into one mesh for each material.
  for(const m of new Set(small.map(g=>g.m)))add(joined(small.filter(g=>g.m===m)),m)
 
@@ -109,6 +114,7 @@
    const lotus=(x,y,R,n)=>{for(let i=0;i<n;i++){g.save();g.translate(x,y);g.rotate(i*2*pi/n);g.fillStyle=G;g.beginPath();g.moveTo(0,-R*.25);g.quadraticCurveTo(R*.34,-R*.65,0,-R);g.quadraticCurveTo(-R*.34,-R*.65,0,-R*.25);g.fill();g.restore()}g.fillStyle=c('#f3ece0','#ccc');g.beginPath();g.arc(x,y,R*.2,0,7);g.fill()}
    for(const y of [470,1578]){lotus(512,y,210,12);g.strokeStyle=G;g.lineWidth=12;g.beginPath();g.arc(512,y,250,0,7);g.stroke();for(const u of [-1,1])for(const v of [-1,1])lotus(512+u*300,y+v*250,60,8)}
    lotus(512,1024,120,8);for(let i=0;i<16;i++){for(const x of [64,960])lotus(x,64+i*128,40,6)}for(let i=1;i<8;i++)for(const y of [64,1984])lotus(i*128,y,40,6)})})
+  clothM.userData.skin='cloth'
   own.push([grid((a,b)=>pt(S[Math.round(a*n)][Math.round(b*q)],.03+.02*Math.sin(a*pi)),n,q),clothM])
   for(const j of [0,q])for(let i=0;i<=n;i++){const p=pt(S[i][j],.05);dot(p,.011,gold);if(i%2){const g=new T.SphereGeometry(1,8,6);g.scale(.017,.026,.017);g.translate(p[0],p[1]-.035,p[2]);put(g,gold);dot([p[0],p[1]-.066,p[2]],.009,red)}}
   for(const i of [0,n])for(let j=0;j<q;j++)for(const h of [0,.5]){const a=pt(S[i][j],.045),b=pt(S[i][j+1],.045);dot(a.map((v,c)=>v+(b[c]-v)*h),.010,gold)}
@@ -126,10 +132,11 @@
     deckStop(X+.08,s*Z,L+.32,W+.16)
    }
   }
-  // Two small ones stand on top of the main gate, one in the pavilion on each pier, at the client's request, and look out to the road. The client then had them moved forward, so that half of each stands out in front of the pavilion's posts; the feet stay on the pier. FLOOR_Y is the top of the pier (gate.js).
+  onShip(false,lanterns)
+  // Two small ones stand on top of the main gate, one in the pavilion on each pier, at the client's request, and look out to the road. The client then had them moved forward, so that half of each stands out in front of the pavilion's posts; the feet stay on the pier. FLOOR_Y is the top of the pier (gate.js). They became smaller with the piers, when the client had the gate made narrower.
   {
-   const FLOOR_Y=7.84,TINY=.68
-   for(const s of [-1,1]){const e=new T.Group();e.position.set(GATE+s*3.44,FLOOR_Y,18.46);e.rotation.y=-pi/2;e.scale.setScalar(TINY);scene.add(e);for(const [g,m] of own){const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;o.userData.onGate=true;e.add(o)}}
+   const FLOOR_Y=7.84,TINY=.62
+   for(const s of [-1,1]){const e=new T.Group();e.position.set(ROAD_GATE+s*GATE_PIER.top,FLOOR_Y,18.472);e.rotation.y=-pi/2;e.scale.setScalar(TINY);scene.add(e);for(const [g,m] of own){const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;o.userData.onGate=true;e.add(o)}}
   }
   // The client wanted them up on the posts of the bridge, so each stands on a carved pier as high as the rail, in the place of the lamp there, at SMALL of the sculpted size.
   const X=-3.80,Z=1.69,TOP=1.27,SMALL=.62,L=1.12,W=.56
