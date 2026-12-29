@@ -48,9 +48,9 @@ for y in rows:
 k=len(ts);add(p,u,np.full(len(p),.80),[f for j in range(len(rows)-1) for i in range(k-1) for f in ([j*k+i,j*k+k+i,j*k+i+1],[j*k+i+1,j*k+k+i,j*k+k+i+1])])
 p,u,c,f=map(np.concatenate,(P,U,C,F));n=len(p)
 f=np.concatenate([f,f+n]);p=np.concatenate([p,p*[-1,1,-1]]);u=np.concatenate([u,u]);c=np.concatenate([c,c])
-# The top: a plain sheet of the picture's own dark silver, with a low rim.
+# The top: a plain sheet of the picture's own dark silver.
 b=len(p);e,q,h=edge(TOP)*S,back(TOP),(FOOT-TOP)*S
-p=np.concatenate([p,[[-e,h,q],[e,h,q],[-e,h,-q],[e,h,-q]]]);u=np.concatenate([u,[[345,133],[1100,133],[345,114],[1100,114]]]);c=np.concatenate([c,[1.12]*4]);f=np.concatenate([f,[[b,b+1,b+2],[b+1,b+3,b+2]]])
+p=np.concatenate([p,[[-e,h,q],[e,h,q],[-e,h,-q],[e,h,-q]]]);u=np.concatenate([u,[[716,125],[722,125],[716,119],[722,119]]]);c=np.concatenate([c,[1.0]*4]);f=np.concatenate([f,[[b,b+1,b+2],[b+1,b+3,b+2]]])
 assert len(p)<65536
 X0,Y0,X1,Y1=70,100,1380,640;u=(u-[X0,Y0])/[X1-X0,Y1-Y0]
 cut=tex[Y0:Y1,X0:X1].astype('f4');cut=np.clip(cut+.45*(cut-cv2.GaussianBlur(cut,(0,0),1.4)),0,255).astype('u1')

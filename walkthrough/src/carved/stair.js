@@ -44,82 +44,107 @@ const handrail=(points,m,r=.024)=>{const line=points.map(([x,y,z])=>new T.Vector
   lanterns.push([G,2.05,5.8,14,1,.93,.85])
  }
 }
-// ---- The staircase, in real metres, 6 ft wide. It starts beside the ship's door and is folded, so that it comes out where the client wants it, beside the porch of the main mandir: along the hull to a landing, on in the lane beside it to a second landing, and back along the hull to the deck.
+// ---- The staircase, in real metres, 6 ft wide. It starts beside the ship's door and is folded, so that it comes out where the client wants it, beside the porch of the main mandir and facing the bow: along the hull to a landing and on to a second one at the bow, back on the level over the rooms and over the first landing, and up along the ship's railing to the deck.
 {
  K=1
- const {box,instance}=main,{low:F,rise:R,tread:G,first:N1,second:N2,third:N3,foot:A,land0:B0,cross:CX,land1:B1,top1:U,far:E,side:[W0,W1],mid:Y,high:L,turn:B,out:O,half:H,axis:ZM,open:P,top:C}=BOWSTAIR,{inner,outer,mouth:[Z0,Z1]}=HOLD,S=H+.05,X0=inner[0][0]
+ const {box,instance}=main,{low:F,rise:R,tread:G,first:N1,second:N2,third:N3,foot:A,land0:B0,cross:CX,land1:B1,top1:U,far:E,back:XB,slab:TH,edge:JE,side:[W0,W1],mid:Y,high:L,well,top:C}=BOWSTAIR,{inner,outer,mouth:[Z0,Z1]}=HOLD,{half:H,length:END,run:GO,lap:LAP,inner:I,outer:J}=well,S=H+.05,X0=inner[0][0]
  const slab=(x0,x1,y0,y1,z0,z1,m=mar)=>box((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,m)
  const sheet=(l,y,h,m)=>{const g=new T.ExtrudeGeometry(new T.Shape(l.map(([x,z])=>new T.Vector2(x-22.7,-z))),{depth:h,bevelEnabled:false});g.rotateX(-pi/2);g.translate(22.7,y,0);g.rotatedUp=g.shown=true;const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;scene.add(o)}
  // Height of the line of the steps at x on each flight.
- const up=x=>x<B0?F+R*Math.max(0,(x-A)/G+1):Y,up2=x=>x<B1?Y:x<U?Y+R*((x-B1)/G+1):L,up3=x=>x>B?L:L+R*((B-x)/G+1)
- // Walls of white marble. n is the side of the open stair: 1 for +z on a wall that runs along x.
- const wall=(x,z,X,Z,n,y0,flat)=>{
-  const l=Math.hypot(X-x,Z-z),a=-Math.atan2(Z-z,X-x),co=(X-x)/l,si=(Z-z)/l,at=(y0,y1,d,m)=>box((x+X)/2-si*n*d/2,(y0+y1)/2,(z+Z)/2+co*n*d/2,l,y1-y0,d,m,a)
-  at(y0,C,.04,mar);at(C-.43,C-.07,.06,vineM);at(C-.07,C,.12,mar);if(flat!==undefined){at(flat,flat+.3,.05,eleM);at(flat+.3,flat+.36,.07,mar)}
+ const up=x=>x<B0?F+R*Math.max(0,(x-A)/G+1):Y,up2=x=>x<B1?Y:x<U?Y+R*((x-B1)/G+1):L,up3=s=>L+R*(s/GO+1)
+ // The last flight is curved and lies against the ship's railing (well in carve.mjs). on gives a place by the metres s up along its middle line and o to the side of the railing; bent draws a block between two of each, in n straight pieces. b tilts it with the steps.
+ const on=wellPoint,at3=s=>well.a0+s/well.r,bent=(s0,s1,o0,o1,y0,y1,m,n=8,rise=0)=>{
+  for(let i=0;i<n;i++){const s=s0+(s1-s0)*(i+.5)/n,[x,z]=on(s,(o0+o1)/2),l=(s1-s0)/n*(1+Math.max(o0,o1)/well.r)+.002,y=rise*(s-s0);box(x,(y0+y1)/2+y,z,Math.hypot(l,rise*l),y1-y0,o1-o0,m,at3(s),Math.atan(rise))}
  }
- const [,[K1,],[,K2]]=outer
- wall(X0,Z1,B0,Z1,-1,F-.04);wall(B0,Z1,B1,Z1,-1,Y-.65,Y);wall(X0,Z0,B0,Z0,1,F-.04);wall(B0,Z0,CX,Z0,1,Y-.65,Y);wall(B1,W1,B1,Z1,1,Y-.65,Y);wall(CX,W0,CX,Z0,-1,Y-.65,Y)
- wall(CX,W0,B1,W0,1,Y-.65,Y);wall(B1,W0,U,W0,1,Y-.65);wall(B1,W1,U,W1,-1,Y-.65);wall(U,W0,E,W0,1,L-.35,L);wall(E,W0,E,K2,1,L-.35,L);wall(K1,Z1,E,K2,-1,L-.35,L);wall(B,Z1,K1,Z1,-1,L-.35,L);wall(B1,Z0,B,Z0,1,L-.35);wall(O,Z1,B,Z1,-1,L-.35)
- // The wall between the second and the last flight.
- slab(B1,U,Y-.65,C,W1,Z0);slab(U-.02,U+.05,L-.35,C,W1-.04,Z0+.04)
+ // Where the line o metres to the side of the flight passes a line across the ship. Q is the height of the ceiling under the passage, and under the height of the soffit of the last flight.
+ const reach=(x,o)=>(Math.asin((x-well.cx)/(well.r+o))-well.a0)*well.r,Q=L-TH,under=s=>L+R*(s/GO)-.24
+ // Walls of white marble, up to `top`; a slim one has a flat cornice, a plain one none. n is the side of the open stair: 1 for +z on a wall that runs along x.
+ const wall=(x,z,X,Z,n,y0,flat,{slim,top=C,plain=top<C}={})=>{
+  const l=Math.hypot(X-x,Z-z),a=-Math.atan2(Z-z,X-x),co=(X-x)/l,si=(Z-z)/l,at=(y0,y1,d,m)=>box((x+X)/2-si*n*d/2,(y0+y1)/2,(z+Z)/2+co*n*d/2,l,y1-y0,d,m,a)
+  at(y0,top,.04,mar);if(!plain){at(C-.43,C-.07,slim?.045:.06,vineM);at(C-.07,C,slim?.05:.12,mar)}if(flat!==undefined){at(flat,flat+.3,.05,eleM);at(flat+.3,flat+.36,.07,mar)}
+ }
+ // Along the hull and back: the first flight, its landing under the passage, and the second flight, partly under the last one.
+ const [,[K1],[,K2]]=outer,low={top:Q},SB=reach(XB,J),SJ=reach(JE,-I),XE=on(END,0)[0]
+ wall(X0,Z1,XB,Z1,-1,F-.04);wall(XB,Z1,B0,Z1,-1,F-.04,undefined,low);wall(B0,Z1,B1,Z1,-1,Y-.65,Y,low);wall(X0,Z0,B0,Z0,1,F-.04);wall(B0,Z0,CX,Z0,1,Y-.65,Y);wall(CX,Z0,B1,Z0,1,Y-.65,Y,low);wall(B1,Z0,U,Z0,1,Y-.65)
+ {const n=8,x1=XE+.1;for(let i=0;i<n;i++){const x=B1+(x1-B1)*i/n;wall(x,Z1,x+(x1-B1)/n,Z1,-1,up2(x)-.4,undefined,{top:Math.min(C,under(reach(x,0))+.12),plain:true})}wall(x1,Z1,U,Z1,-1,up2(x1)-.4)} // Their feet follow the steps: the hull is narrower further down.
+ // The upper landing, the passage, and the landing before the last flight.
+ wall(U,Z1,K1+.001,Z1,-1,L-.1,L);wall(K1,Z1,E,K2,-1,L-.1,L);wall(E,W0,E,K2,1,L-.1,L);wall(CX,W0,E,W0,1,L-.1,L);wall(CX,W0,CX,Z0,-1,L-.1,L);wall(B1,W1,U,W1,-1,L-.1,L)
+ slab(XB,CX,L,L+.3,Z0,Z0+.05,eleM);slab(XB,CX,L+.3,L+.36,Z0,Z0+.07,mar);slab(XB-.1,XB,Q,C,Z0,Z1);wall(XB,Z0,XB,on(SB,J)[1],-1,L-.1,L)
+ for(let i=0;i<9;i++){const a=SB+(END-SB)*i/9,b=SB+(END-SB)*(i+1)/9;wall(...on(a,J),...on(b,J),-1,L-.1,undefined,{slim:true})}
+ // The wall between the last flight and the passage, then on over the second flight, and the wall that ends the passage there.
+ bent(0,SJ,-I,-H,Q+.01,C,mar,5);{const n=10;for(let i=0;i<n;i++){const a=SJ+(END-SJ)*i/n,b=SJ+(END-SJ)*(i+1)/n,y=under(a)+.02;if(y<C)bent(a,b,-I,-H,y,C,mar,1)}}
+ bent(0,SJ,-I-.02,-I,C-.43,C-.07,vineM,5);bent(0,SJ,-I-.045,-I,C-.07,C,mar,5)
+ {const z=on(SJ,-I)[1]+.03;slab(JE-.08,JE,Q,C,W1,z);wall(JE-.08,W1,JE-.08,z,1,L-.1,L);slab(JE-.08,JE-.004,Q,under(SJ)+.1,z-.03,on(reach(JE,J),J)[1]);slab(JE,U,Q,C,W1,Z0)}
+ slab(U-.02,U+.05,Q,C,W1-.04,Z0+.04)
  // The end wall over the way in, seen by whoever comes down.
  slab(X0,X0+.04,DOOR.head*deck/8.16-.05,C,Z0,Z1);slab(X0+.04,X0+.08,4.3,C-.55,Z0+.3,Z1-.3);slab(X0+.08,X0+.11,4.42,C-.67,Z0+.42,Z1-.42,figM);slab(X0+.04,X0+.1,C-.43,C-.07,Z0,Z1,vineM);slab(X0+.04,X0+.16,C-.07,C,Z0,Z1)
  // Panels of figures beside the flights, at eye level, and a row above them where the wall is tallest.
  const panel=(x,y,z,n,h=1.9)=>{box(x,y,z+n*.045,1.1,h,.02,mar);box(x,y,z+n*.055,.9,h-.2,.02,figM)}
- for(const x of [A+.75,A+2.43])panel(x,up(x)+1.95,Z0,1);for(const x of [B1+.8,B1+2.2])for(const [z,n] of [[W0,1],[W1,-1]])panel(x,up2(x)+1.55,z,n,1.4)
- for(const x of [A+.75,A+2.43])for(const [z,n] of [[Z0,1],[Z1,-1]])panel(x,5.65,z,n,1.7)
- box(B1-.05,Y+2,(W1+Z1)/2,.02,2,1.4,mar);box(B1-.06,Y+2,(W1+Z1)/2,.02,1.8,1.2,figM)
+ for(const x of [A+.75,A+2.43])panel(x,up(x)+1.95,Z0,1);for(const x of [B1+.8,B1+2.2])for(const [z,n] of [[Z0,1],[Z1,-1]])panel(x,up2(x)+1.45,z,n,1.4)
+ for(const x of [B1+.8,B1+2.2])panel(x,L+1.15,W0,1,1.4);panel(CX-.9,L+1.15,Z0,1,1.4)
+ for(const [z,n] of [[Z0,1],[Z1,-1]])panel(A+.75,5.65,z,n,1.7)
+ box(XB+.05,L+1.15,(Z0+Z1)/2,.02,1.4,1.4,mar);box(XB+.06,L+1.15,(Z0+Z1)/2,.02,1.2,1.2,figM)
  // The wall along the hull has round windows instead, after the client's picture: the brass ring of the ship's windows in a pale splayed rim of marble, at eye level of whoever climbs. The sun through them leaves pools of light under them and on the wall across.
  {
   const splay=new T.LatheGeometry([[.46,.075],[.475,.085],[.60,.030],[.625,.030],[.64,.015],[.64,-.05]].reverse().map(q=>new T.Vector2(...q)),56);splay.rotateX(pi/2);splay.userData.part='stair window'
   const k=.85;for(let i=0;i<5;i++){
-   const x=A+.3+1.22*i,y=up(x)+1.72,z=Z1+.01 // Sunk into the wall, so that the way stays 6 ft wide.
+   const x=A+.3+1.22*i,y=Math.min(up(x)+1.72,Q-.63),z=Z1+.01 // Sunk into the wall, so that the way stays 6 ft wide.
    instance(splay,mar,x,y,z,k,k,1,pi);instance(windowRingG,windowRingM,x,y,z-.045,k,k,1,pi);instance(windowLotusG,windowInkM,x,y,z-.045,k,k,1,pi);instance(windowPaneG,windowViewM,x,y,z-.085,k,k,1,pi)
    instance(poolG,sunPoolM,x+.24,y-.92,Z1-.075,.5,.9,1,pi,-.32);instance(poolG,sunPoolM,Math.min(x+.4,CX-.45),y-.35,Z0+.075,.7,1.3,1,0,-.32)
   }
  }
  // Steps. Each stands on the solid hull.
- for(const [n1,x1,y1,a,b] of [[N1,A,F,Z0,Z1],[N2,B1,Y,W0,W1]])for(let n=1;n<n1;n++){const x=x1+(n-1)*G,y=y1+n*R;slab(x,x+G,Math.max(F-.04,y-.6),y-.04,a,b);slab(x-.025,x+G,y-.04,y,a,b,trim)}
- // The last steps stand in the opening of the deck, over the first landing, whose ceiling they keep clear of.
- for(let n=1;n<N3;n++){const x=B-n*G,y=L+n*R,[a,b]=y>C-.05?[ZM-H,ZM+H]:[Z0,Z1];slab(x,x+G,x<B1?C:y-.6,y-.04,a,b);slab(x,x+G+.025,y-.04,y,a,b,trim)}
+ for(const [n1,x1,y1,a,b] of [[N1,A,F,Z0,Z1],[N2,B1,Y,Z0,Z1]])for(let n=1;n<n1;n++){const x=x1+(n-1)*G,y=y1+n*R;slab(x,x+G,Math.max(F-.04,y-.6),y-.04,a,b);slab(x-.025,x+G,y-.04,y,a,b,trim)}
+ // The last steps point to the middle of the curve. The first ones stand on the floor of the passage; the others are a slab of their own over the second flight, with a sloping soffit.
+ for(let n=1;n<N3;n++){
+  const s=(n-1)*GO,y=L+n*R,t=at3(s),body=s<SJ-.5?Q+.01:y-.28
+  const step=(s0,l,y0,y1,m)=>{const [x,z]=on(s0,0);box(x+Math.cos(t)*l/2,(y0+y1)/2,z-Math.sin(t)*l/2,l,y1-y0,2*H+.004,m,t)}
+  step(s,GO*1.05,body,y-.04,mar);step(s-.025,GO*1.05+.025,y-.04,y,trim)
+ }
+ bent(SJ-.1,END+.02,-I,J,under(SJ-.1)-.05,under(SJ-.1)+.04,mar,5,R/GO)
  // A skirting that follows each flight, on both walls.
  const skirt=(x0,y0,x1,y1,z,d)=>box((x0+x1)/2,(y0+y1)/2,z,Math.hypot(x1-x0,y1-y0),.2,d,eleM,0,Math.atan2(y1-y0,x1-x0))
- for(const [z,n] of [[Z0,1],[Z1,-1]]){skirt(A,F+R+.12,B0,Y+.12,z+n*.025,.05);skirt(O+1.1,up3(O+1.1)+.12,B,L+R+.12,z+n*.025,.05)}
- for(const [z,n] of [[W0,1],[W1,-1]])skirt(B1,Y+R+.12,U,L+.12,z+n*.025,.05)
- // The two landings.
- slab(B0-.015,B1,Y-.6,Y-.04,Z0,Z1);slab(CX,B1,Y-.6,Y-.04,W0,Z0);slab(B0-.025,CX,Y-.04,Y,Z0,Z1,courtP);slab(CX,B1,Y-.04,Y,W0,Z1,courtP)
- {const l=[[U,W0],[E,W0],[E,K2],[K1,Z1],[U,Z1]];sheet(l,L-.35,.31,mar);sheet(l,L-.04,.04,courtP);sheet([[P,Z0],[P,Z1],[K1,Z1],[E,K2],[E,Z0]].reverse(),C,.05,mar);slab(U-.025,U,L-.04,L,W0,W1,trim)}
- slab(O-.02,O+.015,C-.1,deck-.03,ZM-H,ZM+H);slab(O-.26,O+.025,deck-.03,deck+.014,ZM-H,ZM+H,trim)
- // Ceiling, and the marble edge of the opening in the deck.
- slab(X0,O+G,C,C+.05,Z0,Z1);slab(O+G,B1,C-.05,C,Z0,Z1);slab(CX,E,C,C+.05,W0,Z0);slab(O,P,C-.03,C+.01,Z0,ZM-H);slab(P-.01,P+.03,C,deck+.012,ZM-H,ZM+H,trim);for(const s of [-1,1])slab(O,P,C,deck+.012,ZM+(s<0?-S:H),ZM+(s<0?-H:S))
+ for(const [z,n] of [[Z0,1],[Z1,-1]]){skirt(A,F+R+.12,B0,Y+.12,z+n*.025,.05)}
+ for(const o of [-H,H-.025])bent(0,END-1.1,o,o+.025,L+R+.02,L+R+.22,eleM,6,R/GO)
+ for(const [z,n] of [[Z0,1],[Z1,-1]])skirt(B1,Y+R+.12,U,L+.12,z+n*.025,.05)
+ // The landings and the floor of the passage.
+ slab(B0-.015,B1,Y-.6,Y-.04,Z0,Z1);slab(B0-.025,B1,Y-.04,Y,Z0,Z1,courtP)
+ {
+  const l=[[XB,Z0],[CX,Z0],[CX,W0],[E,W0],[E,K2],[K1,Z1],[U,Z1],[U,W1],[JE,W1],on(reach(JE,J),J),...[3,2,1,0].map(i=>on(reach(JE,J)*i/4,J)),on(SB/2,J),on(SB,J)];sheet(l,Q,TH-.04,mar);sheet(l,L-.04,.04,courtP);slab(U-.025,U,L-.04,L,Z0,Z1,trim)
+  // Ceiling: all but the opening, from whose open end it runs along the hull again.
+  const e=on(END,H),f=on(END,-H),k=(e[1]-Z1)/(e[1]-f[1]);sheet([[X0,Z0],[CX,Z0],[CX,W0],[E,W0],[E,K2],[K1,Z1],[e[0]+(f[0]-e[0])*k,Z1],...[6,5,4,3,2,1,0].map(i=>on(-LAP+(END+LAP)*i/6,-H)),on(-LAP,J),on(SB,J),[XB,Z1],[X0,Z1]],C,.05,mar)
+ }
+ bent(END-.02,END+.015,-H,H,C-.1,deck-.03,mar,1);bent(END-.025,END+.26,-H,H,deck-.03,deck+.014,trim,1)
+ // The marble edge of the opening in the deck.
+ bent(-LAP-.03,-LAP+.01,-H,H,C,deck+.012,trim,1);for(const o of [-S,H])bent(-LAP,END,o,o+S-H,C,deck+.012,trim)
  // Brass handrails on both sides of every flight.
  {
   const h=.92,q=.11,run=(x0,x1,z,n,f,k=q)=>{handrail([[x0-Math.sign(x1-x0)*.25,f(x0)+h-.08,z+n*k],...Array.from({length:9},(_,i)=>{const x=x0+(x1-x0)*i/8;return [x,f(x)+h,z+n*k]}),[x1+Math.sign(x1-x0)*.2,f(x1)+h+.02,z+n*k]],brass);for(let i=0;i<4;i++){const x=x0+(x1-x0)*(i+.3)/4;box(x,f(x)+h-.03,z+n*k/2,.018,.018,k,brass)}}
-  for(const [z,n] of [[Z0,1],[Z1,-1]])run(A,B0-.1,z,n,up);for(const [z,n] of [[W0,1],[W1,-1]])run(B1,U-.1,z,n,up2)
-  run(B-.1,O+.25,Z0,1,up3,.30);run(B-.1,O+.25,Z1,-1,up3,.07)
+  for(const [z,n] of [[Z0,1],[Z1,-1]])run(A,B0-.1,z,n,up);for(const [z,n] of [[Z0,1],[Z1,-1]])run(B1,U-.1,z,n,up2)
+  for(const [o,w] of [[-H+.07,-H],[H-.07,H+.05]]){
+   const s0=.1,s1=END-.25,y=s=>up3(s)+h;handrail([[s0-.25,y(s0)-.08],...Array.from({length:13},(_,i)=>{const s=s0+(s1-s0)*i/12;return [s,y(s)]}),[s1+.2,y(s1)+.02]].map(([s,y])=>{const [x,z]=on(s,o);return [x,y,z]}),brass)
+   for(let i=0;i<4;i++){const s=s0+(s1-s0)*(i+.3)/4;bent(s-.009,s+.009,Math.min(o,w),Math.max(o,w),y(s)-.039,y(s)-.021,brass,1)}
+  }
  }
- // The rail round the opening on the deck: three sides, open towards the stern, beside the porch. After the client's picture it is a lantern: pierced marble screens with soft light inside, between posts with a finial. The light stays inside the screens, so nobody on the steps looks into it.
+ // The rail round the opening on the deck, which is open towards the bow. The client had the heavy sides with pillars and lit screens taken away: the ship's own railing guards the side along the hull, and a slim brass railing the other side and the end, so that both take little room.
  lift=deck
- const screenOf=glow=>{const t=texture(512,512,c=>{
-  const g=c.createRadialGradient(256,256,40,256,256,380);g.addColorStop(0,glow?'#ffd79a':'#e9c48c');g.addColorStop(1,glow?'#e8a557':'#c9975a');c.fillStyle=g;c.fillRect(0,0,512,512)
-  const k=512/3,draw=()=>{c.beginPath();for(let i=-1;i<4;i++)for(let j=-1;j<4;j++){const x=(i+.5)*k,y=(j+.5)*k;for(const q of [0,pi/4]){for(let e=0;e<=4;e++){const a=q+pi/4+e*pi/2,r=k*.40;e?c.lineTo(x+r*Math.cos(a),y+r*Math.sin(a)):c.moveTo(x+r*Math.cos(a),y+r*Math.sin(a))}}for(let e=0;e<4;e++){const a=e*pi/2;c.moveTo(x+k*.4*Math.cos(a),y+k*.4*Math.sin(a));c.lineTo(x+k*.5*Math.cos(a),y+k*.5*Math.sin(a));const b=a+pi/4;c.moveTo(x+k*.4*Math.cos(b),y+k*.4*Math.sin(b));c.lineTo(x+k*.71*Math.cos(b),y+k*.71*Math.sin(b))}}c.stroke()}
-  c.lineJoin='round';c.lineWidth=22;c.strokeStyle=glow?'#3a2310':'#8d7350';draw();c.lineWidth=15;c.strokeStyle=glow?'#1c130a':'#f1eadf';draw()
- });t.wrapS=t.wrapT=T.RepeatWrapping;return t}
- const screenM=liveM(0xffffff,{map:screenOf(false),emissive:0xffffff,emissiveMap:screenOf(true),emissiveIntensity:.62,roughness:.6})
- const guard=(x0,z0,x1,z1,n)=>{
-  const l=Math.hypot(x1-x0,z1-z0),r=-Math.atan2(z1-z0,x1-x0),x=(x0+x1)/2,z=(z0+z1)/2;for(const [y,h,t] of [[.11,.22,.2],[.25,.06,.16],[.53,.5,.05],[.80,.06,.15],[.875,.09,.17],[.955,.07,.2]])box(x,y,z,l,h,t,trim,r)
-  for(let i=0;i<=n;i++){const u=x0+(x1-x0)*i/n,v=z0+(z1-z0)*i/n;box(u,.52,v,.19,1.04,.19,trim);box(u,.12,v,.23,.24,.23,trim);box(u,1.07,v,.25,.07,.25,trim);instance(kalashG,trim,u,1.105,v,.24,.2,.24)}
-  // The screens: one face to the steps and one to the deck, with the pattern at its true size.
-  const L=l/n-.19,g=new T.PlaneGeometry(L,.49),w=g.attributes.uv;for(let i=0;i<w.count;i++)w.setX(i,(w.getX(i)-.5)*L/.49);g.userData.part='stair screen'
-  for(let i=0;i<n;i++){const u=x0+(x1-x0)*(i+.5)/n,v=z0+(z1-z0)*(i+.5)/n;for(const s of [0,1]){const a=r+s*pi;instance(g,screenM,u+.031*Math.sin(a),.525,v+.031*Math.cos(a),1,1,1,a)}}
-  keepOut(Math.min(x0,x1)-.06,Math.min(z0,z1)-.06,Math.max(x0,x1)+.06,Math.max(z0,z1)+.06)
+ {
+  const o=H+.025,s0=-LAP-.02,s1=END-.03,TOP=1.02,c0=on(s0,-o),c1=on(s0,H+.02),part=(g,n)=>{g.userData.part=n;return g},rod=(a,b,n)=>new T.LatheGeometry([new T.Vector2(b,-.5),new T.Vector2(a,.5)],n),bar=part(rod(.009,.009,8),'stair baluster'),newel=part(rod(.021,.024,14),'stair newel')
+  const line=(at,l,n)=>{
+   handrail(Array.from({length:13},(_,i)=>{const [x,z]=at(i/12);return [x,deck+TOP,z]}),brass)
+   for(let i=0;i<8;i++){const [x,z,r]=at((i+.5)/8);box(x,.10,z,l/8+.002,.022,.022,brass,r);box(x,.86,z,l/8+.002,.016,.016,brass,r)}
+   for(let i=1;i<n;i++){const [x,z]=at(i/n);instance(bar,brass,x,TOP/2,z,1,TOP,1)}
+   for(let i=0;i<24;i++){const [x0,z0]=at(i/24),[x1,z1]=at((i+1)/24);keepOut(Math.min(x0,x1)-.02,Math.min(z0,z1)-.02,Math.max(x0,x1)+.02,Math.max(z0,z1)+.02)}
+  }
+  line(u=>{const s=s0+(s1-s0)*u;return [...on(s,-o),at3(s)]},(s1-s0)*(1-o/well.r),40)
+  line(u=>[c0[0]+(c1[0]-c0[0])*u,c0[1]+(c1[1]-c0[1])*u,at3(s0)+pi/2],o+H+.02,14)
+  for(const [x,z] of [c0,on((s0+s1)/2,-o),on(s1,-o),c1]){instance(newel,brass,x,TOP/2,z,1,TOP,1);instance(smooth,brass,x,TOP+.02,z,.036,.036,.036);box(x,.012,z,.08,.024,.08,brass)}
  }
- guard(O+.07,ZM-H-.1,P+.1,ZM-H-.1,2);guard(P+.1,ZM-H-.1,P+.1,ZM+H+.1,1);guard(P+.1,ZM+H+.1,O+.07,ZM+H+.1,2)
  lift=0
  // Lamps: bowls that hang high over the flights and along the outer wall of the gallery.
- for(const [x,y,z,p,k] of [[A+1.2,4.7,(Z0+Z1)/2,40,1.35],[(CX+B1)/2,5.7,(Z0+Z1)/2,34,1.2]]){box(x,(y+C)/2,z,.018,C-y,.018,brass);instance(bowl,brass,x,y,z,k,k,k);instance(smooth,flame,x,y+.2,z,.035,.085,.035);lanterns.push([x,y-.25,z,p,1,.93,.85])}
- // Over the upper landing the ceiling is low, so its lamp is on the wall.
- wallLamp((U+E)/2,L+1.6,W0+.04,0);lanterns.push([(U+E)/2,L+1.75,W0+.4,20,1,.93,.85])
+ for(const [x,y,z,p,k] of [[A+1.2,4.7,(Z0+Z1)/2,40,1.35]]){box(x,(y+C)/2,z,.018,C-y,.018,brass);instance(bowl,brass,x,y,z,k,k,k);instance(smooth,flame,x,y+.2,z,.035,.085,.035);lanterns.push([x,y-.25,z,p,1,.93,.85])}
+ // Over the landings and in the passage the ceiling is low, so the lamps are on the walls.
+ for(const [x,y,z,p] of [[(U+E)/2,L+1.6,W0,20],[JE+.3,L+1.6,W0,16],[XB+.6,L+1.6,Z0,16],[CX+.4,Y+1.5,Z0,24]]){wallLamp(x,y,z+.04,0);lanterns.push([x,y+.15,z+.4,p,1,.93,.85])}
  K=deckLevel/8.16
 }
 }

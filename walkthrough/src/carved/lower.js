@@ -114,6 +114,36 @@
  blockM(10.35+SHIP,12.25+SHIP,FLOOR,FLOOR+.006,CZ-.95,CZ+.95,pinkS);blockM(10.41+SHIP,12.19+SHIP,FLOOR,FLOOR+.009,CZ-.89,CZ+.89,mar);
  const rust=surface(0x9a5a46);for(const [n,r,l,w,h,m,o] of [[16,.6,.2,.085,.012,pinkS,0],[8,.36,.2,.1,.014,rust,.5],[8,.27,.15,.07,.017,pinkS,0]])for(let i=0;i<n;i++){const a=(i+o)*2*pi/n;instance(smooth,m,11.3+SHIP+r*Math.cos(a),FLOOR+.006,CZ-r*Math.sin(a),l,h,w,a)}
  instance(smooth,brass,11.3+SHIP,FLOOR+.006,CZ,.1,.02,.1)
+ // A second bhandar on the lotus, facing the aisle. Share the enamel relief and chased lid with the deck chest.
+ {
+  const original=scene.children.find(o=>o.userData.bhandar),chest=original.clone(false)
+  chest.userData={lowerBhandar:true};chest.position.set(11.3+SHIP,BOWSTAIR.low+.014,CZ)
+  // The final two triangles of the photographic mesh are its flat cap (tools/bhandar.py).
+  // Replace it with a lid cut through to a dark well, wide enough for folded notes and coins.
+  const body=original.geometry,g=new T.BufferGeometry()
+  for(const [key,a] of Object.entries(body.attributes))g.setAttribute(key,a)
+  g.setIndex(new T.BufferAttribute(body.index.array.subarray(0,body.index.count-6),1));chest.geometry=g
+  const lid=original.children.find(o=>o.geometry.type==='PlaneGeometry'),top=.55223
+  const rect=(p,w,d)=>{p.moveTo(-w,-d);p.lineTo(w,-d);p.lineTo(w,d);p.lineTo(-w,d);p.closePath();return p}
+  const ring=(w,d,a,b,y,mat)=>{
+   const s=rect(new T.Shape(),w,d);s.holes.push(rect(new T.Path(),a,b))
+   const geo=new T.ShapeGeometry(s),uv=geo.attributes.uv
+   for(let i=0;i<uv.count;i++)uv.setXY(i,.5+uv.getX(i)/(2*w),.5+uv.getY(i)/(2*d))
+   geo.rotateX(-pi/2);const o=new T.Mesh(geo,mat);o.position.y=top+y;chest.add(o)
+  }
+  const metal=color=>new T.MeshBasicMaterial({color,toneMapped:false,fog:false})
+  const silver=metal(0xc2c4bf),lip=metal(0xe7e8e3),edge=metal(0x626460),inside=metal(0x211812)
+  ring(.55,.185,.136,.021,0,lid.material);ring(.226,.078,.136,.021,.005,silver);ring(.15,.035,.136,.021,.015,lip)
+  const bar=(x,y,z,w,h,d,m)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,top+y,z);chest.add(o);return o}
+  for(const e of [-1,1]){
+   bar(0,.002,e*.077,.452,.005,.002,edge);bar(e*.225,.002,0,.002,.005,.152,edge)
+   bar(0,.01,e*.034,.30,.01,.002,edge);bar(e*.149,.01,0,.002,.01,.066,edge)
+   bar(0,-.025,e*.022,.276,.08,.002,inside);bar(e*.137,-.025,0,.002,.08,.042,inside)
+   for(const k of [-1,1]){const rivet=new T.Mesh(new T.SphereGeometry(.008,10,6),lip);rivet.position.set(e*.20,top+.005,k*.052);chest.add(rivet)}
+  }
+  bar(0,-.065,0,.276,.002,.046,metal(0x080503)).userData.lowerMoneySlot=true
+  scene.add(chest)
+ }
  // The side door from inside: carved posts, a lintel and a gable. The doors of the two rooms wear the same, smaller and without the gable.
  for(const s of [-1,1]){
   blockM(...[G+s*(H-.03),G+s*(H+.33)].sort((a,b)=>a-b),FLOOR,HEAD+.02,z1-.14,z1,mar);box(G+s*(H+.15),FLOOR+1.7,z1-.16,.24,2.5,.06,vineM);box(G+s*(H+.15),FLOOR+.17,z1-.1,.44,.34,.24,mar)

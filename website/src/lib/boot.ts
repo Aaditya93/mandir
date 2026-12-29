@@ -7,6 +7,7 @@ export type BootState =
 
 const NO_WEBGL = 'This browser cannot show 3D graphics. Update Safari or Chrome, or turn on hardware acceleration, then try again.'
 const NO_FRAME = 'The browser could not draw the first view. Try again with fewer graphics effects.'
+const BROKEN = 'This version of the walkthrough has an error and cannot start. Your browser is fine. Try again after the next update.'
 const NO_DOWNLOAD = 'The walkthrough did not finish downloading. Check your connection and try again.'
 // Share of the bar given to each stage.
 const DATA = 0.55
@@ -56,6 +57,8 @@ function fail(message: string, error?: unknown) {
 function renderFailed(error?: unknown) {
   window.clearTimeout(stallTimer)
   if (error) console.error(error)
+  // A mistake in the code is not a graphics problem, so lighter graphics would not help.
+  if (error instanceof ReferenceError || error instanceof TypeError) return set({ phase: 'error', message: BROKEN })
   const offerLow = !isLowPower()
   set({ phase: 'error', message: offerLow ? NO_FRAME : NO_WEBGL, offerLow })
 }

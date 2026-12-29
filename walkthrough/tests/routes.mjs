@@ -18,7 +18,7 @@ try{
   // These start on the ground: up the staircase outside to the ship's door, into the lower mandir, and from the foot of the stair between the two doors up to the deck beside the porch.
   // The ship's staircase, up and down. Each leg starts where the last one ended, so the change of level is tested too.
   const climb=(name,legs)=>{const bad=[];legs.forEach(([x,z],i)=>{if(i&&!window.viewRoute(x,z))bad.push(legs[i-1]+'>'+[x,z]);window.viewAt(x,z)});out[name]=bad.concat(document.getElementById('level').textContent+' '+window.viewState().y.toFixed(2))}
-  const out1=[[21.08,17],[24.9,14.3],[23.38,13.1],[21.93,11.3],[21.08,9.5],[21.08,8.9],[21.08,8]],enter=[[21.08,6.5],[21.08,3.5]],rise=[[21.08,5.9],[24,5.9],[26.8,5.9],[27.86,5.9],[27.86,3.74],[30,3.74],[32.75,3.74],[32.75,5.9],[32.05,5.95],[31.4,5.95],[30,5.95],[28.5,5.95],[27,5.9],[34.78,-3]]
+  const out1=[[21.08,17],[24.9,14.3],[23.38,13.1],[21.93,11.3],[21.08,9.5],[21.08,8.9],[21.08,8]],enter=[[21.08,6.5],[21.08,3.5]],rise=[[21.08,5.9],[24,5.9],[26.8,5.9],[28.3,5.9],[30.5,5.9],[33.2,5.9],[33.2,3.74],[30,3.74],[27.95,3.74],[27.9,5.5],[25,5.6],[25,7.2],[25.8,7.2],[26.4,7.17],[27.7,7.06],[29.2,6.87],[30.7,6.6],[34.78,-3]]
   const start=()=>document.getElementById('walk').click(),inside=()=>{start();for(const q of [...out1,...enter])window.viewAt(...q)}
   start();climb('up',[...out1,...enter,...rise])
   start();climb('down',[...out1,...enter,...rise].reverse())

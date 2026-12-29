@@ -7,8 +7,11 @@ const toLevel=(l,east)=>{gallery=[false,true,east?2:'top','high'][l]}
 const BOWSTAIR=BOWSTAIR_DATA,HOLD=HOLD_DATA,APPROACH=APPROACH_DATA,DOORWAY={x:DOOR.x,half:DOOR.half,front:DOOR.front,back:DOOR.back}
 // `aloft` tells whether a walker on the level 'stair' is past the first flight, beside the south room (locationLabel in carve.mjs).
 let aloft=false
+// `over` tells whether the walker is on the passage back to the last flight, which lies over the first flight and the first landing. It changes on the upper landing, where the two meet.
+let over=false
 // The floor in the ship's door, up to its sill, and the first steps outside it, where one passes from the level 'stair' to the ground.
-const gang=(x,z)=>z>7.2&&(z<=DOOR.front?Math.abs(x-DOOR.x)<1.1:z<DOOR.front+.72&&Math.abs(x-DOOR.x)<APPROACH.half-.32),inWell=(x,z)=>x>BOWSTAIR.out&&x<BOWSTAIR.open&&Math.abs(z-BOWSTAIR.axis)<BOWSTAIR.half
+const gang=(x,z)=>z>7.2&&(z<=DOOR.front?Math.abs(x-DOOR.x)<1.1:z<DOOR.front+.72&&Math.abs(x-DOOR.x)<APPROACH.half-.32),wellAt=(x,z)=>{const {cx,cz,r,a0}=BOWSTAIR.well;return [(Math.atan2(x-cx,z-cz)-a0)*r,Math.hypot(x-cx,z-cz)-r]},inWell=(x,z)=>{const {half,length,lap}=BOWSTAIR.well,[s,o]=wellAt(x,z);return s>-lap&&s<length&&Math.abs(o)<half}
+// The last flight is curved along the ship's railing: wellAt turns a place into metres up along its middle line and metres to the side of it.
 // The staircase outside belongs to the ground. atDoor is the ship's door, where that level and 'stair' hand over. outerStep gives the height of its steps, or null beside them.
 const atDoor=(x,z)=>Math.abs(x-DOOR.x)<1.1&&z>7.2&&z<DOOR.front+.72
 // The flight is curved: outerAt turns a place into metres along its middle line and metres to the side of it.
@@ -20,13 +23,14 @@ function outerStep(x,z){
  const [s,off]=outerAt(x,z);return s<(count-1)*tread&&Math.abs(off)<half?top-rise*(1+Math.floor(s/tread+1e-6)):null
 }
 // On the level 'stair' the last flight counts on its first steps only, up to `under`; on the level 'top' it counts over its whole length. The levels hand over on those steps.
-const lastFlight=x=>{const {low,rise,first,second,third,turn,tread}=BOWSTAIR;return low+rise*(first+second+Math.min(third,Math.max(0,1+Math.floor((turn-x)/tread+1e-6))))}
+const lastFlight=(x,z)=>{const {low,rise,first,second,third,well}=BOWSTAIR;return low+rise*(first+second+Math.min(third,Math.max(0,1+Math.floor(wellAt(x,z)[0]/well.run+1e-6))))}
 // Heights of the stair as laid out for a deck at 8.16 m, scaled to the real one, over the rock.
 const stairY=(x,z)=>{if(!aloft&&z>DOOR.front&&gang(x,z))return outerStep(x,z);const y=stairLevel(x,z);return y===null?null:y*deck/8.16+RISE}
 // Inside an outline, and m metres or more from its walls.
 const inside=(l,x,z,m=0)=>{let odd=false;for(let i=0;i<l.length;i++){const [a,b]=l[i],[c,d]=l[(i+1)%l.length];if((b>z)!==(d>z)&&x<a+(c-a)*(z-b)/(d-b))odd=!odd;const t=Math.min(1,Math.max(0,((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2)));if(m&&Math.hypot(x-a-t*(c-a),z-b-t*(d-b))<m)return false}return odd}
 const inHold=(x,z)=>{
  if(aloft)return false
+ if(Math.abs(x-(11.3+SHIP))<.31&&Math.abs(z-HOLD.axis)<.725)return false
  const v=Math.abs(z)
  // The way in through the ship's door, the door of the mandir behind it, and the floor before the first step.
  if(Math.abs(x-DOOR.x)<1.1&&z>DOOR.back-.4&&z<7.3||Math.abs(x-ENTRY.x)<1.1&&z>HOLD.door-.4&&z<HOLD.door+.3||inside(HOLD.way,x,z,.1))return true
@@ -35,13 +39,17 @@ const inHold=(x,z)=>{
  return inside(HOLD.hall,x,z,.24)&&!(x<HOLD.room[1][0]+1.95)&&!(Math.abs(v-HOLD.row)<.42&&HOLD.posts.some(p=>Math.abs(p-x)<.42))&&!(x>28.4+SHIP&&x<29.5+SHIP&&HOLD.gates.some(q=>q.some(g=>Math.abs(g-z)<.12)))&&!HOLD.niches.some(([X,Z,a])=>{const p=x-X,q=z-Z,c=Math.cos(a),s=Math.sin(a);return Math.abs(p*c-q*s)<1.12&&p*s+q*c<1.04})
 }
 function stairLevel(x,z){
- const {foot,land0,land1,top1,turn,under,tread,first,second,cross,side:[w0,w1]}=BOWSTAIR,step=n=>.68+.17*n,[z0,z1]=HOLD.mouth,near=z>z0+.05&&z<z1-.05
- // The first flight along the hull and its landing, which crosses to the second lane; that lane; the upper landing; and the first steps of the last flight.
+ const {foot,land0,land1,top1,well,tread,first,second}=BOWSTAIR,step=n=>.68+.17*n,[z0,z1]=HOLD.mouth,near=z>z0+.05&&z<z1-.05,[s,o]=wellAt(x,z)
+ // The passage with its landings and the first steps of the last flight; then, under it, the first flight along the hull, its landing, and the second flight up to the landing at the bow.
+ if(over){
+  if(inWell(x,z)&&s<=well.under||s>-.3&&s<0&&Math.abs(o)<well.half)return s<0?step(first+second):lastFlight(x,z)*8.16/deck
+  return inside(HOLD.upper,x,z,.05)?step(first+second):null
+ }
+
  if(near&&x>=foot-.25&&x<land0)return step(1+Math.floor((x-foot)/tread+1e-6))
- if(x>=land0&&x<land1&&(near||x>cross+.05&&z>w0+.05&&z<z1-.05))return step(first)
- if(x>=land1&&x<top1&&z>w0+.05&&z<w1-.05)return step(first+1+Math.floor((x-land1)/tread+1e-6))
+ if(near&&x>=land0&&x<land1)return step(first)
+ if(near&&x>=land1&&x<top1)return step(first+1+Math.floor((x-land1)/tread+1e-6))
  if(x>=top1&&inside(HOLD.lane,x,z,.05))return step(first+second)
- if(x<turn&&x>=under&&inWell(x,z))return lastFlight(x)*8.16/deck
  if(inHold(x,z)||gang(x,z))return .68
  return null
 }
@@ -88,7 +96,7 @@ function height(x,z){
  if(!gallery)return groundAt(x,z)
  const l=levelOf()
  if(gallery==='top'){
-  if(inWell(x,z))return lastFlight(x)+RISE
+  if(inWell(x,z))return lastFlight(x,z)+RISE
   if(onBridge(x,z))return bridgeY(x)
   if(aboard(x,z))return deckTop+.73*temple.height((34-x)/.59,9.144-z/.59)
  }
@@ -108,7 +116,7 @@ function free(x,z,fx=camera.position.x,fz=camera.position.z){
  const h=height(x,z)
  if(Math.abs(h-height(fx,fz))>.21)return false
  if(gallery==='top'){
-  if(inWell(x,z))return Math.abs(z-BOWSTAIR.axis)<BOWSTAIR.half-.18
+  if(inWell(x,z))return Math.abs(wellAt(x,z)[1])<BOWSTAIR.well.half-.18
   if(onBridge(x,z))return Math.abs(z)<BRIDGE.half-.2
   if(!aboard(x,z))return terrace.free(x,z,x,z)
  }

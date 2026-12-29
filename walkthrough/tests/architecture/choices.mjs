@@ -59,32 +59,39 @@ async function measure({plan, GATE, ROAD_GATE, DOOR, ENTRY, BOWSTAIR, APPROACH, 
  {
   const rect = [ENTRY.x - 1.9, -3.2, BOWSTAIR.far + .6, 11.2], cuts = new Map()
   const at = (y, up) => {const k = (up ? 'u' : 'd') + y.toFixed(2); if (!cuts.has(k)) cuts.set(k, cut(rect, y, {up, reach: up ? 6 : 1.2})); return cuts.get(k)}
-  // From the hall through the mandir's side door, up the first flight along the hull, across the landing, up the second lane, and back along the hull onto the deck beside the porch.
-  const aisle = (HOLD.mouth[0] + HOLD.mouth[1]) / 2, lane = (BOWSTAIR.side[0] + BOWSTAIR.side[1]) / 2, low = (BOWSTAIR.cross + BOWSTAIR.land1 - .25) / 2, high = (BOWSTAIR.top1 + BOWSTAIR.far) / 2 + .08 // the handrails reach .25 m over the landings
-  const stops = [[ENTRY.x, 3.6], [ENTRY.x, aisle], [low, aisle], [low, lane], [high, lane], [high, aisle], [BOWSTAIR.out - 1.2, aisle]]
+  // From the hall through the mandir's side door, up the two flights along the hull, round on the landing at the bow, back along the passage over the rooms and the first landing, and up along the railing to the deck, towards the bow.
+  const aisle = (HOLD.mouth[0] + HOLD.mouth[1]) / 2, lane = (BOWSTAIR.side[0] + BOWSTAIR.side[1]) / 2, high = (BOWSTAIR.top1 + BOWSTAIR.far) / 2 + .08, nook = (BOWSTAIR.cross + BOWSTAIR.edge) / 2 - .05 // the handrails reach .25 m over the landings
+  // The last flight is curved round (cx, cz), along the ship's railing: `on` gives the place s metres up along its middle line and o metres to the side, with the direction across the way.
+  const {cx, cz, r: bend, a0, length: rise16, half: gap} = BOWSTAIR.well, on = (s, o = 0) => {const a = a0 + s / bend; return [cx + (bend + o) * Math.sin(a), cz + (bend + o) * Math.cos(a), Math.sin(a), Math.cos(a)]}
+  const stops = [[ENTRY.x, 3.6], [ENTRY.x, aisle], [high, aisle], [high, lane], [nook, lane], [nook, 5.55], [BOWSTAIR.back + .7, 5.55], [BOWSTAIR.back + .7, on(-.7)[1]], on(-.3).slice(0, 2)]
   // Each point with the direction across the way (sx along x, sz along z), so that the places beside it are checked too. On the flights sz says which way they climb.
-  const path = stops.slice(1).flatMap(([c, d], i) => {const [a, b] = stops[i], l = Math.hypot(c - a, d - b); return range(0, l, .04).map(t => [a + (c - a) * t / l, b + (d - b) * t / l, Math.abs(d - b) / l, (c - a) / l])})
+  const path = stops.slice(1).flatMap(([c, d], i) => {const [a, b] = stops[i], l = Math.hypot(c - a, d - b); return range(0, l, .04).map(t => [a + (c - a) * t / l, b + (d - b) * t / l, Math.abs(d - b) / l, (c - a) / l])}).concat(range(-.3, rise16 + .8, .04).map(s => [...on(s), true]))
   let h = sill, headroom = 99, stuck = null, risers = []
   const treads = []
-  for (const [x, z, sx, sz] of path) {
+  for (const [x, z, sx, sz, last] of path) {
    const v = at(Math.ceil((h + .3) * 20) / 20, false).level(x, z)
    if (isNaN(v) || v - h > .24 || h - v > .05) {if (v - h > .24 || h - v > .05) stuck ??= [x, z, v]; continue}
-   if (v - h > .1) {risers.push(v - h); h = v; treads.push([x + .14 * sz, z, h, sx, sz])} else h = Math.max(h, v)
+   if (v - h > .1) {risers.push(v - h); h = v; treads.push([x + .14 * sz, z - (last ? .14 * sx : 0), h, sx, sz, last])} else h = Math.max(h, v)
    const c = at(Math.ceil((h + .3) * 20) / 20, true)
    for (const o of [-.45, 0, .45]) {const u = c.solid(x + o * sx, z + o * sz) ? .3 : c.level(x + o * sx, z + o * sz) - h; if (u < headroom) headroom = u}
   }
   // Clear width between whatever stands beside the treads, at hand, hip and head height, on a few treads of each flight.
-  let width = 9
-  for (const [x, z, h2, sx, sz] of treads.filter(t => t[4] && t[2] > RISE + 1 && t[2] < deck - .9).filter((_, i) => i % 5 === 2)) {
+  let width = 9, lastWidth = 9
+  for (const [x, z, h2, sx, sz, last] of treads.filter(t => t[4] && t[2] > RISE + 1 && t[2] < deck - .9).filter((_, i) => i % 5 === 2)) {
    // Looking down from 1.75 m over a tread, the first thing seen must be the tread itself. A handrail or a wall is seen first where it stands.
-   const strip = [x - .04, z - 1.6, x + .04, z + 1.6], seen = cut(strip, h2 + 1.75, {reach: 2})
-   const free = v => !seen.solid(x, v) && Math.abs(seen.level(x, v) - h2) < .03
-   let a = z, b = z; while (a > z - 1.55 && free(a - .01)) a -= .01; while (b < z + 1.55 && free(b + .01)) b += .01
-   width = Math.min(width, b - a)
+   // Across the way: along z on the straight flights, and square to the curve on the last one.
+   const strip = [x - .5, z - 1.6, x + .5, z + 1.6], seen = cut(strip, h2 + 1.75, {reach: 2})
+   const free = v => {const p = x + v * sx, q = z + v * Math.abs(sz); return !seen.solid(p, q) && Math.abs(seen.level(p, q) - h2) < .03}
+   let a = 0, b = 0; while (a > -1.55 && free(a - .01)) a -= .01; while (b < 1.55 && free(b + .01)) b += .01
+   if (last) lastWidth = Math.min(lastWidth, b - a); else width = Math.min(width, b - a)
   }
   // The opening in the deck, looked at from above: how far its middle is from the middle of the ship.
-  const above = cut([BOWSTAIR.out, 4, BOWSTAIR.open, 8], deck + .06, {reach: .4}), wide = range(4.1, 7.9, .01).filter(z => isNaN(above.level(BOWSTAIR.out + 2, z)) && !above.solid(BOWSTAIR.out + 2, z))
-  put('ship-stair', {openingAt: (wide[0] + wide.at(-1)) / 2, openingWidth: wide.at(-1) - wide[0], topAt: treads.at(-1)?.[0], footAt: treads[0]?.[0] - .14, risers: risers.length, top: h, clearWidth: width, headroom})
+  const above = cut([BOWSTAIR.open - .6, 4, BOWSTAIR.out + .3, 8.6], deck + .06, {reach: .4}), shaft = s => {const free = o => {const [x, z] = on(s, o); return isNaN(above.level(x, z)) && !above.solid(x, z)}; let a = 0, b = 0; while (a > -1.6 && free(a - .01)) a -= .01; while (b < 1.6 && free(b + .01)) b += .01; return [a, b]}, wide = shaft(rise16 / 2), broad = shaft(1) // where the handrails are still under the deck
+  // The marble edge of the opening, 5 cm wide, meets the foot of the ship's railing all the way: whatever of the deck shows between the two, from the open end to the bow end, at the height of the screens. And how far the flight turns.
+  const rails = cut([BOWSTAIR.open - .6, 4, BOWSTAIR.out + .3, 8.8], deck + .16, {reach: .2, step: .01}), bare = Math.max(...range(.3, rise16 - .2, .3).map(s => {let run = 0, most = 0; for (const o of range(gap + .05, gap + .25, .005)) {const [x, z] = on(s, o); run = rails.solid(x, z) || rails.level(x, z) > deck + .05 ? 0 : run + .005; most = Math.max(most, run)} return most}))
+  const mids = [.4, rise16 / 2, rise16 - .4].map(s => {const w = shaft(s), o = (w[0] + w.at(-1)) / 2; return [...on(s, o), o]}), way = (p, q) => Math.atan2(p[1] - q[1], q[0] - p[0]) * 180 / Math.PI
+  put('stair-on-railing', {gap: bare, turned: 2 * (way(mids[1], mids[2]) - way(mids[0], mids[1])), stray: Math.max(...mids.map(m => Math.abs(m[4])))})
+  put('ship-stair', {openingAt: on(rise16 / 2, (wide[0] + wide.at(-1)) / 2)[1], openingWidth: broad[1] - broad[0], topAt: treads.at(-1)?.[0], footAt: treads[0]?.[0] - .14, risers: risers.length, top: h, clearWidth: width, lastWidth, facing: Math.sign(treads.at(-1)?.[4]), headroom})
   // The door in the hull, seen from the walkway.
   const f = sill, door = [PORT - 2, 7.3, PORT + 2, 8.1], slices = range(.15, 2.15, .2).map(k => cut(door, f + k, {reach: .1}))
   let w = 9
@@ -212,11 +219,13 @@ async function measure({plan, GATE, ROAD_GATE, DOOR, ENTRY, BOWSTAIR, APPROACH, 
     put('ship-rooms', {rooms: parts.length, smaller: Math.min(...areas), unequal: Math.max(...areas) - Math.min(...areas), door: door(-1), gate: door(1), gateOffCentre: (() => {const l = range(-1.45, 1.45, .01).filter(z => open(28.3 + SHIP, z)); return Math.abs(l[0] + l.at(-1)) / 2})(), ceiling: Math.min(tall(-1), tall(1)), eastOfIdols: Math.min(...parts.map(p => p.x0)) - Math.max(...Object.values(made).map(m => m.box.max.x))})
     // Narrowest place between the walls of the stair, over the flights and the landing, and along the gallery to the bow, at chest height over the steps.
     let clear = 9; const {foot, land0, land1, top1, tread, first, rise} = BOWSTAIR, Y = RISE + BOWSTAIR.mid, high = RISE + BOWSTAIR.high, [z0, z1] = HOLD.mouth, stepAt = x => x < land0 ? F + rise * (1 + (x - foot) / tread) : x < land1 ? Y : x < top1 ? Y + rise * (1 + (x - land1) / tread) : high
-    for (const [x0, x1, z] of [[foot + .2, BOWSTAIR.cross - .1, (z0 + z1) / 2], [land1 + .1, top1 - .1, (BOWSTAIR.side[0] + BOWSTAIR.side[1]) / 2]]) for (const x of range(x0, x1, .3)) for (const u of [.7, 1.2]) {const p = [x, (x < land0 ? stepAt(x) : x < land1 ? Y : Y + rise * (1 + (x - land1) / tread)) + u, z]; clear = Math.min(clear, reach(p, [0, 0, 3]) + reach(p, [0, 0, -3]))}
+    for (const [x0, x1, z] of [[foot + .2, BOWSTAIR.cross - .1, (z0 + z1) / 2], [land1 + .1, top1 - .1, (z0 + z1) / 2]]) for (const x of range(x0, x1, .3)) for (const u of [.7, 1.2]) {const p = [x, (x < land0 ? stepAt(x) : x < land1 ? Y : Y + rise * (1 + (x - land1) / tread)) + u, z]; clear = Math.min(clear, reach(p, [0, 0, 3]) + reach(p, [0, 0, -3]))}
+    // The passage back to the last flight: over the rooms, and where it is tightest, between the wall of the hall and that flight.
+    const span = (x, z) => {const p = [x, high + 1.2, z]; return reach(p, [0, 0, 3]) + reach(p, [0, 0, -3])}, back = Math.min(...range(29.6, 32, .4).map(x => span(x, 3.7))), beside = Math.min(...range(BOWSTAIR.open + .2, BOWSTAIR.cross - .1, .2).map(x => span(x, 5.6)))
     // Looks from the hall and the rooms at the walls of the stair, and out of the hall at the place of the older way to it: how many go through.
     const shut = [.4, 1.1, 1.9].flatMap(y => [...range(ENTRY.x + 1.7, BOWSTAIR.clear - .2, .3).filter(x => x < HOLD.end - .06 || x > HOLD.end + .26).map(x => look([x, F + y, 3.6], [x, F + y, 5.9])).filter(h => !h || h.point.z > z0), ...range(BOWSTAIR.cross + .3, BOWSTAIR.far - .2, .3).map(x => look([x, F + y, 1.4], [x, F + y, 3.7])).filter(h => !h || h.point.z > BOWSTAIR.side[0])]).length
     const holes = shut
-    put('stair-passage', {narrowest: clear, footFromDoor: foot - ENTRY.x, ceiling: reach([foot - .03, RISE + 2.3, 5.9], [0, 9, 0]) + reach([foot - .03, RISE + 2.3, 5.9], [0, -9, 0]), holesInWalls: holes})
+    put('stair-passage', {narrowest: clear, back, beside, footFromDoor: foot - ENTRY.x, ceiling: reach([foot - .03, RISE + 2.3, 5.9], [0, 9, 0]) + reach([foot - .03, RISE + 2.3, 5.9], [0, -9, 0]), holesInWalls: holes})
    }
    const mast = [4.2, 4.6, 5, 5.4].filter(z => look([-1, RISE + 9.6, z], [6 + SHIP, RISE + 9.6, z])).length; put('no-ship-flag', {found: mast})
   }
@@ -302,7 +311,7 @@ async function measure({plan, GATE, ROAD_GATE, DOOR, ENTRY, BOWSTAIR, APPROACH, 
    // The gadis upstairs by their gilt bands of vines, the front of the altar as the furthest wide block of its height, and the spires in the room.
    {
     const gadis = blocks.filter(q => q.vines && q.box.min.y > deck + .9 && q.box.max.y < deck + 1.6 && q.box.min.x > 8 + SHIP && q.box.max.x < 13 + SHIP && q.box.max.z - q.box.min.z > .8 && q.box.max.z - q.box.min.z < 3).sort((p, q) => p.box.min.z - q.box.min.z), size = new T.Vector3(); let front = -99, spires = 0
-    scene.traverse(o => {if (!o.isInstancedMesh || furniture.has(o.parent)) return; o.geometry.computeBoundingBox(); for (let i = 0; i < o.instanceMatrix.count; i++) {o.getMatrixAt(i, g); g.premultiply(o.matrixWorld); b.copy(o.geometry.boundingBox).applyMatrix4(g); b.getSize(size); if (b.min.x < 8 + SHIP || b.max.x > 13 + SHIP || b.min.y < deck + .6 || b.max.y > deck + 5) continue; if (size.z > 5.5 && Math.abs(b.max.y - deck - .88) < .02) front = Math.max(front, b.max.x); if (o.geometry.type !== 'BoxGeometry' && size.y > .8 && size.y < 1.1 && size.z > .6 && size.z < .85) spires++}})
+    scene.traverse(o => {if (!o.isInstancedMesh || furniture.has(o.parent)) return; o.geometry.computeBoundingBox(); for (let i = 0; i < o.instanceMatrix.count; i++) {o.getMatrixAt(i, g); g.premultiply(o.matrixWorld); b.copy(o.geometry.boundingBox).applyMatrix4(g); b.getSize(size); if (b.min.x < 8 + SHIP || b.max.x > 13 + SHIP || b.min.y < deck + .6 || b.max.y > deck + 5) continue; if (size.z > 5.5 && Math.abs(b.max.y - deck - .88) < .02) front = Math.max(front, b.max.x); if (o.geometry.type !== 'BoxGeometry' && size.y > .8 && size.y < 1.1 && Math.max(size.x, size.z) > .6 && Math.max(size.x, size.z) < .85) spires++}})
     put('mandir-altar-wall', {gap: gadis.length === 3 ? Math.min(gadis[1].box.min.z - gadis[0].box.max.z, gadis[2].box.min.z - gadis[1].box.max.z) : -1, sideOverhang: Math.max(gadis[0].box.max.x, gadis.at(-1).box.max.x) - front, spires})
    }
    // The side murtis: which is white and which is black by the middle tone of their colours, and how high they are.
@@ -310,6 +319,16 @@ async function measure({plan, GATE, ROAD_GATE, DOOR, ENTRY, BOWSTAIR, APPROACH, 
     const tone = k => {let n = 0, t = 0; for (const o of all) if (o.userData.sideMurti === k) {const c = o.geometry.attributes.color; for (let i = 0; i < c.count; i++) {n++; t += (c.getX(i) + c.getY(i) + c.getZ(i)) / 3}} return n ? t / n : -1}, tall = k => {const q = sides.get(k); return q ? q.max.y - q.min.y : 0}
     const turn = k => {let best = 0, at = -1; for (const o of all) if (o.userData.sideMurti === k) {const p = o.geometry.attributes.position, c = o.geometry.attributes.color; for (let i = 0; i < p.count; i++) {const x = p.getX(i) - .2, y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, z); if (y > .672 && y < .682 && x > .045 && r < .11 && r > best && c.getX(i) - c.getZ(i) < .12) {best = r; at = Math.atan2(-k * z, x) * 180 / Math.PI}}} return at}
     put('mandir-side-murtis', {leftTone: tone(1), rightTone: tone(-1), leftHeight: tall(1), rightHeight: tall(-1), leftTurn: turn(1), rightTurn: turn(-1)})
+   }
+   // The murtis on the side walls: the whole room holds five. Each stands on a gilt gadi, faces its opposite wall and leaves the way through the side doors free.
+   {
+    const wall = new Map(); scene.traverse(o => {if (o.userData.wallMurti) {o.geometry.computeBoundingBox(); wall.set(o.userData.wallMurti, {o, q: o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)})}})
+    const two = [...wall.values()], span = (q, k) => q.max[k] - q.min[k], centre = (q, k) => (q.min[k] + q.max[k]) / 2, height = Math.max(...[...sides.values()].map(q => q.max.y - q.min.y))
+    // Which way the face looks: the foremost point of the head, the tip of the nose, against the axis of the head.
+    const turned = two.map(({o}) => {const p = o.geometry.attributes.position; let r = 0, at = 90; for (let i = 0; i < p.count; i++) {const x = p.getX(i) - .2, y = p.getY(i), z = p.getZ(i), h = Math.hypot(x, z); if (y > .672 && y < .682 && x > .045 && h < .11 && h > r && o.geometry.attributes.color.getX(i) - o.geometry.attributes.color.getZ(i) < .12) {r = h; at = Math.abs(Math.atan2(z, x)) * 180 / Math.PI}} return at})
+    const gadi = two.filter(({q}) => blocks.some(k => k.vines && Math.abs(centre(k.box, 'x') - centre(q, 'x')) < .05 && Math.abs(centre(k.box, 'z') - centre(q, 'z')) < .15 && q.min.y - k.box.max.y > 0 && q.min.y - k.box.max.y < .2)).length
+    const low = cut([10 + SHIP, -3, 13.7 + SHIP, 3], deck + .8, {reach: .05}), way = Math.min(...two.map(({q}) => {const s = Math.sign(centre(q, 'z')); let z = 0; while (z < 3 && !low.solid(centre(q, 'x'), s * z)) z += .01; return z}))
+    put('mandir-five-murtis', {murtis: (own.length ? 1 : 0) + sides.size + wall.size, onSideWalls: two.filter(({q}) => Math.max(-q.min.z, q.max.z) > 2.85).length, gadis: gadi, sameHeight: Math.max(...two.map(({q}) => Math.abs(span(q, 'y') - height))), sameFoot: Math.max(...two.map(({q}) => Math.abs(q.min.y - Math.min(...[...sides.values()].map(k => k.min.y))))), opposite: two.length === 2 ? Math.abs(centre(two[0].q, 'x') - centre(two[1].q, 'x')) : 9, turned: Math.max(...turned), wayFree: way})
    }
    put('mandir-murtis-in-line', {fronts: Math.max(...fronts) - Math.min(...fronts), mainHeight: main.max.y - main.min.y})
    // The pillars between the doors, by their guardians, the wall left between two openings, and the clear width between the round pillars of the hall at their foot.
@@ -543,7 +562,7 @@ async function measure({plan, GATE, ROAD_GATE, DOOR, ENTRY, BOWSTAIR, APPROACH, 
    put('lobby-gate', {count: boards.length, ownPlate, blue, x: f ? f.min.x + .5775 /* the plate stands .77 m in front of the pillars' line, at .75 of the size */ : NaN, z, plateWidth: f ? f.max.z - f.min.z : NaN, pillars: runs.filter(q => q.solid).length, clearWidth: gaps[2] ?? NaN, clearHeight: Math.min(...range(x - .3, x + .3, .05).map(u => over.level(u, z)).filter(v => !isNaN(v))), height: Math.max(...points([x - .5, -10.9, x + .5, -4.8], .04).map(([u, v]) => top.level(u, v)).filter(v => !isNaN(v))), besideNorth: gaps[0] ?? NaN, besideSouth: gaps[4] ?? NaN})
   }
   {const tint = {maroon: [0, 0], indigo: [0, 0]}, one = new T.Matrix4(), at = new T.Vector3()
-   scene.traverse(o => {const k = {0x7a2320: 'maroon', 0x27336f: 'indigo'}[o.material?.color?.getHex()]; if (!k || !o.isInstancedMesh || furniture.has(o.parent)) return; for (let i = 0; i < o.instanceMatrix.count; i++) {o.getMatrixAt(i, one); at.setFromMatrixPosition(one.premultiply(o.matrixWorld)); if (Math.abs(at.z - 18) < 1.2) for (const [n, x] of [GATE, 63.77].entries()) if (Math.abs(at.x - x) < (n ? 8 : 5)) tint[k][n]++}})
+   scene.traverse(o => {const k = {0x7a2320: 'maroon', 0x27336f: 'indigo'}[o.material?.color?.getHex()]; if (!k || !o.isInstancedMesh || furniture.has(o.parent)) return; for (let i = 0; i < o.instanceMatrix.count; i++) {o.getMatrixAt(i, one); at.setFromMatrixPosition(one.premultiply(o.matrixWorld)); if (Math.abs(at.z - 18) < 1.2) for (const [n, x] of [ROAD_GATE, 63.77].entries()) if (Math.abs(at.x - x) < (n ? 8 : 5)) tint[k][n]++}})
    let green = 0; scene.traverse(o => {for (const m of [o.material ?? []].flat()) if ([0x1f7276, 0x2d6e6a, 0x1c5a48].includes(m.color?.getHex()) || /vec3\(\.012,\.155,\.165\)|vec3\(\.008,\.17,\.17\)/.test(m.userData.paint ?? '')) green++})
    put('gate-colours', {green, maroonMain: tint.maroon[0], maroonSecond: tint.maroon[1], indigoMain: tint.indigo[0], indigoSecond: tint.indigo[1]})}
   // The interiors after the client's pictures of 2026-12-29.
@@ -575,7 +594,7 @@ async function measure({plan, GATE, ROAD_GATE, DOOR, ENTRY, BOWSTAIR, APPROACH, 
      // The gold hearts of the lotuses in the pool, beads of less than 3.5 cm, are not flowers of their own.
      else if (inCourt(x, z) && y < 2 && !(bloom === 1 && m.getMaxScaleOnAxis() < .035)) wineLeaf ? wine++ : bloom === 2 ? white++ : orange++}
    })
-   put('ship-windows', {onHull: hull}); put('stair-windows', {count: Math.min(inside, n['stair window'] ?? 0), pools: n['sun pool'] ?? 0}); put('stairwell-lantern', {screens: n['stair screen'] ?? 0}); put('deck-flower', {count: flower, width: wide})
+   put('ship-windows', {onHull: hull}); put('stair-windows', {count: Math.min(inside, n['stair window'] ?? 0), pools: n['sun pool'] ?? 0}); put('stairwell-railing', {screens: n['stair screen'] ?? 0, balusters: n['stair baluster'] ?? 0, newels: n['stair newel'] ?? 0}); put('deck-flower', {count: flower, width: wide})
    // Lamps and carved panels inside the two mandirs. The globes on the walls are larger than those round a hanging lamp.
    {const n = {hangingAbove: 0, hangingBelow: 0, wallAbove: 0, wallBelow: 0, endPanels: 0}; scene.traverse(o => {const k = o.geometry?.userData.part; if (!o.isInstancedMesh) return; for (let i = 0; i < o.instanceMatrix.count; i++) {
      o.getMatrixAt(i, m); const e = m.elements, where = e[13] > RISE + 7.4 ? 'Above' : 'Below'
@@ -589,8 +608,15 @@ async function measure({plan, GATE, ROAD_GATE, DOOR, ENTRY, BOWSTAIR, APPROACH, 
     let bare = 0; if (stone) {const mid = (b.min.x + b.max.x) / 2, hall = new T.Box3(new T.Vector3(mid - 5, b.min.y - .1, -3.9), new T.Vector3(mid + 5, b.max.y + .5, 3.9)), q = new T.Box3(), near = all.filter(o => {const g = o.isInstancedMesh ? o : o.geometry; g.computeBoundingBox(); return q.copy(g.boundingBox).applyMatrix4(o.matrixWorld).intersectsBox(hall)})
      for (let i = 0; i < 12; i++) for (let j = 0; j < 9; j++) {const hit = new T.Raycaster(new T.Vector3(mid - 4.8 + i * 9.6 / 11, b.min.y - .02, -3.75 + j * 7.5 / 8), new T.Vector3(0, 1, 0), 0, 3).intersectObjects(near, false)[0]; if (!hit || hit.point.y > b.min.y + .6 && hit.object.material.customProgramCacheKey() !== 'hall-ceiling') bare++}}
     put('hall-ceiling', {bare, pendant: n.pendant, shells: n.shells, flowers: n.flowers, fans: n.fans, figures: n.figure, frieze: n.frieze, white: !!face && Math.min(...face) > .55 && Math.max(...face) / Math.min(...face) < 1.6, width: b.max.x - b.min.x, headroom: stone ? ray.intersectObjects(all, false)[0]?.distance ?? NaN : NaN})}
-   {const all = [], b = new T.Box3(), r = new T.Box3(); let round = null; scene.traverse(o => {if (o.userData.bhandar) all.push(o); if (o.geometry?.type === 'CircleGeometry' && o.position.y > RISE + 7.4 && (!round || o.position.x < round.position.x)) round = o})
-    if (all[0]) b.setFromObject(all[0]); if (round) r.setFromObject(round); put('bhandar', {count: all.length, offMiddle: Math.abs(b.min.z + b.max.z) / 2, fromCircle: r.min.x - b.max.x, length: b.max.z - b.min.z, onFloor: b.min.y - r.min.y})}
+   {const boxes = [], b = new T.Box3()
+    scene.traverse(o => {if (o.userData.lowerBhandar) boxes.push(o)})
+    if (boxes.length) b.setFromObject(boxes[0])
+    const c = b.getCenter(new T.Vector3())
+    const ray = new T.Raycaster(new T.Vector3(c.x, b.max.y + .1, c.z), new T.Vector3(0, -1, 0))
+    const hit = ray.intersectObjects(boxes, true)[0]
+    put('lower-bhandar', {opening: !!hit?.object.userData.lowerMoneySlot && hit.distance > .15, count: boxes.length, offset: Math.hypot(c.x - (11.3 + SHIP), c.z - HOLD.axis), width: b.max.z - b.min.z, foot: b.min.y - RISE - BOWSTAIR.low})}
+   {const all = [], b = new T.Box3(), r = new T.Box3(); let round = null, slots = 0; scene.traverse(o => {if (o.userData.moneySlot) slots++; if (o.userData.bhandar) all.push(o); if (o.geometry?.type === 'CircleGeometry' && o.position.y > RISE + 7.4 && (!round || o.position.x < round.position.x)) round = o})
+    if (all[0]) b.setFromObject(all[0]); if (round) r.setFromObject(round); put('bhandar', {count: all.length, slots: slots, offMiddle: Math.abs(b.min.z + b.max.z) / 2, fromCircle: r.min.x - b.max.x, length: b.max.z - b.min.z, onFloor: b.min.y - r.min.y})}
    put('sanctum-lights', {pools: n['sanctum pool'] ?? 0}); put('moon-garden', {white, wine, orange})
    // The canopy in the garden pool: its dome, the arches between its eight pillars, and the water that is left round its lowest step.
    {const dome = new T.Box3(), one = new T.Box3(), pool = new T.Box3(); scene.traverse(o => {if (!o.isMesh) return; const part = o.geometry.userData.part; if (part === 'moon dome') {o.geometry.computeBoundingBox(); o.getMatrixAt(0, m); dome.copy(o.geometry.boundingBox).applyMatrix4(m.premultiply(o.matrixWorld))} else if (o.material.userData.water && !furniture.has(o.parent)) {one.setFromObject(o); if (one.min.x > 89.6 && one.max.x < 118.3 && one.min.z > -27) pool.copy(one)}})

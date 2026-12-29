@@ -16,20 +16,21 @@ const bellG=lathe([[1,0],[1.03,.1],[.97,.22],[.84,.5],[.58,.82],[.3,.97],[.2,1.0
 const blockM=(x0,x1,y0,y1,z0,z1,m=mar)=>box((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,m)
 // Under every murti lies a carved marble slab, at the client's request: a foot, a band of vines, a gilt line, a row of lotus petals and a plain top. u0 to u1 is its width, y its underside, h its height,
 // v0 to v1 its depth from the back to the front. With `east` it faces +x and its width runs along z; otherwise it faces +z.
+// With `back` it faces -z instead, and v runs from its wall towards -z.
 // With `bold` it is the gadi, the seat of a murti, which the client wants to see from the hall, first for the three murtis upstairs and then for all: brighter marble, a gilt band of vines and a wider top.
 const platM=white(),platVineM=white('vela',{aspect:4,tile:.9});platM.color.set(0xffffff);platM.userData.finish={color:new T.Color(1,1,1)};platVineM.userData.paint='diffuseColor.rgb=vec3(.74,.43,.13);gild=.7;'
-const murtiSlab=(u0,u1,y,h,v0,v1,east,bold)=>{
- const b=(e,p,q,m)=>east?blockM(v0,v1+e,y+p*h,y+q*h,u0-e,u1+e,m):blockM(u0-e,u1+e,y+p*h,y+q*h,v0,v1+e,m)
+const murtiSlab=(u0,u1,y,h,v0,v1,east,bold,back)=>{
+ const b=(e,p,q,m)=>east?blockM(v0,v1+e,y+p*h,y+q*h,u0-e,u1+e,m):back?blockM(u0-e,u1+e,y+p*h,y+q*h,-v1-e,-v0,m):blockM(u0-e,u1+e,y+p*h,y+q*h,v0,v1+e,m)
  if(bold){b(.02,0,.22,platM);b(-.03,.22,.6,platVineM);b(-.015,.6,.63,brass);b(-.035,.63,.8,platM);b(.03,.8,1,platM)}
  else{b(0,0,.2,mar);b(-.03,.2,.62,vineM);b(-.018,.62,.67,brass);b(-.035,.67,.86,mar);b(0,.86,1,mar)}
- const petal=(u,v,side)=>{const w=.047,d=.03,r=.125*h;instance(pearl,bold?platM:mar,east?v:u,y+(bold?.715:.765)*h,east?u:v,side===east?w:d,r,side===east?d:w)}
+ const petal=(u,v,side)=>{const w=.047,d=.03,r=.125*h;instance(pearl,bold?platM:mar,east?v:u,y+(bold?.715:.765)*h,east?u:back?-v:v,side===east?w:d,r,side===east?d:w)}
  const row=(a,z,f)=>{const n=Math.max(1,Math.round((z-a)/.09));for(let i=0;i<n;i++)f(a+(i+.5)*(z-a)/n)}
  row(u0+.03,u1-.03,u=>petal(u,v1-.022,false));for(const u of [u0+.022,u1-.022])row(v0,v1-.03,v=>petal(u,v,true))
 }
 // The front of an altar after the client's photograph: a plain white marble block with a low plinth, a strip along the top, flat slabs with open joints between them, and a top that stands out over a moulding.
-// u0 to u1 is its width, y0 to y1 its height, v its face and n the number of slabs. It stands before a body that is already there, and `east` is as in murtiSlab.
-const altarFront=(u0,u1,y0,y1,v,n,east)=>{
- const b=(p,q,r,t,d)=>east?blockM(v-.04,v+d,r,t,p,q,platM):blockM(p,q,r,t,v-.04,v+d,platM),h=y1-y0,foot=y0+.16*h,strip=y1-.24*h,J=.008
+// u0 to u1 is its width, y0 to y1 its height, v its face and n the number of slabs. It stands before a body that is already there, and `east` and `back` are as in murtiSlab.
+const altarFront=(u0,u1,y0,y1,v,n,east,back)=>{
+ const b=(p,q,r,t,d)=>east?blockM(v-.04,v+d,r,t,p,q,platM):back?blockM(p,q,r,t,-v-d,.04-v,platM):blockM(p,q,r,t,v-.04,v+d,platM),h=y1-y0,foot=y0+.16*h,strip=y1-.24*h,J=.008
  b(u0,u1,y0,y1,0);b(u0,u1,y0,foot-J,.03);b(u0,u1,strip,y1-.12*h,.018);b(u0,u1,y1-.12*h,y1-.05*h,.04);b(u0,u1,y1-.05*h,y1,.065)
  for(let i=0;i<n;i++)b(u0+(u1-u0)*i/n+(i?J/2:0),u0+(u1-u0)*(i+1)/n-(i<n-1?J/2:0),foot,strip-J,.018)
 }
@@ -203,9 +204,8 @@ for(const s of [-1,1]){
  for(let i=0;i<8;i++){const x=15.6+i*1.17;box(x,2.45,s*3.96,.86,2.1,.1,mar);box(x,2.4,s*3.92,.64,1.7,.08,figM);box(x,3.6,s*3.92,.98,.09,.2,mar);box(x,1.36,s*3.92,.98,.08,.2,mar)}
  // These pillars stand near the side walls, at the client's request, so that nothing hides the three doors of the sanctum. They stood at 2.75 before.
  for(const x of [17,22.4]){column(x,s*3.25,.86);gildColumn(x,s*3.25,.86)}
- // The lower bands and the panels of the last room end before the altar, so that nothing is cut off behind the shrines.
+ // The lower bands of the last room end before the altar, so that nothing is cut off behind the shrines. Its two carved panels on each side wall gave way to a shrine with a murti, at the client's request (murti.js).
  for(const [y,h,d,m,x] of [[.9,.4,.08,eleM,11.3],[1.14,.08,.13,mar,11.3],[3.75,.26,.08,vineM,9.25]])box((x+13.75)/2,y,s*(TRIO.room-d/2),13.75-x,h,d,m)
- for(const x of [11.6,12.9]){const w=TRIO.room;box(x,2.45,s*(w-.02),.86,2.1,.06,mar);box(x,2.4,s*(w-.05),.64,1.7,.06,figM);box(x,3.55,s*(w-.06),.98,.09,.14,mar);box(x,1.36,s*(w-.06),.98,.08,.14,mar)}
 }
 // The two end walls of the hall wear the carving of its long sides, at the client's request; they were bare. u runs along the wall in z, `x` is its face and `out` the way into the hall.
 {

@@ -21,6 +21,8 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "bhairav-figure-outline.png": "/model/bhairav-figure-outline.88b4ddfb.png",
     "bhairav-figure-sides.json": "/model/bhairav-figure-sides.b21f9d47.json",
     "bhairav-figure.jpg": "/model/bhairav-figure.9786cc75.webp",
+    "bhandar.bin": "/model/bhandar.bd6c9573.bin",
+    "bhandar.jpg": "/model/bhandar.5d006df9.webp",
     "border_inlay.jpg": "/model/border_inlay.4e7931ee.webp",
     "brass.jpg": "/model/brass.0130a42d.webp",
     "brass_n.jpg": "/model/brass_n.824dded8.jpg",
@@ -72,7 +74,7 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "inlay_diamond.jpg": "/model/inlay_diamond.a98eadaa.jpg",
     "jala.jpg": "/model/jala.3ab5bc73.jpg",
     "jangha.jpg": "/model/jangha.8e015755.jpg",
-    "lightmap.jpg": "/model/lightmap.7d8a421d.jpg",
+    "lightmap.jpg": "/model/lightmap.922378b6.jpg",
     "lime_plaster.jpg": "/model/lime_plaster.2dbfcd8e.webp",
     "lime_plaster_n.jpg": "/model/lime_plaster_n.5acf0d74.jpg",
     "lime_plaster_orm.jpg": "/model/lime_plaster_orm.b15e0cf8.jpg",
@@ -163,6 +165,8 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "bhairav-figure-outline.png": "/model/bhairav-figure-outline.88b4ddfb.png",
     "bhairav-figure-sides.json": "/model/bhairav-figure-sides.b21f9d47.json",
     "bhairav-figure.jpg": "/model/bhairav-figure.72292f5f.webp",
+    "bhandar.bin": "/model/bhandar.bd6c9573.bin",
+    "bhandar.jpg": "/model/bhandar.d9cfbb55.webp",
     "border_inlay.jpg": "/model/border_inlay.5d8c7679.webp",
     "brass.jpg": "/model/brass.f3eac292.webp",
     "brass_n.jpg": "/model/brass_n.18b7080d.jpg",
@@ -214,7 +218,7 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "inlay_diamond.jpg": "/model/inlay_diamond.c04574d3.webp",
     "jala.jpg": "/model/jala.e2102220.jpg",
     "jangha.jpg": "/model/jangha.6deeeb61.jpg",
-    "lightmap.jpg": "/model/lightmap.116121b7.jpg",
+    "lightmap.jpg": "/model/lightmap.6e8305ba.jpg",
     "lime_plaster.jpg": "/model/lime_plaster.fbebb6b0.webp",
     "lime_plaster_n.jpg": "/model/lime_plaster_n.a4e8c107.jpg",
     "lime_plaster_orm.jpg": "/model/lime_plaster_orm.a8304846.jpg",
@@ -310,13 +314,14 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "saraswati-figure-sides.json",
     "figurehead.json",
     "elephant.json",
+    "bhandar.bin",
     "side-parshva.bin",
     "side-shyam.bin",
     "vidyadevi-a.bin",
     "vidyadevi-b.bin"
   ],
   "bytes": {
-    "full": 41522289,
-    "low": 16595393
+    "full": 42375212,
+    "low": 17455358
   }
 }
