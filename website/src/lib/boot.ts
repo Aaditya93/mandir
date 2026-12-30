@@ -99,12 +99,23 @@ function download(urls: Record<string, string>, files: Files, order: Promise<rea
     Object.defineProperty(files, name, { value, enumerable: true })
     advance('data', ++complete / assets.binary.length)
   }
+  // A weak connection can drop one file of many. It gets three more tries, after 1, 2 and 4 seconds.
+  const fetchAgain = async (name: string) => {
+    for (let wait = 1000; ; wait *= 2) {
+      try {
+        return await fetchOne(name)
+      } catch (error) {
+        if (wait > 4000) throw error
+        await new Promise((next) => setTimeout(next, wait))
+      }
+    }
+  }
   const waits = new Map<string, Promise<void>>()
   const settle = new Map<string, () => void>()
   for (const name of assets.binary) {
     // Reading a file before it has arrived is a mistake in the build (scripts/slices.mjs), so it says so.
     Object.defineProperty(files, name, { configurable: true, enumerable: true, get() { throw new TypeError(`${name} was used before it arrived`) } })
-    waits.set(name, new Promise<void>((done, fail) => settle.set(name, () => fetchOne(name).then(done, fail))))
+    waits.set(name, new Promise<void>((done, fail) => settle.set(name, () => fetchAgain(name).then(done, fail))))
   }
   // The engine asks for these two at once, so they come along with its code.
   for (const name of FIRST) settle.get(name)?.()
