@@ -16,6 +16,7 @@ This list does not replace a structural, fire or code review. A structural engin
 | Lift shafts | The printed car, 2000 × 1850 mm, does not fit in the drawn shaft, which is 1.85 m wide inside. | The shaft as drawn. |
 | Road frontage | The printed frontage is 112.25 m. The drawn line measures 160.3 m. | The drawn line. |
 | Site margin | The margin line cuts the back left corner of the building round the ship. | The building as drawn. |
+| Building round the ship, ground floor, two Gochari rooms at the front | One window each, in the wall to the front yard. | No window. The client had both removed on 2026-12-30 to place the flower mandir there. Ask how these rooms get air and light. |
 | All floors | No columns or beams are drawn. | Arcade columns about 4 m apart along the open passages. |
 
 ## Rooms closed on all sides

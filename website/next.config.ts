@@ -21,6 +21,14 @@ const nextConfig: NextConfig = {
         source: '/model/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
+      {
+        // Packed by scripts/assets.mjs. The browser unpacks them.
+        source: '/model/:file(.*\\.pack)',
+        headers: [
+          { key: 'Content-Encoding', value: 'br' },
+          { key: 'Content-Type', value: 'application/octet-stream' },
+        ],
+      },
     ]
   },
 }

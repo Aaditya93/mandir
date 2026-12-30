@@ -153,13 +153,15 @@ export const ENTRY={x:GATE,half:1.2,gate:.762}
 // The stair inside the ship, in metres above its foot, 6 ft wide. The client chose the place of the opening in the deck on a plan, close to the ship's door, wants to come out facing the bow and allowed a passage inside for it:
 // `first` risers along the hull from x = foot to a level stretch (land0 to land1); `second` risers on in the same lane to x = top1; a landing up to x = far, where one turns round; `back` risers towards the stern in the lane beside the second room (`side`: its z; it begins at x = cross, past the end wall of the mandir's hall); from there a level passage over the first flight to x = west; and `third` risers up to the deck, towards the bow, beside that passage.
 // `slab` is how thick the floor of the passage is and `end` the z of the wall along the hull at x = far, where the hull is narrower.
+// `niches` are the three shrines let into the walls (stair-shrine.js), at the client's request, who then asked for all of them to be 4 ft (1.219 m) deep: where one turns round, at the foot of the last flight and at the top of the third flight. x, y and z are the middle of the foot of each opening on the face of its wall, a the way it faces, k its size; half, tall and deep are the opening.
 // open is the closed end, towards the stern, of the opening in the deck, top the ceiling, pass the ceiling of the rooms.
 // The last flight is curved, at the client's request, so that it and its opening lie against the ship's railing all the way. The inner face of the railing there is a circle of 35.02 m round (cx, cz), true to 3 mm, and `well` is a flight round the same point: `r` to its middle line, `a0` the angle at its first step, `dir` 1 because it climbs towards the bow, `run` the tread on the middle line.
 // `inner` is the back of the wall beside the flight, `outer` the line of the wall along the hull, `half` from the middle line to the edge of the opening, `length` the way from the first step to the deck, `lap` how far the opening reaches back over the landing, and `under` the place from which the flight counts on the level 'stair' (walk.js). wellPoint gives the place s metres up the flight and o metres to the side of the railing.
 export const wellPoint=(s,o,{cx,cz,r,a0,dir}=BOWSTAIR.well)=>{const a=a0+dir*s/r;return [cx+(r+o)*Math.sin(a),cz+(r+o)*Math.cos(a)]}
 export const BOWSTAIR=(()=>{
  const low=.68*K,tread=.28,first=14,second=7,back=7,third=16,to=v=>+v.toFixed(4),rise=(DECK-low)/(first+second+back+third),foot=to(ENTRY.x+1.55),land0=to(foot+(first-1)*tread),land1=29.05,top1=to(land1+(second-1)*tread),turn=24.121,run=.286,r=34.054,cx=23.976,length=to((third-1)*run),well={cx,cz:-26.79,r,a0:Math.asin((turn-cx)/r),dir:1,run,length,inner:.96,outer:.928,half:.9144,lap:.08,under:.9}
- return {low,rise,tread,first,second,back,third,foot,land0,land1,top1,far:to(top1+1.83),end:6.5,cross:27.22,west:22.6,slab:.12,side:[2.74,4.7],mid:low+first*rise,turnY:low+(first+second)*rise,high:low+(first+second+back)*rise,well,out:to(wellPoint(length,0,well)[0]),open:to(turn-.08),top:7.3,pass:3.94,clear:top1}
+ const high=low+(first+second+back)*rise,turnY=low+(first+second)*rise
+ return {niches:[{x:to(top1+1.79),y:turnY+.42,z:4.62,a:-Math.PI/2,k:1.4},{x:22.64,y:high+.42,z:6.53,a:Math.PI/2,k:1},{x:28.13,y:high+.42,z:2.78,a:0,k:1}].map(n=>({...n,half:.58*n.k,tall:1.62*n.k,deep:1.219})),low,rise,tread,first,second,back,third,foot,land0,land1,top1,far:to(top1+1.83),end:6.5,cross:27.22,west:22.6,slab:.12,side:[2.74,4.7],mid:low+first*rise,turnY:low+(first+second)*rise,high:low+(first+second+back)*rise,well,out:to(wellPoint(length,0,well)[0]),open:to(turn-.08),top:7.3,pass:3.94,clear:top1}
 })()
 // The staircase from the forecourt to the ship's door (approach.js): one straight flight of `count` risers from the sill of the door (z1) towards the main gate, `half` metres to either side.
 // The client asked for a width of 6 ft (1.83 m), which is what is clear between the railings, then for the stair to come straight towards the gate, and then for the landing before the door to go and the flight to stand back against the ship, and then for it to be as short as possible: 20 risers of 18.5 cm and treads of 25 cm, 4.75 m long. The client then asked for 17 ft (5.18 m), so the treads are 27.3 cm. Its foot is at z = 13.92. The paving of the forecourt lies at -.012, and the risers are counted from there, so that all of them are equal.
@@ -201,6 +203,7 @@ const IN_SHIP=(()=>{
    if(p.z>${n(HOLD.door-.2)}&&p.z<${n(Z1+.07)}&&p.x>${n(D0)}&&p.x<${n(far+.1)}&&p.y<${n(RISE+BOWSTAIR.top+.06)})lifted=1.;
    if(abs(p.x-${n(DOOR.x)})<${n(DOOR.half+.02)}&&p.z>${n(HOLD.door-.2)}&&p.z<${n(DOOR.front-.005)}&&p.y<${n(RISE+(DOOR.head+.02)*k)})lifted=1.;
    if(p.x>${n(cross-.1)}&&p.x<${n(far+.1)}&&p.z>${n(side[0]-.05)}&&p.z<${n(Z0+.2)}&&p.y<${n(RISE+BOWSTAIR.top+.06)})lifted=1.;
+   ${BOWSTAIR.niches.map(q=>{const co=Math.abs(Math.cos(q.a)),si=Math.abs(Math.sin(q.a)),w=q.half+.05,d=q.deep+.12;return `if(abs(p.x-${n(q.x)})<${n(co*w+si*d)}&&abs(p.z-${n(q.z)})<${n(si*w+co*d)}&&p.y>${n(RISE+q.y-.1)}&&p.y<${n(RISE+q.y+q.tall+.1)})lifted=1.;`}).join('')}
    vec2 c=p.xz-vec2(${n(well.cx)},${n(well.cz)});float r=length(c);
    if(p.y>${n(RISE+high-.6)}&&p.x>${n(west-.1)}&&p.x<${n(out+.5)}&&p.z>${n(side[0]-.05)}&&r<${n(well.r+well.half+.1)}){
     float s=(atan(c.x,c.y)-${n(well.a0)})*${n(well.r)};lifted=1.;
@@ -224,14 +227,17 @@ function course(y,h,k,m){
  // Each layer is hollow as far as the steps in it, and over a landing to the end of it: along the first flight, along the second one, over the landing where one turns round and back up the third flight, and at last over the upper landing and up the last flight.
  const t=y+h,{cells,mouth:[Z0,Z1]}=HOLD,E1=ENTRY.x+ENTRY.half+.15,up=Math.min(well.length,Math.max(0,((t-high)/rise+1)*well.run))
  const arc=(s0,s1,o)=>s0===s1?[wellPoint(s0,o)]:Array.from({length:13},(_,i)=>wellPoint(s0+(s1-s0)*i/12,o))
+ // The hollow for each shrine in the wall, in the layers it passes through: turn round, last flight, third flight.
+ const [NE,NW,NN]=BOWSTAIR.niches.map(n=>t>n.y-.1&&y<n.y+n.tall+.12?n:null),bay=(n,f)=>n?f(n.half+.03,n.deep+.10):[]
+ const east=bay(NE,(w,d)=>[[far,NE.z-w],[far+d,NE.z-w],[far+d,NE.z+w],[far,NE.z+w]]),north=bay(NN,(w,d)=>[[NN.x-w,W0],[NN.x-w,W0-d],[NN.x+w,W0-d],[NN.x+w,W0]])
  let stairs
  if(t<=M-.06){const reach=Math.min(land0,foot+((t-low)/rise+1)*tread);stairs=[[E1,Z0],[reach,Z0],[reach,Z1],[E1,Z1]]}
  else if(t<=turnY-.06){const reach=Math.min(top1,land1+Math.max(0,((t-M)/rise+1)*tread));stairs=[[E1,Z0],[reach,Z0],[reach,Z1],[E1,Z1]]}
- else if(t<=high-.06){const reach=Math.max(land1,top1-Math.max(.05,((t-turnY)/rise+1)*tread));stairs=[[E1,Z0],[top1,Z0],[top1,W1],[reach,W1],[reach,W0],[far,W0],[far,EZ],[top1,Z1],[E1,Z1]]}
+ else if(t<=high-.06){const reach=Math.max(land1,top1-Math.max(.05,((t-turnY)/rise+1)*tread));stairs=[[E1,Z0],[top1,Z0],[top1,W1],[reach,W1],[reach,W0],[far,W0],...east,[far,EZ],[top1,Z1],[E1,Z1]]}
  else{
   // The hollow of the last flight and that of the stairwell are one: it leaves the lane along the hull where the end of the steps crosses its side.
   const a=well.a0+up/well.r,x=well.cx+Math.tan(a)*(Z1-well.cz),s0=(Math.asin((west-well.cx)/(well.r+well.outer))-well.a0)*well.r
-  stairs=[[E1,Z0],[cross,Z0],[cross,W0],[far,W0],[far,EZ],[top1,Z1],[Math.min(x,top1-.1),Z1],...arc(up,s0,well.outer),[west,Z1],[E1,Z1]]
+  stairs=[[E1,Z0],[cross,Z0],[cross,W0],...north,[far,W0],...east,[far,EZ],[top1,Z1],[Math.min(x,top1-.1),Z1],...arc(up,s0,well.outer),...(NW?[[west,NW.z+NW.half+.03],[west-NW.deep-.10,NW.z+NW.half+.03],[west-NW.deep-.10,NW.z-NW.half-.03],[E1,NW.z-NW.half-.03]]:[[west,Z1],[E1,Z1]])]
  }
  if(y>top)hole=[...arc(-well.lap,well.length,-S),...arc(well.length,-well.lap,S)]
  else if(mid>pass){holes.push(stairs);if(y<HOLD.top)holes.push(HOLD.room)}
@@ -329,7 +335,7 @@ function instance(g,m,`)
  s=cut(s,'for(let [x,z,w,d] of [[11,12.2,29,6.4]','for(let x=-30;x<147;x+=8)',"/* SITE */")
  s=swap(s,'for(let x=-30;x<147;x+=8){tree(x,-41-rand()*5','for(let x=GATE-84;x<149;x+=8){tree(x,backLine(x)-3.5-rand()*4')
  s=cut(s,'for(let a of [-.66,.66])box(102','const shadow=texture','')
- s=s.replace('/* SITE */',()=>part('site.js')+part('moon.js')+part('dvara.js')+'onShip(true,lanterns)\n'+part('marble.js').replace('/* MURTI */',()=>part('murti.js').replace('BHANDAR_X',BHANDAR)).replace('/* CEILING */',()=>part('hall-ceiling.js'))+'onShip(false,lanterns)\n'+part('terrace.js')+part('rayan.js')+part('bridge.js')+part('approach.js')+'onShip(true,lanterns)\n'+part('pools.js')+part('stair.js')+part('murtis.js')+part('lower.js')+part('ship.js').replace('/* HILL */',()=>part('hill.js'))+part('figurehead.js')+part('yard.js')+part('facade.js')+part('festival.js')+'torana(63.77)\ntorana(63.77,LOBBY_GATE)\n'+roomSource())
+ s=s.replace('/* SITE */',()=>part('site.js')+part('moon.js')+part('dvara.js')+'onShip(true,lanterns)\n'+part('marble.js').replace('/* MURTI */',()=>part('murti.js').replace('BHANDAR_X',BHANDAR)).replace('/* CEILING */',()=>part('hall-ceiling.js'))+'onShip(false,lanterns)\n'+part('terrace.js')+part('rayan.js')+part('bridge.js')+part('approach.js')+'onShip(true,lanterns)\n'+part('pools.js')+part('stair.js')+part('murtis.js')+part('stair-shrine.js')+part('lower.js')+part('ship.js').replace('/* HILL */',()=>part('hill.js'))+part('figurehead.js')+part('yard.js')+part('facade.js')+part('festival.js')+part('flower-shrine.js')+'torana(63.77)\ntorana(63.77,LOBBY_GATE)\n'+roomSource())
  // Walking rules follow the new ground.
  s=cut(s,'function gate(x){','gate(30);gate(64)',part('gate.js'))
  // The main gate has one more carved panel in its piers. Its top is 25 ft wide in all, with a name plate of 19 x 4 ft; the second one has three arches in the same design.

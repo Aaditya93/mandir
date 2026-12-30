@@ -89,14 +89,13 @@ type Files = Record<string, string | ArrayBuffer>
 // Downloads the model files, a few at a time and in the order in which the engine needs them. They land in `files`.
 // The function it returns waits for the files named, or for all of them.
 function download(urls: Record<string, string>, files: Files, order: Promise<readonly string[]>) {
-  const packed = 'DecompressionStream' in window
+  // Packed copies carry Content-Encoding: br, so the browser unpacks them. It does so only on secure pages and localhost.
+  const packed = window.isSecureContext
   let complete = 0
   const fetchOne = async (name: string) => {
     const response = await fetch(packed ? urls[name] + '.pack' : urls[name])
     if (!response.ok || !response.body) throw new Error(`${name}: ${response.status}`)
-    // Inflate as bytes arrive, without holding a second copy of the download in a Blob.
-    const plain = packed ? new Response(response.body.pipeThrough(new DecompressionStream('gzip'))) : response
-    const value = name.endsWith('.json') ? await plain.text() : await plain.arrayBuffer()
+    const value = name.endsWith('.json') ? await response.text() : await response.arrayBuffer()
     Object.defineProperty(files, name, { value, enumerable: true })
     advance('data', ++complete / assets.binary.length)
   }
@@ -128,7 +127,7 @@ function download(urls: Record<string, string>, files: Files, order: Promise<rea
   return { asked, ready: (names: string[]) => Promise.all(names.map((name) => waits.get(name))) }
 }
 
-const AHEAD = ['lightmap.jpg', 'plant.jpg', 'white_marble.jpg', 'dressed_stone.jpg', 'grass_ground.jpg', 'pilgrimage.jpg', 'pilgrimage_n.jpg', 'facade_ashlar_n.jpg', 'facade_jali_n.jpg', 'jangha.jpg', 'gaja.jpg', 'nara.jpg', 'padma.jpg', 'jala.jpg', 'vela.jpg', 'woven_asana_n.jpg', 'asphalt.jpg', 'facade_ashlar.jpg', 'facade_frieze.jpg', 'facade_tree_n.jpg', 'facade_vine_n.jpg', 'facade_path.jpg', 'print_indigo.jpg']
+const AHEAD = ['lightmap.jpg', 'plant.jpg', 'grass_ground.jpg', 'grass_ground_n.jpg', 'white_marble.jpg', 'white_marble_n.jpg', 'dressed_stone.jpg', 'dressed_stone_n.jpg', 'teak_veneer.jpg', 'pilgrimage.jpg', 'pilgrimage_n.jpg', 'jala.jpg', 'asphalt.jpg', 'asphalt_n.jpg', 'vela.jpg', 'gaja.jpg', 'jangha.jpg', 'nara.jpg', 'padma.jpg', 'facade_ashlar.jpg', 'facade_ashlar_n.jpg', 'facade_frieze.jpg', 'facade_tree_n.jpg', 'facade_vine_n.jpg', 'facade_jali_n.jpg', 'facade_path.jpg']
 const FIRST = ['sky.hdr', 'plant.bin']
 
 // Two frames: one to apply the change, one to be sure it has been painted.
@@ -140,7 +139,8 @@ async function run(host: HTMLElement) {
   const urls = low ? assets.low : assets.full
   progress(0, 'Loading the model')
 
-  const files: Files = { ...urls }
+  // The first view has the light at half size. The engine fetches the full one (`light`) after it.
+  const files: Files = { ...urls, 'lightmap.jpg': assets.low['lightmap.jpg'] }
   let engine: typeof import('@/engine/walkthrough')
   let lost: unknown
   const early: HTMLImageElement[] = []
@@ -158,7 +158,7 @@ async function run(host: HTMLElement) {
         const image = new Image()
         // Asked for in the same way as the engine does, or the browser would fetch it twice.
         if (name !== 'lightmap.jpg') image.crossOrigin = 'anonymous'
-        image.src = urls[name]
+        image.src = files[name] as string
         early.push(image)
       }
     },
@@ -175,6 +175,7 @@ async function run(host: HTMLElement) {
       host,
       files,
       low,
+      light: low ? undefined : assets.full['lightmap.jpg'],
       ready,
       onBuild: (part) => advance('build', part),
       onProgress: (count, all) => {

@@ -167,10 +167,20 @@ if(web){
  // The page hands over ready files: image addresses, and the binary ones already fetched. LOW is the lighter version for phones.
  const code=raise(src.replace(/^import .*$/gm,''),
   ["if(Uint8Array.fromBase64)return Uint8Array.fromBase64(files[name]).buffer;",'return files[name];'],
-  ["loader.load('data:image/jpeg;base64,'+files[name+'.jpg'])","(WITHIN_ROOMS.test(name)?later:atOnce)(files[name+'.jpg'])"],
-  // The first view is from outside. On phones the pictures that hang indoors wait until it can be drawn.
-  ['const loader=new T.TextureLoader(loading)',"const loader=new T.TextureLoader(loading),waiting=[],WITHIN_ROOMS=/^(window_view|mural_|dhurrie|cane_weave|ceiling_rose|floor_medallion)/,atOnce=url=>loader.load(url),later=url=>{if(!LOW||sceneReady)return atOnce(url);const t=new T.Texture();waiting.push([t,url]);return t}"],
-  ['sceneReady=true;invalidate()',"sceneReady=true;invalidate();const pictures=new T.ImageLoader();for(const [t,url] of waiting.splice(0))pictures.load(url,image=>{t.image=image;t.needsUpdate=true;invalidate()})"],
+  ["loader.load('data:image/jpeg;base64,'+files[name+'.jpg'])","(FIRST_VIEW.test(name)?atOnce:later)(files[name+'.jpg'],name)"],
+  // The first view is from outside. Pictures that change nothing in it wait until it has been drawn. FIRST_VIEW was measured: each picture was blanked in turn, on a wide and a tall screen, and these changed the view. Add a new picture here when it can be seen from outside.
+  ['const loader=new T.TextureLoader(loading)',`const loader=new T.TextureLoader(loading),waiting=[],FIRST_VIEW=/^(alpha|plant|grass_ground|white_marble|dressed_stone|teak_veneer|pilgrimage|asphalt|lime_plaster|gold_leaf|brass)(_n|_orm)?$|^(jala|vela|gaja|jangha|padma|nara|facade_.*|taleti_.*)$/,atOnce=url=>loader.load(url),later=(url,name='')=>{
+   if(sceneReady)return atOnce(url)
+   const t=new T.Texture();waiting.push([t,url])
+   // Until the picture comes, a finish has a plain colour, and a flat face and an even polish in its data. A figure has nothing, so its cut-out hides it.
+   if(name){const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.fillStyle=name.endsWith('_n')?'#8080ff':name.endsWith('_orm')?'#ffb000':'#b8aea0';x.fillRect(0,0,1,1);t.image=c;t.needsUpdate=true}
+   return t}`],
+  // Four at a time, unpacked before they reach the graphics chip, so that moving about stays smooth meanwhile. Copies of a picture (photo() with another size) share it.
+  ['sceneReady=true;invalidate()',`sceneReady=true;invalidate();afterFirst=()=>{const queue=waiting.splice(0),share=async()=>{for(let next;next=queue.shift();){const [t,url]=next,image=new Image();image.crossOrigin='anonymous';image.src=url;try{await image.decode()}catch{continue}
+    const all=new Set([t,...Object.values(texCache).filter(q=>q.source===t.source)]);for(const q of all)q.dispose();t.source.data=image;for(const q of all)q.needsUpdate=true;invalidate()}}
+   const rest=()=>{for(let i=0;i<4;i++)share()}
+   // A computer starts with the light at half size and then gets the full one.
+   if(options.light){const image=new Image();image.src=options.light;image.decode().then(()=>{if(!lmTexture.evened){lmTexture.dispose();lmTexture.image=image;lmTexture.needsUpdate=true;invalidate()}},()=>{}).then(rest)}else rest()}`],
   ["img.src='data:image/jpeg;base64,'+files['lightmap.jpg']","img.src=files['lightmap.jpg']"],
   ["Uint8Array.from(atob(files['murti-depth.bin']),c=>c.charCodeAt(0))","new Uint8Array(files['murti-depth.bin'])"],
   ["Uint8Array.from(atob(files[deep]),c=>c.charCodeAt(0))","new Uint8Array(files[deep])"],
@@ -201,6 +211,7 @@ if(web){
  const out=await build({stdin:{contents:imports+`
 export async function start(options){
 const LOW=options.low,stick={x:0,y:0}
+let afterFirst=null // Loads what the first view does not need.
 // A slice of building lasts about a twentieth of a second. Then the browser gets a turn.
 let sliceEnd=0
 const turn=new MessageChannel(),turns=[];turn.port1.onmessage=()=>turns.shift()()
@@ -219,7 +230,7 @@ function firstFrame(t){
   frame(t)
  }catch(error){options.onRenderError?.(error);return}
  if(renderer.getContext().isContextLost()){document.body.classList.add('loading');options.onRenderError?.();return}
- if(!document.body.classList.contains('loading'))options.onFirstFrame?.()
+ if(!document.body.classList.contains('loading')){options.onFirstFrame?.();afterFirst?.();afterFirst=null}
 }
 canvas.addEventListener('webglcontextrestored',()=>{renderer.shadowMap.needsUpdate=true;invalidate()})
 return {setStick(x,y){stick.x=x;stick.y=y;if(x||y){press=null;invalidate()}},redraw:invalidate}

@@ -10,6 +10,8 @@ declare module '@/engine/walkthrough' {
     host: HTMLElement
     files: Record<string, string | ArrayBuffer>
     low: boolean
+    /** Address of the light at full size, when `files` holds the half-size one. */
+    light?: string
     ready(names: string[]): Promise<unknown>
     onBuild?(part: number): void
     onFirstFrame?(): void

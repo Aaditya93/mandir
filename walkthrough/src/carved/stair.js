@@ -56,24 +56,32 @@ const handrail=(points,m,r=.024)=>{const line=points.map(([x,y,z])=>new T.Vector
  const on=wellPoint,at3=s=>well.a0+TO*s/well.r,bent=(s0,s1,o0,o1,y0,y1,m,n=8,rise=0)=>{
   for(let i=0;i<n;i++){const s=s0+(s1-s0)*(i+.5)/n,[x,z]=on(s,(o0+o1)/2),l=(s1-s0)/n*(1+Math.max(o0,o1)/well.r)+.002,y=rise*(s-s0);box(x,(y0+y1)/2+y,z,Math.hypot(l,rise*l),y1-y0,o1-o0,m,at3(s),TO*Math.atan(rise))}
  }
+ const [NE,NW,NN]=BOWSTAIR.niches
  // Walls of white marble, up to `top`; a slim one has a flat cornice, a plain one none. n is the side of the open stair: 1 for +z on a wall that runs along x.
- const wall=(x,z,X,Z,n,y0,flat,{slim,top=C,plain=top<C}={})=>{
-  const l=Math.hypot(X-x,Z-z),a=-Math.atan2(Z-z,X-x),co=(X-x)/l,si=(Z-z)/l,at=(y0,y1,d,m)=>box((x+X)/2-si*n*d/2,(y0+y1)/2,(z+Z)/2+co*n*d/2,l,y1-y0,d,m,a)
-  at(y0,top,.04,mar);if(!plain){at(C-.43,C-.07,slim?.045:.06,vineM);at(C-.07,C,slim?.05:.12,mar)}if(flat!==undefined){at(flat,flat+.3,.05,eleM);at(flat+.3,flat+.36,.07,mar)}
+ const wall=(x,z,X,Z,n,y0,flat,{slim,top=C,plain=top<C,hole}={})=>{
+  const l=Math.hypot(X-x,Z-z),a=-Math.atan2(Z-z,X-x),co=(X-x)/l,si=(Z-z)/l
+  const at=(y0,y1,d,m)=>box((x+X)/2-si*n*d/2,(y0+y1)/2,(z+Z)/2+co*n*d/2,l,y1-y0,d,m,a)
+  // Round the opening of a shrine (BOWSTAIR.niches) the wall is drawn in four pieces: beside it on both sides, under it and over it. The cornice runs on over it where there is room.
+  if(hole){
+   const c=(hole.x-x)*co+(hole.z-z)*si,p=c-hole.half,q=c+hole.half,P=u=>[x+co*u,z+si*u],h=hole.y+hole.tall,over=h>C-.43
+   for(const [u,v] of [[0,p],[q,l]])wall(...P(u),...P(v),n,y0,flat,{plain:!over})
+   wall(...P(p),...P(q),n,y0,flat,{top:hole.y});wall(...P(p),...P(q),n,h,undefined,{plain:true});if(over)return
+  }else at(y0,top,.04,mar)
+  if(!plain){at(C-.43,C-.07,slim?.045:.06,vineM);at(C-.07,C,slim?.05:.12,mar)}if(flat!==undefined&&!hole){at(flat,flat+.3,.05,eleM);at(flat+.3,flat+.36,.07,mar)}
  }
  // Q is the ceiling under the passage, SB and SC where the last flight's lines reach the ends of the passage.
  const Q=L-TH,arcAt=(x,o)=>(Math.asin((x-well.cx)/(well.r+o))-well.a0)*well.r,SB=arcAt(XL,J),BW=B1-.1,SC=arcAt(BW,-I),zJ=on(SB,J)[1],low={top:Q}
  // The passage ends at the wall BW, a little before the second flight, so that its first step has the full height over it.
  // The first flight and the level stretch, all under the passage.
  for(const [z,n] of [[Z0,1],[Z1,-1]]){wall(X0,z,B0,z,n,F-.04,undefined,low);wall(B0,z,BW,z,n,Y-.2,Y,low)}
- slab(X0,BW+.04,Q,L-.05,Z0,Z1);slab(X0,XL,Q,C,Z0,Z1)
+ slab(X0,BW+.04,Q,L-.05,Z0,Z1);slab(X0,XL,Q,C,Z0,NW.z-NW.half);slab(X0,XL,Q,NW.y,NW.z-NW.half,Z1);slab(X0,XL,NW.y+NW.tall,C,NW.z-NW.half,Z1)
  // The second flight, and the landing where one turns round.
- for(const [z,n] of [[Z0,1],[Z1,-1]])wall(BW,z,U,z,n,Y-.1);wall(U,Z1,E,EZ,-1,V-.1,V);wall(E,W0,E,EZ,1,V-.1,V);wall(U,W0,E,W0,1,V-.1,V)
+ for(const [z,n] of [[Z0,1],[Z1,-1]])wall(BW,z,U,z,n,Y-.1);wall(U,Z1,E,EZ,-1,V-.1,V);wall(E,W0,E,EZ,1,V-.1,V,{hole:NE});wall(U,W0,E,W0,1,V-.1,V)
  slab(U-.04,U+.01,V-.1,C,W1-.04,Z0+.04);slab(U-.02,U+.05,C-.07,C,W1-.1,Z0+.1);slab(U-.02,U+.03,C-.43,C-.07,W1-.06,Z0+.06,vineM)
  // Back beside the second room.
  wall(B1,W0,U,W0,1,V-.1);wall(BW,W1,U,W1,-1,V-.1)
  // The passage: past the end wall of the mandir's hall, along that hall, and the landing before the last flight.
- wall(CX,W0,B1,W0,1,L-.1,L);wall(CX,W0,CX,Z0,-1,L-.1,L);wall(XL,Z0,CX,Z0,1,L-.1,L);wall(XL,Z0,XL,zJ,-1,L-.1,L)
+ wall(CX,W0,B1,W0,1,L-.1,L,{hole:NN});wall(CX,W0,CX,Z0,-1,L-.1,L);wall(XL,Z0,CX,Z0,1,L-.1,L);wall(XL,Z0,XL,zJ,-1,L-.1,L,{hole:NW})
  for(let i=0;i<4;i++){const a=SB+(-LAP-SB)*i/4,b=SB+(-LAP-SB)*(i+1)/4;wall(...on(a,J+.006),...on(b,J+.006),-1,L-.1,L)}
  // The wall between the passage and the last flight, which goes on past the deck end of the flight to the wall across the end of the passage.
  bent(0,SC,-I,-H-.01,L-.1,C,mar,8);bent(0,SC,-I-.02,-I,C-.43,C-.07,vineM,8);bent(0,SC,-I-.08,-I,C-.07,C,mar,8);bent(0,SC,-I-.03,-I,L,L+.3,eleM,8);bent(0,SC,-I-.045,-I,L+.3,L+.36,mar,8)
@@ -82,8 +90,8 @@ const handrail=(points,m,r=.024)=>{const line=points.map(([x,y,z])=>new T.Vector
  slab(X0,X0+.04,DOOR.head*deck/8.16-.05,Q,Z0,Z1);slab(X0+.04,X0+.10,Q-.2,Q-.05,Z0,Z1,vineM);slab(X0+.04,X0+.14,Q-.05,Q,Z0,Z1)
  // Panels of figures beside the flights, at eye level, and a row above them where the wall is tallest.
  const panel=(x,y,z,n,h=1.9)=>{box(x,y,z+n*.045,1.1,h,.02,mar);box(x,y,z+n*.055,.9,h-.2,.02,figM)}
- for(const x of [A+.75,A+2.3])panel(x,up(x)+1.7,Z0,1,1.5);panel(27.4,Y+1.1,Z0,1,1.4);panel(30.0,up2(30)+1.4,W0,1,1.3);panel(31.6,V+1.6,W0,1);for(const x of [24.0,25.9])panel(x,L+1.15,Z0,1,1.4);panel(27.95,L+1.15,W0,1,1.4)
- for(const [x,n,z,y,h] of [[E-.04,-1,(W0+EZ)/2,V+1.6,1.9],[XL+.04,1,(Z0+zJ)/2,L+1.15,1.4]]){box(x+n*.01,y,z,.02,h,1.4,mar);box(x+n*.02,y,z,.02,h-.2,1.2,figM)}
+ for(const x of [A+.75,A+2.3])panel(x,up(x)+1.7,Z0,1,1.5);panel(27.4,Y+1.1,Z0,1,1.4);panel(30.0,up2(30)+1.4,W0,1,1.3);panel(31.6,V+1.6,W0,1);for(const x of [24.0,25.9])panel(x,L+1.15,Z0,1,1.4)
+ // The end walls where one turns round and at the foot of the last flight, and the wall at the top of the third flight, hold shrines (stair-shrine.js).
  // The wall along the hull has round windows instead, after the client's picture: the brass ring of the ship's windows in a pale splayed rim of marble, at eye level of whoever climbs. The sun through them leaves pools of light under them and on the wall across.
  {
   const splay=new T.LatheGeometry([[.46,.075],[.475,.085],[.60,.030],[.625,.030],[.64,.015],[.64,-.05]].reverse().map(q=>new T.Vector2(...q)),56);splay.rotateX(pi/2);splay.userData.part='stair window'
@@ -151,7 +159,7 @@ const handrail=(points,m,r=.024)=>{const line=points.map(([x,y,z])=>new T.Vector
  lift=0
  // Lamps: bowls that hang high over the first flight and its landing, and on the walls where the ceiling is low.
  for(const [x,y,z,p,k] of [[A+.55,4.35,(Z0+Z1)/2,40,1.1]]){box(x,(y+Q)/2,z,.018,Q-y,.018,brass);instance(bowl,giltM,x,y,z,k,k,k);instance(smooth,flame,x,y+.2,z,.035,.085,.035);lanterns.push([x,y-.25,z,p,1,.93,.85])}
- for(const [x,y,z,p] of [[26.6,Y+1.5,Z0,22],[28.4,Y+1.5,Z0,22],[30.2,up(30.2)+1.75,Z0,26],[29.35,up2(29.35)+1.6,W0,20],[30.65,up2(30.65)+1.75,W0,22],[32.25,V+1.85,W0,22],[27.5,L+1.55,W0,18],[23.15,L+1.55,Z0,18]]){wallLamp(x,y,z+.04,0);lanterns.push([x,y+.15,z+.4,p,1,.93,.85])}
+ for(const [x,y,z,p] of [[26.6,Y+1.5,Z0,22],[28.4,Y+1.5,Z0,22],[30.2,up(30.2)+1.75,Z0,26],[29.35,up2(29.35)+1.6,W0,20],[30.65,up2(30.65)+1.75,W0,22],[32.25,V+1.85,W0,22],[23.15,L+1.55,Z0,18]]){wallLamp(x,y,z+.04,0);lanterns.push([x,y+.15,z+.4,p,1,.93,.85])}
  // Beside the last flight the passage is 4 ft wide, so its lamp is a flat one on the ceiling, out of the way of the shoulders.
  {const x=25.2,z=5.45;instance(bowl,giltM,x,C-.01,z,.5,.16,.5);instance(globeG,glassM,x,C-.035,z,.11,.03,.11);lanterns.push([x,C-.25,z,20,1,.93,.85])}
  K=deckLevel/8.16

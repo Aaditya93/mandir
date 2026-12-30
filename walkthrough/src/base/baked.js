@@ -11,7 +11,7 @@ if(files['lightmap.jpg']){
  function evenLight(img){
   console.error('The baked light belongs to another state of the model ('+LIGHT_MARK+', this is '+lightmapped.mark+'). Bake again: pnpm bake:draft')
   // The mean of the picture is mostly shade and drew white marble as dead grey, so this is the light of a well-lit hall: warm white, .60, .57 and .52, kept as bake-encode.py keeps light.
-  const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='rgb('+[.60,.57,.52].map(v=>Math.round(255*Math.log(v/.004)/Math.log(3/.004))).join()+')';x.fillRect(0,0,64,64);lmTexture.image=c
+  const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='rgb('+[.60,.57,.52].map(v=>Math.round(255*Math.log(v/.004)/Math.log(3/.004))).join()+')';x.fillRect(0,0,64,64);lmTexture.image=c;lmTexture.evened=true
  }
  img.src='data:image/jpeg;base64,'+files['lightmap.jpg']
 }

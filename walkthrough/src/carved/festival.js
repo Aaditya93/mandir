@@ -528,6 +528,8 @@ function liveFinish(){
    diffuseColor.rgb=c*mix(.84,1.02,crease)*(.95+.10*fine.b);roughnessFactor=mix(.70,.54,crease)-.08*big.g;`,light:'reflectedLight.indirectSpecular*=.45;'})},
   ivory:()=>liveSkin(m,'ivory',{env:.9,rough:.28,own:'position',face:`vec4 g=grain(vec2(own.y*.55,own.x*3.+own.z*4.)),h=grain(own.xy*.8);diffuseColor.rgb*=.90+.08*g.g+.08*h.r;roughnessFactor=.24+.16*g.r;`,light:'reflectedLight.indirectSpecular*=.45;'}),
   gilt:()=>liveSkin(m,'gilt'+!!m.map,{env:1.35,rough:m.map?.40:.30,metal:m.map?.62:.80,face:`vec4 g=round3(grainMap,own*2.2,normalize(liveUp)),h=round3(grainMap,own*.9+.2,normalize(liveUp));${m.map?'float gold=smoothstep(.02,.16,diffuseColor.r-diffuseColor.b)*step(diffuseColor.r*.42,diffuseColor.g);metalnessFactor*=gold;roughnessFactor=mix(.6,roughnessFactor,gold);':'diffuseColor.rgb=vec3(.92,.53,.105);'}diffuseColor.rgb*=.86+.26*h.r;roughnessFactor+=.20*(g.g-.5)+.10*(h.r-.5);normal=normalize(normal+.05*(g.xyz-.5));`}),
+  // Beaten gold and silver leaf: the points carry the metal's colour.
+  foil:()=>liveSkin(m,'foil',{env:1.45,rough:.30,metal:.82,face:`vec4 g=grain(liveAt.xz*3.1),h=grain(liveAt.xz*.8);if(dot(normal,vViewPosition)<0.)normal=-normal;diffuseColor.rgb*=.88+.24*h.r;roughnessFactor+=.22*(g.g-.5);normal=normalize(normal+.16*(g.xyz-.5));`}),
   paint:()=>liveSkin(m,'paint',{env:.8,rough:.42,face:`vec4 g=round3(grainMap,own*2.6,normalize(liveUp));diffuseColor.rgb*=.86+.28*g.r;roughnessFactor+=.2*(g.g-.5);`,light:OPEN_AIR}),
   cloth:()=>liveSkin(m,'cloth',{env:.6,rough:.8,metal:0,face:`
    vec2 w=vMapUv*vec2(150.,300.);float f=clamp(1.-length(fwidth(w))*.32,0.,1.),gold=smoothstep(.10,.30,diffuseColor.g-diffuseColor.b*1.2);float weave=sin(w.x*6.283)*sin(w.y*6.283);

@@ -3,7 +3,7 @@
 // Run `pnpm assets` here. It first runs `build:web` in ../walkthrough, which writes src/engine/walkthrough.js and model-src/; this script then reads them.
 import fs from 'node:fs'
 import path from 'node:path'
-import {gzipSync} from 'node:zlib'
+import {brotliCompressSync, constants} from 'node:zlib'
 import {createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import sharp from 'sharp'
@@ -200,7 +200,7 @@ for (const name of ship) {
       save(file, data)
       let sent = data.length
       if (BINARY.includes(name)) {
-        const small = gzipSync(data, {level: 9})
+        const small = brotliCompressSync(data, {params: {[constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_LGWIN]: 24, [constants.BROTLI_PARAM_SIZE_HINT]: data.length}})
         save(file + '.pack', small)
         sent = small.length
       }

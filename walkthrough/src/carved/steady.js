@@ -1,7 +1,7 @@
 // ---- A steady, light picture: nothing pops or fights as the camera moves, and nothing smaller than a pixel is drawn.
 renderer.shadowMap.needsUpdate=true
-// A lighter version of a shape for when it is only a few pixels tall: corners closer than `cell` become one. It shares the original's data.
-function coarse(g,cell){
+// A lighter version of a shape for when it is only a few pixels tall: corners closer than `cell` become one. It shares the original's data. `loose` merges corners that face different ways too: for petals and other ruffled shapes, and only when they are very small.
+function coarse(g,cell,loose=false){
  const p=g.attributes.position,n=g.attributes.normal,c=g.attributes.lcell,l=g.attributes.luv??g.attributes.uv,idx=g.index,count=idx?idx.count:p.count,N=p.count,to=new Uint32Array(N),out=[],side=v=>v>.5?2:v<-.5?0:1
  // The numbers of each attribute in lists of their own.
  const read=(a,k)=>{const {itemSize:w,array}=a,all=new Float64Array(N);if(a.isInterleavedBufferAttribute||a.normalized)for(let i=0;i<N;i++)all[i]=a.getComponent(i,k);else for(let i=0,j=k;i<N;i++,j+=w)all[i]=array[j];return all}
@@ -12,7 +12,7 @@ function coarse(g,cell){
  for(let i=0;i<N;i++){
   // One number for the place (14 bits an axis), the side it faces and the half of the light cell.
   const x=Math.round(X[i]/cell)+8192,y=Math.round(Y[i]/cell)+8192,z=Math.round(Z[i]/cell)+8192;if(!(x>=0&&x<16384&&y>=0&&y<16384&&z>=0&&z<16384))return g
-  const e=(n?side(nx[i])*9+side(ny[i])*3+side(nz[i]):0)*2+(l&&(c?(lx[i]-cx[i])/(cz[i]-cx[i])>.5:lx[i]>.5)?1:0),k=((x*16384+y)*16384+z)*54+e,u=c?cx[i]:0,v=c?cy[i]:0
+  const e=(n&&!loose?side(nx[i])*9+side(ny[i])*3+side(nz[i]):0)*2+(l&&(c?(lx[i]-cx[i])/(cz[i]-cx[i])>.5:lx[i]>.5)?1:0),k=((x*16384+y)*16384+z)*54+e,u=c?cx[i]:0,v=c?cy[i]:0
   place[i]=k
   let h=Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791)^Math.imul(e,2654435761)^Math.imul(u*8|0,1640531527)^Math.imul(v*8|0,97531);h=(h^h>>>15)&mask
   for(;;h=h+1&mask){const j=slots[h];if(j<0){slots[h]=i;to[i]=i;break}if(place[j]===k&&(!c||cx[j]===u&&cy[j]===v)){to[i]=j;break}}
@@ -67,9 +67,9 @@ const parts=[],tiny=.7,siteBox=new T.Box3(new T.Vector3(-60,-1,-75),new T.Vector
   if(o.isInstancedMesh&&g.type!=='BoxGeometry'&&!e?.plant&&(g.index?.count??g.attributes.position.count)>360)sculpted.push(parts.at(-1))
   if(!o.isInstancedMesh&&(g.index?.count??g.attributes.position.count)>24000&&s.radius<6)statues.push(parts.at(-1))
  })
- const made=new Map(),light=(g,cell)=>{const k=g.attributes.position.array;if(!made.has(k))made.set(k,new Map());const m=made.get(k);if(!m.has(cell))m.set(cell,coarse(g,cell));const c=m.get(cell);if(c===g||!c.index)return g;const s=shellOf(g);s.setIndex(c.index);s.clearGroups();return s}
+ const made=new Map(),light=(g,cell,loose=false)=>{const k=g.attributes.position.array;if(!made.has(k))made.set(k,new Map());const m=made.get(k);const id=loose?-cell:cell;if(!m.has(id))m.set(id,coarse(g,cell,loose));const c=m.get(id);if(c===g||!c.index)return g;const s=shellOf(g);s.setIndex(c.index);s.clearGroups();return s}
  lighter=light
- for(const p of BAKING?[]:sculpted){const g=p.o.geometry,R=g.boundingSphere.radius;p.full=g;p.mid=light(g,R/9);p.low=light(g,R/3.5)}
+ for(const p of BAKING?[]:sculpted){const g=p.o.geometry,R=g.boundingSphere.radius;p.full=g;p.mid=light(g,R/9);p.low=light(g,R/3.5);if(p.mid===g){const near=light(g,R/7,true);p.low=light(g,R/3,true);if(near!==g)p.steps=[[7,p.low],[16,near]]}}
  // Distant planting thins out plant by plant. Each one shrinks away over a few steps, so none blinks.
  for(const e of thin)if(e.plant){
   const o=e.mesh,was=o.material,g=o.geometry=shellOf(o.geometry)
@@ -107,8 +107,63 @@ function lightenStatues(){
  setTimeout(lightenStatues,0)
 }
 if(!BAKING)setTimeout(lightenStatues,600)
+// Repeated carvings get two more versions between the whole shape and the one for 26 pixels, with corners merged by the same two to three pixels. They are made while the view rests as well.
+const finer=BAKING?[]:sculpted.filter(p=>p.mid!==p.full)
+function refine(){
+ const from=performance.now()
+ if(!drawnAt||from-drawnAt<250||document.hidden||statues.length){setTimeout(refine,200);return}
+ while(finer.length&&performance.now()-from<8){const p=finer.pop(),g=p.full,R=g.boundingSphere.radius;p.steps=[[8,p.low],[26,p.mid],[55,lighter(g,R/20)],[110,lighter(g,R/40)]].filter(([,v])=>v!==g)}
+ if(finer.length)setTimeout(refine,16)
+}
+if(!BAKING)setTimeout(refine,800)
+// ---- What stands wholly behind something else is not drawn. After the solid things of a picture, the graphics chip is asked for each costly piece whether any pixel of a box round it would show. The answer comes a picture or two later.
+// Every doubt counts as seen: a piece without a fresh answer, one that has just come into the picture, one at the border of it while the view turns, and all of them after a jump. The box is wider than the piece, the more so far away, so a piece is back before it shows.
+// From the air hardly anything is hidden, so it is asked only on foot.
+// When the view comes to rest, one last picture is drawn with everything in it, so a wrong answer could never stay on the screen.
+const ASK_FROM=2500,asks=[],eyeAt=new T.Vector3(1e9,0,0),eyeWay=new T.Quaternion(),eyeStep=new T.Vector3(),around=new T.Box3(),middle=new T.Vector3(),extent=new T.Vector3()
+let picture=0,turnedAt=0,jumpedAt=0,eyeFov=0,asking=false,wholeNext=false,wholeTimer=0,hidden=0
+const askBox=new T.Mesh(new T.BoxGeometry(1,1,1),new T.ShaderMaterial({vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(1.);}',colorWrite:false,depthWrite:false,side:T.DoubleSide,toneMapped:false}))
+if(!BAKING){
+ const chip=renderer.getContext()
+ for(const p of parts){const g=p.o.geometry,n=(p.full??g).index?.count??(p.full??g).attributes.position.count;if(n/3*(p.o.count??1)>=ASK_FROM&&!p.o.material.transparent)asks.push(Object.assign(p,{ask:{query:null,waiting:false,behind:false,at:-99,sent:-99,turn:asks.length}}))}
+ // A box of no size, last of the solid things. It is told when they are drawn, and it is how three.js comes to send the box to the chip.
+ const last=new T.Mesh(askBox.geometry,askBox.material);last.matrix.makeScale(0,0,0);last.frustumCulled=false;last.renderOrder=1e6;last.layers.set(1);last.matrixAutoUpdate=false
+ last.onAfterRender=()=>{
+  if(!asking)return
+  asking=false
+  for(const p of asks){
+   const a=p.ask
+   if(a.waiting&&chip.getQueryParameter(a.query,chip.QUERY_RESULT_AVAILABLE)){a.waiting=false;a.behind=!chip.getQueryParameter(a.query,chip.QUERY_RESULT);a.at=a.sent}
+   if(p.inside!==picture||a.waiting||!a.behind&&(picture+a.turn)%6)continue
+   around.copy(p.box).expandByScalar(.04*Math.max(0,Math.hypot(p.x-camera.position.x,p.y-camera.position.y,p.z-camera.position.z)-p.R))
+   if(around.distanceToPoint(camera.position)<.3){a.behind=false;continue}
+   a.query??=chip.createQuery();around.getCenter(middle);around.getSize(extent)
+   askBox.matrixWorld.makeScale(extent.x,extent.y,extent.z).setPosition(middle);askBox.modelViewMatrix.multiplyMatrices(camera.matrixWorldInverse,askBox.matrixWorld)
+   chip.beginQuery(chip.ANY_SAMPLES_PASSED_CONSERVATIVE,a.query);renderer.renderBufferDirect(camera,scene,askBox.geometry,askBox.material,askBox,null);chip.endQuery(chip.ANY_SAMPLES_PASSED_CONSERVATIVE)
+   a.waiting=true;a.sent=picture
+  }
+ }
+ scene.add(last)
+}
+// Is the whole box within the picture?
+const wholly=({min,max})=>seen.planes.every(({normal:n,constant:c})=>n.x*(n.x>0?min.x:max.x)+n.y*(n.y>0?min.y:max.y)+n.z*(n.z>0?min.z:max.z)+c>0)
+function behind(){
+ picture++;asking=true;hidden=0
+ const p=camera.position,step=eyeStep.copy(p).sub(eyeAt),far=step.length(),ahead=-(step.x*camera.matrixWorld.elements[8]+step.y*camera.matrixWorld.elements[9]+step.z*camera.matrixWorld.elements[10])
+ if(eyeWay.angleTo(camera.quaternion)>.001||eyeFov!==camera.fov||far>.001&&ahead<.8*far)turnedAt=picture
+ if(far>1.2||eyeWay.angleTo(camera.quaternion)>.35)jumpedAt=picture
+ eyeAt.copy(p);eyeWay.copy(camera.quaternion);eyeFov=camera.fov
+ clearTimeout(wholeTimer)
+ const whole=wholeNext||typeof tapeOn!=='undefined'&&tapeOn;wholeNext=false
+ for(const p of asks){
+  if(!p.o.visible)continue
+  p.inside=picture;const a=p.ask
+  if(!whole&&a.behind&&a.at>=jumpedAt&&picture-a.at<8&&(a.at>turnedAt||wholly(p.box))){hidden++;skip(p.o)}
+ }
+ if(hidden)wholeTimer=setTimeout(()=>{wholeNext=true;invalidate()},260)
+}
 const drawnRooms=[...roomList,...shellList]
-// Skipped pieces are out for one picture only. draw() puts them back, so between pictures the model is whole.
+// Skipped pieces are out for one picture only. draw() puts them back, and the whole shapes in place of the lighter ones, so between pictures the model is whole.
 const skipped=[],skip=o=>{o.visible=false;skipped.push(o)}
 function cull(){
  const {x,y,z}=camera.position,walk=mode==='walk'
@@ -183,6 +238,7 @@ function inPicture(){
  if(BAKING)return
  camera.updateMatrixWorld();seen.setFromProjectionMatrix(seenMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
  for(const p of parts)if(p.o.visible&&!seen.intersectsBox(p.box))skip(p.o)
+ if(mode==='walk'&&!window.showHidden)behind()
 }
 let warm=false
 function draw(){
@@ -193,9 +249,12 @@ function draw(){
  adapt() // After cull(), which knows whether one stands in the hall.
  // Prepare every material and picture behind the loading screen, so the first turn of the head does not stutter.
  if(!warm){warm=true;if(POST){fitPictures();renderer.setRenderTarget(canvasPicture)}renderer.compile(scene,camera);renderer.setRenderTarget(null);const seen=new Set();scene.traverse(o=>{if(o.isMesh)for(const k of ['map','normalMap','alphaMap','roughnessMap'])if(o.material[k]?.image)seen.add(o.material[k])});if(lmTexture.image)seen.add(lmTexture);for(const t of surfaceTextures)if(t.image)seen.add(t);for(const t of seen)renderer.initTexture(t)}
+ // Nothing moves within one picture, so the places of all pieces are worked out once, not again for every mirror.
+ scene.updateMatrixWorld();scene.matrixWorldAutoUpdate=false
  paneMap.value=null;panePlane.value.set(0,0,0,1000)
  updateProbes();floorReflection();roomReflection();lakeReflection()
- present()
- for(const o of skipped)o.visible=true;skipped.length=0;drawnAt=performance.now()
+ present();scene.matrixWorldAutoUpdate=true
+ for(const o of skipped)o.visible=true;skipped.length=0;for(const p of parts)if(p.full)p.o.geometry=p.full
+ drawnAt=performance.now()
 }
 for(const m of [mirror,lake]){const get=m.getReflectionCamera;m.getReflectionCamera=function(c){const v=get.call(this,c);v.layers.set(m===mirror&&sheen.value?3:2);return v}}

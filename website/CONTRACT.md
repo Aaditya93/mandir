@@ -5,6 +5,7 @@
   - `host`: element that receives the `<canvas>` as its first child. The canvas is sized from `innerWidth`/`innerHeight`, so it must be a fixed full-viewport layer.
   - `files`: `Record<string, string | ArrayBuffer>`. Names are the ones in `model-src/`. Images are URLs. `sky.hdr`, `plant.bin`, `murti-depth.bin` are `ArrayBuffer`s and `murti-sides.json` is its text; these four must be fetched before `start`.
   - `low`: lighter version for phones (smaller shadow map, pixel ratio cap 1.75, no floor reflection).
+  - `light`: address of the light atlas at full size. The page puts the half-size one in `files`, and the engine changes it after the first view.
   - `setStick(x, y)`: analogue joystick, both -1..1, y forward. Zero it on release. Works in walk, orbit, campus and plan views.
 - `start` finds its controls with `getElementById` and binds `onclick` itself. The markup in `model-src/shell.html` is the reference. The build writes it from `walkthrough/src/base/shell.html`: every `id` and every `[data-key]` in it must exist in the DOM before `start`, exactly once. React must never re-render or change `className` on those nodes afterwards.
 - It sets classes on `<body>`: `walk`, `orbit`/`plan`/…, `loading` (removed after the first drawn frame), `dragging`, `hidehint`. CSS in `shell.html` hangs on them (`body.walk>canvas` must become a selector that fits `host`).

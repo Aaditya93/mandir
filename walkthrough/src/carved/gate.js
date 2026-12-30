@@ -149,6 +149,16 @@ function torana(X,at=null){
  box(x,y,z-.08,W,H,.2,trim);for(const s of [-1,1])box(x,y+s*(H/2+.02),z-.05,W+.02,.06,.28,pinkS)
  instance(panel,sign,x,y,z+.026,W-.06,H-.05,1)
 }
+// Name plate of the Vividhalakshi Hall, at the client's request, on the front of the same block: over the pair of windows on the first floor, under the brackets of the eaves, in the colours of the trust office's plate.
+{
+ const sign=new T.MeshStandardMaterial({map:texture(2460,444,c=>{
+  c.fillStyle='#74543d';c.fillRect(0,0,2460,444);c.strokeStyle='#efce92';for(const [e,w] of [[22,11],[48,4]]){c.lineWidth=w;c.strokeRect(e,e,2460-2*e,444-2*e)}
+  c.save();c.translate(1230,232);c.scale(1,1.15);c.fillStyle='#fff2d1';c.textAlign='center';c.textBaseline='middle';c.font='bold 226px Georgia';c.fillText('Vividhalakshi Hall',0,0,1980);c.restore()
+  c.fillStyle='#efce92';for(const s of [-1,1])for(const [d,q] of [[0,16],[-30,8],[30,8]]){c.save();c.translate(1230+s*1100,222+d);c.rotate(Math.PI/4);c.fillRect(-q,-q,2*q,2*q);c.restore()}
+ })}),x=50.0,y=8.47,z=9.60,W=4.2,H=.78;sign.userData.sign='Vividhalakshi Hall'
+ box(x,y,z-.08,W,H,.2,trim);for(const s of [-1,1])box(x,y+s*(H/2+.02),z-.05,W+.02,.05,.26,pinkS)
+ instance(panel,sign,x,y,z+.026,W-.06,H-.05,1)
+}
 // Gate of the dining hall, in the design of the outer gates at .55 of their size: pink piers with carved panels over a band of elephants, white mouldings, a scalloped arch,
 // the name plate on the cornice, a small canopy on each pier and a kalash on top. It faces the garden building. The opening keeps the size it had (DINING in building.js).
 {

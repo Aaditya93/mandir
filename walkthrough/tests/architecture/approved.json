@@ -9,8 +9,8 @@
    "sha256": "8932061de817c27e2f1adc497bc467b5ca8e1a8cbfa3ec44a8237ee9b2f9609d"
   },
   "w0.windows": {
-   "n": 91,
-   "sha256": "c956f092702540932e84d5621c52768004364ebf6c2a083d1cc5a74695aefe29"
+   "n": 89,
+   "sha256": "dad45a645283946e0d5524e10c33611cb774850cbb448bd8429cc273908fded2"
   },
   "w0.shafts": {
    "n": 11,
@@ -38,7 +38,7 @@
   },
   "w0.rooms": {
    "n": 125,
-   "sha256": "4434e9442dc5cd34e16aefd98c57e53c09071880c782d79bf5df023254dc1f9f"
+   "sha256": "486c87120a75b0e69e8db3d2f9fd967ac8e6e7363166c8078d0af43a13d8db4a"
   },
   "w1.walls": {
    "n": 189,
@@ -371,6 +371,10 @@
   {
    "date": "2026-12-30",
    "reason": "Client asked us to decide the waiting and north toilet layouts. Set the square seating zone, use the paired written depths, and preserve the building perimeter and aligned columns."
+  },
+  {
+   "date": "2026-12-30",
+   "reason": "Client asked on 2026-12-30 to remove the two front windows of the ground floor Gochari rooms in the left wing, to place the flower mandir on that wall."
   }
  ]
 }
