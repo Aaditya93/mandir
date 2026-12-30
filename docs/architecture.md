@@ -106,6 +106,7 @@ The two images share one camera origin, orientation and geometry. The viewer fad
 
 - The tour opens first. The first switch to the 3D model builds the scene, which takes a few seconds. Nothing renders while the view is still.
 - `src/carved/steady.js` decides what each frame draws. It skips anything smaller than a pixel, uses lighter shapes in the distance, thins plants leaf by leaf, and fits the depth range to the camera.
+- On foot, `steady.js` also asks the graphics chip which costly pieces stand wholly behind others, and leaves those out. Every doubt counts as seen, and when the view comes to rest one last picture is drawn with everything in it. Set `window.showHidden=true` in the console to compare.
 - `src/base/draw.js` hides the roof from inside the hall and skips sub-pixel detail far away.
 - `src/carved/settle.js` runs at load. When two box faces would coincide, the later one steps back 6 mm. Carved faces win, then larger faces. Boxes can therefore sit flush without checks.
 - `src/carved/prepare.js` asks for every shader of the first picture at once, while pictures still load, so the browser prepares them side by side. The website waits for them before the first draw (`firstFrame` in `build.mjs`). Shader logs are read only with `?debug`.
@@ -142,7 +143,10 @@ What keeps the wait on a phone short:
 
 - `website/scripts/slices.mjs` puts a short pause between the statements of `makeScene`, and a wait before the first statement that names each model file. The pictures download meanwhile and the bar moves. The offline viewer and the bake run the same code without pauses.
 - `boot.ts` gets the model files first and the pictures of the first view (`AHEAD`) after them. Add a picture there when it is large and visible from outside.
-- On phones, pictures that only hang indoors load right after the first view (`WITHIN_ROOMS` and `later` in `build.mjs`), and every furnished room is made when a visitor comes near.
+- Pictures that change nothing in the first view load right after it, four at a time (`FIRST_VIEW` and `later` in `build.mjs`). Until then a surface has a plain colour. Add a new picture to `FIRST_VIEW` when it can be seen from outside.
+- Computers start with the light at half size and change to the full one after the first view.
+- On phones, every furnished room is made when a visitor comes near.
+- The model files (`.pack`) are packed with Brotli. `next.config.ts` sends them with `Content-Encoding: br`, and the browser unpacks them.
 - `src/base/speed.js` holds faster versions of sums that run millions of times. They give the same numbers. Loops over all pieces, such as those in `settle.js` and `steady.js`, avoid text keys and small lists for the same reason.
 
 The website test fails when a phone at 10 Mbps waits longer than 15 seconds for the first view.
