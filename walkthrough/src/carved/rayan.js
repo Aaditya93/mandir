@@ -33,7 +33,7 @@ const GROW=1+2.438/7.607,WIDE=1.22
   for(let i=0;i<150;i++){const a=i*2.4,r=1.05+.68*Math.sqrt(((i*7)%150)/150);instance(tuft,lawnGreen,X+r*Math.cos(a),.36,Z+r*Math.sin(a),.17,.16+.10*((i*3)%5)/5,.17,a*3)}
  }
  // ---- Wood. A limb is a rough tube along a curve, grooved lengthwise, with swellings. Colour runs from dark grooves to pale lichen, with a few ochre patches.
- const bark2=own(0xffffff,{vertexColors:true,roughness:.95})
+ const bark2=own(0x9c8f82,{vertexColors:true,roughness:.95,envMapIntensity:2.4})
  const curveOf=pts=>new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),false,'centripetal')
  function limb(pts,r0,r1,{flare=0,rough=1,cap=false}={}){
   const c=curveOf(pts),L=c.getLength(),big=r0>.09,nu=big?30:7,nv=Math.max(4,Math.ceil(L/(big?.055:.22))),F=c.computeFrenetFrames(nv,false),pos=[],col=[],idx=[]
@@ -43,8 +43,8 @@ const GROW=1+2.438/7.607,WIDE=1.22
     const a=i%nu/nu*6.283,ca=Math.cos(a),sa=Math.sin(a),dx=n.x*ca+b.x*sa,dy=n.y*ca+b.y*sa,dz=n.z*ca+b.z*sa,s=t*L
     const swell=big?.20*noise(dx*1.1+s*.9+r0*50,dy*1.1,dz*1.1+s*.6)+.12*flare*Math.exp(-s/.3)*Math.cos(a*5+1):0,groove=noise(ca*5+3,sa*5+r0*31,s*2.2),fine=noise(ca*13,sa*13+7,s*9)
     const r=k*(1+rough*(swell+(big?.07*groove+.035*fine:0)));pos.push(p.x+dx*r,p.y+dy*r,p.z+dz*r)
-    const g=Math.min(1,Math.max(0,.45+.55*groove+.45*fine)),l=Math.max(0,noise(dx*2+s*1.3,dy*2+4,dz*2)-.18)*1.3,o=Math.max(0,noise(dx*1.7+s*.8+20,dy*1.7,dz*1.7)-.38)*1.6*(big?1:0)
-    let q=[mixv(.10,.40,g),mixv(.075,.31,g),mixv(.055,.225,g)];q=q.map((v,h)=>mixv(v,[.62,.57,.47][h],Math.min(.75,l)));q=q.map((v,h)=>mixv(v,[.66,.40,.09][h],Math.min(.6,o)));col.push(...q)
+    const g=Math.min(1,Math.max(0,.45+.55*groove+.45*fine)),l=Math.max(0,noise(dx*2+s*1.3,dy*2+4,dz*2)-.22)*.8,o=Math.max(0,noise(dx*1.7+s*.8+20,dy*1.7,dz*1.7)-.38)*1.6*(big?1:0)
+    let q=[mixv(.15,.46,g),mixv(.105,.345,g),mixv(.072,.235,g)];q=q.map((v,h)=>mixv(v,[.52,.45,.34][h],Math.min(.38,l)));q=q.map((v,h)=>mixv(v,[.66,.40,.09][h],Math.min(.6,o)));col.push(...q)
    }
   }
   const w=nu+1;for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*w+i;idx.push(a,a+1,a+w,a+1,a+w+1,a+w)}

@@ -165,7 +165,11 @@
   const R0=4.135,X1=A-EDGE-.015,Z1=B-.02,set=[],room=(x,z)=>{let d=Math.min(Math.hypot(x,z)-R0,X1-x,Z1-z);for(const q of set)d=Math.min(d,Math.hypot(x-q[0],z-q[1])-q[2],Math.hypot(x-q[0],z+q[1])-q[2]);return z<.03?Math.min(d,z===0?9:-1):Math.min(d,z)}
   const add=(x,z,r,g)=>{set.push([x,z,r,g===coil]);for(const s of [-1,1])for(const t of z?[-1,1]:[1])at(g,s*x,t*z,2*r,s*t>0?.4*set.length:pi-.4*set.length)}
   add(X1-.40,Z1-.40,.39,flower)
-  for(let q=0;q<230;q++){let best=null;for(let x=2.0;x<X1;x+=.04)for(let z=0;z<Z1;z+=.04){const d=room(x,z);if(!best||d>best[2])best=[x,z,d]}
+  // The room left at every point of the grid. Each new flower only takes some of it away.
+  const grid=[];for(let x=2.0;x<X1;x+=.04)for(let z=0;z<Z1;z+=.04)grid.push([x,z,Math.min(Math.hypot(x,z)-R0,X1-x,Z1-z)])
+  for(let q=0,seen=0;q<230;q++){let best=null
+   for(;seen<set.length;seen++){const [a,b,r]=set[seen];for(const p of grid)p[2]=Math.min(p[2],Math.hypot(p[0]-a,p[1]-b)-r,Math.hypot(p[0]-a,p[1]+b)-r)}
+   for(const [x,z,free] of grid){const d=z<.03?Math.min(free,z===0?9:-1):Math.min(free,z);if(!best||d>best[2])best=[x,z,d]}
    // Settle into the middle of the gap.
    for(let k=.02;k>.002;k/=2)for(const [u,v] of [[k,0],[-k,0],[0,k],[0,-k]])if(best[1]||!v){const d=room(best[0]+u,best[1]+v);if(d>best[2])best=[best[0]+u,best[1]+v,d]}
    const r=Math.min(best[2],q<7?.36:.24);if(r<.020)break;add(best[0],best[1],r*(r>.075?1.10:1.05),r>.075?(q%4===2?(q%8===2?lotus:flower):coil):bloom)}

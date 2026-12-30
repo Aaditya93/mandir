@@ -93,6 +93,12 @@ const wallRect=([ax,c0,c1,lo,hi])=>ax?[c0,lo,c1,hi]:[lo,c0,hi,c1]
 function storey(b,f){
  const F=sheetOf(b,f),y0=LEVELS[f],S=solids[f],here=(x,z)=>[floorAt(b,f,x,z),clearAt(b,x,z)]
  for(const [x0,z0,x1,z1] of F.slab.flatMap(q=>f?splitLevels(b,q):[q]))box((x0+x1)/2,(f?floorAt(b,f,(x0+x1)/2,(z0+z1)/2):y0)-.075,(z0+z1)/2,x1-x0,.15,z1-z0,corridor)
+ // Brass inlays identify the written area inside a wider open floor. They have no collision volume.
+ for(const {rect:[x,z,X,Z]} of F.zones||[]){
+  const w=.024
+  for(const v of [z+w/2,Z-w/2])box((x+X)/2,y0+.002,v,X-x,.004,w,brass)
+  for(const u of [x+w/2,X-w/2])box(u,y0+.002,(z+Z)/2,w,.004,Z-z-2*w,brass)
+ }
  const shafts=STAIRS.filter(s=>s.b===b)
  for(const w of F.walls){
   const [ax,c0,c1,lo,hi,low]=w,t=c1-c0,c=(c0+c1)/2,mid=(lo+hi)/2,[y,CLEAR]=ax?here(c,mid):here(mid,c)
@@ -158,7 +164,9 @@ function storey(b,f){
  }
  for(const s of shafts){stairs(s,y0);if(b==='e')continue}
  for(const l of PLAN.lifts)if(l[0]===b)liftShaft(l,y0,CLEAR,S)
- for(const [x,z,area] of F.lamps){
+ // The wash corners behind the treatment rooms and the doctor's room had daylight only and looked blue beside the warm rooms.
+ const wash=b==='e'?[67.4,72.28,77.16,82.04].map(x=>[x+2.4,9.55,5]).filter(([x,z])=>(f===1||x<70||f===0&&x>84)&&!F.lamps.some(l=>Math.hypot(l[0]-x,l[1]-z)<1.2)):[]
+ for(const [x,z,area] of [...F.lamps,...wash]){
   const [y,CLEAR]=here(x,z)
   box(x,y+CLEAR-.2,z,.018,.4,.018,bronze);instance(bowl,brass,x,y+CLEAR-.5,z);instance(smooth,flame,x,y+CLEAR-.34,z,.03,.075,.03)
   lanterns.push([x,y+CLEAR-.62,z,area>30?52:area>8?34:area>4?18:10,1,.84,.64])

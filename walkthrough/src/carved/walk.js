@@ -36,7 +36,7 @@ const inHold=(x,z)=>{
  if(Math.abs(x-DOOR.x)<1.1&&z>DOOR.back-.4&&z<7.3||Math.abs(x-ENTRY.x)<1.1&&z>HOLD.door-.4&&z<HOLD.door+.3||inside(HOLD.way,x,z,.1))return true
  if(x<7+SHIP||x>38.7+SHIP||v>6.4)return false
  // The altar and its steps, the pillars, the open leaves of the rooms' doors and the shrines on the side walls are drawn in lower.js.
- return inside(HOLD.hall,x,z,.24)&&!(x<HOLD.room[1][0]+1.95)&&!(Math.abs(v-HOLD.row)<.42&&HOLD.posts.some(p=>Math.abs(p-x)<.42))&&!(x>28.4+SHIP&&x<29.5+SHIP&&HOLD.gates.some(q=>q.some(g=>Math.abs(g-z)<.12)))&&!HOLD.niches.some(([X,Z,a])=>{const p=x-X,q=z-Z,c=Math.cos(a),s=Math.sin(a);return Math.abs(p*c-q*s)<1.12&&p*s+q*c<1.04})
+ return inside(HOLD.hall,x,z,.24)&&!(x<HOLD.room[1][0]+1.95)&&!(Math.abs(v-HOLD.row)<.42&&HOLD.posts.some(p=>Math.abs(p-x)<.42))&&!(x>28.4+SHIP&&x<29.5+SHIP&&HOLD.gates.some(q=>q.some(g=>Math.abs(g-z)<.12)))&&!HOLD.niches.some(([X,Z,a])=>{const p=x-X,q=z-Z,c=Math.cos(a),s=Math.sin(a);return Math.abs(p*c-q*s)<HOLD.arm.end+.65-HOLD.arm.at&&p*s+q*c<HOLD.arm.deep+.65})
 }
 function stairLevel(x,z){
  const {foot,land0,land1,top1,well,tread,first,second}=BOWSTAIR,step=n=>.68+.17*n,[z0,z1]=HOLD.mouth,near=z>z0+.05&&z<z1-.05,[s,o]=wellAt(x,z)

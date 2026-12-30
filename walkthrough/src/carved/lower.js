@@ -1,5 +1,5 @@
 // ---- The lower mandir, inside the hull, in the layout the client chose. Behind the ship's door, in the middle of the ship, is the mandir's own door in its south side; between the two starts the staircase, which climbs along the hull (stair.js). At the stern end, on the left as one walks in,
-// five idols face east, the largest in the middle, and one shrine stands along each side wall, which follow the hull. The idols' end mirrors itself about the ship's own middle line; from the door on, the south wall stands further in, because the stair runs behind it.
+// five idols face east, the largest in the middle, and one shrine stands close by on each side wall, which follow the hull. One altar carries all seven. The idols' end mirrors itself about the ship's own middle line; from the door on, the south wall stands further in, because the stair runs behind it.
 // At the bow end are two rooms, each with a door from the hall; the south one is larger, because its gate stands on the middle line of the ship. The idols follow the client's pictures (murtis.js). White marble carved like the mandir above, whose pieces it borrows.
 // Outline, rooms and pillars are HOLD (carve.mjs); the walking rules are `inHold` in walk.js. Heights are the mandir's own: the floor is at FLOOR, lowered by `lift`.
 {
@@ -51,57 +51,62 @@
  for(const [x,z] of [[9.8+SHIP,0],[12+SHIP,0],...domes.flatMap(x=>[[x,-4.5],[x,x>step?3.6:4.5]])])box(x,CEIL-.015,z,1.6,.05,1.6,rosetteM)
  // ---- The wall of the idols. It is drawn against a wall that faces south and turned onto the left one. u runs along the wall from its middle.
  squeeze=new T.Matrix4().makeRotationY(pi/2).setPosition(x0-z0,0,CZ+G)
- // Everything is placed for both sides at once, so the left half mirrors the right one: white marble frames, sandstone backs, a thin gilt edge.
+ // Everything is placed for both sides at once, so the left half mirrors the right one: white marble niches, maroon backs, a thin gilt edge.
  // The altars are 4 ft (1.219 m) high, from the floor to their tops, at the client's request.
  const A=z0,top=FLOOR+1.219,low=top
- // Where the partitions stand: in the middle of the gap between the two murtis.
- const DIVIDE=[-2.77,2.91]
- // One shrine: u its middle, w half its opening, from y up to h, d the depth of its posts, k the size of its gable.
- const frame=(u,w,y,h,d,k,g=1.5*(w+.19))=>{
-  const t=.075,W=w+2*t+.04;blockM(G+u-w,G+u+w,y,h,A+.02,A+.1,altarM);for(const s of [-1,1])box(G+u+s*(w-.05),(y+h)/2,A+.103,.022,h-y-.1,.014,giltM);box(G+u,h-.05,A+.103,2*w-.1,.022,.014,giltM)
-  for(const s of [-1,1]){const p=G+u+s*(w+t);blockM(p-t,p+t,y,h,A,A+d);box(p,(y+h)/2+.02,A+d+.01,1.3*t,h-y-.6,.04,vineM);blockM(p-t-.02,p+t+.02,y,y+.16,A,A+d+.05);blockM(p-t-.03,p+t+.03,h-.14,h,A,A+d+.08)}
-  blockM(G+u-W,G+u+W,h,h+.1,A,A+d+.1);blockM(G+u-W+.03,G+u+W-.03,h+.1,h+.28,A,A+d,vineM);blockM(G+u-W,G+u+W,h+.28,h+.34,A,A+d+.08)
-  instance(gableG,mar,G+u,h+.34,A+.06,g,.5*k,1.6);instance(kalashG,brass,G+u,h+.34+.45*k,A+.16,.12*k,.12*k,.12*k)
+ // One altar for all seven, at the client's request: it runs along the back wall from wall to wall, turns both corners and goes on along the side walls under the two shrines there. A step, one carved base and one top, each in a single piece. The base is 4 cm behind its fronts, so that no two faces share a plane.
+ // P is a place `a` along a side wall from the back wall and `e` out from it, as its distance from the back wall and from the axis. `shelf` reaches o further out than the base on every side, and `between` is half the width between the arms, d from the back wall.
+ const {arm}=HOLD,tilt=Math.atan2(room[0][1]-room[1][1],room[0][0]-x0),ct=Math.cos(tilt),st=Math.sin(tilt),P=(a,e)=>[a*ct+e*st,room[1][1]+a*st-e*ct],between=(d,o)=>room[1][1]+d*st/ct-(arm.deep+o)/ct
+ const shelf=(o,y,h)=>{const half=[[0,room[1][1]],P(arm.end+o,0),P(arm.end+o,arm.deep+o),[1.3+o,between(1.3+o,o)]];sheetM([...half.map(([d,z])=>[x0+d,z]),...half.reverse().map(([d,z])=>[x0+d,-z])],y,h,mar)}
+ shelf(.45,FLOOR,.14);shelf(-.04,FLOOR+.14,top-.09-FLOOR-.14);shelf(.2,top-.09,.09)
+ // A front with its gilt lines, from p to q, v from the wall. The top stands out .2 and is o longer at its free end or ends.
+ const face=(p,q,v,n,o0=0,o1=0)=>{const e0=+(o0>0),e1=+(o1>0),g0=e0*.073,g1=e1*.073;altarFront(G+p,G+q,FLOOR+.14,top-.09,v,n,false,false,e0,e1)
+  for(const y of [FLOOR+.30,top-.09-.24*(top-.23-FLOOR)])box(G+(p+q+g1-g0)/2,y,v+.066,q-p+g0+g1,.014,.014,giltM);box(G+(p+q+o1-o0)/2,top-.045,v+.202,q-p+o0+o1,.018,.014,giltM)}
+ face(-between(1.3,0),between(1.3,0),A+1.3,9,-.155,-.155)
+ // The two arms: the front towards the hall's axis, and the end towards the hall. A lamp hangs on the free wall beyond each.
+ const cornerAt=(1.3-arm.deep*st)/ct
+ for(const s of [-1,1]){
+  const turned=(d,z,a)=>new T.Matrix4().makeRotationY(a).setPosition(x0+d-G*Math.cos(a)-A*Math.sin(a),0,s*z+G*Math.sin(a)-A*Math.cos(a)),q=squeeze,a=s<0?tilt:pi-tilt
+  squeeze=turned(...P(0,0),a);s<0?face(cornerAt,arm.end,A+arm.deep,3,-.155,.209):face(-arm.end,-cornerAt,A+arm.deep,3,.209,-.155)
+  squeeze=turned(...P(arm.end,arm.deep/2),Math.atan2(ct,s*st));face(-arm.deep/2,arm.deep/2,A,1,s<0?.2:0,s<0?0:.2)
+  squeeze=null;const [d,z]=P(4.43,0);wallLamp(x0+d,2.75,s*z,a);lanterns.push([x0+d+.36*Math.sin(a),3.02+lift,s*z+.36*Math.cos(a),4.5,1,.70,.40]);squeeze=q
  }
- // The altar behind runs from wall to wall, at the client's request, and widens with them: a step, one carved base and its top. `reach` is half its width, d from the back wall.
- const flare=(room[0][1]-room[1][1])/(room[0][0]-x0),reach=d=>room[1][1]+d*flare,shelf=(d,y,h)=>sheetM([[x0,-reach(0)],[x0,reach(0)],[x0+d,reach(d)],[x0+d,-reach(d)]],y,h,mar)
- shelf(1.75,FLOOR,.14);shelf(1.3,FLOOR+.14,top-.09-FLOOR-.14);altarFront(G-reach(1.3),G+reach(1.3),FLOOR+.14,top-.09,A+1.34,9);shelf(1.5,top-.09,.09)
- for(const y of [FLOOR+.30,top-.09-.24*(top-.23-FLOOR)])box(G,y,A+1.366,2*reach(1.3)-.02,.014,.014,giltM);box(G,top-.045,A+1.502,2*reach(1.5)-.02,.018,.014,giltM)
- for(const [X,Z,a] of niches){const s=Math.sign(Z),t=s<0?a:pi-a,x=X-2.9*Math.cos(t),z=Z-s*2.9*Math.sin(t),q=squeeze;squeeze=null;wallLamp(x,2.75,z,a);squeeze=q;lanterns.push([x+.36*Math.sin(a),3.02+lift,z+.36*Math.cos(a),4.5,1,.70,.40])}
- // Five murtis stand side by side on the back wall, at the client's request, the guru in the middle in a mandap of his own and two in a frame on either side: Nakoda Bhairav, the goddess, the guru under his painted arch, the murti with the dog, Saraswati.
- // The two in each frame stand about 1 ft apart, and the row takes the whole wall, at the client's request. The gables stay below the two beams that meet this wall. Nakoda Bhairav has a marble plinth, which brings him to the height of Saraswati.
+ // Five murtis stand side by side on the back wall, at the client's request, the guru in the middle in a mandap of his own and two niches of the carved wall (gokhla in marble.js) on either side, about 1 ft from murti to murti: Nakoda Bhairav, the goddess, the guru under his painted arch, the murti with the dog, Saraswati.
  // Each murti stands on a gadi of its own, at the client's request, like those upstairs (murtiSlab in marble.js), SLAB high.
  const SLAB=.2,idol=(l,n,S,u,out=0,up=0)=>murtiFrom(l,n,S,x0+.12+out,top+SLAB+up+lift,CZ-u,pi/2)
  const diya=(u,y,v,k=.3)=>{instance(bowl,brass,u,y+.05,v,k,k,k);instance(smooth,flame,u,y+.05+.34*k,v,.014,.036,.014)}
- for(const s of [-1,1])frame(s*2.955,1.465,top,3.82,.36,.45)
- // A partition between the two murtis in each frame, at the client's request: a slim carved wall that reaches out past the murtis' backs, with a foot, a capital and a band of vines on its front like the posts of the frame.
- for(const u of DIVIDE){const p=G+u,d=.46,h=3.82
-  blockM(p-.055,p+.055,top,h,A+.02,A+d);box(p,(top+h)/2+.02,A+d+.008,.082,h-top-.62,.03,scrollM);blockM(p-.076,p+.076,top,top+.16,A+.02,A+d+.04);blockM(p-.095,p+.095,h-.14,h,A+.02,A+d+.06);blockM(p-.075,p+.075,h-.20,h-.14,A+.02,A+d+.03)
-  for(const y of [top+.175,h-.215])box(p,y,A+d/2+.02,.125,.018,d+.02,giltM);for(const e of [-1,1])box(p+e*.063,(top+h)/2,A+.112,.014,h-top-.1,.012,giltM)}
- for(const [u0,u1,v,up=0] of [[-2.66,-1.64,.7],[1.52,2.8,.86],[-4.02,-2.88,.5,.14],[2.99,4.1,.52]])murtiSlab(G+u0,G+u1,top+up,SLAB,A+.1,A+v,false,true)
- // The mandap: a plinth on the altar, four carved pillars with cusped arches between them, and a stepped roof with a gable in front. Pillars and arches are those of the hall, drawn smaller.
+ // The carved wall goes on round both corners, over the two murtis on the side walls. Its cornice stays under the two beams that meet the back wall and under the inlaid band. FACE_ and TURN are how far it stands out here and there.
+ const WALLS={y0:top,spring:3.58,rise:.38,top:4.02},FACE_=.36,TURN=.34
+ for(const s of [-1,1])gokhla(G,A,0,{...WALLS,d:FACE_,bays:s<0?[[-3.62,.67],[-2.19,.65]]:[[2.19,.65],[3.62,.67]],from:s<0?-4.59:1.30,to:s<0?-1.30:4.59,c0:s<0?-4.59:1.34,c1:s<0?-1.34:4.59,bare:s<0?0:4})
+ // One pillar stands across each corner, from the last niche of the back wall to the shrine on the side wall. There were two, one on each wall, until the client asked for one.
+ for(const s of [-1,1]){
+  const [v1,e1]=P(arm.at-.64,TURN),u0=4.29,du=e1-u0,dv=v1-FACE_,l=Math.hypot(du,dv),t=Math.atan2(dv,du),deep=.3
+  gokhla(G+s*((u0+e1)/2+deep*Math.sin(t)),A+(FACE_+v1)/2-deep*Math.cos(t),-s*t,{...WALLS,top:WALLS.top+.012,d:deep,bays:[],from:-l/2,to:l/2})
+ }
+ for(const [u0,u1,v,up=0] of [[-2.70,-1.68,.76],[1.57,2.81,.86],[-4.05,-3.0,.64,.14],[3.03,4.12,.66]])murtiSlab(G+u0,G+u1,top+up,SLAB,A+.1,A+v,false,true)
+ // The mandap: a plinth on the altar, four carved pillars with cusped arches between them, and a flat roof in steps. Pillars and arches are those of the hall, drawn smaller.
  // ROOF is the underside of its roof: it follows the plinth, and what is on top is low, to stay under the ceiling.
- const seat=top+.03,ROOF=seat+3.01,PX=1.12,PZ=1.25;blockM(G-1.36,G+1.36,top,seat,A,A+1.44);murtiSlab(G-.7,G+.7,seat,SLAB,A+.1,A+.86,false,true);blockM(G-.95,G+.95,seat,seat+SLAB,A+.1,A+.26);blockM(G-1.1,G+1.1,seat,ROOF-.01,A+.02,A+.1,altarM)
+ const seat=top+.03,ROOF=seat+3.01,PX=1.12,PZ=1.25;blockM(G-1.36,G+1.36,top,seat,A,A+1.44);murtiSlab(G-.94,G+.94,seat,SLAB,A+.1,A+.86,false,true);blockM(G-.95,G+.95,seat,seat+SLAB,A+.1,A+.26);blockM(G-1.1,G+1.1,seat,ROOF-.01,A+.02,A+.1,altarM)
  {
   const wide=squeeze;squeeze=wide.clone().multiply(new T.Matrix4().makeScale(1,.78,1).setPosition(0,seat-FLOOR*.78,0))
   for(const s of [-1,1]){for(const v of [.27,PZ])column(G+s*PX,A+v,.44);toran(G+s*PX,A+(.27+PZ)/2,PZ-.27-.2,pi/2,3.6,0,archM)}
   toran(G,A+PZ,2*PX-.2,0,3.2,5,archM);squeeze=wide
   blockM(G-1.42,G+1.42,ROOF,ROOF+.07,A,A+1.54);blockM(G-1.3,G+1.3,ROOF+.07,ROOF+.2,A,A+1.42,vineM);blockM(G-1.36,G+1.36,ROOF+.2,ROOF+.25,A,A+1.48)
   blockM(G-1.05,G+1.05,ROOF+.25,ROOF+.31,A+.15,A+1.35)
-  for(const s of [-1,1])instance(kalashG,brass,G+s*1.22,ROOF+.25,A+1.34,.08,.08,.08)
-  instance(gableG,mar,G,ROOF+.07,A+1.46,1.5,.27,1.2)
+  for(const [y,w,v] of [[ROOF+.035,1.42,1.54],[ROOF+.225,1.36,1.48]])box(G,y,A+v+.002,2*w,.016,.014,giltM)
  }
- idol(GURU,'guru',580,0,0,seat-top);idol(PADMAVATI,'padmavati',881.3,-2.15);idol(BHAIRAV,'bhairav',870,2.16,.14)
- idol(NAKODA,'nakoda',1370,-3.452,0,.14);idol(SARASWATI,'saraswati',1459,3.545);blockM(G-4.05,G-2.85,top,top+.14,A+.1,A+.53)
- for(const u of [-3.45,-2.15,0,2.18,3.55])diya(G+u,u?top:seat,A+1.3,u?.3:.4)
- for(const s of [-1,1]){const x=G+s*4.45,z=A+1.05,y=top;instance(kalashG,brass,x,y,z,.24,.2,.24);box(x,y+.3,z,.035,.2,.035,brass);instance(bowl,brass,x,y+.4,z,.5,.5,.5);instance(smooth,flame,x,y+.54,z,.026,.065,.026)}
- // Along each side wall stands one shrine, with open floor round it. They stand flat against the wall, as the client asked:
+ idol(GURU,'guru',580,0,0,seat-top);idol(PADMAVATI,'padmavati',881.3,-2.19,.06);idol(BHAIRAV,'bhairav',870,2.19,.14)
+ idol(NAKODA,'nakoda',1370,-3.48,.12,.14);idol(SARASWATI,'saraswati',1459,3.575,.12);blockM(G-4.08,G-2.97,top,top+.14,A+.1,A+.66)
+ for(const u of [-3.48,-2.19,0,2.19,3.575])diya(G+u,u?top:seat,A+1.3,u?.3:.4)
+ for(const s of [-1,1]){const [d,e]=P(arm.end-.1,.5),x=G+s*e,z=A+d,y=top;instance(kalashG,brass,x,y,z,.24,.2,.24);box(x,y+.3,z,.035,.2,.035,brass);instance(bowl,brass,x,y+.4,z,.5,.5,.5);instance(smooth,flame,x,y+.54,z,.026,.065,.026)}
+ // On each arm of the altar stands one shrine, close to the five. They stand flat against the side walls, as the client asked:
  // the gilded archer on the left as one faces the altar, the guru on his white throne on the right.
  for(const [i,[X,Z,a]] of niches.entries()){
   const c=Math.cos(a),n=Math.sin(a)
   squeeze=new T.Matrix4().makeRotationY(a).setPosition(X-G*c-A*n,0,Z+G*n-A*c)
-  frame(0,.64,low,3.82,.24,.45)
-  blockM(G-.93,G+.93,FLOOR,FLOOR+.14,A,A+.84);blockM(G-.83,G+.83,FLOOR+.14,low-.09,A,A+.64,platM);altarFront(G-.83,G+.83,FLOOR+.14,low-.09,A+.64,3);blockM(G-.87,G+.87,low-.09,low,A,A+.74)
+  gokhla(G,A,0,{...WALLS,d:TURN,bays:[[0,.64]],from:Z<0?-1.12:-1.01,to:Z<0?1.01:1.12,bare:Z<0?0:2})
+  // The free wall beyond wears the panels of the hall's other walls, so that it is not bare. `on` counts from the back wall.
+  {const w=1.12,at=(u,y,v,w,h,d,m)=>box(G+u,y,A+v,w,h,d,m);for(const on of [3.61,5.25]){const u=(Z<0?1:-1)*(on-arm.at);at(u,2.76,.05,w,2.72,.1,mar);at(u,2.7,.09,w*.76,2.26,.08,figM);gildPanel(at,u,2.7,.13,w*.76+.02,2.29);at(u,4.18,.09,w+.14,.1,.22,mar);at(u,1.36,.09,w+.14,.08,.22,mar)}}
   murtiSlab(G-.56,G+.56,low,SLAB,A+.1,A+.46,false,true)
   diya(G,low,A+.67,.26)
   const [l,name,S]=[[GURU_WHITE,'guru-white',839.1],[ARCHER,'archer',930]][i]

@@ -12,7 +12,7 @@
   // The faces that close a wall at its two ends, and the four walls of a lift, with its door.
   const ends=F.walls.filter(w=>!w[5]).map(([ax,c0,c1,lo,hi])=>[1-ax,lo,hi,c0,c1,0]),counter=w=>b==='w'&&!f&&!w[0]&&Math.abs(w[1]+w[2]-7.72)<.2&&w[3]>48&&w[4]<55
   const lifts=PLAN.lifts.filter(l=>l[0]===b).map(([,x0,z0,x1,z1,n])=>{const D=[],W=[];for(const [i,ax,c,lo,hi] of [[0,0,z1,x0,x1],[2,0,z0,x0,x1],[1,1,x1,z0,z1],[3,1,x0,z0,z1]]){const p=i===0||i===1?[c-.1,c]:[c,c+.1],m=(lo+hi)/2;if(i===n){W.push([ax,...p,lo,m-.55],[ax,...p,m+.55,hi]);D.push([ax,...p,m-.55,m+.55])}else W.push([ax,...p,lo,hi])}return [W,D]})
-  const walls=[...F.walls.filter(w=>!counter(w)),...lifts.flatMap(l=>l[0])],doors=[...F.doors,...lifts.flatMap(l=>l[1])]
+  const walls=[...F.walls.filter(w=>!counter(w)),...lifts.flatMap(l=>l[0])],doors=[...F.doors,...lifts.flatMap(l=>l[1])],solid=[...walls,...doors].filter(k=>!k[5])
   // Every face of every wall, cut into the rooms it belongs to: [side it faces, face, from, to, 1 over a door only].
   for(const [list,door] of [[walls,0],[doors,1],[ends,0]])for(const [ax,c0,c1,lo,hi,low] of list){
    if(low||hi-lo<.04)continue
@@ -38,7 +38,7 @@
      const {box,rod,hang:H0}=r,H=H0+.03,here=(u,v)=>u>=X0-.02&&u<=X1+.02&&v>=Z0-.02&&v<=Z1+.02
      // ---- Walls
      // Is there wall at this place, d beside the point u of the line c?
-     const solidAt=(ax,c,u)=>walls.concat(doors).some(k=>!k[5]&&(k[0]?(ax?c>k[1]&&c<k[2]&&u>k[3]&&u<k[4]:u>k[1]&&u<k[2]&&c>k[3]&&c<k[4]):(ax?u>k[1]&&u<k[2]&&c>k[3]&&c<k[4]:c>k[1]&&c<k[2]&&u>k[3]&&u<k[4])))
+     const solidAt=(ax,c,u)=>solid.some(k=>k[0]?(ax?c>k[1]&&c<k[2]&&u>k[3]&&u<k[4]:u>k[1]&&u<k[2]&&c>k[3]&&c<k[4]):(ax?u>k[1]&&u<k[2]&&c>k[3]&&c<k[4]:c>k[1]&&c<k[2]&&u>k[3]&&u<k[4]))
      for(const [side,c,lo,hi,door] of runs.get(q)){
       const ax=side%2,from=ax?Z0:X0,to=ax?Z1:X1,near=side<2?1:-1,reach=(u,d)=>solidAt(ax,c+near*.03,u+d*.02)?u+d*.02:solidAt(ax,c-near*.03,u+d*.02)?u+d*.02:u+d*.004,u0=n&&from>lo?from:reach(lo,-1),u1=n<N-1&&to<hi?to:reach(hi,1),L=u1-u0,m=(u0+u1)/2;if(L<.03)continue
       const face=[0,pi/2,pi,-pi/2][side],sg=side===1||side===2?-1:1,wins=F.win.filter(k=>k[0]===ax&&k[1]<c+.1&&k[2]>c-.1&&k[3]<u1&&k[4]>u0).sort((p,q)=>p[3]-q[3])

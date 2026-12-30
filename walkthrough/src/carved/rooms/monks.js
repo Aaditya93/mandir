@@ -130,15 +130,6 @@
   r.shape('seatpad',()=>cushion(w-.17,d-.09,.085,{c:.04,low:.4,crown:.06}),M.cotton,0,.40,.02)
   for(const s of [-1,1])r.shape('seatroll',()=>moved(spun([[.001,0],[.03,.002],[.075,.010],[.088,.035],[.090,.20],[.088,.365],[.075,.390],[.03,.398],[.001,.40]]),0,.09,-.2,0,pi/2),M.cotton,s*(w/2-.19),.468,.0)
   r.solid(0,0,w,d)},h0)
- // A tall wardrobe of teak with pierced doors, bracket feet and a crown of small arches.
- const wardrobe=(r,x,z,a,w=1.12,h=2.12,d=.50)=>r.place(x,z,a,()=>{const q=(w-.10)/2,s=.126,nx=3,ny=12,H=h-.40
-  r.box(M.teak,0,.13,-.01,w-.03,h-.24,d-.04);r.shape('wardfoot'+w,()=>{const W=w/2+.02,p=new T.Shape();p.moveTo(-W,0);p.lineTo(-W+.10,0);p.quadraticCurveTo(-W+.12,.075,-W+.24,.080);p.lineTo(W-.24,.080);p.quadraticCurveTo(W-.12,.075,W-.10,0);p.lineTo(W,0);p.lineTo(W,.15);p.lineTo(-W,.15);return new T.ExtrudeGeometry(p,{depth:.03,bevelEnabled:false})},M.teak,0,0,d/2-.02)
-  for(const e of [-1,1]){r.box(M.teak,e*(w/2+.005),0,-.01,.03,.15,d-.02);r.slab(M.teak,e*(w/2-.02),.15,d/2-.018,.05,h-.30,.03)}r.slab(M.teak,0,.15,.0,w+.055,.030,d+.045)
-  r.box(M.walnut,0,h-.17,d/2-.028,w-.02,.11,.03);const k=13;for(let i=0;i<k;i++)r.shape('wardarch',()=>{const e=.0385,p=new T.Shape();p.moveTo(-e,.10);p.lineTo(-e,.0);p.lineTo(-e+.010,0);p.lineTo(-e+.010,.035);p.quadraticCurveTo(-e+.012,.062,0,.078);p.quadraticCurveTo(e-.012,.062,e-.010,.035);p.lineTo(e-.010,0);p.lineTo(e,0);p.lineTo(e,.10);return new T.ExtrudeGeometry(p,{depth:.016,bevelEnabled:false})},M.teak,(i-(k-1)/2)*(w/k),h-.165,d/2-.010)
-  r.shape('wardcrown'+w,()=>body(rect(w+.13,d+.12,.006),[[.065,-.035,.001],[.065,-.035],[.055,-.030],[.050,-.012],[.030,.004],[.024,.016],[.006,.026],[0,.034],[0,.052],[.008,.060],[0,.060,.001]]),M.teak,0,h-.065,0)
-  for(const e of [-1,1]){const u=e*(q/2+.002);r.box(M.walnut,u,.19,d/2-.026,q-.03,H-.02,.010);for(const g of [-1,1])r.slab(M.teak,u+g*(q/2-.029),.185,d/2-.006,.056,H,.026);for(const y of [.185,.185+H-.058])r.slab(M.teak,u,y,d/2-.006,q-.11,.058,.024);const gx=(q-.112)/nx,gy=(H-.116)/ny
-   r.tilt(u,.243,d/2-.016,0,0,0,()=>{const {g,at,size}=kept('fretwork',lattice(.126,.012));for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)r.put(g,M.teak,(i-(nx-1)/2)*gx,j*gy,at[2],gx,gy,size[2])});r.pull(e*.045,.88,d/2+.008,.20)}
-  r.solid(0,0,w,d)})
  // A single bed of carved teak with its head at -z: posts with ball tops, a carved head and rails, white sheets and a maroon throw across the foot.
  const carvedBed=(r,x,z,a,w=.96,l=1.98)=>r.place(x,z,a,()=>{const P=(k,h)=>[...both(s=>[spun([[.001,0],[.022,0],[.032,.02],[.034,.05],[.022,.075],[.026,.12],[.034,.18],[.036,.20],[.036,.40],[.028,.42],[.036,.45],[.030,h*.62],[.034,h-.19],[.024,h-.165],[.036,h-.14],[.036,h-.115],[.018,h-.10],[.030,h-.075],[.038,h-.045],[.030,h-.014],[.012,h-.006],[.001,h]])].map(g=>moved(g,s*(w/2-.036),0,0)))]
   r.shape('postshead'+w,()=>P(0,1.06),M.teak,0,0,-l/2+.036);r.shape('postsfoot'+w,()=>P(1,.70),M.teak,0,0,l/2-.036);for(const i of [-1,1])for(const j of [-1,1])r.foot(i*(w/2-.036),j*(l/2-.036),.05)
@@ -151,6 +142,17 @@
   const cloth=(key,m,z0,z1,up)=>r.shape(key,()=>{const N=FINE?10:4,rows=Array.from({length:N+1},(_,i)=>{const v=z0+(z1-z0)*i/N;return path.map(([p,y],j)=>[p+(j>8?.010*Math.sin(v*31+j*.3)+up:0),y+(j<9?up:0)+.002*Math.sin(v*23+p*8),v+(j>8?(v-(.5))*.03*(j-8)/3:0)])});return facing(skin(rows,false),1,1,0)},m)
   cloth('throw',M.maroon,.26,.70,.004);for(const [i,z0,t] of [[0,.285,.012],[1,.312,.006],[2,.642,.006],[3,.663,.012]])cloth('throwline'+i,M.cream,z0,z0+t,.0065)
   r.solid(0,0,w,l)})
+ // A table of teak doors under a marble top, with a white bowl let into the top and a brass tap. Its back is at z = 0.
+ const sinkTable=(r,x,z,a,w=1.50,d=.50,h=.82)=>r.place(x,z,a,()=>{const c=d/2,t=.035,y=h-t,m=.265
+  r.box(M.walnut,0,0,c-.02,w-.05,.09,d-.07);r.box(M.teak,0,.09,c,w-.02,.55,d-.03);for(const e of [.015,d-.015])r.box(M.teak,0,.64,e+(e<c?.012:-.012),w-.02,y-.64,.024);for(const e of [-1,1])r.box(M.teak,e*(w/2-.022),.64,c,.024,y-.64,d-.03)
+  const n=3,q=(w-.05)/n;for(let i=0;i<n;i++){const u=-w/2+.025+q*(i+.5);r.slab(M.teak,u,.115,d-.006,q-.012,y-.135,.02);r.box(teakBel,u,.175,d+.005,q-.12,y-.255,.007);r.pull(u+(i===2?-1:1)*(q/2-.035),h*.5,d+.004,.09)}
+  // The top has a real hole; the bowl hangs in it and its rim lies level with the stone.
+  r.shape('sinktop',()=>moved(ringOf(rect(w,d+.03,.012)(0),ovalLine(.47,.33,2.3)(0),t),0,0,0,0,-pi/2),marbleB,0,y,c+.015)
+  r.shape('sunkbowl',()=>facing(body(ovalLine(.49,.35,2.3),[[0,.160],[.006,.163],[.012,.160],[.018,.135],[.032,.060],[.060,.018],[.100,.002],[.100,0,.001]]),0,1,0),M.ceramic,0,h-.160,m);r.disc(M.brassy,0,h-.155,m,.05)
+  r.slab(marbleB,0,h,.012,w,.10,.022)
+  r.shape('sinktap',()=>[spun([[.001,0],[.026,0],[.026,.010],[.015,.016],[.014,.05],[.001,.05]]),limb([[0,.03,0],[0,.15,0],[0,.205,.045],[0,.195,.100],[0,.150,.118]],[[.022,.022]],{round:true,n:FINE?14:8})],M.brassy,0,h,.062)
+  for(const e of [-1,1])r.shape('sinkvalve',()=>[spun([[.001,0],[.022,0],[.022,.008],[.012,.014],[.012,.035],[.001,.036]]),limb([[-.028,.038,0],[.028,.038,0]],[[.012,.012]],{round:true})],M.brassy,e*.10,h,.062)
+  r.solid(0,c,w,d)})
  // A bench of white marble on two carved ends of teak, with a long printed cushion.
  const stoneBench=(r,x,z,a,w=1.8)=>r.place(x,z,a,()=>{for(const s of [-1,1]){r.shape('scrollend',()=>{const p=new T.Shape();p.moveTo(-.20,0);p.lineTo(.20,0);p.lineTo(.20,.05);p.quadraticCurveTo(.13,.07,.13,.13);p.quadraticCurveTo(.13,.20,.18,.235);p.quadraticCurveTo(.215,.27,.19,.32);p.lineTo(-.19,.32);p.quadraticCurveTo(-.215,.27,-.18,.235);p.quadraticCurveTo(-.13,.20,-.13,.13);p.quadraticCurveTo(-.13,.07,-.20,.05);const g=new T.ExtrudeGeometry(p,{depth:.075,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:1});g.rotateY(pi/2);g.translate(-.0375,0,0);return g},M.walnut,s*(w/2-.16),0,0);r.foot(s*(w/2-.16),0,.08,.42)}
   r.slab(M.walnut,0,.13,0,w-.36,.06,.035);r.shape('stoneslab'+w.toFixed(2),()=>board(w,.46,.055,{c:.014,r:.012}),marbleB,0,.32,0)
@@ -175,12 +177,12 @@
 
  // The sample every other room follows: a care room where volunteers look after visiting and elderly monks.
  room({id:'vaiyavach',name:'Vaiyavach Kendra',english:'Care room for monks and nuns',b:'w',f:0,rect:[8.85,-18.7,13.68,-15.1],stand:[13.0,-15.75],look:[10.4,-17.6],
-  about:'Volunteers serve visiting and elderly monks here: a simple cot, a seat, medicines and boiled water.'},r=>{
-  r.floor(own(r,'rug',1.25,1.95,ART.rug,1),11.55,.0135,-16.85,1.25,1.95,pi/2);r.box(M.cotton,11.55,.003,-16.85,1.93,.009,1.23);for(const s of [-1,1])for(let i=0;i<34;i++)r.box(M.cotton,11.55+s*1.005,.003,-16.85+(i-16.5)*.036,.065,.004,.011,.35*r.luck(i,s))
-  wardrobe(r,9.13,-15.76,pi/2)
-  carvedBed(r,9.36,-17.62,0)
-  r.table(10.16,-18.42,0,.46,.44,.55);r.box(teakCarved,10.16,.425,-18.187,.36,.055,.008);r.knob(10.16,.455,-18.18);r.matka(10.16,.55,-18.42,M.brassy,.62)
-  r.chair(10.80,-18.2,.25,M.maroon)
+  about:'Volunteers serve visiting and elderly monks here: two simple cots, a seat, medicines and boiled water.'},r=>{
+  r.floor(own(r,'rug',1.25,1.95,ART.rug,1),11.77,.0135,-16.85,1.25,1.95,0);r.box(M.cotton,11.77,.003,-16.85,1.23,.009,1.93);for(const s of [-1,1])for(let i=0;i<34;i++)r.box(M.cotton,11.77+(i-16.5)*.036,.003,-16.85+s*1.005,.011,.004,.065,.35*r.luck(i,s))
+  // Two separate beds with their heads on the west wall and a small table between them. No free-standing cupboard: the client had it taken out.
+  carvedBed(r,9.88,-18.16,pi/2);carvedBed(r,9.88,-16.42,pi/2)
+  r.table(9.10,-17.29,pi/2,.46,.44,.55);r.place(9.10,-17.29,pi/2,()=>{r.box(teakCarved,0,.425,.233,.36,.055,.008);r.knob(0,.455,.24)});r.matka(9.10,.55,-17.29,M.brassy,.62)
+  r.chair(9.20,-15.46,pi/2,M.maroon)
   r.settee(13.42,-16.95,-pi/2,1.0,M.printM,.42)
   r.sideboard(12.15,-15.33,pi,.9,.86,.36,2);r.box(M.maroon,11.95,.86,-15.33,.26,.16,.18);r.box(M.paper,11.95,.9,-15.424,.10,.03,.004);r.box(M.paper,11.95,.9,-15.424,.03,.10,.005);r.matka(12.4,.86,-15.33,M.copper,.62)
   fresco(r,10.42,1.16,-18.7,0,picture(r,'spray',.80,1.12),.72,1.0,{rise:.36,e:.055,d:.05,sill:true});r.sconce(10.42,2.40,-18.7,0)
@@ -240,7 +242,7 @@
   eat(r,-11.55,-5.3,-pi/2,0);eat(r,-11.55,-4.1,-pi/2,1);eat(r,-13.75,-5.3,pi/2,2)
   water(r,-11.2,-6.5,M.clayPot);water(r,-11.65,-6.52,M.brassy,.8)
   r.cupboard(-14.1,-6.45,pi/2,.6,1.05,.45);patra(r,-14.1,1.085,-6.55,red,1.2);patra(r,-14.1,1.085,-6.33,ink,1.2)
-  clothLine(r,-10.94,-4.7,-pi/2,1.8);r.frame(-14.36,1.4,-4.6,pi/2,.6,.4,saying('जयणा'));r.tubeLight(-12.65,2.6,-2.78,pi)
+  clothLine(r,-10.94,-4.7,-pi/2,1.8);r.frame(-14.4452,1.4,-4.6,pi/2,.6,.4,saying('जयणा'));r.tubeLight(-12.65,2.6,-2.78,pi)
   // One WC, south west of the hall, and the washing place at the end of the passage.
   r.tiles(-10.79,6.77,pi/2,2.4,1.55);r.tiles(-10.19,7.97,pi,1.2,1.55);r.wc(-10.22,7.97,pi);r.basin(-10.79,6.55,pi/2);r.bucket(-10.55,7.25)
   r.tiles(-8.9,7.97,pi,1.08,1.55);r.basin(-8.9,7.97,pi);r.mirror(-8.9,1.1,7.97,pi,.45,.6)
@@ -274,6 +276,8 @@
   r.sign(31.25,2.5,-15.38,pi,'उपाश्रय','Silence please',1.0)
   for(const x of [29.4,33.2])for(const z of [-23.6,-18.4])r.fan(x,z)
   for(const x of [27.52,35.02])r.tubeLight(x,2.65,-17.3,x<30?pi/2:-pi/2)
+  // A sink let into a marble table at the end of the passage between the WCs, on both sides of the hall, as the client asked on 2026-12-30.
+  for(const [x,a] of [[24.41,pi/2],[38.12,-pi/2]]){r.tiles(x,-21.09,a,1.56,1.55);sinkTable(r,x+.012*Math.sign(a),-21.09,a);r.roundMirror(x+.02*Math.sign(a),1.42,-21.09,a,.62)}
  })
 
  room({id:'lobby',name:'Lobby and Common Area',english:'Shared sitting space at the entrance to the rooms',b:'w',f:0,rect:[-14.36,-14.8,-3.35,-6.93],stand:[-5.0,-13.5],look:[-10.6,-8.4],tilt:-.17,

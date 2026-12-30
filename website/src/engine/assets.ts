@@ -2,6 +2,10 @@
 export const assets: { full: Record<string, string>; low: Record<string, string>; binary: readonly string[]; bytes: { full: number; low: number } } = {
   "full": {
     "alpha.jpg": "/model/alpha.b48bb353.jpg",
+    "angi-figure-depth.bin": "/model/angi-figure-depth.26555132.bin",
+    "angi-figure-outline.png": "/model/angi-figure-outline.97394106.png",
+    "angi-figure-sides.json": "/model/angi-figure-sides.802bf388.json",
+    "angi-figure.jpg": "/model/angi-figure.f9e8f0ef.jpg",
     "archer-figure-depth.bin": "/model/archer-figure-depth.89d8316a.bin",
     "archer-figure-outline.png": "/model/archer-figure-outline.9c35bbb4.png",
     "archer-figure-sides.json": "/model/archer-figure-sides.67d85c84.json",
@@ -74,7 +78,7 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "inlay_diamond.jpg": "/model/inlay_diamond.a98eadaa.jpg",
     "jala.jpg": "/model/jala.3ab5bc73.jpg",
     "jangha.jpg": "/model/jangha.8e015755.jpg",
-    "lightmap.jpg": "/model/lightmap.922378b6.jpg",
+    "lightmap.jpg": "/model/lightmap.43287bc4.jpg",
     "lime_plaster.jpg": "/model/lime_plaster.2dbfcd8e.webp",
     "lime_plaster_n.jpg": "/model/lime_plaster_n.5acf0d74.jpg",
     "lime_plaster_orm.jpg": "/model/lime_plaster_orm.b15e0cf8.jpg",
@@ -108,6 +112,10 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "padmavati-figure-outline.png": "/model/padmavati-figure-outline.6c87cb94.png",
     "padmavati-figure-sides.json": "/model/padmavati-figure-sides.02820944.json",
     "padmavati-figure.jpg": "/model/padmavati-figure.34377682.jpg",
+    "parshva-figure-depth.bin": "/model/parshva-figure-depth.d0ce8d20.bin",
+    "parshva-figure-outline.png": "/model/parshva-figure-outline.983b6f7d.png",
+    "parshva-figure-sides.json": "/model/parshva-figure-sides.2614580f.json",
+    "parshva-figure.jpg": "/model/parshva-figure.3cc0ab86.webp",
     "pilgrimage.bin": "/model/pilgrimage.ada106ac.bin",
     "pilgrimage.jpg": "/model/pilgrimage.a3fd6fb7.webp",
     "pilgrimage_n.jpg": "/model/pilgrimage_n.4df72fbc.jpg",
@@ -140,12 +148,17 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "white_marble_n.jpg": "/model/white_marble_n.717379c5.jpg",
     "white_marble_orm.jpg": "/model/white_marble_orm.f5732cf5.jpg",
     "white_plaster_02.jpg": "/model/white_plaster_02.c52da2a5.webp",
+    "window_view.jpg": "/model/window_view.5834d06e.jpg",
     "woven_asana.jpg": "/model/woven_asana.60326df1.jpg",
     "woven_asana_n.jpg": "/model/woven_asana_n.bbd7bf43.jpg",
     "woven_asana_orm.jpg": "/model/woven_asana_orm.71af0b6f.jpg"
   },
   "low": {
     "alpha.jpg": "/model/alpha.71616cc5.jpg",
+    "angi-figure-depth.bin": "/model/angi-figure-depth.26555132.bin",
+    "angi-figure-outline.png": "/model/angi-figure-outline.97394106.png",
+    "angi-figure-sides.json": "/model/angi-figure-sides.802bf388.json",
+    "angi-figure.jpg": "/model/angi-figure.38565097.webp",
     "archer-figure-depth.bin": "/model/archer-figure-depth.89d8316a.bin",
     "archer-figure-outline.png": "/model/archer-figure-outline.9c35bbb4.png",
     "archer-figure-sides.json": "/model/archer-figure-sides.67d85c84.json",
@@ -218,7 +231,7 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "inlay_diamond.jpg": "/model/inlay_diamond.c04574d3.webp",
     "jala.jpg": "/model/jala.e2102220.jpg",
     "jangha.jpg": "/model/jangha.6deeeb61.jpg",
-    "lightmap.jpg": "/model/lightmap.6e8305ba.jpg",
+    "lightmap.jpg": "/model/lightmap.c5d20ab3.jpg",
     "lime_plaster.jpg": "/model/lime_plaster.fbebb6b0.webp",
     "lime_plaster_n.jpg": "/model/lime_plaster_n.a4e8c107.jpg",
     "lime_plaster_orm.jpg": "/model/lime_plaster_orm.a8304846.jpg",
@@ -252,6 +265,10 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "padmavati-figure-outline.png": "/model/padmavati-figure-outline.6c87cb94.png",
     "padmavati-figure-sides.json": "/model/padmavati-figure-sides.02820944.json",
     "padmavati-figure.jpg": "/model/padmavati-figure.ebe3affd.webp",
+    "parshva-figure-depth.bin": "/model/parshva-figure-depth.d0ce8d20.bin",
+    "parshva-figure-outline.png": "/model/parshva-figure-outline.983b6f7d.png",
+    "parshva-figure-sides.json": "/model/parshva-figure-sides.2614580f.json",
+    "parshva-figure.jpg": "/model/parshva-figure.5c0860c6.webp",
     "pilgrimage.bin": "/model/pilgrimage.ada106ac.bin",
     "pilgrimage.jpg": "/model/pilgrimage.5bef7ff2.webp",
     "pilgrimage_n.jpg": "/model/pilgrimage_n.50a8bb27.jpg",
@@ -284,6 +301,7 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "white_marble_n.jpg": "/model/white_marble_n.1384ccae.jpg",
     "white_marble_orm.jpg": "/model/white_marble_orm.de3a31b9.jpg",
     "white_plaster_02.jpg": "/model/white_plaster_02.2ea9c9a7.webp",
+    "window_view.jpg": "/model/window_view.d690e630.webp",
     "woven_asana.jpg": "/model/woven_asana.859b0a6c.webp",
     "woven_asana_n.jpg": "/model/woven_asana_n.ea81c7cc.jpg",
     "woven_asana_orm.jpg": "/model/woven_asana_orm.85eb7d47.jpg"
@@ -312,6 +330,10 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "archer-figure-sides.json",
     "saraswati-figure-depth.bin",
     "saraswati-figure-sides.json",
+    "angi-figure-depth.bin",
+    "angi-figure-sides.json",
+    "parshva-figure-depth.bin",
+    "parshva-figure-sides.json",
     "figurehead.json",
     "elephant.json",
     "bhandar.bin",
@@ -321,7 +343,7 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "vidyadevi-b.bin"
   ],
   "bytes": {
-    "full": 42375212,
-    "low": 17455358
+    "full": 43573553,
+    "low": 17874154
   }
 }

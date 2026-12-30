@@ -9,10 +9,11 @@ const NO_WEBGL = 'This browser cannot show 3D graphics. Update Safari or Chrome,
 const NO_FRAME = 'The browser could not draw the first view. Try again with fewer graphics effects.'
 const BROKEN = 'This version of the walkthrough has an error and cannot start. Your browser is fine. Try again after the next update.'
 const NO_DOWNLOAD = 'The walkthrough did not finish downloading. Check your connection and try again.'
-// Share of the bar given to each stage.
-const DATA = 0.55
-const ENGINE = 0.62
-const TEXTURES = 0.95
+// Share of the bar given to each kind of work. The three run at the same time.
+const DATA = 0.35
+const BUILD = 0.4
+const PICTURES = 0.2
+const TEXTURES = DATA + BUILD + PICTURES
 const STALL_MS = 60_000
 
 let state: BootState = { phase: 'loading', progress: 0, label: 'Loading the model' }
@@ -36,13 +37,21 @@ function set(next: BootState) {
 
 let stallTimer: number | undefined
 
+const done = { data: 0, build: 0, pictures: 0 }
+
+function advance(part: keyof typeof done, share: number) {
+  done[part] = Math.max(done[part], share)
+  const label = done.data < 1 ? 'Loading the model' : done.build < 1 ? 'Building the temple' : done.pictures < 1 ? 'Loading stone, wood and water' : 'Drawing the first view'
+  progress(done.data * DATA + done.build * BUILD + done.pictures * PICTURES, label)
+}
+
 // Progress only ever moves forward. A long silence is reported instead of leaving a frozen bar.
 function progress(value: number, label: string) {
   if (state.phase === 'error' || state.progress === 1) return
   window.clearTimeout(stallTimer)
   stallTimer = window.setTimeout(() => {
     if (!document.body.classList.contains('loading')) return
-    if (value >= TEXTURES) renderFailed()
+    if (value >= TEXTURES - 1e-6) renderFailed()
     else set({ phase: 'error', message: NO_DOWNLOAD })
   }, STALL_MS)
   set({ phase: 'loading', progress: Math.max(state.progress, Math.min(1, value)), label })
@@ -75,23 +84,52 @@ function isLowPower() {
   )
 }
 
-async function download(urls: Record<string, string>) {
-  const names = assets.binary
-  let complete = 0
+type Files = Record<string, string | ArrayBuffer>
+
+// Downloads the model files, a few at a time and in the order in which the engine needs them. They land in `files`.
+// The function it returns waits for the files named, or for all of them.
+function download(urls: Record<string, string>, files: Files, order: Promise<readonly string[]>) {
   const packed = 'DecompressionStream' in window
-  const entries = await Promise.all(
-    names.map(async (name) => {
-      const response = await fetch(packed ? urls[name] + '.pack' : urls[name])
-      if (!response.ok || !response.body) throw new Error(`${name}: ${response.status}`)
-      // Inflate as bytes arrive, without holding a second copy of the download in a Blob.
-      const plain = packed ? new Response(response.body.pipeThrough(new DecompressionStream('gzip'))) : response
-      const data = name.endsWith('.json') ? await plain.text() : await plain.arrayBuffer()
-      progress((++complete / names.length) * DATA, 'Loading the model')
-      return [name, data] as const
-    }),
-  )
-  return Object.fromEntries(entries)
+  let complete = 0
+  const fetchOne = async (name: string) => {
+    const response = await fetch(packed ? urls[name] + '.pack' : urls[name])
+    if (!response.ok || !response.body) throw new Error(`${name}: ${response.status}`)
+    // Inflate as bytes arrive, without holding a second copy of the download in a Blob.
+    const plain = packed ? new Response(response.body.pipeThrough(new DecompressionStream('gzip'))) : response
+    const value = name.endsWith('.json') ? await plain.text() : await plain.arrayBuffer()
+    Object.defineProperty(files, name, { value, enumerable: true })
+    advance('data', ++complete / assets.binary.length)
+  }
+  const waits = new Map<string, Promise<void>>()
+  const settle = new Map<string, () => void>()
+  for (const name of assets.binary) {
+    // Reading a file before it has arrived is a mistake in the build (scripts/slices.mjs), so it says so.
+    Object.defineProperty(files, name, { configurable: true, enumerable: true, get() { throw new TypeError(`${name} was used before it arrived`) } })
+    waits.set(name, new Promise<void>((done, fail) => settle.set(name, () => fetchOne(name).then(done, fail))))
+  }
+  // The engine asks for these two at once, so they come along with its code.
+  for (const name of FIRST) settle.get(name)?.()
+  const all = Promise.all(waits.values())
+  // The error is reported where the file is awaited.
+  all.catch(() => {})
+  // Resolves when every file has arrived. Pictures would only slow them down before that.
+  const asked = order.then(async (needs) => {
+    const queue = [...new Set([...needs, ...assets.binary])].filter((name) => waits.has(name) && !FIRST.includes(name))
+    const lane = async () => {
+      for (let name = queue.shift(); name; name = queue.shift()) {
+        settle.get(name)?.()
+        await waits.get(name)?.catch(() => {})
+      }
+    }
+    // The build cannot begin without the first two, so nothing shares the line with them.
+    await Promise.all(FIRST.map((name) => waits.get(name))).catch(() => {})
+    await Promise.all([1, 2].map(lane))
+  })
+  return { asked, ready: (names: string[]) => Promise.all(names.map((name) => waits.get(name))) }
 }
+
+const AHEAD = ['lightmap.jpg', 'plant.jpg', 'white_marble.jpg', 'dressed_stone.jpg', 'grass_ground.jpg', 'pilgrimage.jpg', 'pilgrimage_n.jpg', 'facade_ashlar_n.jpg', 'facade_jali_n.jpg', 'jangha.jpg', 'gaja.jpg', 'nara.jpg', 'padma.jpg', 'jala.jpg', 'vela.jpg', 'woven_asana_n.jpg', 'asphalt.jpg', 'facade_ashlar.jpg', 'facade_frieze.jpg', 'facade_tree_n.jpg', 'facade_vine_n.jpg', 'facade_path.jpg', 'print_indigo.jpg']
+const FIRST = ['sky.hdr', 'plant.bin']
 
 // Two frames: one to apply the change, one to be sure it has been painted.
 const painted = () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))
@@ -102,41 +140,58 @@ async function run(host: HTMLElement) {
   const urls = low ? assets.low : assets.full
   progress(0, 'Loading the model')
 
-  let data: Record<string, string | ArrayBuffer>
+  const files: Files = { ...urls }
   let engine: typeof import('@/engine/walkthrough')
+  let lost: unknown
+  const early: HTMLImageElement[] = []
+  const code = import('@/engine/walkthrough')
+  const model = download(urls, files, code.then((loaded) => loaded.needs))
+  const ready = (names: string[]) =>
+    model.ready(names).catch((error) => {
+      lost = error
+      throw error
+    })
+  // The pictures of the first view follow the model files. The engine finds them here when it asks. It asks for the others itself, as it gets to them.
+  void model.asked.then(
+    () => {
+      for (const name of AHEAD) {
+        const image = new Image()
+        // Asked for in the same way as the engine does, or the browser would fetch it twice.
+        if (name !== 'lightmap.jpg') image.crossOrigin = 'anonymous'
+        image.src = urls[name]
+        early.push(image)
+      }
+    },
+    () => {},
+  )
   try {
-    ;[data, engine] = await Promise.all([download(urls), import('@/engine/walkthrough')])
+    engine = await code
   } catch (error) {
     return fail(NO_DOWNLOAD, error)
   }
-
-  // Start the largest shared images before synchronous geometry construction blocks the main thread.
-  for (const name of ['lightmap.jpg', 'plant.jpg', 'white_marble.jpg', 'dressed_stone.jpg', 'grass_ground.jpg']) {
-    if (urls[name]) {
-      const image = new Image()
-      image.src = urls[name]
-    }
-  }
-  progress(ENGINE, 'Building the temple')
   await painted()
   try {
-    handle.current = engine.start({
+    handle.current = await engine.start({
       host,
-      files: { ...urls, ...data },
+      files,
       low,
-      onProgress: (done, all) => {
-        if (done === all) progress(TEXTURES, 'Drawing the first view')
-        else progress(ENGINE + (TEXTURES - ENGINE) * (done / all), 'Loading stone, wood and water')
+      ready,
+      onBuild: (part) => advance('build', part),
+      onProgress: (count, all) => {
+        if (count === all) advance('build', 1)
+        advance('pictures', count / all)
       },
       onFirstFrame: () => {
         // A slow draw can still succeed after the stall warning has appeared.
         window.clearTimeout(stallTimer)
+        early.length = 0
         set({ phase: 'loading', progress: 1, label: 'Ready' })
       },
       onRenderError: renderFailed,
     })
   } catch (error) {
-    renderFailed(error)
+    if (lost) fail(NO_DOWNLOAD, lost)
+    else renderFailed(error)
   }
 }
 

@@ -87,7 +87,8 @@
  // up to 1 cm elsewhere: w and e are the faces of the west and east walls, z the face of the bath's north wall.
  const suite=(r,x0,w=x0,e=x0+4.78,z=8.26)=>{
   const {M,box,rod}=r,tiles=(...a)=>shared(r,'tiles'+a[3],()=>r.tiles(...a,1.5,'#e4ece8'))
-  tiles(w,9.3,pi/2,2.08);tiles(x0+.75,z,0,1.5);tiles(x0+.75,10.35,pi,1.5)
+  const bathEnd=z===8.27?10.4036:10.35
+  tiles(w,(z+bathEnd)/2,pi/2,bathEnd-z);tiles(x0+.75,z,0,1.5);tiles(x0+.75,bathEnd,pi,1.5)
   r.shower(w,9.55,pi/2)
   r.stool(x0+.42,10.0,M.plastic,.34)
   r.towel(x0+1.5,1.55,9.62,-pi/2,M.sage)
@@ -106,33 +107,33 @@
  // A waste bin with a lid.
  const bin=(r,x,z,m)=>{r.flare(m,x,0,z,.3,.42);r.rod(r.M.dark,x,.42,z,.31,.04);r.solid(x,z,.3,.3)}
 
- room({id:'waiting',name:'Waiting Hall and Reception',english:'Where patients register and wait to see a doctor',b:'e',f:0,seal:true,rect:[71.61,-33.3,82.67,-16.39],stand:[77.1,-17.5],look:[77.1,-27],
+ room({id:'waiting',name:'Waiting Hall and Reception',english:'Where patients register and wait to see a doctor',b:'e',f:0,seal:true,rect:[71.61,-33.3,82.67,-16.7288],stand:[77.1,-17.8388],look:[77.1,-27],
   about:'Patients register at one of the two counters, take a token and wait here for one of the consulting rooms on either side.'},r=>{
   const {M,box,rod,ball,soft,turn,stuff}=r
   // Long teak benches in rows, facing the token board to the south.
   for(let i=0;i<8;i++){const z=-29.75+i*1.15;longBench(r,75.0,z);longBench(r,79.2,z)}
   // Door numbers beside the doors, counted from the entrance end.
-  for(const [i,z] of [-21.7,-25.35,-29.0,-32.65].entries())for(const [x,a,k] of [[71.61,pi/2,1],[82.67,-pi/2,5]])if(i<3||k<9)shared(r,'opd'+(i+k),()=>r.frame(x,1.42,z+.72,a,.24,.11,(c,W,H)=>{c.fillStyle='#7a2430';c.fillRect(0,0,W,H);c.fillStyle='#f3e6c8';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${H*.52}px Georgia`;c.fillText('OPD '+(i+k),W/2,H*.53)},M.brassy))
+  for(const [i,z] of [-23.2746,-26.4064,-29.5282,-32.65].entries())for(const [x,a,k] of [[71.61,pi/2,1],[82.67,-pi/2,5]])if(i<3||k<9)shared(r,'opd'+(i+k),()=>r.frame(x,1.42,z+.72,a,.24,.11,(c,W,H)=>{c.fillStyle='#7a2430';c.fillRect(0,0,W,H);c.fillStyle='#f3e6c8';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${H*.52}px Georgia`;c.fillText('OPD '+(i+k),W/2,H*.53)},M.brassy))
   // Quiet walls between the doors: a small lamp and a palm in a brass pot.
-  for(const z of [-30.8,-27.15,-23.5,-20.15])for(const s of [-1,1]){r.sconce(77.14+s*5.53,1.95,z,-s*pi/2,.17);r.palm(77.14+s*5.12,z,1.72,.95)}
-  r.frame(69.5,1.3,-16.39,pi,.9,.7,card('#f7efd9','#7a2430','आरोग्यं परमं सुखम्',['Health is the','greatest happiness']))
-  r.frame(84.8,1.3,-16.39,pi,.9,.7,card('#f7efd9','#7a2320','OPD hours',['Morning 9 to 12','Evening 4 to 6','Sunday morning only']))
+  for(const z of [-31.2,-28.0782,-24.9564,-21.8246])for(const s of [-1,1]){r.sconce(77.14+s*5.53,1.95,z,-s*pi/2,.17);r.palm(77.14+s*5.12,z,1.72,.95)}
+  r.frame(69.5,1.3,-16.7288,pi,.9,.7,card('#f7efd9','#7a2430','आरोग्यं परमं सुखम्',['Health is the','greatest happiness']))
+  r.frame(84.8,1.3,-16.7288,pi,.9,.7,card('#f7efd9','#7a2320','OPD hours',['Morning 9 to 12','Evening 4 to 6','Sunday morning only']))
   // South wall: token board, clock and welcome.
-  r.place(77.1,-16.39,pi,()=>{box(M.black,0,1.75,.04,1.7,.8,.07);r.wall(r.picture(1.6,.72,(c,W,H)=>{c.fillStyle='#08110f';c.fillRect(0,0,W,H);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#e8f4ee';c.font=`600 ${H*.14}px Arial`;c.fillText('NOW SERVING',W/2,H*.13);c.font=`600 ${H*.4}px Arial`;c.fillStyle='#ffb02e';c.fillText('17',W*.28,H*.55);c.fillStyle='#5fe08a';c.fillText('OPD 3',W*.69,H*.55,W*.5);c.fillStyle='#8fb8a8';c.font=`${H*.11}px Arial`;c.fillText('Token',W*.28,H*.88);c.fillText('Please go in',W*.69,H*.88)}),0,1.79,.08,1.6,.72)})
-  r.clock(77.1,2.85,-16.39,pi)
-  r.frame(74.8,1.3,-16.39,pi,1.3,.8,card('#7a2320','#fbf3df','स्वागत',['Take a token at the counter','and wait to be called']))
-  r.frame(79.4,1.3,-16.39,pi,1.3,.8,card('#f7efd9','#7a2430','धूम्रपान निषेध',['No smoking','Please remove footwear','before the examination couch']))
+  r.place(77.1,-16.7288,pi,()=>{box(M.black,0,1.75,.04,1.7,.8,.07);r.wall(r.picture(1.6,.72,(c,W,H)=>{c.fillStyle='#08110f';c.fillRect(0,0,W,H);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#e8f4ee';c.font=`600 ${H*.14}px Arial`;c.fillText('NOW SERVING',W/2,H*.13);c.font=`600 ${H*.4}px Arial`;c.fillStyle='#ffb02e';c.fillText('17',W*.28,H*.55);c.fillStyle='#5fe08a';c.fillText('OPD 3',W*.69,H*.55,W*.5);c.fillStyle='#8fb8a8';c.font=`${H*.11}px Arial`;c.fillText('Token',W*.28,H*.88);c.fillText('Please go in',W*.69,H*.88)}),0,1.79,.08,1.6,.72)})
+  r.clock(77.1,2.85,-16.7288,pi)
+  r.frame(74.8,1.3,-16.7288,pi,1.3,.8,card('#7a2320','#fbf3df','स्वागत',['Take a token at the counter','and wait to be called']))
+  r.frame(79.4,1.3,-16.7288,pi,1.3,.8,card('#f7efd9','#7a2430','धूम्रपान निषेध',['No smoking','Please remove footwear','before the examination couch']))
   // Reception counters in the two bays, with the staff behind them facing the hall.
   const registry=(x,a,wall)=>{
-   r.place(x,-17.94,a,()=>{box(M.walnut,0,0,0,1.46,1.02,.34);box(marbleB,0,.14,.175,1.38,.74,.016);box(friezeB,0,.30,.184,1.20,.164,.006);r.top(marbleB,0,1.02,.05,1.54,.045,.5);box(M.teak,0,.74,-.38,1.46,.035,.42);box(M.walnut,-.7,0,-.38,.04,.74,.42)
+   r.place(x,-18.2788,a,()=>{box(M.walnut,0,0,0,1.46,1.02,.34);box(marbleB,0,.14,.175,1.38,.74,.016);box(friezeB,0,.30,.184,1.20,.164,.006);r.top(marbleB,0,1.02,.05,1.54,.045,.5);box(M.teak,0,.74,-.38,1.46,.035,.42);box(M.walnut,-.7,0,-.38,.04,.74,.42)
     r.wall(r.picture(.9,.24,(c,W,H)=>{c.fillStyle='#f3e6c8';c.fillRect(0,0,W,H);c.fillStyle='#7a2430';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${H*.42}px Georgia`;c.fillText('पंजीकरण',W/2,H*.34,W*.9);c.font=`${H*.3}px Arial`;c.fillText('Registration',W/2,H*.76,W*.9)}),0,.72,.19,.9,.24)
     r.monitor(.12,.775,-.36,pi,.46);box(M.paper,-.45,.775,-.38,.22,.012,.3);box(M.maroon,-.45,.787,-.36,.2,.02,.26)
     box(M.paper,.4,1.065,.05,.24,.015,.18);turn(M.brassy,-.5,1.065,.08,[[.001,0],[.07,0],[.02,.03],[.012,.05],[.05,.07],[.001,.1]]);r.solid(0,-.1,1.5,.98)})
-   r.officeChair(x-(a>0?.92:-.92),-17.9,a,M.maroon)
+   r.officeChair(x-(a>0?.92:-.92),-18.2388,a,M.maroon)
    const s=a>0?1:-1
-   r.shelf(wall+s*.18,-17.55,a,1.6,1.9,.34,4,M.teak,(h,w,i)=>{for(let k=0;k<9;k++)if((k+i)%5!==3)box([M.indigo,M.maroon,M.wine,M.cream][(k*3+i)%4],-w/2+.08+k*.16,h,.02,.11,.3,.24)})
-   r.sign(wall,2.35,-17.54,a,'Reception','स्वागत कक्ष',1.3)
-   r.frame(wall+s*2.0,1.35,-18.69,0,.8,.55,card('#eaf2f8','#1f4e79','Records',['Bring your old papers','and reports with you']))
+   r.shelf(wall+s*.18,-17.8888,a,1.6,1.9,.34,4,M.teak,(h,w,i)=>{for(let k=0;k<9;k++)if((k+i)%5!==3)box([M.indigo,M.maroon,M.wine,M.cream][(k*3+i)%4],-w/2+.08+k*.16,h,.02,.11,.3,.24)})
+   r.sign(wall,2.35,-17.8788,a,'Reception','स्वागत कक्ष',1.3)
+   r.frame(wall+s*2.0,1.35,-20.8028,0,.8,.55,card('#eaf2f8','#1f4e79','Records',['Bring your old papers','and reports with you']))
   }
   registry(70.55,pi/2,67.45);registry(83.73,-pi/2,86.82)
   // The reception at the north end: a counter of white marble with a lotus of maroon and indigo inlay, a teak desk behind it for two, and palms at its ends.
@@ -155,62 +156,62 @@
    r.light(-1.2,1.0,.5,.22);r.light(1.2,1.0,.5,.22)})
   r.wheelchair=(x,z,a)=>r.place(x,z,a,()=>{for(const i of [-1,1]){ring(r,M.black,i*.31,.3,-.08,.29,.02,true);ring(r,M.chrome,i*.34,.3,-.08,.24,.008,true);for(let k=0;k<4;k++)box(M.chrome,i*.31,.295,-.08,.008,.01,.54,0,k*pi/4);rod(M.black,i*.22,0,.33,.11,.05);box(M.chrome,i*.24,.08,.3,.025,.42,.025);box(M.chrome,i*.25,.3,-.2,.025,.68,.025);box(M.dark,i*.26,.68,-.01,.05,.03,.34);box(M.black,i*.25,.97,-.25,.035,.035,.12);box(M.steel,i*.11,.1,.42,.14,.02,.14)}soft(M.indigo,0,.48,0,.46,.06,.44);soft(M.indigo,0,.55,-.21,.46,.42,.04);r.solid(0,.06,.68,.82)})
   // By the south wall: water, magazines and two wheelchairs.
-  r.place(76.28,-16.64,pi,()=>{box(marbleB,0,0,0,.62,.80,.40);box(friezeB,0,.40,.202,.48,.164,.006);r.top(marbleB,0,.80,0,.68,.04,.46);r.matka(-.12,.84,0,M.brassy,1.0);r.lota(.20,.84,.05,M.copper,1.1);r.solid(0,0,.66,.44)})
-  r.wheelchair(79.4,-16.95,pi)
-  r.table(77.4,-16.75,pi,1.05,.5,.45)
-  r.place(.32,16.0,0,()=>{for(let i=0;i<6;i++)box([M.printM,M.wine,M.cream,M.maroon,M.indigo,M.paper][i],76.72+i*.15,.45+i%3*.004,-32.78+(i%2)*.09,.2,.012,.27,(i%3-1)*.3)})
+  r.place(76.28,-16.9788,pi,()=>{box(marbleB,0,0,0,.62,.80,.40);box(friezeB,0,.40,.202,.48,.164,.006);r.top(marbleB,0,.80,0,.68,.04,.46);r.matka(-.12,.84,0,M.brassy,1.0);r.lota(.20,.84,.05,M.copper,1.1);r.solid(0,0,.66,.44)})
+  r.wheelchair(79.4,-17.2888,pi)
+  r.table(77.4,-17.0888,pi,1.05,.5,.45)
+  r.place(77.4,-17.0888,0,()=>{for(let i=0;i<6;i++)box([M.printM,M.wine,M.cream,M.maroon,M.indigo,M.paper][i],-.36+i*.15,.45+i%3*.004,-.03+(i%2)*.09,.2,.012,.27,(i%3-1)*.3)})
   // By the south doors: donation box, plants and a second wheelchair.
-  r.place(78.6,-16.7,pi,()=>{box(M.walnut,0,0,0,.34,.85,.3);box(M.teak,0,.85,0,.46,.38,.36);box(M.brassy,0,1.23,0,.5,.03,.4);box(M.black,0,1.262,0,.18,.006,.025);r.wall(r.picture(.38,.2,card('#f3e6c8','#7a2430','दान पेटी',[],(c,W,H)=>{c.font=`${H*.24}px Arial`;c.fillText('Donation box',W/2,H*.66,W*.9)})),0,.95,.182,.38,.2);r.solid(0,0,.46,.36)})
-  r.palm(73.95,-16.95,1.7);r.palm(80.2,-16.95,1.7)
-  r.wheelchair(75.4,-16.85,pi)
-  bin(r,71.2,-16.72,M.steel);bin(r,83.1,-16.72,M.steel)
+  r.place(78.6,-17.0388,pi,()=>{box(M.walnut,0,0,0,.34,.85,.3);box(M.teak,0,.85,0,.46,.38,.36);box(M.brassy,0,1.23,0,.5,.03,.4);box(M.black,0,1.262,0,.18,.006,.025);r.wall(r.picture(.38,.2,card('#f3e6c8','#7a2430','दान पेटी',[],(c,W,H)=>{c.font=`${H*.24}px Arial`;c.fillText('Donation box',W/2,H*.66,W*.9)})),0,.95,.182,.38,.2);r.solid(0,0,.46,.36)})
+  r.palm(73.95,-17.2888,1.7);r.palm(80.2,-17.2888,1.7)
+  r.wheelchair(75.4,-17.1888,pi)
+  bin(r,71.2,-17.0588,M.steel);bin(r,83.1,-17.0588,M.steel)
   // One lotus of inlay in the floor of the aisle.
   r.tilt(77.1,.0072,-21.85,0,-pi/2,0,()=>{const {shape}=r;for(const [a,b,m] of [[.585,.600,M.maroonS],[.455,.464,M.indigoS],[.440,.447,M.maroonS]])shape('aislering'+a,()=>ringFlat(a,b),m);for(let i=0;i<24;i++){const t=i*pi/12;shape('aislediamond',()=>{const g=diamond();g.scale(.085,.085,1);return g},i%2?M.maroonS:M.indigoS,.5245*Math.sin(t),.5245*Math.cos(t),0,0,0,-t+pi/2)}r.tilt(0,-.13,0,0,0,0,()=>lotus(r,.56))})
   for(const x of [74.6,79.6])for(const z of [-30.6,-25.4,-20.2])r.fan(x,z)
  })
 
- room({id:'opd',name:'OPD',english:"Doctor's consulting room",b:'e',f:0,rect:[67.45,-29.65,71.46,-26.15],stand:[70.55,-28.2],look:[68.3,-27.1],
+ room({id:'opd',name:'OPD',english:"Doctor's consulting room",b:'e',f:0,rect:[67.45,-30.1782,71.4632,-27.2064],stand:[70.55,-28.9923],look:[68.3,-27.8923],
   about:'A doctor sees one patient at a time here, with an examination couch behind a curtain.'},r=>{
   const {M,box,rod,ball,soft,turn,tube,stuff}=r
   // Desk by the west window, the doctor behind it and two seats for the patient and family.
-  r.desk(68.5,-28.0,pi/2,1.25,.62)
-  r.chair(67.85,-28.0,pi/2,M.maroon)
-  r.chair(69.2,-28.35,-pi/2,M.maroon);r.chair(69.2,-27.65,-pi/2,M.maroon)
-  r.monitor(68.45,.755,-28.3,-pi/2,.42)
+  r.desk(68.5,-28.89,pi/2,1.25,.62)
+  r.chair(67.85,-28.89,pi/2,M.maroon)
+  r.chair(69.2,-29.24,-pi/2,M.maroon);r.chair(69.2,-28.54,-pi/2,M.maroon)
+  r.monitor(68.45,.755,-29.19,-pi/2,.42)
   // A clear desk: a stone box, a writing pad with a pen, and pens in a brass pot.
-  r.place(68.60,-27.53,pi/2,()=>{r.slab(jarWhite,0,.756,0,.17,.075,.12,.12);r.slab(jarWhite,0,.832,0,.176,.022,.126,.12);ball(M.brassy,0,.853,0,.016)})
-  r.place(68.62,-27.80,pi/2,()=>{r.slab(M.paper,0,.756,0,.21,.014,.27,.10,0,.003);rod(M.brassy,-.15,.764,.10,.010,.14,pi/2,.0)})
-  r.place(68.60,-28.50,0,()=>{turn(M.brassy,0,.756,0,[[.001,0],[.036,0],[.038,.004],[.034,.012],[.034,.088],[.038,.094],[.032,.094],[.031,.02],[.001,.02]]);rod(M.brassy,.012,.77,0,.009,.14,0,-.16);rod(M.walnut,-.012,.77,.008,.009,.15,.12,.12);rod(M.brassy,0,.77,-.012,.009,.135,-.14,.02)})
+  r.place(68.60,-28.42,pi/2,()=>{r.slab(jarWhite,0,.756,0,.17,.075,.12,.12);r.slab(jarWhite,0,.832,0,.176,.022,.126,.12);ball(M.brassy,0,.853,0,.016)})
+  r.place(68.62,-28.69,pi/2,()=>{r.slab(M.paper,0,.756,0,.21,.014,.27,.10,0,.003);rod(M.brassy,-.15,.764,.10,.010,.14,pi/2,.0)})
+  r.place(68.60,-29.39,0,()=>{turn(M.brassy,0,.756,0,[[.001,0],[.036,0],[.038,.004],[.034,.012],[.034,.088],[.038,.094],[.032,.094],[.031,.02],[.001,.02]]);rod(M.brassy,.012,.77,0,.009,.14,0,-.16);rod(M.walnut,-.012,.77,.008,.009,.15,.12,.12);rod(M.brassy,0,.77,-.012,.009,.135,-.14,.02)})
   // Examination couch along the south wall, with a paper roll, pillow and step.
-  r.place(69.15,-26.52,0,()=>{const {slab}=r;for(const i of [-1,0,1])for(const j of [-1,1])r.post(M.teak,'square',i*.88,j*.265,.50,.06);for(const j of [-1,1])slab(M.teak,0,.46,j*.300,1.90,.095,.03);for(const i of [-1,1])slab(M.teak,i*.935,.46,0,.03,.095,.58);slab(M.walnut,0,.52,0,1.86,.025,.58)
+  r.place(69.15,-27.5764,0,()=>{const {slab}=r;for(const i of [-1,0,1])for(const j of [-1,1])r.post(M.teak,'square',i*.88,j*.265,.50,.06);for(const j of [-1,1])slab(M.teak,0,.46,j*.300,1.90,.095,.03);for(const i of [-1,1])slab(M.teak,i*.935,.46,0,.03,.095,.58);slab(M.walnut,0,.52,0,1.86,.025,.58)
    r.shape('couchpad',()=>cushion(1.88,.62,.125,{c:.03,low:.45,crown:.002}),M.maroon,0,.545,0);r.shape('couchsheet',()=>body(rect(1.62,.50,.01,6),[[0,0],[0,.004],[.002,.006],[0,.006,.001]],([x,y,z])=>[x,y+.003*Math.sin(x*9+z*5),z]),M.cotton,-.06,.664,.0);r.shape('couchpillow',()=>cushion(.36,.46,.11,{c:.05,low:.4,crown:.42,pinch:.05}),M.white,-.70,.668,0);r.solid(0,0,1.94,.64)})
-  r.place(69.35,-27.02,0,()=>{r.slab(marbleB,0,0,0,.85,.20,.30);r.solid(0,0,.85,.30)})
+  r.place(69.35,-28.0764,0,()=>{r.slab(marbleB,0,0,0,.85,.20,.30);r.solid(0,0,.85,.30)})
   // Curtain on a ceiling rail, tied back at the head end.
-  drape(r,68.02,-27.05,pi,.62,.06,2.36,{tie:true})
-  box(M.brassy,69.15,2.37,-27.05,2.7,.022,.022);for(const x of [67.85,69.2,70.45])rod(M.brassy,x,2.38,-27.05,.014,1.07);for(let i=0;i<8;i++)r.shape('curtainhook',()=>{const g=new T.TorusGeometry(.016,.003,5,10);g.deleteAttribute('uv');return g},M.brassy,67.74+i*.08,2.355,-27.05,pi/2)
+  drape(r,68.02,-28.1064,pi,.62,.06,2.36,{tie:true})
+  box(M.brassy,69.15,2.37,-28.1064,2.7,.022,.022);for(const x of [67.85,69.2,70.45])rod(M.brassy,x,2.38,-28.1064,.014,1.07);for(let i=0;i<8;i++)r.shape('curtainhook',()=>{const g=new T.TorusGeometry(.016,.003,5,10);g.deleteAttribute('uv');return g},M.brassy,67.74+i*.08,2.355,-28.1064,pi/2)
   // Instrument trolley.
-  r.place(70.75,-26.42,0,()=>{r.legs(M.chrome,.55,.4,.82,.025);for(const h of [.3,.8])box(M.steel,0,h,0,.57,.02,.42);for(const i of [-1,1])for(const j of [-1,1])ball(M.black,i*.25,0,j*.17,.05)
+  r.place(70.75,-27.4764,0,()=>{r.legs(M.chrome,.55,.4,.82,.025);for(const h of [.3,.8])box(M.steel,0,h,0,.57,.02,.42);for(const i of [-1,1])for(const j of [-1,1])ball(M.black,i*.25,0,j*.17,.05)
    box(M.chrome,-.1,.82,0,.24,.035,.18);for(let i=0;i<4;i++)box(M.chrome,-.17+i*.045,.857,0,.012,.008,.14);rod(M.ceramic,.17,.82,-.08,.09,.11);rod(M.copper,.17,.82,.09,.07,.14);for(let i=0;i<2;i++)rod(M.white,-.16+i*.15,.32,0,.09,.16);box(M.white,.16,.32,0,.13,.075,.17);box(M.screen,.16,.345,.087,.09,.04,.003);r.solid(0,0,.57,.42)})
   // North wall: cupboard and wash basin.
-  r.cupboard(68.05,-29.39,0,1.0,2.0,.48)
-  r.basin(69.75,-29.65,0,M.teak);r.roundMirror(69.75,1.5,-29.65,0,.5);r.towel(69.15,1.4,-29.65,0)
-  r.taper(M.wine,69.95,.845,-29.55,.07,.14)
-  bin(r,70.3,-29.45,M.steel)
+  r.cupboard(68.05,-29.9182,0,1.0,2.0,.48)
+  r.basin(69.75,-30.1782,0,M.teak);r.roundMirror(69.75,1.5,-30.1782,0,.5);r.towel(69.15,1.4,-30.1782,0)
+  r.taper(M.wine,69.95,.845,-30.0782,.07,.14)
+  bin(r,70.3,-29.9782,M.steel)
   // X-ray view box and eye chart either side of the window.
-  r.place(67.45,-29.12,pi/2,()=>{box(M.white,0,1.3,.04,.66,.52,.08);r.wall(r.picture(.58,.44,(c,W,H)=>{c.fillStyle='#cfe6f2';c.fillRect(0,0,W,H);c.fillStyle='#1b2a33';c.fillRect(W*.07,H*.06,W*.86,H*.88);c.strokeStyle='#b9d3df';c.lineCap='round';c.lineWidth=W*.05;c.beginPath();c.moveTo(W/2,H*.12);c.lineTo(W/2,H*.88);c.stroke();c.lineWidth=W*.022;for(let i=0;i<6;i++)for(const s of [-1,1]){c.beginPath();c.moveTo(W/2,H*(.2+i*.11));c.quadraticCurveTo(W/2+s*W*.3,H*(.17+i*.11),W/2+s*W*.3,H*(.3+i*.11));c.stroke()}}),0,1.34,.085,.58,.44)})
-  r.frame(67.45,1.1,-26.62,pi/2,.4,.75,(c,W,H)=>{c.fillStyle='#fbfaf4';c.fillRect(0,0,W,H);c.fillStyle='#111';c.textAlign='center';c.textBaseline='middle';['E','F P','T O Z','L P E D','P E C F D','E D F C Z P'].forEach((t,i)=>{c.font=`700 ${H*(.19-i*.026)}px Arial`;c.fillText(t,W/2,H*[.13,.32,.48,.63,.76,.88][i],W*.9)})})
+  r.place(67.45,-29.82,pi/2,()=>{box(M.white,0,1.3,.04,.66,.52,.08);r.wall(r.picture(.58,.44,(c,W,H)=>{c.fillStyle='#cfe6f2';c.fillRect(0,0,W,H);c.fillStyle='#1b2a33';c.fillRect(W*.07,H*.06,W*.86,H*.88);c.strokeStyle='#b9d3df';c.lineCap='round';c.lineWidth=W*.05;c.beginPath();c.moveTo(W/2,H*.12);c.lineTo(W/2,H*.88);c.stroke();c.lineWidth=W*.022;for(let i=0;i<6;i++)for(const s of [-1,1]){c.beginPath();c.moveTo(W/2,H*(.2+i*.11));c.quadraticCurveTo(W/2+s*W*.3,H*(.17+i*.11),W/2+s*W*.3,H*(.3+i*.11));c.stroke()}}),0,1.34,.085,.58,.44)})
+  r.frame(67.45,1.1,-27.6764,pi/2,.4,.75,(c,W,H)=>{c.fillStyle='#fbfaf4';c.fillRect(0,0,W,H);c.fillStyle='#111';c.textAlign='center';c.textBaseline='middle';['E','F P','T O Z','L P E D','P E C F D','E D F C Z P'].forEach((t,i)=>{c.font=`700 ${H*(.19-i*.026)}px Arial`;c.fillText(t,W/2,H*[.13,.32,.48,.63,.76,.88][i],W*.9)})})
   // A framed herbal over the couch, between two small lamps.
-  print(r,69.50,1.30,-26.15,pi,1.26,.80,[0,1,2,3],true)
-  r.sconce(70.52,1.72,-26.15,pi,.24);r.sconce(68.50,1.72,-26.15,pi,.16)
+  print(r,69.50,1.30,-27.2064,pi,1.26,.80,[0,1,2,3],true)
+  r.sconce(70.52,1.72,-27.2064,pi,.24);r.sconce(68.50,1.72,-27.2064,pi,.16)
   // East wall: height measure, weighing scale and a coat hook.
-  r.place(71.46,-27.75,-pi/2,()=>{box(M.pale,0,0,.012,.12,2.05,.02);r.wall(r.picture(.1,1.95,(c,W,H)=>{c.fillStyle='#fbfaf4';c.fillRect(0,0,W,H);c.fillStyle='#222';for(let i=0;i<=190;i+=5){const y=H-i/195*H;c.fillRect(0,y,W*(i%10?.3:.55),H*.002+1);if(i%20===0){c.font=`${W*.25}px Arial`;c.fillText(String(i),W*.55,y)}}}),0,.05,.025,.1,1.95);box(M.dark,0,1.72,.11,.12,.03,.18)
+  r.place(71.4632,-28.64,-pi/2,()=>{box(M.pale,0,0,.012,.12,2.05,.02);r.wall(r.picture(.1,1.95,(c,W,H)=>{c.fillStyle='#fbfaf4';c.fillRect(0,0,W,H);c.fillStyle='#222';for(let i=0;i<=190;i+=5){const y=H-i/195*H;c.fillRect(0,y,W*(i%10?.3:.55),H*.002+1);if(i%20===0){c.font=`${W*.25}px Arial`;c.fillText(String(i),W*.55,y)}}}),0,.05,.025,.1,1.95);box(M.dark,0,1.72,.11,.12,.03,.18)
    box(M.white,0,0,.34,.34,.07,.34);box(M.black,0,.071,.34,.28,.006,.24);box(M.screen,0,.072,.47,.1,.006,.05);r.solid(0,.34,.34,.34)})
-  r.frame(71.46,1.35,-26.7,-pi/2,.5,.4,card('#f7efd9','#7a2320','कृपया',['Keep your turn','Switch off your phone']))
-  r.clock(71.46,2.55,-27.3,-pi/2)
-  r.urn(71.1,-27.1,.95)
-  drape(r,67.56,-28.80,pi/2,.36,.80,2.52,{edge:-1});drape(r,67.56,-26.99,pi/2,.36,.80,2.52,{edge:1})
-  rod(M.brassy,67.56,2.53,-26.76,.020,2.27,-pi/2);for(const z of [-26.76,-29.03])ball(M.brassy,67.56,2.52,z,.04)
-  r.fan(70.35,-27.5)
+  r.frame(71.4632,1.35,-27.7564,-pi/2,.5,.4,card('#f7efd9','#7a2320','कृपया',['Keep your turn','Switch off your phone']))
+  r.clock(71.4632,2.55,-28.0923,-pi/2)
+  r.urn(71.1,-27.8923,.95)
+  drape(r,67.56,-29.5923,pi/2,.36,.80,2.52,{edge:-1});drape(r,67.56,-27.7823,pi/2,.36,.80,2.52,{edge:1})
+  rod(M.brassy,67.56,2.53,-27.5523,.020,2.27,-pi/2);for(const z of [-27.5523,-29.8223])ball(M.brassy,67.56,2.52,z,.04)
+  r.fan(70.35,-28.2923)
  })
 
  // A treatment room, set out from the women's room on the ground floor. w and e are the faces of its west and east walls. flip mirrors the
@@ -295,13 +296,13 @@
  room({id:'treatment-3',name:'Female Treatment Room 3',english:'Panchakarma and physiotherapy treatment for women',b:'e',f:0,repeat:'treatment',near:8,lazy:true,rect:[77.16,.99,81.94,10.35],stand:[80.76,4.7],look:[78.16,2.6],about:''},treatment({x0:77.16,low:.70,cover:M.sage,drape:M.rose,trim:M.maroon}))
 
  // The four rooms for men, side by side on the first floor.
- room({id:'treatment-men-1',name:'Male Treatment Room 1',english:'Panchakarma and physiotherapy treatment for men',b:'e',f:1,rect:[67.41,.99,72.18,10.35],stand:[71.0,4.7],look:[68.4,2.6],
+ room({id:'treatment-men-1',name:'Male Treatment Room 1',english:'Panchakarma and physiotherapy treatment for men',b:'e',f:1,rect:[67.41,.99,72.18,10.4036],stand:[71.0,4.7],look:[68.4,2.6],
   about:'Ayurvedic oil treatment, a steam bath and physiotherapy are given here, with a bath attached.'},treatment({x0:67.4,w:67.41,e:72.18,z:8.27}))
- room({id:'treatment-men-2',name:'Male Treatment Room 2',english:'Panchakarma and physiotherapy treatment for men',b:'e',f:1,rect:[72.28,.99,77.07,10.35],stand:[75.89,4.7],look:[73.28,2.6],
+ room({id:'treatment-men-2',name:'Male Treatment Room 2',english:'Panchakarma and physiotherapy treatment for men',b:'e',f:1,rect:[72.28,.99,77.07,10.4036],stand:[75.89,4.7],look:[73.28,2.6],
   about:'Ayurvedic oil treatment, a steam bath and physiotherapy are given here, with a bath attached.'},treatment({x0:72.28,e:77.07,z:8.27,cover:M.sage}))
- room({id:'treatment-men-3',name:'Male Treatment Room 3',english:'Panchakarma and physiotherapy treatment for men',b:'e',f:1,rect:[77.16,.99,81.94,10.35],stand:[80.76,4.7],look:[78.16,2.6],
+ room({id:'treatment-men-3',name:'Male Treatment Room 3',english:'Panchakarma and physiotherapy treatment for men',b:'e',f:1,rect:[77.16,.99,81.94,10.4036],stand:[80.76,4.7],look:[78.16,2.6],
   about:'Ayurvedic oil treatment, a steam bath and physiotherapy are given here, with a bath attached.'},treatment({x0:77.16,z:8.27}))
- room({id:'treatment-men-4',name:'Male Treatment Room 4',english:'Panchakarma and physiotherapy treatment for men',b:'e',f:1,rect:[82.04,.99,86.82,10.35],stand:[83.22,4.7],look:[85.82,2.6],
+ room({id:'treatment-men-4',name:'Male Treatment Room 4',english:'Panchakarma and physiotherapy treatment for men',b:'e',f:1,rect:[82.04,.99,86.82,10.4036],stand:[83.22,4.7],look:[85.82,2.6],
   about:'Ayurvedic oil treatment, a steam bath and physiotherapy are given here, with a bath attached.'},treatment({x0:82.04,z:8.27,flip:true,cover:M.sage}))
 
  room({id:'medical',name:'Medical Shop',english:'Pharmacy that gives out the medicines',b:'e',f:0,rect:[82.04,.99,86.82,10.35],stand:[85.9,2.75],look:[83.0,5.0],
@@ -386,7 +387,7 @@
  })
 
  // The open gallery between the waiting hall and the stair: a painted panel of medicinal herbs over a marble bench. It stays out of the list of rooms.
- room({id:'clinic-gallery',name:'Gallery',english:'Gallery of the clinic',b:'e',f:0,repeat:'gallery',seal:true,rect:[80.66,-16.23,86.82,-10.88],stand:[81.5,-15.5],look:[83.5,-3],about:''},r=>{
+ room({id:'clinic-gallery',name:'Gallery',english:'Gallery of the clinic',b:'e',f:0,repeat:'gallery',seal:true,rect:[80.66,-16.5688,86.82,-10.88],stand:[81.5,-15.5],look:[83.5,-3],about:''},r=>{
   const {M,box,slab,shape}=r
   r.place(84.62,-10.88,pi,()=>{const w=2.30,h=1.04,y=1.26;for(const s of [-1,1]){slab(M.pink,s*(w/2+.018),y-.036,.016,.036,h+.072,.032);slab(M.pink,0,s<0?y-.036:y+h,.016,w+.07,.036,.032)}
    shared(r,'gallerypanel',()=>fine(r,()=>r.wall(r.picture(w,h,(c,W,H)=>{c.fillStyle='#ecdfc3';c.fillRect(0,0,W,H);c.strokeStyle='#7a2430';c.lineWidth=H*.020;c.strokeRect(H*.035,H*.035,W-H*.07,H*.93);c.lineWidth=H*.008;const e=H*.085,q=H*.17,l=W-e,b=H-e;c.beginPath();c.moveTo(e+q,e);c.quadraticCurveTo(W*.25,e*1.05,W*.42,e);c.quadraticCurveTo(W*.46,e,W*.47,e*1.7);c.quadraticCurveTo(W*.5,e*2.6,W*.53,e*1.7);c.quadraticCurveTo(W*.54,e,W*.58,e);c.lineTo(l-q,e);c.quadraticCurveTo(l-q,e+q*.6,l-q*.4,e+q*.6);c.quadraticCurveTo(l,e+q*.6,l,e+q*1.4);c.lineTo(l,b-q*1.4);c.quadraticCurveTo(l,b-q*.6,l-q*.4,b-q*.6);c.quadraticCurveTo(l-q,b-q*.6,l-q,b);c.lineTo(e+q,b);c.quadraticCurveTo(e+q,b-q*.6,e+q*.4,b-q*.6);c.quadraticCurveTo(e,b-q*.6,e,b-q*1.4);c.lineTo(e,e+q*1.4);c.quadraticCurveTo(e,e+q*.6,e+q*.4,e+q*.6);c.quadraticCurveTo(e+q,e+q*.6,e+q,e);c.stroke()

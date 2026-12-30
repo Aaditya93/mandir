@@ -24,7 +24,7 @@ onShip(true,lanterns)
  const ball=(f,y,z,a,b,c,m,seg=12)=>{const g=new T.SphereGeometry(1,seg,Math.ceil(seg*.7));g.scale(a,b,c);g.translate(f,y,z);piece(g,m)}
  // The skin: the stored half and its mirror image.
  const data=JSON.parse(files['figurehead.json'])
- const skinOf=data=>{const raw=(k,A)=>new A(Uint8Array.from(atob(data[k]),c=>c.charCodeAt(0)).buffer)
+ const skinOf=data=>{const raw=(k,A)=>new A(unpacked(data[k]).buffer)
   const P=raw('pos',Uint16Array),N=raw('nor',Int8Array),C=raw('col',Uint8Array),I=raw('idx',Uint16Array),n=P.length/3,pos=new Float32Array(6*n),nor=new Float32Array(6*n),col=new Float32Array(6*n),idx=new Uint32Array(2*I.length),c=new T.Color()
   for(let i=0;i<n;i++)for(const s of [0,1]){const o=3*(i+s*n),q=s?-1:1;for(let k=0;k<3;k++)pos[o+k]=(k===2?q:1)*(data.lo[k]+P[3*i+k]/65535*data.span[k]);for(let k=0;k<3;k++)nor[o+k]=N[3*i+k]/127*(k===2?q:1);c.setRGB(C[3*i]/255,C[3*i+1]/255,C[3*i+2]/255,T.SRGBColorSpace);c.toArray(col,o)}
   for(let i=0;i<I.length;i+=3){idx.set([I[i],I[i+1],I[i+2]],i);idx.set([I[i]+n,I[i+2]+n,I[i+1]+n],I.length+i)}
@@ -122,13 +122,13 @@ onShip(true,lanterns)
   for(const s of [-1,1])for(const [f,r] of [[.364,.130],[-.588,.130]]){for(const y of [.17,.235]){const g=new T.TorusGeometry(r,.011,8,28);g.rotateX(pi/2);g.translate(f,y,s*.219);put(g,gold)}for(let i=0;i<20;i++){const a=i*pi/10;dot([f+(r+.004)*Math.cos(a),.2025,s*.219+(r+.004)*Math.sin(a)],.014,i%2?red:gold)}}
   for(const m of new Set(parts.map(g=>g.m)))own.push([joined(parts.filter(g=>g.m===m)),m])
   // Two more welcome the people at the front steps of the main mandir, one on either side, at the client's request. They look towards the bow, where people come up onto the deck.
-  // Each stands beside the low side wall of the steps, on a plinth of the mandir's white marble. The client then asked for them to be 3 ft taller, 10 ft in all: BIG was 1.1.
+  // Each stands beside the low side wall of the steps, on a plinth of the mandir's white marble. The client then asked for them to be 3 ft taller, 10 ft in all (BIG 1.57 on a plinth of 2.7 x 1.46 x .5 m; it was 1.1), and later for the elephants and their plinths to be a little smaller again: about one eighth, 8 ft 9 in high.
   {
-   const X=33.65+SHIP,Z=4.1,L=2.7,W=1.46,H=.5,BIG=1.57
+   const X=33.65+SHIP,Z=4.1,L=2.36,W=1.28,H=.44,BIG=1.37
    for(const s of [-1,1]){
     const e=new T.Group();e.position.set(X-.02+.112*BIG,deck+H,s*Z);e.scale.setScalar(BIG);scene.add(e);for(const [g,m] of own){const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;o.userData.welcome=true;e.add(o)}
-    lift=deck;for(const [y,h,g] of [[.05,.1,.16],[.125,.05,.08],[.26,.26,0],[.405,.05,.06],[.465,.07,.14]])box(X,y,s*Z,L+g,h,W+g,mar)
-    for(const q of [-1,1]){box(X,.265,s*Z+q*W/2,L-.16,.2,.03,vineM);for(const v of [-.45,-.15,.15,.45])box(X+q*L/2,.265,s*Z+v,.03,.2,.2,rosetteM)}lift=0
+    lift=deck;for(const [y,h,g] of [[.05,.1,.16],[.125,.05,.08],[.26,.26,0],[.405,.05,.06],[.465,.07,.14]])box(X,y*H/.5,s*Z,L+g,h*H/.5,W+g,mar)
+    for(const q of [-1,1]){box(X,.265*H/.5,s*Z+q*W/2,L-.16,.176,.03,vineM);for(const v of [-.39,-.13,.13,.39])box(X+q*L/2,.265*H/.5,s*Z+v,.03,.176,.176,rosetteM)}lift=0
     deckStop(X+.08,s*Z,L+.32,W+.16)
    }
   }

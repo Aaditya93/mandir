@@ -1,6 +1,6 @@
 # Open questions for the architect
 
-These points came up when every room, wall, door, window, staircase and lift was compared with the architect's drawing. The model follows the lines of the drawing. Where the drawing contradicts itself, or leaves something out, the model does what the last column says. Nothing here is settled until the architect answers.
+These points came up when every room, wall, door, window, staircase and lift was compared with the architect's drawing. Written room dimensions take priority over scaled linework. Where the drawing contradicts itself, or leaves something out, the model does what the last column says. Nothing here is settled until the architect answers.
 
 This list does not replace a structural, fire or code review. A structural engineer has not checked this design.
 
@@ -23,16 +23,15 @@ This list does not replace a structural, fire or code review. A structural engin
 - Building round the ship, ground floor: the wash basin bay next to the toilets has no door or opening.
 - Building round the ship, ground floor: eight narrow cupboards beside the toilets have no door.
 
-## Sizes that do not match their own lines
+## Written dimensions and open areas
 
-The model follows the lines. `tests/architecture/rooms.json` holds the exact numbers, with a note on each of these rooms.
+Use the written sizes for the model. The shape of the drawing guides the layout. A difference found by scaling a PDF does not establish an error in a written dimension.
 
-- The eight OPD rooms are printed 13'2" × 9'9". They are drawn 4.01 × 3.50 m, which is 13'2" × 11'6".
-- The waiting hall is printed 36'3" square. It is drawn 11.06 × 16.91 m, which is 36'3" × 55'6".
-- The four garden toilets are printed 7'3" × 9'6". They are drawn 2.81 × 2.20 m.
-- The lobbies printed 6'0" wide are drawn 1.49 to 2.25 m wide. 6'0" is 1.83 m.
-- The passages printed 2.6 m wide are drawn 2.47 to 2.87 m wide.
-- The toilets of the wellness rooms are printed 4'0" × 4'7" (1.40 m). They are drawn 1.45 m on the long side.
+- Each OPD is 13 ft 2 in by 9 ft 9 in. The waiting area is marked as a 36 ft 3 in square. The remaining open floor serves reception and circulation. Confirm the seating and reception boundary before construction.
+- The north toilet pairs keep their outer walls. The written depths leave about 80 mm, 385 mm and 334 mm respectively for the separation on the three floors. These are available spaces. A designer still needs to specify the partition, finishes and services on each floor.
+- The ground north lobby is six feet from the wall to the slab edge. Eight other circulation widths are marked inside wider floor areas. Each marking records a design decision and does not guarantee an unobstructed route.
+- Four classrooms and twelve spaces beside shafts have two connected parts. Compare the overall extents with the written size using the existing 50 mm tolerance. Count each part only once for floor area. Confirm the small remaining differences before setting out walls.
+- The room tests also check the wellness toilets, treatment baths, hall, stage and the adjusted rooms around the ship. Unchanged axes within tolerance can still differ from their labels. Confirm wall assemblies and structural alignment before construction.
 
 ## Smaller points
 

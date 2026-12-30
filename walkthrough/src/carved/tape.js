@@ -155,6 +155,10 @@ function tapeBuild(shown,rooms,corner,opens,runs){
  const seg={p:[],c:[]},cands=[],walk=mode==='walk',far=walk?14:Infinity,on=tapeKinds
  for(const s of shown){
   const y=(s.y||0)+.06
+  if(on.rooms&&shown.length===1)for(const {name,rect:[x,z,X,Z]} of s.zones||[]){
+   for(const [a,b,c,d] of [[x,z,X,z],[X,z,X,Z],[X,Z,x,Z],[x,Z,x,z]])tapeSeg(seg,'rooms',a,y,b,c,y,d)
+   cands.push({p:[(x+X)/2,y,z+(Z-z)*.25],t:name+'\n'+size(X-x)+' x '+size(Z-z),k:'rooms',pr:0,far,len:Math.max(X-x,Z-z),min:44})
+  }
   if(on.overall)for(const d of s.dims||[]){
    if(d.chain)continue // The openings have their own lines here.
    const m=tapeDim(seg,'overall',d.a,d.b,d.off,y,true)

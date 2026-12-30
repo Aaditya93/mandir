@@ -8,7 +8,7 @@ const cube=new T.BoxGeometry(),sphere=new T.SphereGeometry(1,10,7),batches=new M
 function instance(g,m,x,y,z,w=1,h=1,d=1,a=0,b=0){
  const key=g.uuid+m.uuid
  if(!batches.has(key))batches.set(key,{g,m,items:[]})
- const o=new T.Object3D();o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.set(g===spray?.94*Math.sin(x*32+y*25+a*4):0,a,b,'YXZ');o.updateMatrix();batches.get(key).items.push(o.matrix)
+ const o=SPOT;o.matrix=new T.Matrix4();o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.set(g===spray?.94*Math.sin(x*32+y*25+a*4):0,a,b,'YXZ');o.updateMatrix();batches.get(key).items.push(o.matrix)
 }
 function box(x,y,z,w,h,d,m=lime,a=0,b=0){instance(cube,m,x,y,z,w,h,d,a,b)}
 function oval(x,y,z,w,h,d,m,a=0,b=0){instance(sphere,m,x,y,z,w,h,d,a,b)}
@@ -16,7 +16,8 @@ function stop(x,z,w,d){obstacles.push([x-w/2,z-d/2,x+w/2,z+d/2])}
 function tiles(color,repeatX,repeatY){
  const t=texture(512,512,c=>{
  c.fillStyle='#f9f6f1';c.fillRect(0,0,512,512)
- for(let i=0;i<35000;i++){c.fillStyle='rgba(80,66,45,'+Math.random()*.16+')';c.fillRect(Math.random()*512,Math.random()*512,4,2)}
+ c.fillStyle='rgb(80,66,45)';for(let i=0;i<35000;i++){c.globalAlpha=Math.random()*.16;c.fillRect(Math.random()*512,Math.random()*512,4,2)}
+ c.globalAlpha=1
  for(let i=0;i<4;i++)for(let j=0;j<4;j++){
  c.fillStyle='rgba(90,60,30,'+Math.random()*.09+')';c.fillRect(i*128,j*128,128,128)
  c.strokeStyle='#bdb3a6';c.strokeRect(i*128,j*128,128,128)

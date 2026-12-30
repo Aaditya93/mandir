@@ -3,6 +3,7 @@
 // Usage: node tests/architecture/plan.mjs [--self-test] [--approve "reason"]
 // tests/architecture/model.mjs checks the finished 3D model against the plan. Together they cover drawing > plan > model.
 import fs from 'node:fs'
+import {checkWritten, checkSpans} from './written.mjs'
 import crypto from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 
@@ -36,6 +37,12 @@ function grid(rects, pad = 1) {
 // Failures are returned. Open questions for the architect, which are not failures, are added to `questions`.
 export function check(plan, {rooms}, rules, approved, questions = []) {
  const out = [], say = (floor, what, text) => out.push(`${rules.names[floor] ?? floor}: ${what}: ${text}`)
+ const written = checkWritten(rooms)
+ out.push(...written.errors, ...checkSpans(rooms, plan))
+ if (written.rooms !== 85 || written.axes !== 163) out.push('Written target coverage changed. Check room IDs and axes.')
+ const pending = rooms.filter(r => r.printed?.some((ft, i) => ft !== null && Math.abs(r.clear[i + 2] - r.clear[i] - ft * FT) > .05))
+ if (pending.length) questions.push(pending.length + ' clear rectangles still differ from written dimensions by over 50 mm. The 16 L-shaped rooms and 9 marked areas are checked separately against their overall spans.')
+
  const floors = Object.keys(plan.floors)
  for (const b of ['w', 'e']) for (let f = 0; f < 3; f++) if (!!plan.floors[b + f] !== f < STOREYS[b]) say(b + f, 'number of storeys', `the ${b === 'w' ? 'building round the ship has 2' : 'garden building has 3'} storeys. Put plan.json back.`)
 
@@ -315,6 +322,8 @@ function selfTest({plan, rooms, rules}) {
   ['slit where two walls meet', P => {for (const w of P.floors.e2.walls) for (const v of P.floors.e2.walls) if (w[0] !== v[0] && !w[5] && w[4] - w[3] > 1 && Math.abs(w[4] - v[1]) < .005 && v[3] < w[1] && v[4] > w[2]) {w[4] -= .1; return}}],
   ['add a door that is not drawn', P => {const w = wall(P), mid = (w[3] + w[4]) / 2; w[4] = mid - .5; P.floors.w0.walls.push([w[0], w[1], w[2], mid + .5, plain.clear[w[0] ? 3 : 2]]); P.floors.w0.doors.push([w[0], w[1], w[2], mid - .5, mid + .5])}],
   ['lose the stand-in door', P => {P.floors.e0.doors = P.floors.e0.doors.filter(d => !rules.provisional.some(e => e.door.join() === d.join()))}],
+  ['restore a traced OPD depth behind a note', (P, R) => {const r = R.rooms.find(r => r.id === 'e0-opd-west-1-1'); r.clear[3] = r.clear[1] + 3.5; r.note = 'traced'}],
+  ['change a written width by one centimetre', (P, R) => {R.rooms.find(r => r.id === 'e0-opd-east-1-1').clear[0] += .01}],
   ['change a printed size', (P, R) => {R.rooms.find(r => r.id === plain.id).printed[0] += .5}],
  ]
  let missed = 0

@@ -18,22 +18,27 @@
   const inner=F.walls.filter(w=>!w[5]).map(([ax,p,q,lo,hi])=>ax?[p,lo,q,hi]:[lo,p,hi,q]).filter(q=>meets(q,R,-.03))
   const face=s=>[z0,x0,z1,x1][s],ax=s=>s%2,from=s=>ax(s)?z0:x0,to=s=>ax(s)?z1:x1,turn=[0,pi/2,pi,-pi/2]
   // Is there a wall behind the whole length p..q?
-  const backed=(s,p,q)=>{const all=F.walls.filter(w=>w[0]===ax(s)&&!w[5]&&Math.abs((s===0||s===1?w[2]:w[1])-face(s))<.07);for(let u=p;u<=q+.001;u+=(q-p)/8)if(!all.some(w=>u>=w[3]-.01&&u<=w[4]+.01))return false;return true}
+  const behind=[0,1,2,3].map(s=>F.walls.filter(w=>w[0]===ax(s)&&!w[5]&&Math.abs((s===0||s===1?w[2]:w[1])-face(s))<.07))
+  const backed=(s,p,q)=>{const all=behind[s];for(let u=p;u<=q+.001;u+=(q-p)/8)if(!all.some(w=>u>=w[3]-.01&&u<=w[4]+.01))return false;return true}
   // How far the wall behind p..q stands out of the room's own line.
-  const proud=(s,p,q)=>Math.max(0,...F.walls.filter(w=>w[0]===ax(s)&&!w[5]&&w[3]<q&&w[4]>p).map(w=>s<2?w[2]-face(s):face(s)-w[1]).filter(v=>v<.07))
+  const inLine=[0,1,2,3].map(s=>F.walls.filter(w=>w[0]===ax(s)&&!w[5]&&(s<2?w[2]-face(s):face(s)-w[1])<.07))
+  const proud=(s,p,q)=>{let most=0;for(const w of inLine[s])if(w[3]<q&&w[4]>p)most=Math.max(most,s<2?w[2]-face(s):face(s)-w[1]);return most}
   // Where a stone rail closes the open side, and where steps lead through it: the line of its inner face, from, to.
-  const rails=s=>F.edges.filter(e=>e[5]&&e[4]===[2,3,0,1][s]&&Math.abs((s%2?e[0]:e[1])-face(s))<.3).flatMap(e=>{const n=e[4],c=n%2?e[0]:e[1],lo=n%2?e[1]:e[0],hi=n%2?e[3]:e[2],gaps=f?[]:STEPS.filter(g=>g[0]===b&&g[1]===n&&Math.abs(g[2]-c)<.05);let runs=[[lo+.5,hi-.5]];for(const [,,,p,q] of gaps)runs=runs.flatMap(([u,v])=>[[u,Math.min(v,p-.5)],[Math.max(u,q+.5),v]].filter(([u,v])=>v>u));return runs.map(r=>[c+(s<2?.40:-.40),...r])})
-  const windows=s=>F.win.filter(w=>w[0]===ax(s)&&w[1]<face(s)+.25&&w[2]>face(s)-.25)
+  const railsOf=s=>F.edges.filter(e=>e[5]&&e[4]===[2,3,0,1][s]&&Math.abs((s%2?e[0]:e[1])-face(s))<.3).flatMap(e=>{const n=e[4],c=n%2?e[0]:e[1],lo=n%2?e[1]:e[0],hi=n%2?e[3]:e[2],gaps=f?[]:STEPS.filter(g=>g[0]===b&&g[1]===n&&Math.abs(g[2]-c)<.05);let runs=[[lo+.5,hi-.5]];for(const [,,,p,q] of gaps)runs=runs.flatMap(([u,v])=>[[u,Math.min(v,p-.5)],[Math.max(u,q+.5),v]].filter(([u,v])=>v>u));return runs.map(r=>[c+(s<2?.40:-.40),...r])})
+  const allRails=[],rails=s=>allRails[s]??=railsOf(s),windowsOf=[0,1,2,3].map(s=>F.win.filter(w=>w[0]===ax(s)&&w[1]<face(s)+.25&&w[2]>face(s)-.25)),windows=s=>windowsOf[s]
   // Where a side has neither a wall, a window, a door nor a rail, people walk through as they do through a door: the middle of each such opening of .8 m or more, a step inside.
   const openings=[0,1,2,3].flatMap(s=>{const c=face(s),on=w=>w[0]===ax(s)&&w[1]<c+.25&&w[2]>c-.25,shutAt=u=>[...F.walls,...F.win].some(w=>on(w)&&u>w[3]&&u<w[4])||doors.some(d=>d.ax===ax(s)&&Math.abs(d.c-c)<.3&&u>d.lo&&u<d.hi)||F.edges.some(e=>Math.abs((ax(s)?e[0]:e[1])-c)<.3&&Math.abs((ax(s)?e[2]:e[3])-c)<.3&&u>(ax(s)?e[1]:e[0])&&u<(ax(s)?e[3]:e[2])),out=[];let a=null
    for(let u=from(s)+.05;u<=to(s)+.05;u+=.1){const free=u<to(s)&&!shutAt(u);if(free)a??=u;else if(a!==null){if(u-a>.8){const m=(a+u-.1)/2,q=c+(s<2?.42:-.42);out.push(ax(s)?[q,m]:[m,q])}a=null}}return out})
   // The free floor as a grid, .32 m away from everything; the doors must stay joined.
-  const step=W*D>120?.16:.09,ways=[],joined=list=>{if(doors.length+ways.length<2&&!list.length)return true
-   const nx=Math.ceil(W/step),nz=Math.ceil(D/step),g=new Uint8Array(nx*nz),bad=[...list,...inner]
-   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+(i+.5)*step,z=z0+(j+.5)*step;if(bad.some(([a,c,d,e])=>Math.hypot(Math.max(a-x,0,x-d),Math.max(c-z,0,z-e))<.33))g[j*nx+i]=1}
+  let empty=null;const step=W*D>120?.16:.09,ways=[],joined=list=>{if(doors.length+ways.length<2&&!list.length)return true
+   const nx=Math.ceil(W/step),nz=Math.ceil(D/step)
+   // Each thing marks only the squares near it. The walls inside the room are the same every time.
+   const mark=(g,bad)=>{for(const [a,c,d,e] of bad){const j1=Math.min(nz-1,Math.ceil((e+.33-z0)/step)),i0=Math.max(0,Math.floor((a-.33-x0)/step)-1),i1=Math.min(nx-1,Math.ceil((d+.33-x0)/step))
+    for(let j=Math.max(0,Math.floor((c-.33-z0)/step)-1);j<=j1;j++)for(let i=i0;i<=i1;i++){const x=x0+(i+.5)*step,z=z0+(j+.5)*step;if(Math.hypot(Math.max(a-x,0,x-d),Math.max(c-z,0,z-e))<.33)g[j*nx+i]=1}}return g}
+   const g=mark((empty??=mark(new Uint8Array(nx*nz),inner)).slice(),list)
    const seeds=doors.map(d=>{const x=d.ax?(d.c<mid[0]?x0+.42:x1-.42):(d.lo+d.hi)/2,z=d.ax?(d.lo+d.hi)/2:(d.c<mid[1]?z0+.42:z1-.42);const i=Math.min(nx-1,Math.max(0,Math.floor((x-x0)/step))),j=Math.min(nz-1,Math.max(0,Math.floor((z-z0)/step)));return j*nx+i});seeds.push(...ways.map(([x,z])=>Math.min(nz-1,Math.max(0,Math.floor((z-z0)/step)))*nx+Math.min(nx-1,Math.max(0,Math.floor((x-x0)/step)))));if(!seeds.length)return true
    if(seeds.some(k=>g[k]))return false;const todo=[seeds[0]];g[seeds[0]]=2
-   while(todo.length){const k=todo.pop(),i=k%nx;for(const q of [i?k-1:-1,i<nx-1?k+1:-1,k-nx,k+nx])if(q>=0&&q<nx*nz&&!g[q]){g[q]=2;todo.push(q)}}
+   const end=nx*nz;while(todo.length){const k=todo.pop(),i=k%nx;if(i&&!g[k-1]){g[k-1]=2;todo.push(k-1)}if(i<nx-1&&!g[k+1]){g[k+1]=2;todo.push(k+1)}if(k>=nx&&!g[k-nx]){g[k-nx]=2;todo.push(k-nx)}if(k+nx<end&&!g[k+nx]){g[k+nx]=2;todo.push(k+nx)}}
    return seeds.every(k=>g[k]===2)}
   // Only openings that the empty room really joins to its doors and to each other count.
   for(const q of openings){ways.push(q);if(!joined([]))ways.pop()}
@@ -76,10 +81,11 @@
 
  // ---- The kinds of room. Each has a plan (what goes where) and a set of pieces.
  const KINDS={
-  care:{name:'Vaiyavach Kendra',english:'Care room for monks and nuns',plan:(L,n)=>({bed:L.fit({w:1.46,d:1.98,at:0,tall:true})??L.fit({w:1.46,d:1.98,at:0})??L.fit({w:.97,d:1.98,at:0}),cup:L.fit({w:1.18,d:.54,tall:true,at:1})??L.fit({w:.8,d:.54,tall:true,at:1}),chair:L.fit({w:.5,d:.5,at:.4}),seat:L.fit({w:1.02,d:.44,at:.6}),side:L.fit({w:.94,d:.40,at:.5}),
+  // Two separate beds with a table between them, and no cupboard, as the client asked on 2026-12-30.
+  care:{name:'Vaiyavach Kendra',english:'Care room for monks and nuns',plan:(L,n)=>({beds:(two=>two?[two]:[0,1].map(at=>L.fit({w:1.46,d:1.98,at})??L.fit({w:.97,d:1.98,at})).filter(Boolean))(L.fit({w:2.48,d:1.98,at:0,tall:true})??L.fit({w:2.48,d:1.98,at:0})),chair:L.fit({w:.5,d:.5,off:.12,at:.4}),seat:L.fit({w:1.02,d:.44,at:.6}),side:L.fit({w:.94,d:.40,at:.5}),
     a:L.fit({w:.82,d:.06,hang:true,at:.4,kind:'art'}),b:L.fit({w:.74,d:.06,hang:true,at:.6,kind:'art',apart:1.6}),s1:L.fit({w:.22,d:.2,hang:true,kind:'lamp',apart:1.5,at:.3}),s2:L.fit({w:.22,d:.2,hang:true,kind:'lamp',apart:1.5,at:.8}),rug:L.open([[1.25,1.95],[.95,1.5],[.75,1.3]])}),
-   make:(r,L,q,n)=>{inFrame(r,q.bed,(p,a)=>{const lone=q.bed.w<1.2;r.bed(...p(lone?0:.24,0),a,.95,1.95,M.cotton);if(!lone){r.table(...p(-.50,-.74),a,.44,.42,.5);const [x,z]=p(-.50,-.76);r.lota(x,.5,z,M.brassy,1.15)}})
-    if(q.cup)r.cupboard(q.cup.x,q.cup.z,q.cup.a,q.cup.w-.04,2.05,.5,M.teak,2,M.walnut,teakJali);if(q.chair)r.chair(q.chair.x,q.chair.z,q.chair.a,M.maroon);if(q.seat)r.settee(q.seat.x,q.seat.z,q.seat.a,1.0,n%2?M.printI:M.printM,.42)
+   make:(r,L,q,n)=>{for(const k of q.beds)inFrame(r,k,(p,a)=>{const two=k.w>2,lone=k.w<1.2,t=two?0:-.50;for(const u of two?[-.76,.76]:[lone?0:.24])r.bed(...p(u,0),a,.95,1.95,M.cotton);if(!lone){r.table(...p(t,-.74),a,.44,.42,.5);const [x,z]=p(t,-.76);r.lota(x,.5,z,M.brassy,1.15)}})
+    if(q.chair)r.chair(q.chair.x,q.chair.z,q.chair.a,M.maroon);if(q.seat)r.settee(q.seat.x,q.seat.z,q.seat.a,1.0,n%2?M.printI:M.printM,.42)
     inFrame(r,q.side,(p,a)=>{r.sideboard(q.side.x,q.side.z,a,.9,.86,.36,2);const [x,z]=p(.24,0),[u,v]=p(-.2,0);r.matka(x,.86,z,M.copper,.62);r.box(M.maroon,u,.86,v,.26,.16,.18,a)})
     mural(r,q.a,1.12,n%2?'mural_tree':'mural_herbs',.62,.95);mural(r,q.b,1.2,n%2?'mural_herbs':'mural_tree',.55,.82);sconce(r,q.s1);sconce(r,q.s2);rug(r,q.rug,n%3?'campus':'maroon');fan(r,L);drapes(r,L)}},
   gochari:{name:'Gochari Room',english:'Where monks eat the food collected as alms',plan:L=>({e:[.1,.5,.9,.3,.7].reduce((all,at)=>{if(all.length<3){const q=L.fit({w:.74,d:1.12,at});if(q)all.push(q)}return all},[]),pots:L.fit({w:.86,d:.44,at:0}),staff:L.fit({w:.6,d:.42,tall:true,at:1}),
@@ -138,7 +144,7 @@
  const samples=roomList.filter(o=>!o.plain);let n=0
  // A zone with a step in its floor is two rooms. The very small ones stay empty.
  const cuts=(a,c,h)=>{const out=[a];for(let u=a+.1;u<c+.1;u+=.1){let p=u-.1,q=Math.min(u,c-.001);if(h(p)===h(q))continue;while(q-p>.002){const m=(p+q)/2;h(m)===h(u-.1)?p=m:q=m}out.push(+q.toFixed(2))}return [...out,c]}
- const flat=(b,f,[x0,z0,x1,z1])=>{const at=(x,z)=>floorAt(b,f,x,z).toFixed(2),Z=cuts(z0,z1,z=>Array.from({length:Math.ceil((x1-x0)/.1)},(_,i)=>at(x0+i*.1,z)).join());return Z.slice(1).flatMap((q,i)=>{const X=cuts(x0,x1,x=>at(x,(Z[i]+q)/2));return X.slice(1).map((p,j)=>[X[j],Z[i],p,q])})}
+ const flat=(b,f,[x0,z0,x1,z1])=>{if(!f||b!=='w')return [[x0,z0,x1,z1]];const at=(x,z)=>floorAt(b,f,x,z)>LEVELS[f],Z=cuts(z0,z1,z=>Array.from({length:Math.ceil((x1-x0)/.1)},(_,i)=>at(x0+i*.1,z)).join());return Z.slice(1).flatMap((q,i)=>{const X=cuts(x0,x1,x=>at(x,(Z[i]+q)/2));return X.slice(1).map((p,j)=>[X[j],Z[i],p,q])})}
  for(const [key,name,...whole] of zones)for(const R of flat(key[0],+key[1],whole)){
   if((R[2]-R[0])*(R[3]-R[1])<3)continue
   const b=key[0],f=+key[1],mid=[(R[0]+R[2])/2,(R[1]+R[3])/2],kind=kindOf(key,name);if(!kind)continue

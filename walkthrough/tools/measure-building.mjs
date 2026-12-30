@@ -102,7 +102,15 @@ export function measureBuilding({plan,rooms,levels}){
   // The floor slabs, and the top of the slab over every room.
   const levelsHere=[...new Set(list.map(r=>r.y))],slabs=boxes.filter(b=>slab(b)&&b.b[1]-b.a[1]>.1&&b.b[1]-b.a[1]<.2&&levelsHere.some(y=>Math.abs(b.b[1]-y)<.013)).map(b=>[b.a[0],b.a[2],b.b[0],b.b[2]].map(r4))
   for(const r of list)if(r.h!==null){const x=(r.rect[0]+r.rect[2])/2,z=(r.rect[1]+r.rect[3])/2,y=r.y+r.h+.05,over=[...near(x,z,x,z)].filter(b=>slab(b)&&b.a[1]<y&&b.b[1]>y&&b.b[1]-b.a[1]<.3&&x>b.a[0]&&x<b.b[0]&&z>b.a[2]&&z<b.b[2]);if(over.length)r.top=r4(Math.max(...over.map(b=>b.b[1])))}
-  floors[id]={y:mid(list.map(r=>r.y)),rooms:list,doors,windows,runs,low,slabs}
+  // Locate all four sides of each inlay in the actual geometry.
+  const zones=[]
+  for(const {id:key,name,rect:[x,z,X,Z]} of plan.floors[id].zones||[]){
+   const strips=[...near(x,z,X,Z)].filter(({a,b})=>Math.abs(a[1]-seed)<.001&&Math.abs(b[1]-seed-.004)<.001).map(({a,b})=>[a[0],a[2],b[0],b[2]])
+   const w=.024,parts=[[x,z,X,z+w],[x,Z-w,X,Z],[x,z+w,x+w,Z-w],[X-w,z+w,X,Z-w]].map(q=>strips.find(s=>s.every((v,i)=>Math.abs(v-q[i])<.001)))
+   if(parts.every(Boolean))zones.push({id:key,name,rect:[parts[2][0],parts[0][1],parts[3][2],parts[1][3]].map(r4)})
+   else lost('missing floor marking',[x,z])
+  }
+  floors[id]={zones,y:mid(list.map(r=>r.y)),rooms:list,doors,windows,runs,low,slabs}
  }
  return {floors,problems,boxes:boxes.length}
 }

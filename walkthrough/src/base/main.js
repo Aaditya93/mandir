@@ -31,7 +31,8 @@ function texture(w,h,draw){
 }
 const stone=texture(512,512,c=>{
  c.fillStyle='#f7f4ef';c.fillRect(0,0,512,512)
- for(let i=0;i<90000;i++){c.fillStyle='rgba(91,73,48,'+Math.random()*.12+')';c.fillRect(Math.random()*512,Math.random()*512,2,1)}
+ c.fillStyle='rgb(91,73,48)';for(let i=0;i<90000;i++){c.globalAlpha=Math.random()*.12;c.fillRect(Math.random()*512,Math.random()*512,2,1)}
+ c.globalAlpha=1
 })
 stone.wrapS=stone.wrapT=T.RepeatWrapping
 function surface(color,map=stone){return new T.MeshStandardMaterial({color,map,roughness:.78,bumpMap:map,bumpScale:.015})}

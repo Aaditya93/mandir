@@ -34,7 +34,7 @@ const BASE=at('src/base/'),CARVED=at('src/carved/'),ASSETS=at('assets/'),TOUR=at
 const EXPORTS=at('../exports/'),WEBSITE=at('../website/'),RENDER=at('render/')
 // Relief in the order the lightmap pack expects. The order is part of the output, so keep it.
 const RELIEF=['ashva.jpg','gaja.jpg','jala.jpg','jangha.jpg','nara.jpg','vela.jpg','padma.jpg']
-const MURTI=['front.jpg','back.jpg','outline.png','depth.bin'],PICTURED=[['guru','back'],['guru','front'],['guru-white','back'],['guru-white','front'],['bhairav','figure'],['nakoda','figure'],['padmavati','figure'],['archer','figure'],['saraswati','figure']]
+const MURTI=['front.jpg','back.jpg','outline.png','depth.bin'],PICTURED=[['guru','back'],['guru','front'],['guru-white','back'],['guru-white','front'],['bhairav','figure'],['nakoda','figure'],['padmavati','figure'],['archer','figure'],['saraswati','figure'],['angi','figure'],['parshva','figure']]
 
 const read=f=>fs.readFileSync(BASE+f,'utf8')
 const readCarved=f=>fs.readFileSync(CARVED+f,'utf8')
@@ -141,7 +141,7 @@ const start=baseSource.indexOf('const stone=')
 const navigation=baseSource.indexOf('let mode,yaw')
 const live=liveSource(baseSource,start,navigation)
 
-const src=[...live.matchAll(/^import .*$/gm)].join("\n")+"\n"+"import {LineSegments2} from 'three/addons/lines/LineSegments2.js'\nimport {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js'\nimport {LineMaterial} from 'three/addons/lines/LineMaterial.js'\n"+`const RISE=${RISE},deckTop=${DECKTOP},BRIDGE=${JSON.stringify(BRIDGE)} // The rock under the ship, and the ship's deck.\n`+read('tone.js')+read('haze.js')+baseSource.slice(0,start).replace('antialias:true','antialias:true,powerPreference:"high-performance"')+
+const written=[...live.matchAll(/^import .*$/gm)].join("\n")+"\n"+"import {LineSegments2} from 'three/addons/lines/LineSegments2.js'\nimport {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js'\nimport {LineMaterial} from 'three/addons/lines/LineMaterial.js'\n"+`const RISE=${RISE},deckTop=${DECKTOP},BRIDGE=${JSON.stringify(BRIDGE)} // The rock under the ship, and the ship's deck.\n`+read('speed.js')+read('tone.js')+read('haze.js')+baseSource.slice(0,start).replace('antialias:true','antialias:true,powerPreference:"high-performance"')+
  'let temple,deck,obstacles,beam,draw'+SITE+';function ensureScene(){if(draw)return;({temple,deck,obstacles,beam,draw'+SITE+'}=makeScene())}function makeScene(){\n'+live.replace(/^import .*$/gm,'')+
  (baking?'\nwindow.model={scene,T,lightmapped,boxCells,plantMaterials,branches,lamps,kinds,LM_SIZE}':'')+(profile?'\nwindow.lmStats=()=>({used:lightmapped.used,area:lightmapped.area,settled:scene.userData.settled,by:Object.entries(lightmapped.reduce((a,e)=>{const k=e.o.geometry.type+" "+e.o.material.color.getHexString();let t=0;for(let i=0;i<e.n;i++){if(e.box){const [w,h]=boxRect(e.dims.subarray(i*3,i*3+3));t+=w*h}else t+=e.shape.w*e.shape.h}a[k]=(a[k]??0)+t/1e6;return a},{})).sort((a,b)=>b[1]-a[1]).slice(0,22).map(([k,v])=>k+" "+v.toFixed(2)).join(" | "),n:Object.fromEntries([...new Set(lightmapped.map(e=>e.o.geometry.type))].map(t=>[t,lightmapped.filter(e=>e.o.geometry.type===t).reduce((a,e)=>a+e.n,0)]))});window.dbg={T,controls,sun,waters:typeof lake==="undefined"?null:lake,renderer,scene,camera,draw,mirror,basic:new T.MeshLambertMaterial()}':'')+'\nreturn {temple,deck,obstacles,beam,draw'+SITE+'}}\n'+
  baseSource.slice(navigation).replace('function change(m){','function change(m){resetMotion();leaveTour();if(!sceneReady)document.body.classList.add("loading");ensureScene();').replace(',dirty=true','').replaceAll('dirty=true','invalidate()')+
@@ -153,6 +153,7 @@ const src=[...live.matchAll(/^import .*$/gm)].join("\n")+"\n"+"import {LineSegme
  '\nconst detailFiles='+JSON.stringify(views.details)+';const panoramaFiles='+JSON.stringify(views.panoramas)+';'+
  raise(read('tour.js'),['40,5.05,4.2',`${40+SHIP},${(DECKTOP+1.65).toFixed(3)},4.2`],['25.74,5.707,0',`${23.9+SHIP},${(DECKTOP+2.307).toFixed(3)},0`]).replace('39,5.68,-13.32','39,5.7,-11.5').replace('Math.atan2(15,-13.32)','Math.atan2(15,-11.5)').replace('102,1.65,-2','103.98,1.65,.2').replace(" ['gallery','Upper gallery'"," ['ship','Ship and lake',46.75,1.65,12.1,Math.atan2(9.55,12.1),.13],\n ['gallery','Upper gallery'").replaceAll('dirty=true','invalidate()')+
  "\nonresize();if(!stops.length)$('tour').style.display='none';if(stops.length>5)stopAt(0);else change('orbit')"
+const src=written.replaceAll('Math.hypot(','hypot(') // see speed.js
 
 // Preserve mtimes for Next's file watcher, including on a code-only rebuild.
 function writeChanged(file,data){
@@ -166,16 +167,19 @@ if(web){
  // The page hands over ready files: image addresses, and the binary ones already fetched. LOW is the lighter version for phones.
  const code=raise(src.replace(/^import .*$/gm,''),
   ["if(Uint8Array.fromBase64)return Uint8Array.fromBase64(files[name]).buffer;",'return files[name];'],
-  ["loader.load('data:image/jpeg;base64,'+files[name+'.jpg'])","loader.load(files[name+'.jpg'])"],
+  ["loader.load('data:image/jpeg;base64,'+files[name+'.jpg'])","(WITHIN_ROOMS.test(name)?later:atOnce)(files[name+'.jpg'])"],
+  // The first view is from outside. On phones the pictures that hang indoors wait until it can be drawn.
+  ['const loader=new T.TextureLoader(loading)',"const loader=new T.TextureLoader(loading),waiting=[],WITHIN_ROOMS=/^(window_view|mural_|dhurrie|cane_weave|ceiling_rose|floor_medallion)/,atOnce=url=>loader.load(url),later=url=>{if(!LOW||sceneReady)return atOnce(url);const t=new T.Texture();waiting.push([t,url]);return t}"],
+  ['sceneReady=true;invalidate()',"sceneReady=true;invalidate();const pictures=new T.ImageLoader();for(const [t,url] of waiting.splice(0))pictures.load(url,image=>{t.image=image;t.needsUpdate=true;invalidate()})"],
   ["img.src='data:image/jpeg;base64,'+files['lightmap.jpg']","img.src=files['lightmap.jpg']"],
   ["Uint8Array.from(atob(files['murti-depth.bin']),c=>c.charCodeAt(0))","new Uint8Array(files['murti-depth.bin'])"],
   ["Uint8Array.from(atob(files[deep]),c=>c.charCodeAt(0))","new Uint8Array(files[deep])"],
   ["Uint8Array.from(atob(files[carving]),c=>c.charCodeAt(0)).buffer","files[carving]"],
   ["Uint8Array.from(atob(files[chest]),c=>c.charCodeAt(0)).buffer","files[chest]"],
   ["Uint8Array.from(atob(files[name]),c=>c.charCodeAt(0)).buffer","files[name]"],
-  ["loader.load('data:image/jpeg;base64,'+files[photo])","loader.load(files[photo])"],
-  ["loader.load('data:image/png;base64,'+files[cut])","loader.load(files[cut])"],
-  ["loader.load('data:image/'+type+';base64,'+files[name])",'loader.load(files[name])'],
+  ["loader.load('data:image/jpeg;base64,'+files[photo])","later(files[photo])"],
+  ["loader.load('data:image/png;base64,'+files[cut])","later(files[cut])"],
+  ["loader.load('data:image/'+type+';base64,'+files[name])",'later(files[name])'],
   ['document.body.prepend(canvas)','options.host.prepend(canvas)'],
   ['clamp(lmUv,lmCell.xy+.5,lmCell.zw-.5)',"clamp(lmUv,lmCell.xy+${LOW?'1.':'.5'},lmCell.zw-${LOW?'1.':'.5'})"],
   ['Math.min(devicePixelRatio,2,Math.sqrt(5200000/','Math.min(devicePixelRatio,LOW?1.75:2,Math.sqrt((LOW?1600000:5200000)/'],
@@ -185,15 +189,28 @@ if(web){
   ['if(!probe.cubes.length)probeWarm()', ''],
   ['const want=probeRoom()', 'const want=probeRoom();if(want&&!probe.cubes.length)probeWarm()'],
   ['requestAnimationFrame(frame)', 'requestAnimationFrame(firstFrame)'],
-  ['loading.onLoad=()=>','loading.onProgress=(_,done,all)=>options.onProgress?.(done,all);loading.onLoad=()=>'],
+  // The scene is built in slices (website/scripts/slices.mjs) while the pictures arrive. It counts as one more thing to load, so nothing is drawn before it is whole.
+  ['loading.onLoad=()=>','loading.itemStart("scene");loading.onProgress=(_,done,all)=>options.onProgress?.(done,all);loading.onLoad=()=>'],
+  [/function ensureScene\(\)\{.*?makeScene\(\)\)\}function makeScene/.exec(src)[0],'function ensureScene(){}async function makeScene'],
+  ['\nreturn {temple,deck,obstacles,beam,','\nloading.itemEnd("scene")\nreturn {temple,deck,obstacles,beam,'],
+  ['function change(m){','function change(m){if(!draw)return;'],
+  ["else change('orbit')",`else{({temple,deck,obstacles,beam,draw${SITE}}=await makeScene());change('orbit')}`],
   ['r=Number(!!keys.KeyD)-Number(!!keys.KeyA)\n','r=Number(!!keys.KeyD)-Number(!!keys.KeyA)\n f+=stick.y;r+=stick.x\n'],
   [' if(typing())r=f=u=0\n',' r+=stick.x;f+=stick.y\n if(typing())r=f=u=0\n'])
  const imports=[...new Set([...src.matchAll(/^import .*$/gm)].map(m=>m[0]))].join('\n')
- const out=await build({stdin:{contents:imports+'\nexport function start(options){\nconst LOW=options.low,stick={x:0,y:0}\n'+code+`
+ const out=await build({stdin:{contents:imports+`
+export async function start(options){
+const LOW=options.low,stick={x:0,y:0}
+// A slice of building lasts about a twentieth of a second. Then the browser gets a turn.
+let sliceEnd=0
+const turn=new MessageChannel(),turns=[];turn.port1.onmessage=()=>turns.shift()()
+const pause=part=>{options.onBuild?.(part);return new Promise(done=>{turns.push(()=>{sliceEnd=performance.now()+50;done()});turn.port2.postMessage(0)})}
+`+code+`
 // The first draw happens asynchronously, outside start()'s try/catch.
 let shadersReady=null,shadersBy=0
 function firstFrame(t){
  if(!document.body.classList.contains('loading'))return frame(t)
+ if(!draw){queued=false;return}
  if(renderer.getContext().isContextLost()){queued=false;options.onRenderError?.();return}
  try{
   // Reading the logs of nearly 200 shaders takes a quarter of a second. Only ?debug asks for them.
@@ -208,11 +225,11 @@ canvas.addEventListener('webglcontextrestored',()=>{renderer.shadowMap.needsUpda
 return {setStick(x,y){stick.x=x;stick.y=y;if(x||y){press=null;invalidate()}},redraw:invalidate}
 }`,resolveDir:BASE},absWorkingDir:BASE,bundle:true,format:'esm',external:['three','three/addons/*'],write:false,charset:'utf8'})
  // Stop before the live page is touched when the code uses a name that does not exist.
- const {undeclared}=await import('../website/scripts/names.mjs'),missing=undeclared(out.outputFiles[0].text)
+ const {undeclared}=await import('../website/scripts/names.mjs'),{sliced}=await import('../website/scripts/slices.mjs'),engine=sliced(out.outputFiles[0].text,Object.keys(assets).filter(n=>/\.(bin|json|hdr)$/.test(n))),missing=undeclared(engine)
  if(missing.length){console.error('The website was not updated. The code uses names that are not declared:\n '+missing.join('\n '));process.exit(1)}
  const model=WEBSITE+'model-src/'
  fs.mkdirSync(model,{recursive:true});fs.mkdirSync(WEBSITE+'src/engine',{recursive:true})
- writeChanged(WEBSITE+'src/engine/walkthrough.js','// Generated by walkthrough/build.mjs --web. Do not edit by hand.\n'+out.outputFiles[0].text)
+ writeChanged(WEBSITE+'src/engine/walkthrough.js','// Generated by walkthrough/build.mjs --web. Do not edit by hand.\n'+engine)
  for(const [name,data] of Object.entries(assets))writeChanged(model+name,data)
  writeChanged(model+'plan.png',fs.readFileSync(ASSETS+'plan.png'))
 }

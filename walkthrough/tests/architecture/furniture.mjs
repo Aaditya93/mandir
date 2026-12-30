@@ -49,7 +49,7 @@ function record() {
    const swap = (a, b) => {if (!s.includes(a)) throw Error('furniture.mjs: kit.js changed, cannot find ' + a); s = s.replace(a, () => b)}
    swap('BAKING_ROOMS', 'false')
    // The repeated rooms are made when a visitor comes near. Here all of them are made at once, as viewModel() does in the page.
-   swap('let dry=!!o.lazy', 'let dry=false;if(o.lazy)o.placed=true')
+   swap('let dry=o.later', 'let dry=false;if(o.lazy)o.placed=true')
    swap('lots.get(k).all.push(frames.at(-1).clone().multiply(tmp.matrix))}', 'const W=frames.at(-1).clone().multiply(tmp.matrix);lots.get(k).all.push(W);REC.part(o,g,m===blotMaterial,W)}')
    swap('Object.assign(r,furniture(r));build(r)', 'Object.assign(r,furniture(r));REC.wrap(o,r);build(r)')
   }

@@ -94,9 +94,11 @@ const trimTiles=(c,W,H,k)=>{const b=.10*k;c.fillStyle='#f6f2e8';c.fillRect(0,0,W
 const pictureDots=typeof LOW!=='undefined'&&LOW?320:440
 // One room. b,f: building and storey on the plan ('e',0). rect: the room in metres [x0,z0,x1,z1]. stand and look: where a visitor arrives and what they face.
 // Everything drawn by `build(r)` is in the model's metres, heights are from the room's floor.
+// On phones every room with furniture waits like that, so that the first picture comes sooner.
 // `lazy` rooms (the repeated ones and the shells) first run only to learn what stands in a visitor's way and where their lamps hang. Their pieces are made when a visitor comes near (steady.js).
 function room(o,build){
- let dry=!!o.lazy
+ o.later=!!o.lazy||typeof LOW!=='undefined'&&LOW&&!o.plain
+ let dry=o.later
  const NOTHING={userData:{}},mid=[(o.rect[0]+o.rect[2])/2,(o.rect[1]+o.rect[3])/2],y=floorAt(o.b,o.f,...mid)+(o.drop??0),hang=clearAt(o.b,...mid)-.03,group=new T.Group(),lots=new Map(),frames=[new T.Matrix4()],tmp=new T.Object3D(),bulbs=[]
  ;(o.shell?shellList:roomList).push(Object.assign(o,{y,group}))
  if(BAKING_ROOMS)return
@@ -105,6 +107,8 @@ function room(o,build){
   const k=g.uuid+m.uuid;if(!lots.has(k))lots.set(k,{g,m,all:[]})
   tmp.position.set(x,h,z);tmp.scale.set(w,t,d);tmp.rotation.set(b,a,c,'YXZ');tmp.updateMatrix();lots.get(k).all.push(frames.at(-1).clone().multiply(tmp.matrix))}
  const r={o,y,hang,M,unit,stuff,put,
+  // Whether a place of the local frame lies in the room, m metres clear of its walls.
+  within:(x,z,m=0)=>{const p=new T.Vector3(x,0,z).applyMatrix4(frames.at(-1)),[a,b,c,d]=o.rect;return p.x>a+m&&p.x<c-m&&p.z>b+m&&p.z<d-m},
   light:(x,h,z,e)=>o.placed||bulbs.push([...new T.Vector3(x,h,z).applyMatrix4(frames.at(-1)).toArray(),e]),
   // x,z is the centre, h the height of the underside, w (x) t (height) d (z) the size, a the turn about the vertical, b a tilt about x, c a tilt about z.
   box:(m,x,h,z,w,t,d,a,b,c)=>put(unit.cube,m,x,h,z,w,t,d,a,b,c),
@@ -145,7 +149,9 @@ function room(o,build){
   const q=new T.InstancedMesh(shape,m,all.length);all.forEach((t,i)=>q.setMatrixAt(i,t));q.receiveShadow=!m.isMeshBasicMaterial;q.castShadow=false;if(m===blotMaterial||m===haloMaterial)q.renderOrder=1;group.add(q)}lots.clear()}
  const entry={o,group,bulbs};roomsToLight.push(entry) // day.js adds the daylight, because it needs the windows of the finished building.
  group.position.y=y;scene.add(group)
- if(!dry)finish();else o.make=()=>{o.make=null;dry=false;o.placed=true;build(r);finish();entry.lit();group.updateMatrixWorld(true);group.traverse(q=>{q.matrixAutoUpdate=false;if(q.isInstancedMesh){q.computeBoundingSphere();q.layers.enable(3)}})}
+ // The floor of the building takes part as well: what lies flat on it has to give way to it, as it does when everything is settled at once.
+ const settled=()=>{const [a,b,c,d]=o.rect,floor=new T.InstancedMesh(new T.BoxGeometry(),blotMaterial,1);floor.setMatrixAt(0,new T.Matrix4().makeScale(c-a+1,.3,d-b+1).setPosition((a+c)/2,-.15,(b+d)/2));group.add(floor);settle(group);group.remove(floor);floor.geometry.dispose();floor.dispose()}
+ if(!dry)finish();else o.make=()=>{o.make=null;dry=false;o.placed=true;build(r);finish();if(!o.lazy)settled();group.updateMatrixWorld(true);entry.lit();group.updateMatrixWorld(true);group.traverse(q=>{q.matrixAutoUpdate=false;if(q.isInstancedMesh){q.computeBoundingSphere();q.layers.enable(3)}})}
 }
 const painted=new Map(),artKept=new Map(),artOf=(name,rough=.85)=>{if(!artKept.has(name))artKept.set(name,stuff(0xffffff,{map:texture(4,4,()=>{}),art:name,rough}));return artKept.get(name)}
 // Common furniture. Each piece stands at x,z and is turned by a; with a = 0 its front faces +z, and its back is at -z.

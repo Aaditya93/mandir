@@ -14,7 +14,7 @@ export function carveTemple(s){
  s=swap(s,'function add(geo,',`
 const pinkS=surface(0xd19a7a),reliefs=[]
 const relief=(name,color,o)=>{const m=surface(color);reliefs.push([m,name,o]);return m}
-const gajaP=relief('gaja',0xcf987a,{aspect:4,tile:1.2}),naraP=relief('nara',0xcf987a,{aspect:4,tile:1.1}),velaP=relief('vela',0xcb9272,{aspect:4,tile:.9}),janghaP=relief('jangha',0xd49e80,{aspect:1.3333,tile:2})
+const gajaP=relief('gaja',0xcf987a,{aspect:4,tile:1.2}),naraP=relief('nara',0xcf987a,{aspect:4,tile:1.1}),velaP=relief('vela',0xcb9272,{aspect:4,tile:.9,least:.14}),janghaP=relief('jangha',0xd49e80,{aspect:1.3333,tile:2})
 const velaW=relief('vela',0xf3ece0,{aspect:4,tile:.9,turns:1}),jalaW=relief('jala',0xf3ece0,{aspect:1,tile:1.15,world:1}),padmaP=relief('padma',0xcf987a,{aspect:1,tile:1}),terraceP=relief(undefined,0xd9ccb8,{joint:'court'}),drumP=relief('vela',0xcb9272,{aspect:4,tile:1,turns:20}),naraR=relief('nara',0xd9ab8c,{aspect:4,tile:1,turns:17}),murti=surface(0xf6f3ec),bandR=relief('vela',0xe6cdb4,{aspect:4,tile:1,turns:2})
 ${shapes}
 const amalaka=ribbed(24,96,10)
@@ -151,15 +151,15 @@ export const DOOR={x:GATE,half:1.2,head:3.95,front:8.74,back:6.86}
 export const ENTRY={x:GATE,half:1.2}
 // The stair inside the ship, in metres above its foot, 6 ft wide. The client had the ship's door moved to the middle of the ship and wants the opening in the deck beside the porch of the main mandir. A straight stair from that door would come out through the hull at the bow, so it is folded:
 // `first` risers along the hull from x = foot to a landing (land0 to land1); `second` risers on in the same lane to x = top1; a landing up to x = far, where one turns round; a level passage back towards the stern, over the rooms in the lane beside it (`side`: its z) and past the end wall of the mandir's hall (x = cross) over the first landing; and at its end (x = back) `third` risers up to the deck, towards the bow.
-// The client wants to come out facing the bow, 2 m and then another foot nearer to the stern than before, and chose a last flight 5 ft wide for it: the passage beside it needs the rest of the room inside the hull.
+// The client wants to come out facing the bow, 2 m, then another foot and then 5 ft (1.524 m) more nearer to the stern than before, and chose a last flight 5 ft wide for it: the passage beside it needs the rest of the room inside the hull.
 // `slab` is how thick the floor of the passage is and `edge` its end over the second flight.
 // open is the closed end, towards the stern, of the opening in the deck, top the ceiling, pass the ceiling of the rooms.
-// The last flight is curved, at the client's request, so that it and its opening lie against the ship's railing all the way. The inner face of the railing there is a circle of 31.11 m round (cx, cz), true to 3 mm, and `well` is a flight round the same point: `r` to its middle line, `a0` the angle at its first step, `run` the tread on the middle line.
+// The last flight is curved, at the client's request, so that it and its opening lie against the ship's railing all the way. The inner face of the railing there is a circle of 35.02 m round (cx, cz), true to 3 mm, and `well` is a flight round the same point: `r` to its middle line, `a0` the angle at its first step, `run` the tread on the middle line.
 // `inner` is the outer face of the wall beside the passage, `outer` the line of the wall along the hull, `half` from the middle line to the edge of the opening, `length` the way from the first step to the deck, `lap` how far the opening reaches back over the landing, and `under` the place from which the flight counts on the level 'stair' (walk.js). wellPoint gives the place s metres up the flight and o metres to the side of the railing.
 export const wellPoint=(s,o,{cx,cz,r,a0}=BOWSTAIR.well)=>{const a=a0+s/r;return [cx+(r+o)*Math.sin(a),cz+(r+o)*Math.cos(a)]}
 export const BOWSTAIR=(()=>{
- const low=.68*K,tread=.28,first=14,second=14,third=16,to=v=>+v.toFixed(4),rise=(DECK-low)/(first+second+third),foot=to(ENTRY.x+1.55),land0=to(foot+(first-1)*tread),cross=27.22,land1=28.85,top1=to(land1+(second-1)*tread),turn=25.645,run=.286,r=30.292,cx=24.34,length=to((third-1)*run),well={cx,cz:-22.9,r,a0:Math.asin((turn-cx)/r),run,length,inner:.822,outer:.802,half:.762,lap:.04,under:.9}
- return {low,rise,tread,first,second,third,foot,land0,cross,land1,top1,far:33.95,back:24.245,slab:.12,edge:to(land1-.06),side:[2.74,4.7],mid:low+first*rise,high:low+(first+second)*rise,well,out:to(wellPoint(length,0,well)[0]),open:to(turn-.04),top:7.3,pass:3.94,clear:cross}
+ const low=.68*K,tread=.28,first=14,second=14,third=16,to=v=>+v.toFixed(4),rise=(DECK-low)/(first+second+third),foot=to(ENTRY.x+1.55),land0=to(foot+(first-1)*tread),cross=27.22,land1=28.85,top1=to(land1+(second-1)*tread),turn=24.121,run=.286,r=34.199,cx=23.976,length=to((third-1)*run),well={cx,cz:-26.79,r,a0:Math.asin((turn-cx)/r),run,length,inner:.822,outer:.802,half:.762,lap:.08,under:.9}
+ return {low,rise,tread,first,second,third,foot,land0,cross,land1,top1,far:33.95,back:22.721,slab:.12,edge:to(land1-.06),side:[2.74,4.7],mid:low+first*rise,high:low+(first+second)*rise,well,out:to(wellPoint(length,0,well)[0]),open:to(turn-.08),top:7.3,pass:3.94,clear:cross}
 })()
 // The staircase from the forecourt to the ship's door (approach.js): one straight flight of `count` risers from the sill of the door (z1) towards the main gate, `half` metres to either side.
 // The client asked for a width of 6 ft (1.83 m), which is what is clear between the railings, then for the stair to come straight towards the gate, and then for the landing before the door to go and the flight to stand back against the ship, and then for it to be as short as possible: 20 risers of 18.5 cm and treads of 25 cm, 4.75 m long. The client then asked for 17 ft (5.18 m), so the treads are 27.3 cm. Its foot is at z = 13.92. The paving of the forecourt lies at -.012, and the risers are counted from there, so that all of them are equal.
@@ -184,11 +184,28 @@ export const HOLD=(()=>{
  // Hall and rooms in one line: into each room through its door and out again.
  const [[b0,a0],[c0,c1]]=gates,[n,m]=cells,rooms=[...room.slice(0,5),[end,b0],[28.4,b0],...n.slice(1),n[0],[28.4,a0],[end,a0],[end,c0],[28.4,c0],...m.slice(1),m[0],[28.4,c1],[end,c1],...room.slice(5)]
  const way=[[D0,door],[D1,door],[D1,mouth[0]],[foot,mouth[0]],[foot,mouth[1]],[D0,mouth[1]]],lane=[...inner,[cross-SHIP,side[0]],[far-SHIP,side[0]],...outer.slice().reverse()],turn=Math.atan2(1.55,6.4),c=Math.cos(turn),s=Math.sin(turn)
- // One shrine stands flat against each side wall, u metres along it from the back wall. The middle of the back of each, and the way it faces.
- const niches=[4.95].flatMap(u=>[[8+u*c,-4.85-u*s,turn],[8+u*c,4.85+u*s,Math.PI-turn]])
+ // One shrine stands flat against each side wall, `at` metres along it from the back wall: close to the five, at the client's request (it was 4.95). The altar of the five turns the corners and runs on under both, `end` metres along each side wall and `deep` out from it.
+ // `niches` has the middle of the back of each, and the way it faces.
+ const arm={at:1.4,end:2.6,deep:.72},niches=[arm.at].flatMap(u=>[[8+u*c,-4.85-u*s,turn],[8+u*c,4.85+u*s,Math.PI-turn]])
  // All of it is drawn at the ship's first place and moved with it here.
  const line=l=>l.map(([x,...k])=>[aft(x),...k])
- return {room:line(room),cells:cells.map(line),gates,inner:line(inner),outer:line(outer),mouth,door,step:aft(step),hall:line(rooms),way:line(way),lane:line(lane),upper,wall,end:aft(end),axis:0,row:2.35,posts:[13.85,18.55,23.25,27.95].map(aft),top:6.9,niches:line(niches)}
+ return {room:line(room),cells:cells.map(line),gates,inner:line(inner),outer:line(outer),mouth,door,step:aft(step),hall:line(rooms),way:line(way),lane:line(lane),upper,wall,end:aft(end),axis:0,row:2.35,posts:[13.85,18.55,23.25,27.95].map(aft),top:6.9,arm,niches:line(niches)}
+})()
+// Shader text that sets `lifted` for all white marble inside the hull: the mandir, its two rooms, the way in and the whole stair. The edge of this place must never cross a surface one can see, or a step shows two colours: it follows the walls,
+// and on the last flight, which lies under the open sky, it fades out over the first 3.5 m of the climb. The hull outside stays out of it.
+const IN_SHIP=(()=>{
+ const n=v=>(+v).toFixed(3),{well,back,far,side,high}=BOWSTAIR,[Z0,Z1]=HOLD.mouth,k=DECK/8.16,bow=[[aft(31),6.42],[aft(33),5.55],[aft(35),4.8],[aft(37),3.77],[aft(38.6),2.55]],D0=HOLD.way[0][0]-.05
+ const edge=bow.slice(1).map(([x,z],i)=>`if(p.x>${n(bow[i][0])})side=mix(${n(bow[i][1])},${n(z)},(p.x-${n(bow[i][0])})/${n(x-bow[i][0])});`).join('')
+ return `{vec3 p=wPos;if(p.y>${n(RISE+.5)}&&p.y<${n(DECKTOP-.02)}&&p.x>${n(HOLD.room[1][0]-.05)}&&p.x<${n(bow.at(-1)[0]+.12)}){
+   float side=${n(HOLD.wall+.02)};${edge}
+   if(p.y<${n(DECKTOP-.7)}&&abs(p.z)<side)lifted=1.;
+   if(p.z>${n(HOLD.door-.2)}&&p.z<${n(Z1+.07)}&&p.x>${n(D0)}&&p.x<${n(far+.1)}&&p.y<${n(RISE+BOWSTAIR.top+.06)})lifted=1.;
+   if(abs(p.x-${n(DOOR.x)})<${n(DOOR.half+.02)}&&p.z>${n(HOLD.door-.2)}&&p.z<${n(DOOR.front-.005)}&&p.y<${n(RISE+(DOOR.head+.02)*k)})lifted=1.;
+   vec2 c=p.xz-vec2(${n(well.cx)},${n(well.cz)});float r=length(c);
+   if(p.y>${n(RISE+high-.6)}&&p.x>${n(back-.15)}&&p.x<${n(far+.1)}&&p.z>${n(side[0]-.05)}&&r<${n(well.r+.86)}){
+    float s=(atan(c.x,c.y)-${n(well.a0)})*${n(well.r)};lifted=1.;
+    if(r>${n(well.r-.8)}&&p.y>${n(RISE+high-.3)}+s*${n(BOWSTAIR.rise/well.run)})lifted=1.-smoothstep(0.,3.5,s);
+   }}}`
 })()
 export function carveCampus(s){
  const part=f=>read('./'+f)
@@ -435,13 +452,25 @@ for(const [m,c] of [[timber,[.205,.078,.024]],[timberLight,[.29,.118,.038]]])kin
  else if(m.map===stone)kind(m,{set:'dressed_stone',color:m.color.clone(),rough:m.roughness,apart:1,bump:.5,grain:.8})})}
 lamps.push(...lanterns,[11.57,deckTop+3.1,-.92,20],[11.57,deckTop+3.1,.92,20])
 // Tables, chairs and door leaves: teak, with the grain along each piece. The dining hall's table tops are oiled and a little darker than the doors' panels.
-{const hall='wPos.y<1.6&&wPos.x>46.&&wPos.x<58.&&wPos.z>-26.&&wPos.z<0.',timbered={set:'teak_veneer',metres:1.3,hue:.35,apart:1,along:1,vary:.32,bump:.9}
- kind(oak,{...timbered,color:oak.color.clone(),rough:.32,soften:.35});oak.userData.paint=\`if(\${hall}){diffuseColor.rgb*=vec3(.60,.72,.84);roughnessFactor+=.04;}\`+(oak.userData.paint??'')
+// "tall" keeps that tone off the doors that stand open into the hall and off the window frames: it cut them in two at 1.6 m, maroon above and brown below.
+{const hall='!tall&&wPos.y<1.6&&wPos.x>49.3&&wPos.x<57.9&&wPos.z>-26.&&wPos.z<-.9',tall=\`
+ #ifdef LM_BOX
+ bool tall=boxHalf.y>.5||boxHalf.y>.2&&min(boxHalf.x,boxHalf.z)<.06;
+ #else
+ bool tall=false;
+ #endif
+ \`,timbered={set:'teak_veneer',metres:1.3,hue:.35,apart:1,along:1,vary:.32,bump:.9}
+ kind(oak,{...timbered,color:oak.color.clone(),rough:.32,soften:.35});oak.userData.paint=tall+\`if(\${hall}){diffuseColor.rgb*=vec3(.60,.72,.84);roughnessFactor+=.04;}\`+(oak.userData.paint??'')
  kind(wood,{...timbered,color:wood.color.clone(),rough:.36})
- kind(honey,{...timbered,color:honey.color.clone(),rough:.36});honey.userData.paint=\`if(\${hall}){diffuseColor.rgb*=vec3(.42,.35,.31);}\`}
-`+paintable(swap(swap(swap(rest.slice(i).replace("m.bumpMap=null\n","m.bumpMap=null;m.userData.kind=k\n"),"${k.joint?`{","${k.joint==='tile'?`{\n   vec2 q=wPos.xz/.6,id=floor(q),e=(.5-abs(fract(q)-.5))*.6;float px=max(length(fwidth(wPos.xz))*.7,.0005),h=fract(sin(dot(id,vec2(41.3,289.1)))*4375.5);\n   // Joints narrower than a pixel keep their average brightness, so distant roofs still read as tiled.\n   float d=min(e.x,e.y),joint=(1.-smoothstep(.011,.011+px,d))*clamp(.034/px,0.,1.);\n   diffuseColor.rgb*=mix(1.,.80+.40*h,clamp(.3/px,0.,1.));\n   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.54,.45),joint*.85);\n  }`:k.joint==='court'?`if(wNor.y<-.4)diffuseColor.rgb=vec3(.84,.82,.77);else if(wNor.y>.4)"+read('./court-floor.glsl').replace('DECK_FLOOR',(DECKTOP+.66).toFixed(3)).replace('HULL_FLOOR',(RISE+BOWSTAIR.low).toFixed(3))+"`:k.joint?`${k.joint==='floor'?'if(wNor.y<-.4)diffuseColor.rgb=vec3(.84,.82,.77);else if(wNor.y>.4)':''}{"),"{HUB:''}","{CARD:''}"),"'q.x=rUv.x*6.;'","'q.x=rUv.x*'+(k.turns??6).toFixed(1)+';'").replace('k.tile,k.joint]','k.tile,k.joint,k.turns]'))
+ kind(honey,{...timbered,color:honey.color.clone(),rough:.36});honey.userData.paint=tall+\`if(\${hall}){diffuseColor.rgb*=vec3(.42,.35,.31);}
+ #ifdef LM_BOX
+ // The panels of the doors: a sunk joint round each, then a slanted border that takes the light from above, then the raised field.
+ if(boxHalf.y>.2&&min(boxHalf.x,boxHalf.z)<.06){vec2 e=vec2(boxHalf.x>boxHalf.z?boxHalf.x-abs(boxPt.x):boxHalf.z-abs(boxPt.z),boxHalf.y-abs(boxPt.y));float d=min(e.x,e.y),px=max(length(fwidth(boxPt)),.0008),slant=smoothstep(.010,.010+px,d)*(1.-smoothstep(.062-px,.062,d)),line=1.-smoothstep(.010,.010+px,d)+.55*(1.-smoothstep(.003,.003+px,abs(d-.064)));
+  diffuseColor.rgb*=vec3(.74,.62,.54)*mix(1.,e.y<e.x?(boxPt.y>0.?1.28:.66):.86,slant)*(1.-.62*min(line,1.));}
+ #endif\`}
+`+paintable(swap(swap(swap(rest.slice(i).replace("m.bumpMap=null\n","m.bumpMap=null;m.userData.kind=k\n"),"${k.joint?`{","${k.joint==='tile'?`{\n   vec2 q=wPos.xz/.6,id=floor(q),e=(.5-abs(fract(q)-.5))*.6;float px=max(length(fwidth(wPos.xz))*.7,.0005),h=fract(sin(dot(id,vec2(41.3,289.1)))*4375.5);\n   // Joints narrower than a pixel keep their average brightness, so distant roofs still read as tiled.\n   float d=min(e.x,e.y),joint=(1.-smoothstep(.011,.011+px,d))*clamp(.034/px,0.,1.);\n   diffuseColor.rgb*=mix(1.,.80+.40*h,clamp(.3/px,0.,1.));\n   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.54,.45),joint*.85);\n  }`:k.joint==='court'?`if(wNor.y<-.4)diffuseColor.rgb=vec3(.84,.82,.77);else if(wNor.y>.4)"+read('./court-floor.glsl').replace('DECK_FLOOR',(DECKTOP+.66).toFixed(3)).replace('HULL_FLOOR',(RISE+BOWSTAIR.low).toFixed(3))+"`:k.joint?`${k.joint==='floor'?'if(wNor.y<-.4)diffuseColor.rgb=vec3(.84,.82,.77);else if(wNor.y>.4)':''}{"),"{HUB:''}","{CARD:''}"),"'q.x=rUv.x*6.;'","'q.x=rUv.x*'+(k.turns??6).toFixed(1)+';'+(k.rows?'q.y*='+k.rows+'.;':'')").replace('k.tile,k.joint]','k.tile,k.joint,k.turns,k.rows]'))
  .replace('wNor=normalize(transpose(inverse(mat3(full)))*objectNormal);','{mat3 q=mat3(full);wNor=normalize(q*(objectNormal/vec3(dot(q[0],q[0]),dot(q[1],q[1]),dot(q[2],q[2]))));}')
- .replace('baked*=baked*${RANGE.toFixed(1)};','baked=.004*exp(baked*6.6201);{float q=dot(baked,vec3(.2126,.7152,.0722)),k=smoothstep(.02,.45,q);baked=mix(vec3(q),baked,mix(.42,.66,k))*mix(.84,1.,k);}\n  // White marble must read as white in both mandirs, so their lamps are lifted as the exposure of a camera would: dark parts most, bright parts least. The shade of the bake stays.\n  bool inMandir=wPos.y>'+(DECKTOP+.44).toFixed(2)+'&&wPos.y<'+(DECKTOP+5.4).toFixed(2)+'&&(wPos.x>12.6&&wPos.x<24.9&&abs(wPos.z)<4.02||wPos.x>7.4&&wPos.x<=12.6&&abs(wPos.z)<3.3);\n  if(wPos.y<'+(DECKTOP-.7).toFixed(2)+'&&wPos.y>'+(RISE+.5).toFixed(2)+'&&wPos.x>'+(HOLD.room[1][0]-.05).toFixed(2)+'&&wPos.x<'+(HOLD.end+.02).toFixed(2)+'&&abs(wPos.z)<'+(HOLD.wall+.02)+')inMandir=true;\n  if(inMandir){float q=max(dot(baked,vec3(.2126,.7152,.0722)),.004);baked=mix(vec3(1.02,1.,.955),baked/q,.22)*(q<1.6?1.6*pow(q/1.6,.5):q);}\n  // Contact shade below the two donation chests.\n  if(abs(wPos.y-'+(RISE+BOWSTAIR.low).toFixed(3)+')<.045&&wNor.y>.5){vec2 e=abs(wPos.xz-vec2('+(11.3+SHIP).toFixed(3)+',0.))-vec2(.25,.58);baked*=mix(.22,1.,smoothstep(-.10,.33,length(max(e,0.))+min(max(e.x,e.y),0.)));}\n  if(wPos.y>'+(DECKTOP+.5).toFixed(2)+'&&wPos.y<'+(DECKTOP+.72).toFixed(2)+'&&wNor.y>.5){vec2 e=abs(wPos.xz-vec2('+BHANDAR.toFixed(3)+',0.))-vec2(.28,.64);baked*=mix(.16,1.,smoothstep(-.10,.52,length(max(e,0.))+min(max(e.x,e.y),0.)));}')
+ .replace('baked*=baked*${RANGE.toFixed(1)};','baked=.004*exp(baked*6.6201);{float q=dot(baked,vec3(.2126,.7152,.0722)),k=smoothstep(.02,.45,q);baked=mix(vec3(q),baked,mix(.42,.66,k))*mix(.84,1.,k);}\n  // White marble must read as white in both mandirs, so their lamps are lifted as the exposure of a camera would: dark parts most, bright parts least. The shade of the bake stays.\n  bool inMandir=wPos.y>'+(DECKTOP+.44).toFixed(2)+'&&wPos.y<'+(DECKTOP+5.4).toFixed(2)+'&&(wPos.x>12.6&&wPos.x<24.9&&abs(wPos.z)<4.02||wPos.x>7.4&&wPos.x<=12.6&&abs(wPos.z)<3.3);\n  float lifted=inMandir?1.:0.;'+IN_SHIP+'\n  if(lifted>0.){float q=max(dot(baked,vec3(.2126,.7152,.0722)),.004);baked=mix(baked,mix(vec3(1.02,1.,.955),baked/q,.22)*(q<1.6?1.6*pow(q/1.6,.5):q),lifted);}\n  // Contact shade below the two donation chests.\n  if(abs(wPos.y-'+(RISE+BOWSTAIR.low).toFixed(3)+')<.045&&wNor.y>.5){vec2 e=abs(wPos.xz-vec2('+(11.3+SHIP).toFixed(3)+',0.))-vec2(.25,.58);baked*=mix(.22,1.,smoothstep(-.10,.33,length(max(e,0.))+min(max(e.x,e.y),0.)));}\n  if(wPos.y>'+(DECKTOP+.5).toFixed(2)+'&&wPos.y<'+(DECKTOP+.72).toFixed(2)+'&&wNor.y>.5){vec2 e=abs(wPos.xz-vec2('+BHANDAR.toFixed(3)+',0.))-vec2(.28,.64);baked*=mix(.16,1.,smoothstep(-.10,.52,length(max(e,0.))+min(max(e.x,e.y),0.)));}')
  +'\nscene.children.filter(o=>o.material===contact).forEach(o=>scene.remove(o))\n'
  +`// The idol is lit by its lamps, evenly and without lightmap seams.
 {
@@ -454,7 +483,7 @@ lamps.push(...lanterns,[11.57,deckTop+3.1,-.92,20],[11.57,deckTop+3.1,.92,20])
 `
  // The small shrines' figures sit in shade, lit by their own lamp.
  +`seated.envMapIntensity=.25;seated.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',\`#include <lights_fragment_end>
- {vec3 n=(vec4(normal,0.)*viewMatrix).xyz;float f=clamp(dot(normal,normalize(vViewPosition)),0.,1.);reflectedLight.indirectDiffuse=diffuseColor.rgb*(vec3(1.,.84,.66)*(.08+.55*f*f)+vec3(.95,.86,.78)*.10*(.5+.5*n.y));}\`)}
+ {vec3 n=(vec4(normal,0.)*viewMatrix).xyz;float f=clamp(dot(normal,normalize(vViewPosition)),0.,1.);reflectedLight.indirectDiffuse=diffuseColor.rgb*(vec3(1.,.90,.77)*(.10+.62*f*f)+vec3(.98,.93,.86)*.30*pow(.5+.5*n.y,1.5))*mix(.45,1.,smoothstep(.55,1.,vColor.r));}\`)}
 `
  +'dvaraLight();facadeFinish()\n'+read('./rooms/light.js')+'\n'
  // Land beyond the modelled ground runs on into the haze, so no edge shows against the sky.

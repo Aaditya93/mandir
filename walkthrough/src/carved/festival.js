@@ -201,7 +201,7 @@ rosetteM.userData.paint='if('+below+`&&wNor.y<-.5){vec2 c=(rUv-.5)*1.6;float px=
 const chalk='diffuseColor.rgb=vec3(.80,.77,.72);metalnessFactor=0.;roughnessFactor=.45;'
 const satin='diffuseColor.rgb=vec3(.80,.50,.17);metalnessFactor=.55;' // Half metal: it stays gold where there is nothing bright to mirror.
 archM.userData.paint=satin+'if(abs(fract(rUv.y*2.+.25)-.5)>.14){'+chalk+'}'
-giltM.userData.paint=satin+'if('+below+'&&wPos.y>'+(LOWER.ceiling).toFixed(2)+'&&length(vec2(mod(wPos.x-('+LOWER.first.toFixed(3)+')+'+(LOWER.bay/2).toFixed(3)+','+LOWER.bay.toFixed(3)+')-'+(LOWER.bay/2).toFixed(3)+',wPos.z))>.7){'+chalk+'}'
+giltM.userData.paint=satin+'if('+below+'&&wPos.y>'+(LOWER.ceiling).toFixed(2)+'&&length(vec2(mod(wPos.x-('+LOWER.first.toFixed(3)+')+'+(LOWER.bay/2).toFixed(3)+','+LOWER.bay.toFixed(3)+')-'+(LOWER.bay/2).toFixed(3)+',wPos.z))>.7&&!(wPos.z>4.8&&wPos.x>19.5)){'+chalk+'}' // Not on the lamps and rails of the stair, which lies beyond the wall at the same height.
 altarM.userData.paint=`{vec3 t=normalize(cross(vec3(0.,1.,0.),wNor));float px=max(length(fwidth(wPos)),.0008);vec2 p=vec2(dot(wPos,t),wPos.y)/.26,q=(fract(p)-.5)*.26,k=(fract(p+.5)-.5)*.26;
  float g=max(petals(q,8.,.012,.074,.55,px),petals(k,4.,.008,.050,.55,px));vec2 d=abs(fract(vec2(p.x+p.y,p.x-p.y))-.5);g=max(g,1.-smoothstep(.006,.006+px*5.,.5-max(d.x,d.y)));
  diffuseColor.rgb=mix(vec3(.135,.010,.014),vec3(.80,.47,.13),g*clamp(1.6-px/.012,.25,1.));gild=.75*g*step(px,.012);}`
@@ -210,7 +210,7 @@ figM.userData.paint='if('+below+'||'+indoors+'){ground=vec3(.40,.30,.22);}'
 inlayM.userData.paint=`if(abs(wNor.y)<.5){vec3 t=normalize(cross(vec3(0.,1.,0.),wNor));float px=max(length(fwidth(wPos)),.0008),u=dot(wPos,t)/.052,h=rUv.y;vec2 q=vec2((fract(u)-.5)*.052,(rUv.y-.5)*.09);float k=mod(floor(u),2.);
  float d=abs(q.x)+abs(q.y)-.0215,in1=(1.-smoothstep(-px,px,d))*clamp(.03/px,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,k>.5?vec3(.030,.040,.17):vec3(.24,.022,.030),in1*.92);}`
 // Doors and window frames in maroon, like the gates, picked out in ochre. The soil in the planters stays brown.
-oak.userData.paint='if(abs(wNor.y)<.6&&!(wPos.y<1.6&&wPos.x>46.&&wPos.x<58.&&wPos.z>-26.&&wPos.z<0.)){float v=clamp(dot(diffuseColor.rgb,vec3(.33))/.09,.7,1.35);diffuseColor.rgb=vec3(.195,.017,.014)*v;}'
+oak.userData.paint='if(abs(wNor.y)<.6&&!(!tall&&wPos.y<1.6&&wPos.x>49.3&&wPos.x<57.9&&wPos.z>-26.&&wPos.z<-.9)){float v=clamp(dot(diffuseColor.rgb,vec3(.33))/.09,.7,1.35);diffuseColor.rgb=vec3(.195,.017,.014)*v;}'
 // Tiled dado along the galleries: indigo flowers on white, with an ochre edge.
 sand.userData.paint='if(abs(wNor.y)<.5){'+pigments+`
  vec3 t=normalize(cross(vec3(0.,1.,0.),wNor));float px=max(length(fwidth(wPos)),.0008);vec2 p=vec2(dot(wPos,t),wPos.y-.05)/.2,q=(fract(p)-.5)*.2,k=(fract(p+.5)-.5)*.2;

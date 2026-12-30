@@ -2,15 +2,22 @@
 renderer.shadowMap.needsUpdate=true
 // A lighter version of a shape for when it is only a few pixels tall: corners closer than `cell` become one. It shares the original's data.
 function coarse(g,cell){
- const p=g.attributes.position,n=g.attributes.normal,c=g.attributes.lcell,l=g.attributes.luv??g.attributes.uv,idx=g.index,count=idx?idx.count:p.count,first=new Map(),to=new Uint32Array(p.count),out=[],ids=new Map(),id=v=>{let k=ids.get(v);if(k===undefined)ids.set(v,k=ids.size);return k},q=v=>Math.round(v/cell)+8192,side=v=>v>.5?2:v<-.5?0:1
- for(let i=0;i<p.count;i++){
-  // One number for the place (14 bits an axis), the side it faces and the half of the light cell. The light cell itself gets a small number of its own. Joining these as text took five times as long.
-  const x=q(p.getX(i)),y=q(p.getY(i)),z=q(p.getZ(i));if(!(x>=0&&x<16384&&y>=0&&y<16384&&z>=0&&z<16384))return g
-  const k=((x*16384+y)*16384+z)*54+((n?side(n.getX(i))*9+side(n.getY(i))*3+side(n.getZ(i)):0)*2+(l&&(c?(l.getX(i)-c.getX(i))/(c.getZ(i)-c.getX(i))>.5:l.getX(i)>.5)?1:0))
-  const own=c?id(c.getX(i))*65536+id(c.getY(i)):0;let m=first.get(own);if(!m)first.set(own,m=new Map())
-  const was=m.get(k);if(was===undefined){m.set(k,i);to[i]=i}else to[i]=was
+ const p=g.attributes.position,n=g.attributes.normal,c=g.attributes.lcell,l=g.attributes.luv??g.attributes.uv,idx=g.index,count=idx?idx.count:p.count,N=p.count,to=new Uint32Array(N),out=[],side=v=>v>.5?2:v<-.5?0:1
+ // The numbers of each attribute in lists of their own.
+ const read=(a,k)=>{const {itemSize:w,array}=a,all=new Float64Array(N);if(a.isInterleavedBufferAttribute||a.normalized)for(let i=0;i<N;i++)all[i]=a.getComponent(i,k);else for(let i=0,j=k;i<N;i++,j+=w)all[i]=array[j];return all}
+ const X=read(p,0),Y=read(p,1),Z=read(p,2),nx=n&&read(n,0),ny=n&&read(n,1),nz=n&&read(n,2),cx=c&&read(c,0),cy=c&&read(c,1),cz=c&&read(c,2),lx=l&&read(l,0)
+ // A table of the corners met so far. Two corners are one when the place, the side they face, the half of the light cell and the light cell itself agree.
+ let size=64;while(size<N*2)size*=2
+ const slots=new Int32Array(size).fill(-1),place=new Float64Array(N),mask=size-1
+ for(let i=0;i<N;i++){
+  // One number for the place (14 bits an axis), the side it faces and the half of the light cell.
+  const x=Math.round(X[i]/cell)+8192,y=Math.round(Y[i]/cell)+8192,z=Math.round(Z[i]/cell)+8192;if(!(x>=0&&x<16384&&y>=0&&y<16384&&z>=0&&z<16384))return g
+  const e=(n?side(nx[i])*9+side(ny[i])*3+side(nz[i]):0)*2+(l&&(c?(lx[i]-cx[i])/(cz[i]-cx[i])>.5:lx[i]>.5)?1:0),k=((x*16384+y)*16384+z)*54+e,u=c?cx[i]:0,v=c?cy[i]:0
+  place[i]=k
+  let h=Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791)^Math.imul(e,2654435761)^Math.imul(u*8|0,1640531527)^Math.imul(v*8|0,97531);h=(h^h>>>15)&mask
+  for(;;h=h+1&mask){const j=slots[h];if(j<0){slots[h]=i;to[i]=i;break}if(place[j]===k&&(!c||cx[j]===u&&cy[j]===v)){to[i]=j;break}}
  }
- const at=i=>to[idx?idx.getX(i):i],same=(a,b)=>p.getX(a)===p.getX(b)&&p.getY(a)===p.getY(b)&&p.getZ(a)===p.getZ(b)
+ const I=idx?.array,at=i=>to[I?I[i]:i],same=(a,b)=>X[a]===X[b]&&Y[a]===Y[b]&&Z[a]===Z[b]
  for(let i=0;i<count;i+=3){const a=at(i),b=at(i+1),d=at(i+2);if(!same(a,b)&&!same(b,d)&&!same(a,d))out.push(a,b,d)}
  if(out.length<3||out.length>count*.75)return g
  const low=shellOf(g);low.setIndex(p.count<65536?new T.Uint16BufferAttribute(out,1):new T.Uint32BufferAttribute(out,1));low.clearGroups();return low
@@ -158,7 +165,9 @@ let eased=1,easedAt=0,inRoom=0,roomGoal=0
 function wanted(){
  roomGoal=0;if(mode!=='walk')return 1
  const {x,y,z}=camera.position,deepIn=(a,b,c,d,over)=>clamp(Math.min(x-a,c-x,z-b,d-z)/over+.5,0,1)
- if(gallery==='stair'){if(!inHold(x,z))return 1;roomGoal=1;return INDOORS.lower}
+ // The whole inside of the ship is one place for the eye. On the last flight, under the open sky, it gets used to the daylight step by step, as the marble does (IN_SHIP in carve.mjs).
+ if(y<deckTop+2&&inWell(x,z)){const k=clamp(wellAt(x,z)[0]/3.5,0,1);roomGoal=1-k;return INDOORS.lower+(1-INDOORS.lower)*k}
+ if(gallery==='stair'){if(z>DOORWAY.front-.4)return 1;roomGoal=1;return INDOORS.lower}
  if(covered)return INDOORS.hall
  const r=roomAt(x,z);if(!r){const s=shellList.find(o=>x>o.rect[0]&&x<o.rect[2]&&z>o.rect[1]&&z<o.rect[3]&&Math.abs(y-1.65-o.y)<.9&&!/^court/i.test(o.name));if(s)roomGoal=1;const o=roomList.find(o=>DIM[o.id]&&x>o.rect[0]&&x<o.rect[2]&&z>o.rect[1]&&z<o.rect[3]&&Math.abs(y-1.65-o.y)<.7);return o?1+(DIM[o.id]-1)*deepIn(...o.rect,2):gallery===true||gallery===2?INDOORS.gallery:1}
  roomGoal=deepIn(r[2],r[3],r[4],r[5],.9);return 1+((DIM[r[6]]??INDOORS.room)-1)*roomGoal

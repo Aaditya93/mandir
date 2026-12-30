@@ -1,7 +1,7 @@
 // ---- The seven murtis of the lower mandir, made from the client's pictures (tools/guru.py, bhairav.py, nakoda.py, padmavati.py, archer.py, saraswati.py) in the same way as the one upstairs: carved layers
 // with the picture's own colours and light, each with solid sides behind its outline and round its openings. The gurus have two, the throne and the figure on its lotus.
 // S is picture pixels to the metre, (x,y,z) the foot of the murti on its axis, on the panel, and yaw the way it faces: 0 is +z, a quarter turn is +x.
-const layerFiles=n=>[n+'.jpg',n+'-outline.png',n+'-depth.bin',n+'-sides.json'],GURU=['guru-back','guru-front'],GURU_WHITE=['guru-white-back','guru-white-front'],BHAIRAV=['bhairav-figure'],NAKODA=['nakoda-figure'],PADMAVATI=['padmavati-figure'],ARCHER=['archer-figure'],SARASWATI=['saraswati-figure']
+const layerFiles=n=>[n+'.jpg',n+'-outline.png',n+'-depth.bin',n+'-sides.json'],GURU=['guru-back','guru-front'],GURU_WHITE=['guru-white-back','guru-white-front'],BHAIRAV=['bhairav-figure'],NAKODA=['nakoda-figure'],PADMAVATI=['padmavati-figure'],ARCHER=['archer-figure'],SARASWATI=['saraswati-figure'],ANGI=['angi-figure'],PARSHVA=['parshva-figure']
 // These two stand free of the wall: above their base their sides run back only this many pixels, and further towards the base, which starts at the second number.
 const FREE={'bhairav-figure':[75,1195],'padmavati-figure':[95,1080]}
 // The picture brings its own light. A lamp above and before the murti adds what a flat picture cannot: soft shade round the forms, and a shine on polished marble and gold that moves as one walks past.
@@ -36,3 +36,6 @@ function murtiFrom(layers,name,S,x,y,z,yaw,flat=1){
   show(pos,uv,idx,{vertexColors:true,side:T.DoubleSide},col).userData.murti=name}
  }
 }
+// The two on the side walls of the main mandir on the deck, after the client's pictures (tools/deck-pair.py): on the left as one faces the altar the crowned Jina in jewelled ornaments, on the right the white Parshvanath under a hood of blue serpents.
+// Both are 1.3 m high, like the two beside the main murti. The places come from murti.js.
+for(const {s,x,y,z,yaw} of DECK_SIDES)s>0?murtiFrom(ANGI,'angi',574,x,y,z,yaw,.8):murtiFrom(PARSHVA,'parshva',607,x,y,z,yaw,.8)

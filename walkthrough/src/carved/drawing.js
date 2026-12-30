@@ -391,6 +391,7 @@ function drBuild(S,on){
  }
  let pre='',walls='',post='',labels='',open=''
  for(const r of (S.slabs||[])) pre+=drRect(r,DR_SLAB,'none',0)
+ if(on.rooms) for(const zone of S.zones||[]) post+=drRect(zone.rect,'none','#ad762a',.045)
  for(const r of (S.low||[])) pre+=drRect(r,'#e6dccf',DR_INK,.05)
  for(const l of (S.lines||[])){if(l.kind=='wall') walls+=drPolyLine(l); else if(l.kind=='thin') post+=drPolyLine(l); else pre+=drPolyLine(l)}
  for(const r of (S.treads||[])) post+=drRect(r,'none',DR_INK,.025)
@@ -596,6 +597,7 @@ function drSide(S){
  let h=''
  if(S.area) h+=`<dl><dt>Covered area, to the outside of the walls</dt><dd>${sq(S.area.covered)}</dd><dt>Rooms and passages (${rooms.length})</dt><dd>${sq(S.area.rooms)}</dd></dl>`
  if(S.floors){const sum=k=>S.floors.reduce((a,f)=>a+f[k],0);h+=drTable('Floor areas',['Floor','Covered','Rooms'],[...S.floors.map(f=>`<tr>${td([drEsc(f.title),sq(f.covered),sq(f.rooms)])}</tr>`),`<tr>${td(['<b>All floors</b>',`<b>${sq(sum('covered'))}</b>`,`<b>${sq(sum('rooms'))}</b>`])}</tr>`])}
+ for(const [heading,list] of [['Marked areas within rooms and passages',S.zones],['L-shaped rooms including both parts',S.spans]]) h+=drTable(heading,['Name','Overall width','Overall depth'],(list||[]).map(({name,rect:[x,z,X,Z]})=>`<tr>${td([drEsc(name),size(X-x),size(Z-z)])}</tr>`))
  h+=drTable('Rooms',['Room','Width','Depth','Height','Area'],rooms.map((r,i)=>`<tr data-room="${i}"><td><button type="button" title="Show on the plan">${drEsc(r.name||'')}</button></td>${td([r.w==null?'-':size(r.w),r.d==null?'-':size(r.d),r.h==null?'-':size(r.h),r.area==null?'-':sq(r.area)])}</tr>`))
  h+=drTable('Doors',['Mark','Opening','Free way','No.'],drSchedule(S,'D').map(o=>`<tr>${td([o.tag,`${size(o.w)} x ${size(o.h)}`,o.way?`${size(o.way[0])} x ${size(o.way[1])}`:'-',o.n])}</tr>`))
  h+=drTable('Windows',['Mark','Opening','Sill','No.'],drSchedule(S,'W').map(o=>`<tr>${td([o.tag,`${size(o.w)} x ${size(o.h)}`,size(o.sill),o.n])}</tr>`))

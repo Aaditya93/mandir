@@ -133,10 +133,19 @@ Both views show the same six kinds, in the same colours: overall, rooms, heights
 
 The website does not contain the walkthrough code. It gets it from the build:
 
-1. `node build.mjs --web` (or `pnpm site:assets`, which runs it) writes `website/src/engine/walkthrough.js`. That file is an esbuild bundle that exports `start({host, files, low, onProgress})`.
+1. `node build.mjs --web` (or `pnpm site:assets`, which runs it) writes `website/src/engine/walkthrough.js`. That file is an esbuild bundle that exports `needs` and `start({host, files, low, ready, onBuild, onProgress})`.
 2. The same run writes `website/model-src/`: the page markup, `plan.png`, the images and the binary files.
 3. `website/scripts/assets.mjs` reads `model-src/`. It writes `public/model/<name>.<hash>.<ext>` in two tiers, `full` and `low`, and `src/engine/assets.ts`.
-4. The page fetches the binary files, then calls `start()` in the browser only.
+4. The page (`website/src/lib/boot.ts`) calls `start()` in the browser only, while the binary files still arrive in the order of `needs`.
+
+What keeps the wait on a phone short:
+
+- `website/scripts/slices.mjs` puts a short pause between the statements of `makeScene`, and a wait before the first statement that names each model file. The pictures download meanwhile and the bar moves. The offline viewer and the bake run the same code without pauses.
+- `boot.ts` gets the model files first and the pictures of the first view (`AHEAD`) after them. Add a picture there when it is large and visible from outside.
+- On phones, pictures that only hang indoors load right after the first view (`WITHIN_ROOMS` and `later` in `build.mjs`), and every furnished room is made when a visitor comes near.
+- `src/base/speed.js` holds faster versions of sums that run millions of times. They give the same numbers. Loops over all pieces, such as those in `settle.js` and `steady.js`, avoid text keys and small lists for the same reason.
+
+The website test fails when a phone at 10 Mbps waits longer than 15 seconds for the first view.
 
 The exact interface and the rules for the markup are in [website/CONTRACT.md](../website/CONTRACT.md).
 

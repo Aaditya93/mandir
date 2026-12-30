@@ -1,8 +1,8 @@
 {
  "lock": {
   "w0.walls": {
-   "n": 219,
-   "sha256": "db2df107864b33e6532a188a197a17e29920ec5ad2a3631991ed88e93bfc7a34"
+   "n": 222,
+   "sha256": "928e3dae6f4d6b2c5a565543a698478e3f3ff38beb7ac59fa71d72849b739d4c"
   },
   "w0.doors": {
    "n": 92,
@@ -10,7 +10,7 @@
   },
   "w0.windows": {
    "n": 91,
-   "sha256": "80b4e5f6c623473a00c365a66a76e55a7e67a084420315288d349ee1f023e219"
+   "sha256": "c956f092702540932e84d5621c52768004364ebf6c2a083d1cc5a74695aefe29"
   },
   "w0.shafts": {
    "n": 11,
@@ -38,15 +38,15 @@
   },
   "w0.rooms": {
    "n": 125,
-   "sha256": "b3d804c78de1aebbbcd9c798797cbe5e3b4f09735f42baeb1a9f3bf0afb9fdba"
+   "sha256": "4434e9442dc5cd34e16aefd98c57e53c09071880c782d79bf5df023254dc1f9f"
   },
   "w1.walls": {
-   "n": 188,
-   "sha256": "bcb14783b9128dd6814cb26171c484c8ea631ad8975714174d31bedde7667e40"
+   "n": 189,
+   "sha256": "51113f15dcf7c8ffbb7df8e907a149604f508eae090796126e0c3edd397c82ee"
   },
   "w1.doors": {
    "n": 83,
-   "sha256": "5f1fb93bc89936244c765876e959a4a99aeccb82dec66a5b03ed5c117f6e608a"
+   "sha256": "a519f3239642a54ee111cf29681759f966ab515c37284bf80f29d3102283a78a"
   },
   "w1.windows": {
    "n": 74,
@@ -66,7 +66,7 @@
   },
   "w1.leaves": {
    "n": 81,
-   "sha256": "96639b2eca81bd0c6a8dd5df62ea5dc5cf70a25af1c4c70ba908be7192f7a2c3"
+   "sha256": "5bbe0e35b3783c65990cfd3398664d9901cfd5253353d19c3e8468920f09ca30"
   },
   "w1.lamps": {
    "n": 114,
@@ -78,19 +78,19 @@
   },
   "w1.rooms": {
    "n": 108,
-   "sha256": "1185dba45d7182be11aa4f41471fcd051c589076431ea49ffff23e5c87dda5e2"
+   "sha256": "6e2ae49a4eac113c6f5e683843b2d23c506bf75edd1967f1d0b5413af83afd89"
   },
   "e0.walls": {
-   "n": 271,
-   "sha256": "a27163f7577641d0d686ae61851c778bfc6768277a3b49fbb1cc05c2e768184c"
+   "n": 293,
+   "sha256": "32ccf772d65832f4eedb51e8c9fa82ff4c98937ed6daf8fe331eae7a02cee6f7"
   },
   "e0.doors": {
    "n": 101,
-   "sha256": "5588f36967fbafa09a3af0980519b72decf36bb87188b949882f873a214d00bf"
+   "sha256": "18d15485f7881bce185881b37666e8ccc94a4bfaf01c888ad2448b9abee30eb1"
   },
   "e0.windows": {
    "n": 103,
-   "sha256": "387d538112af40ab86c8bfb60c90f01617cdda24350b41961181888e57d8e009"
+   "sha256": "dff4e4333b29fa2ee6a070941c60489ae12708cc3fa4b376fedd34112997acff"
   },
   "e0.shafts": {
    "n": 29,
@@ -106,11 +106,11 @@
   },
   "e0.leaves": {
    "n": 111,
-   "sha256": "62aba187b707a2962b892d6231a32814cf994f23b4183a8ddf44c2eac0e1da82"
+   "sha256": "21b0353baf5d2c95eddb97e0d21028c1026510dca5c554d0da11f3127b5fe98a"
   },
   "e0.lamps": {
    "n": 123,
-   "sha256": "bebbd6fad9be3751a674eeddc503e60491082c717ccb6f86b337cd40a882d87d"
+   "sha256": "8ab5ab3e509d6a19b981959311779d8e7ccc04015b9010cf5d5e99ebf945fee8"
   },
   "e0.outline": {
    "n": 14,
@@ -118,19 +118,23 @@
   },
   "e0.rooms": {
    "n": 148,
-   "sha256": "3580699fb09856b44ea52cf2a98c2670f58c56ef073c77734ed6bc7beac467bb"
+   "sha256": "a5379c41fb78f84ef4bacad9f7a3eff95bc4bffad490141e35edb261f207b2db"
+  },
+  "e0.zones": {
+   "n": 1,
+   "sha256": "128d2c22bd2508506fb39bb3e9c18324a54fca4e06a1b6dae0336b43daba8570"
   },
   "e1.walls": {
-   "n": 255,
-   "sha256": "59f5dab1ff4554195c6267a4ca134994f8a1a310fab8588b41916cf2c048f9bb"
+   "n": 284,
+   "sha256": "d3ea4b0b88f75ce072f6c2960b50a40a0ba32228ef59744d33cce4d6b286ad0c"
   },
   "e1.doors": {
    "n": 92,
-   "sha256": "ee18e719364137d431baa0ee4f302b7960525b8aad38f9b98b18bd7ab71a0ea4"
+   "sha256": "0cfd5805d4c51f47e81c55f029f62c610bdfb9cd6130bb35910d0e424a6d5fb9"
   },
   "e1.windows": {
    "n": 102,
-   "sha256": "d36dd7d98307c73fee00b45d48e7fb0f80d4d7bc9a1ab90dccb2dc5758d3cad5"
+   "sha256": "b7af0844f7a5c4f7cb3f2d3803f39ef1779499b150342017af947fbee135cdff"
   },
   "e1.shafts": {
    "n": 29,
@@ -146,7 +150,7 @@
   },
   "e1.leaves": {
    "n": 105,
-   "sha256": "87ca135a7d2639ee6d60934224b4a5a56b71cfd80e3cda43107cdd3158fb906a"
+   "sha256": "7235dbd2ef7b08b11532bb71156f8c90603613b15b56585230ebaf4aa3cf86c5"
   },
   "e1.lamps": {
    "n": 117,
@@ -158,15 +162,19 @@
   },
   "e1.rooms": {
    "n": 140,
-   "sha256": "7b095f97e1b29101f3c28634d0fd3b1b78498cea62361f9fd0bc4de86e38d3b6"
+   "sha256": "83f8c165d8534becd17447a1b53b564b0da38df05f852760eaa1422e21d6f6da"
+  },
+  "e1.zones": {
+   "n": 1,
+   "sha256": "f1f852eee00722c5f646a0b225458c6012a064c70d6f3ffd7bacf5f5cb85fb97"
   },
   "e2.walls": {
-   "n": 252,
-   "sha256": "b75253dec44f86623cc652ad941d4b39c39fc2d7e7755668e19e498d9e485d24"
+   "n": 273,
+   "sha256": "b0ef6bcb962e6da81909db5c15ecb401e3a4af00a9bb190e904808862134e528"
   },
   "e2.doors": {
    "n": 91,
-   "sha256": "71e620fc312dba468eff65b8043592d1837f7c22314ae8cc89aa495aac8b940c"
+   "sha256": "2130bf7f3f89460c432061de01fcbf910eb2c9636c2a78309d5b482c082b6254"
   },
   "e2.windows": {
    "n": 100,
@@ -186,7 +194,7 @@
   },
   "e2.leaves": {
    "n": 105,
-   "sha256": "36ceac0d0305010997bc7ff1885a8a2ab38c84892349be80a6bed10ffab17922"
+   "sha256": "5a6aa0a168d358763d1f89cc88e7a436a833ca400cd0a588bf2c0a38b82e532d"
   },
   "e2.lamps": {
    "n": 122,
@@ -198,7 +206,11 @@
   },
   "e2.rooms": {
    "n": 138,
-   "sha256": "9bb8667f7ef5c8f58babef4e7c47bb05cd4c10c85e068cc672a0363bfdf56ba7"
+   "sha256": "bbf4c49f80ec149f721a4fc4aa8f094e89155b571d4c7cc5c9abea36f68ef920"
+  },
+  "e2.zones": {
+   "n": 1,
+   "sha256": "a4fb24a940659c2a6a8cf15bfb93d6e6683ab7222a1b2195665f1ed7c219d5b4"
   },
   "w.plan": {
    "n": 12,
@@ -226,14 +238,6 @@
   }
  },
  "noted": {
-  "w0-gochari-room-10": [
-   3.42,
-   4
-  ],
-  "w0-gochari-room-12": [
-   3.42,
-   4
-  ],
   "w1-gyan-shala-1": [
    13.41,
    5.71
@@ -241,18 +245,6 @@
   "w1-computer-classroom-1": [
    13.41,
    5.72
-  ],
-  "w1-stage-1": [
-   9.01,
-   4.48
-  ],
-  "w1-vividhalakshi-hall-1": [
-   9.01,
-   23.01
-  ],
-  "w1-wc-4x4-middle-2": [
-   1.19,
-   1.29
   ],
   "w1-knitting-and-weaving-room-1": [
    5.43,
@@ -262,141 +254,13 @@
    5.43,
    13.41
   ],
-  "w1-6-0-lobby-incl-open-south-end-1": [
-   1.93,
-   17.94
-  ],
-  "e0-w-c-north-1-1": [
-   1.21,
-   1.45
-  ],
-  "e0-w-c-south-1-1": [
-   1.21,
-   1.46
-  ],
-  "e0-w-c-north-2-1": [
-   1.2,
-   1.45
-  ],
-  "e0-w-c-south-2-1": [
-   1.2,
-   1.46
-  ],
-  "e0-w-c-north-3-1": [
-   1.2,
-   1.45
-  ],
-  "e0-w-c-south-3-1": [
-   1.2,
-   1.46
-  ],
-  "e0-w-c-north-4-1": [
-   1.2,
-   1.45
-  ],
-  "e0-w-c-south-4-1": [
-   1.2,
-   1.46
-  ],
-  "e0-w-c-north-5-1": [
-   1.2,
-   1.45
-  ],
-  "e0-w-c-south-5-1": [
-   1.2,
-   1.46
-  ],
-  "e0-w-c-north-6-1": [
-   1.2,
-   1.45
-  ],
-  "e0-w-c-south-6-1": [
-   1.2,
-   1.46
-  ],
-  "e0-w-c-east-1-1": [
-   1.45,
-   1.2
-  ],
-  "e0-w-c-east-2-1": [
-   1.45,
-   1.2
-  ],
-  "e0-w-c-east-3-1": [
-   1.45,
-   1.2
-  ],
-  "e0-w-c-east-4-1": [
-   1.45,
-   1.2
-  ],
-  "e0-w-c-east-5-1": [
-   1.45,
-   1.2
-  ],
-  "e0-w-c-east-6-1": [
-   1.45,
-   1.2
-  ],
   "e0-south-pathway-1": [
    34.03,
    2.87
   ],
-  "e0-w-c-nw-1": [
-   2.81,
-   2.2
-  ],
-  "e0-w-c-w-second-1": [
-   2.81,
-   2.15
-  ],
-  "e0-w-c-ne-1": [
-   2.81,
-   2.2
-  ],
-  "e0-w-c-e-second-1": [
-   2.81,
-   2.15
-  ],
-  "e0-opd-west-1-1": [
-   4.01,
-   3.5
-  ],
-  "e0-opd-east-1-1": [
-   4,
-   3.5
-  ],
-  "e0-opd-west-2-1": [
-   4.01,
-   3.5
-  ],
-  "e0-opd-east-2-1": [
-   4,
-   3.5
-  ],
-  "e0-opd-west-3-1": [
-   4.01,
-   3.5
-  ],
-  "e0-opd-east-3-1": [
-   4,
-   3.5
-  ],
-  "e0-opd-west-4-1": [
-   4.01,
-   3.5
-  ],
-  "e0-opd-east-4-1": [
-   4,
-   3.5
-  ],
   "e0-waiting-1": [
    11.06,
-   16.91
-  ],
-  "e0-north-lobby-1": [
-   13.36,
-   1.49
+   16.571
   ],
   "e0-south-lobby-1": [
    19.52,
@@ -418,22 +282,6 @@
    1.58,
    1.52
   ],
-  "e1-w-c-north-west-1": [
-   2.81,
-   2.2
-  ],
-  "e1-w-c-north-west-2": [
-   2.81,
-   2.15
-  ],
-  "e1-w-c-north-west-3": [
-   2.8,
-   2.2
-  ],
-  "e1-w-c-north-west-4": [
-   2.8,
-   2.15
-  ],
   "e1-upper-lobby-1": [
    19.37,
    1.94
@@ -442,129 +290,25 @@
    19.41,
    2.25
   ],
-  "e1-bath-treatment-1-1": [
-   1.49,
-   2.08
-  ],
   "e1-dressing-and-basin-treatment-1-1": [
    1.59,
    1.58
-  ],
-  "e1-bath-treatment-2-1": [
-   1.5,
-   2.08
   ],
   "e1-dressing-and-basin-treatment-2-1": [
    1.59,
    1.58
   ],
-  "e1-bath-treatment-3-1": [
-   1.5,
-   2.08
-  ],
   "e1-dressing-and-basin-treatment-3-1": [
    1.59,
    1.58
-  ],
-  "e1-bath-treatment-4-1": [
-   1.5,
-   2.08
   ],
   "e1-dressing-and-basin-treatment-4-1": [
    1.58,
    1.58
   ],
-  "e1-w-c-north-1": [
-   1.2,
-   1.46
-  ],
-  "e1-w-c-north-2": [
-   1.2,
-   1.46
-  ],
-  "e1-w-c-north-3": [
-   1.2,
-   1.46
-  ],
-  "e1-w-c-north-4": [
-   1.21,
-   1.46
-  ],
-  "e1-w-c-north-5": [
-   1.2,
-   1.46
-  ],
-  "e1-w-c-north-6": [
-   1.2,
-   1.46
-  ],
-  "e1-w-c-south-1": [
-   1.2,
-   1.45
-  ],
-  "e1-w-c-south-2": [
-   1.2,
-   1.45
-  ],
-  "e1-w-c-south-3": [
-   1.2,
-   1.45
-  ],
-  "e1-w-c-south-4": [
-   1.21,
-   1.45
-  ],
-  "e1-w-c-south-5": [
-   1.2,
-   1.45
-  ],
-  "e1-w-c-south-6": [
-   1.2,
-   1.45
-  ],
-  "e1-w-c-east-1": [
-   1.45,
-   1.2
-  ],
-  "e1-w-c-east-2": [
-   1.45,
-   1.2
-  ],
-  "e1-w-c-east-3": [
-   1.45,
-   1.21
-  ],
-  "e1-w-c-east-4": [
-   1.45,
-   1.2
-  ],
-  "e1-w-c-east-5": [
-   1.45,
-   1.21
-  ],
-  "e1-w-c-east-6": [
-   1.45,
-   1.21
-  ],
   "e1-south-passage-1": [
    34.03,
    2.87
-  ],
-  "e2-w-c-west-1": [
-   2.81,
-   2.2
-  ],
-  "e2-w-c-west-2": [
-   2.81,
-   2.15
-  ],
-  "e2-w-c-east-1": [
-   2.8,
-   2.2
-  ],
-  "e2-w-c-east-2": [
-   2.8,
-   2.15
   ],
   "e2-north-lobby-1": [
    19.37,
@@ -589,78 +333,6 @@
   "e2-doctors-4-vestibule-1": [
    1.58,
    1.56
-  ],
-  "e2-north-w-c-1-1": [
-   1.2,
-   1.46
-  ],
-  "e2-north-w-c-2-1": [
-   1.2,
-   1.46
-  ],
-  "e2-north-w-c-3-1": [
-   1.2,
-   1.46
-  ],
-  "e2-north-w-c-4-1": [
-   1.21,
-   1.46
-  ],
-  "e2-north-w-c-5-1": [
-   1.2,
-   1.46
-  ],
-  "e2-north-w-c-6-1": [
-   1.2,
-   1.46
-  ],
-  "e2-south-w-c-1-1": [
-   1.2,
-   1.45
-  ],
-  "e2-south-w-c-2-1": [
-   1.2,
-   1.45
-  ],
-  "e2-south-w-c-3-1": [
-   1.2,
-   1.45
-  ],
-  "e2-south-w-c-4-1": [
-   1.21,
-   1.45
-  ],
-  "e2-south-w-c-5-1": [
-   1.2,
-   1.45
-  ],
-  "e2-south-w-c-6-1": [
-   1.2,
-   1.45
-  ],
-  "e2-east-w-c-1-1": [
-   1.45,
-   1.2
-  ],
-  "e2-east-w-c-2-1": [
-   1.45,
-   1.2
-  ],
-  "e2-east-w-c-3-1": [
-   1.45,
-   1.2
-  ],
-  "e2-east-w-c-4-1": [
-   1.45,
-   1.2
-  ],
-  "e2-east-w-c-5-1": [
-   1.45,
-   1.2
-  ],
-  "e2-east-w-c-6-1": [
-   1.45,
-   1.2
   ],
   "e2-south-passage-1": [
    34.03,
@@ -687,6 +359,18 @@
   {
    "date": "2026-12-27",
    "reason": "Client: no steps to the roof of the 15 ft block. The walls, doors and rooms of the drawing are unchanged."
+  },
+  {
+   "date": "2026-12-30",
+   "reason": "Client requested written dimensions over traced proportions. Resize OPDs, wellness and north toilets, Gochari, lobby, stage, hall and WC group while preserving approved site features."
+  },
+  {
+   "date": "2026-12-30",
+   "reason": "Client requested written dimensions. Keep bath and shaft junctions intact, use 7 ft bath depth and coordinate clinic openings."
+  },
+  {
+   "date": "2026-12-30",
+   "reason": "Client asked us to decide the waiting and north toilet layouts. Set the square seating zone, use the paired written depths, and preserve the building perimeter and aligned columns."
   }
  ]
 }

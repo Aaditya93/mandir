@@ -14,7 +14,7 @@
   for(let i=0;i<12;i++){c.beginPath();c.moveTo(x,64*s);c.lineTo(x+16*s*Math.cos(i*pi/6),64*s+16*s*Math.sin(i*pi/6));c.stroke()}
   words(c,'अहिंसा',x,H*.9,H*.11,'#7a2430',W*.8)}
  // ---- Painted and printed things of these rooms. Each picture is drawn once.
- const kits=new Map(),keep=(k,f)=>{if(!kits.has(k))kits.set(k,f());return kits.get(k)}
+ const kits=new Map(),keep=(k,f)=>{if(!kits.has(k)){const m=f();if(m===M.white)return m /* The room is only being measured. The picture is made when a visitor comes. */;kits.set(k,m)}return kits.get(k)}
  // A painting on lime plaster. The ground has the colour of the wall, so it has no edge.
  const PLASTER='#'+M.plaster.color.getHexString(),small=typeof LOW!=='undefined'&&LOW?.5:1
  const paint=(key,W,H,draw,rough=.96,trim)=>keep(key,()=>stuff(0xffffff,{map:texture(Math.round(W*small),Math.round(H*small),c=>{c.scale(small,small);c.lineCap=c.lineJoin='round';draw(c,W,H)}),rough,trim}))
@@ -333,23 +333,23 @@
  })
 
  // ---- Vividhalakshi Hall
- room({id:'hall',name:'Vividhalakshi Hall',english:'Multipurpose hall with a stage',b:'w',f:1,rect:[49.07,-26.53,58.08,.96],stand:[53.575,-2.4],look:[53.575,-24],
+ room({id:'hall',name:'Vividhalakshi Hall',english:'Multipurpose hall with a stage',b:'w',f:1,rect:[49.0122,-26.53,58.08,.96],stand:[53.5461,-2.4],look:[53.5461,-24],
   about:'Talks, festivals, children\'s programmes and community gatherings are held in this hall before a raised stage.'},r=>{
   const {M,box,rod,ball,turn}=r
   const gold=M.brassy,wine=M.maroon,arm=stuff(0x9a693d,{grain:'wood',rough:.4}),lace=stuff(0xf4e7d0,{rough:.55,carve:'latabel',tile:[.84,.84],trim:true}),relief=stuff(0xc98f7a,{rough:.62,carve:'latabel',tile:[.46,.46],trim:true})
   // Stage platform with a boarded front and three steps at the west end.
-  box(M.walnut,53.575,0,-24.28,9.0,.57,4.48);r.top(M.teak,53.575,.57,-24.26,9.01,.035,4.54);r.solid(53.575,-24.265,9.01,4.53,false)
-  for(let k=0;k<7;k++)r.slab(M.teak,50.42+k*1.177,.06,-22.028,1.16,.49,.022);box(M.walnut,53.575,0,-22.03,9.0,.06,.03);box(M.teak,53.575,.545,-21.995,9.0,.03,.03)
+  box(M.walnut,53.5461,0,-24.28,9.0578,.57,4.48);r.top(M.teak,53.5461,.57,-24.26,9.0678,.035,4.54);r.solid(53.5461,-24.265,9.0678,4.53,false)
+  for(let k=0;k<7;k++)r.slab(M.teak,50.42+k*1.177,.06,-22.028,1.16,.49,.022);box(M.walnut,53.5461,0,-22.03,9.0578,.06,.03);box(M.teak,53.5461,.545,-21.995,9.0578,.03,.03)
   for(let k=0;k<3;k++){const z=-21.29-k*.3;box(M.walnut,49.445,0,z,.74,.15*(k+1)-.03,.3);r.slab(M.teak,49.445,.15*(k+1)-.03,z+.005,.75,.03,.31)}
   r.solid(49.445,-21.55,.75,.92)
   // Proscenium: a cusped arch of carved cream stone on two columns, with a pilaster of sandstone at each side.
-  r.place(53.575,-22.76,0,()=>{const H=r.hang+.03-.464-.605,W=6.7,arch=cusped(W,3.02,1.42,11).map(([p,q])=>[p,q+.16*Math.pow(1-Math.min(1,Math.abs(p)/(W/2)),3)]),up=e=>arch.map(([p,q])=>[p*(1+2*e/W),q>1?q+e:Math.max(q,.001)])
+  r.place(53.5461,-22.76,0,()=>{const H=r.hang+.03-.464-.605,W=6.7,arch=cusped(W,3.02,1.42,11).map(([p,q])=>[p,q+.16*Math.pow(1-Math.min(1,Math.abs(p)/(W/2)),3)]),up=e=>arch.map(([p,q])=>[p*(1+2*e/W),q>1?q+e:Math.max(q,.001)])
    r.shape('hallarch',()=>ringOf([[-3.95,0],[-3.95,H],[3.95,H],[3.95,0]],up(0),.14),lace);r.shape('hallarchlip',()=>ringOf(up(.09),up(0),.045),M.marble,0,0,.141);r.shape('hallarchline',()=>ringOf(up(.115),up(.098),.03),M.gilt,0,0,.141)
    box(M.marble,0,H-.09,.10,7.9,.09,.14)
    for(const s of [-1,1]){const u=s*(W/2+.10);box(M.marble,u,0,.16,.26,.14,.12);box(lace,u,.14,.16,.17,1.36,.08);box(M.marble,u,1.50,.16,.24,.05,.11);box(M.marble,u,1.55,.16,.29,.06,.13)
     const p=s*4.21;box(M.pink,p,0,.12,.60,.22,.27);box(M.pink,p,.22,.10,.50,H-.62,.20);box(relief,p,.34,.206,.36,H-.90,.016);box(M.pink,p,H-.40,.115,.56,.06,.25);box(relief,p,H-.34,.10,.50,.22,.22);box(M.pink,p,H-.12,.125,.62,.12,.29)}},.605)
   // The stage curtain, drawn shut.
-  folds(r,53.575,-23.02,0,6.95,.62,3.98,wine,.27,.055,.16)
+  folds(r,53.5461,-23.02,0,6.95,.62,3.98,wine,.27,.055,.16)
   // Armchairs: thirty to a side in the first rows, two blocks with a centre aisle. The pads have few points, because there are 140 chairs.
   const chair=(x,z)=>r.place(x+.012*r.luck(x,z),z+.015*r.luck(z,x),pi+.03*r.luck(x,z,2),()=>{
    const pad=(w,d,t)=>{const O=i=>{const a=w/2-i,b=d/2-i,c=Math.max(.012,.045-i);return [[a,b-c],[a-c*.3,b-c*.3],[a-c,b],[c-a,b],[c*.3-a,b-c*.3],[-a,b-c],[-a,c-b],[c*.3-a,c*.3-b],[c-a,-b],[a-c,-b],[a-c*.3,c*.3-b],[a,c-b]]};return body(O,[[.022,0],[.004,.012],[0,t*.45],[.006,t*.8],[.026,t*.97],[.09,t],[.09,t,.001]])}
@@ -359,23 +359,23 @@
    for(const s of [-1,1]){r.foot(s*.25,.225,.032);r.foot(s*.25,-.265,.032)}})
   for(let j=0;j<14;j++){const z=-19.6+j*1.03;for(const x0 of [50.12,54.3]){for(let i=0;i<5;i++)chair(x0+.275+i*.55,z);r.solid(x0+1.375,z,2.72,.50)}}
   // Runner down the middle, and the lotus on the floor at its foot.
-  r.floor(r.picture(1.15,14.6,(c,W,H)=>{fill(c,'#6f1f2c',0,0,W,H);for(const x of [.085,.875])fill(c,'#c99a48',W*x,0,W*.04,H)},1),53.575,.012,-13.1,1.15,15.2);box(M.deep,53.575,.002,-13.1,1.15,.008,15.2)
-  r.disc(r.art('floor_medallion',.24),53.575,.0068,-4.70,1.16)
+  r.floor(r.picture(1.15,14.6,(c,W,H)=>{fill(c,'#6f1f2c',0,0,W,H);for(const x of [.085,.875])fill(c,'#c99a48',W*x,0,W*.04,H)},1),53.5461,.012,-13.1,1.15,15.2);box(M.deep,53.5461,.002,-13.1,1.15,.008,15.2)
+  r.disc(r.art('floor_medallion',.24),53.5461,.0068,-4.70,1.16)
   // Fine teak slats over the dado up to the cornice.
   const high=r.hang+.03-.464
-  for(const [p,q] of [[-22.5,-16.60],[-14.08,-5.30],[-2.78,.90]])for(const [x,a] of [[49.07,pi/2],[58.08,-pi/2]])r.slats(x,(p+q)/2,a,q-p,.91,high,.062)
+  for(const [p,q] of [[-22.5,-16.60],[-14.08,-5.30],[-2.78,.90]])for(const [x,a] of [[49.0122,pi/2],[58.08,-pi/2]])r.slats(x,(p+q)/2,a,q-p,.91,high,.062)
   // Between the slats: lotus panels, and pilasters of sandstone with a tall curtain before each.
-  for(const [x,a,s] of [[49.07,pi/2,1],[58.08,-pi/2,-1]]){
+  for(const [x,a,s] of [[49.0122,pi/2,1],[58.08,-pi/2,-1]]){
    ;[-20.6,-17.4,-13.0,-9.9,-6.75,-1.0].forEach((z,k)=>panel(r,x+s*.034,1.20,z,a,tall(PINK,k%2),1.0,1.78))
    for(const z of [-19.0,-11.45,-8.30]){r.place(x,z,a,()=>{box(M.pink,0,.91,.045,.50,high-.91,.09);box(relief,0,high-.62,.055,.54,.42,.11);box(M.pink,0,high-.68,.06,.62,.06,.14);box(M.pink,0,high-.20,.065,.64,.20,.15)});folds(r,x+s*.055,z,a,.60,.10,3.36,wine,.26,.058,.12)}
    for(const z of [-16.76,-12.24,-10.6,-7.45,-1.8])r.sconce(x+s*.034,z===-1.8||z===-16.76?2.55:2.75,z,a)}
-  for(const [x,z,a] of [[49.07,-15.34,pi/2],[58.08,-15.34,-pi/2],[49.07,-4.04,pi/2],[58.08,-4.04,-pi/2]])r.place(x,z,a,()=>{box(M.dark,0,2.42,.02,.40,.16,.03);r.wall(keep('exit',()=>r.picture(.37,.13,(c,W,H)=>{fill(c,'#7a2320',0,0,W,H);words(c,'EXIT',W/2,H*.54,H*.6,'#fff',W*.8,'Arial')})),0,2.435,.037,.37,.13)})
+  for(const [x,z,a] of [[49.0122,-15.34,pi/2],[58.08,-15.34,-pi/2],[49.0122,-4.04,pi/2],[58.08,-4.04,-pi/2]])r.place(x,z,a,()=>{box(M.dark,0,2.42,.02,.40,.16,.03);r.wall(keep('exit',()=>r.picture(.37,.13,(c,W,H)=>{fill(c,'#7a2320',0,0,W,H);words(c,'EXIT',W/2,H*.54,H*.6,'#fff',W*.8,'Arial')})),0,2.435,.037,.37,.13)})
   // Back of the hall: welcome table, water, shoe shelf and a hall nameboard.
   r.table(50.6,.55,pi,1.6,.6,.76);r.floor(r.picture(1.5,.56,kutch(0,'#7a2430'),.95,'weave'),50.6,.778,.55,1.5,.56)
   r.flare(M.copper,50.2,.78,.55,.24,.22);for(let i=0;i<6;i++)ball(i%2?M.cream:M.saffron,50.2+Math.sin(i)*.07,.97,.55+Math.cos(i)*.07,.1);box(M.paper,50.85,.782,.5,.3,.025,.22);for(let k=0;k<4;k++)r.flare(M.steel,51.1+(k%2)*.09,.78,.45+(k>>1)*.12,.065,.1)
   r.place(56.4,.6,pi,()=>{box(M.steel,0,0,0,.5,.95,.45);box(M.dark,0,.62,.23,.34,.2,.01);for(const i of [-1,1])rod(M.chrome,i*.08,.74,.26,.03,.06,pi/2);turn(M.steel,0,.95,0,[[.001,0],[.19,.01],[.19,.42],[.1,.47],[.001,.48]]);r.solid(0,0,.5,.45)})
   r.shelf(57.4,.73,pi,1.0,.8,.34,3,M.teak)
-  r.frame(53.575,1.45,.96,pi,3.4,.9,chart(['विविधलक्षी सभागृह','आपका स्वागत है']),gold)
+  r.frame(53.5461,1.45,.96,pi,3.4,.9,chart(['विविधलक्षी सभागृह','आपका स्वागत है']),gold)
   for(const z of [-19.2,-13.1,-7.1,-1.1])for(const x of [50.75,56.4])r.fan(x,z)
 
  })

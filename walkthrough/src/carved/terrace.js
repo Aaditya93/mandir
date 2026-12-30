@@ -74,10 +74,10 @@ function smallShrine(x,z,a){
  // The seated Jina on a lotus seat of carved white marble, as under every murti at the client's request, under a lamp, before a gilded halo.
  at(0,P+.2,-.55,1.7,.36,.85,velaW);at(0,P+.41,-.55,1.8,.07,.92,trim)
  for(let i=0;i<13;i++){const t=pi*i/12;at(.6*Math.cos(t),P+.5,-.5+.34*Math.sin(t),.14,.065,.1,trim,smooth,0,t)}
- at(0,P+1.4,-1.06,1.7,1.9,.05,pinkS);at(0,P+1.5,-1.02,.6,.6,.04,saffronGilt,smooth);at(0,P+1.5,-1.02,2.15,2.15,1.5,brass,ring)
+ at(0,P+1.4,-1.06,1.7,1.9,.05,pinkS);at(0,P+1.5,-1.02,.6,.6,.04,saffronGilt,smooth);at(0,P+1.5,-1.02,2.15,2.15,1.5,giltM,ring)
  instance(figureS,seated,cx-.52*si,P+.53,cz-.52*co,.64,.79,.64,a+pi/2)
- at(0,P+2.5,.2,.02,.28,.02,bronze);at(0,P+2.3,.2,.7,.7,.7,brass,bowl);at(0,P+2.42,.2,.03,.06,.03,flame,smooth)
- lanterns.push([cx+.45*si,TERRACE+P+2.05,cz+.45*co,8])
+ at(0,P+2.5,.2,.02,.28,.02,bronze);at(0,P+2.3,.2,.7,.7,.7,giltM,bowl);at(0,P+2.42,.2,.03,.06,.03,flame,smooth)
+ lanterns.push([cx+.45*si,TERRACE+P+2.05,cz+.45*co,20,1,.92,.82])
  // ---- Porches: carved pillars, cusped arches, a deep eave with a pierced parapet, a gable and elephants.
  const pillar=(u,v)=>{at(u,P+.06,v,.52,.12,.52,trim);at(u,P+.28,v,.42,.32,.42,padmaP);at(u,P+.47,v,.5,.07,.5,pinkS);at(u,P+1.32,v,.3,1.64,.3,trim);at(u,P+1.32,v,.17,1.5,.33,velaP);at(u,P+1.32,v,.33,1.5,.17,velaP);at(u,P+2.17,v,.4,.07,.4,pinkS);at(u,P+2.27,v,.48,.13,.48,trim)}
  const archAt=(u,v,w,t)=>{at(u,P+1.5,v,w/1.6,.95,1,trim,CARVED.cusped,0,t);at(u,P+1.5,v,w/1.6,.95,1,pinkS,CARVED.rim,0,t)}

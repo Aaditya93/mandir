@@ -1,6 +1,7 @@
 // The measurements of the current model, floor by floor, for the measured plans (drawing.js) and the dimension lines in the 3D view (tape.js).
 // Every size is measured in the finished model by tools/measure.mjs (measured.json). plan.json adds only the signs of the drawing: door leaves, lifts, shafts and stair treads.
 // Metres. x runs east, z south, y up.
+import {returnId} from './room-spans.mjs'
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
 import {HOLD,DOOR,BOWSTAIR,wellPoint,DECK,DECKTOP,ROAD_GATE,SHIP} from './carve.mjs'
@@ -61,13 +62,19 @@ export function sheets(){
    piece(from,w.u[1])
   }
   const treads=[];for(const s of plan.stairs.filter(s=>s.b===b))for(const [l0,l1,t] of [s.a,s.d])for(let i=0;i<11;i++){const p=t+s.s*i*R.tread,q=p+s.s*R.tread,[u,v]=p<q?[p,q]:[q,p];treads.push((s.ax?[l0,u,l1,v]:[u,l0,v,l1]).map(r3))}
+  const records=json('../../tests/architecture/rooms.json').rooms.filter(r=>r.floor===id)
+  const parts=new Map(records.map((r,i)=>[r.id,G.rooms[i]])),spans=[]
+  for(const r of records){
+   const other=parts.get(returnId(r.id))
+   if(other)spans.push({name:r.name,rect:box([parts.get(r.id).rect,other.rect])})
+  }
   const list=G.rooms.filter(r=>!r.stairs).map(r=>({...room(r.name,r.rect,r.h,r.y),...(r.open&&{open:r.open})}))
   // The outline of this floor: its slabs and its walls.
   const solid=[...runs.map(rectOfRun),...G.low],ext=box(solid),outline=[...solid,...G.slabs.filter(q=>q[0]>ext[0]-.5&&q[2]<ext[2]+.5&&q[1]>ext[1]-.5&&q[3]<ext[3]+.5)].map(q=>q.map(r3)),view=box(outline).map(r3)
   const heights=[],byLevel=new Map();for(const r of G.rooms)if(r.h!=null){const k=r3(r.h).toFixed(1)+r3(r.y).toFixed(1);if(!byLevel.has(k))byLevel.set(k,[]);byLevel.get(k).push(r)}
   for(const l of [...byLevel.values()].filter(l=>l.length>2).sort((p,q)=>q.length-p.length).slice(0,2)){const high=l[0].h>4,q=l[0];heights.push({x:high?view[2]:view[0],z:high?Math.max(...l.map(r=>r.rect[3])):view[3],y0:r3(q.y),y1:r3(q.y+q.h),label:'Floor to ceiling'+(high?', dining hall block':''),room:1})}
   heights.push({x:view[0],z:view[3],y0:0,y1:y,label:f?'Ground to this floor':'Ground to floor'})
-  return {id,title,short,group:b==='w'?'Mandir side':'Garden side',y,cut:y+2,view,slabs:F.plan,walls,low:G.low.map(q=>q.map(r3)),windows:opens.filter(o=>o.t==='W').map(rectOfRun),doors:opens.filter(o=>o.t==='D').map(rectOfRun),ducts:F.duct,leaves:F.leaves,lifts:plan.lifts.filter(l=>l[0]===b).map(l=>l.slice(1,5)),treads,rooms:list,runs,opens,area:{covered:r3(covered(outline)),rooms:r3(list.reduce((a,r)=>a+r.area,0))},dims:chains(outline,view,opens),heights}
+  return {id,title,short,group:b==='w'?'Mandir side':'Garden side',y,cut:y+2,view,slabs:F.plan,walls,low:G.low.map(q=>q.map(r3)),windows:opens.filter(o=>o.t==='W').map(rectOfRun),doors:opens.filter(o=>o.t==='D').map(rectOfRun),ducts:F.duct,leaves:F.leaves,lifts:plan.lifts.filter(l=>l[0]===b).map(l=>l.slice(1,5)),treads,zones:G.zones,spans,rooms:list,runs,opens,area:{covered:r3(covered(outline)),rooms:r3(list.reduce((a,r)=>a+r.area,0))},dims:chains(outline,view,opens),heights}
  })
  // The top of the roof over a building, or over the part of it that stands higher.
  const roofTop=(id,high)=>Math.max(...got.floors[id].rooms.filter(r=>r.top&&(r.h>4)===high).map(r=>r.top)),view=id=>floors.find(s=>s.id===id).view

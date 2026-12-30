@@ -259,6 +259,8 @@ const PIECES={'':0,wood:1,weave:2,pile:3,metal:4,leaf:5,marble:6,pink:7}
  haloMaterial.color.setRGB(.78,.47,.19)
  // The dining hall's tables and chairs stand in the model twice. The bake sees the plain boxes of building.js, which keep light from the floor. Visitors see the pieces
  // of dining.js in their place, so the boxes are taken out here, after the light atlas is laid out.
- if(roomsToLight.length){const m=new T.Matrix4(),none=new T.Matrix4().makeScale(0,0,0)
-  for(const {o,box} of lightmapped)if(box&&o.isInstancedMesh)for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);const [x,y,z]=m.elements.slice(12);if(standIns.some(q=>Math.abs(x-q[0])<.02&&Math.abs(y-q[1])<.02&&Math.abs(z-q[2])<.02)){o.setMatrixAt(i,none.setPosition(x,y,z));o.instanceMatrix.needsUpdate=true}}}
+ if(roomsToLight.length){const m=new T.Matrix4(),e=m.elements,none=new T.Matrix4().makeScale(0,0,0),of=(x,z)=>Math.floor(x)*4096+Math.floor(z),near=new Map()
+  // The boxes to look for, by the square metres they can lie in.
+  for(const q of standIns)for(const k of new Set([-.02,.02].flatMap(a=>[-.02,.02].map(b=>of(q[0]+a,q[2]+b)))))near.has(k)?near.get(k).push(q):near.set(k,[q])
+  for(const {o,box} of lightmapped)if(box&&o.isInstancedMesh)for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);const list=near.get(of(e[12],e[14]));if(!list)continue;const x=e[12],y=e[13],z=e[14];if(list.some(q=>Math.abs(x-q[0])<.02&&Math.abs(y-q[1])<.02&&Math.abs(z-q[2])<.02)){o.setMatrixAt(i,none.setPosition(x,y,z));o.instanceMatrix.needsUpdate=true}}}
 }

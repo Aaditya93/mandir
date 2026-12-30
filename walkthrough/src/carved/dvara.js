@@ -70,18 +70,19 @@ const DVARA=(()=>{
   }
   // One solid of all parts, with the hollows darkened: every corner looks how far the stone round it stands in front.
   const done=(part,soft=.05)=>{
-   const pos=[],nor=[];for(let g of parts){if(g.index)g=g.toNonIndexed();for(const v of g.attributes.position.array)pos.push(v);for(const v of g.attributes.normal.array)nor.push(v)}
+   const flat=parts.map(g=>g.index?g.toNonIndexed():g),run=k=>{const all=new Float32Array(flat.reduce((n,g)=>n+g.attributes[k].array.length,0));let n=0;for(const g of flat){all.set(g.attributes[k].array,n);n+=g.attributes[k].array.length}return all},pos=run('position'),nor=run('normal')
    const b=[1/0,1/0,-1/0,-1/0];for(let i=0;i<pos.length;i+=3){b[0]=Math.min(b[0],pos[i]);b[1]=Math.min(b[1],pos[i+1]);b[2]=Math.max(b[2],pos[i]);b[3]=Math.max(b[3],pos[i+1])}
    const cell=Math.max(b[2]-b[0],b[3]-b[1])/190,W=Math.ceil((b[2]-b[0])/cell)+1,H=Math.ceil((b[3]-b[1])/cell)+1,top=new Float32Array(W*H)
    for(let i=0;i<pos.length;i+=9){
-    const q=[0,3,6].map(k=>[(pos[i+k]-b[0])/cell,(pos[i+k+1]-b[1])/cell,pos[i+k+2]]),[p0,p1,p2]=q,D=(p1[0]-p0[0])*(p2[1]-p0[1])-(p2[0]-p0[0])*(p1[1]-p0[1]);if(Math.abs(D)<1e-6)continue
-    const lo=k=>Math.max(0,Math.floor(Math.min(...q.map(p=>p[k])))),hi=(k,n)=>Math.min(n-1,Math.ceil(Math.max(...q.map(p=>p[k]))))
-    const y1=hi(1,H),x0=lo(0),x1=hi(0,W);for(let y=lo(1);y<=y1;y++)for(let x=x0;x<=x1;x++){const s=((x-p0[0])*(p2[1]-p0[1])-(p2[0]-p0[0])*(y-p0[1]))/D,t=((p1[0]-p0[0])*(y-p0[1])-(x-p0[0])*(p1[1]-p0[1]))/D;if(s<-.02||t<-.02||s+t>1.02)continue;const z=p0[2]+s*(p1[2]-p0[2])+t*(p2[2]-p0[2]);if(z>top[y*W+x])top[y*W+x]=z}
+    const ax=(pos[i]-b[0])/cell,ay=(pos[i+1]-b[1])/cell,az=pos[i+2],bx=(pos[i+3]-b[0])/cell,by=(pos[i+4]-b[1])/cell,bz=pos[i+5],cx=(pos[i+6]-b[0])/cell,cy=(pos[i+7]-b[1])/cell,cz=pos[i+8]
+    const ux=bx-ax,uy=by-ay,vx=cx-ax,vy=cy-ay,D=ux*vy-vx*uy;if(Math.abs(D)<1e-6)continue
+    const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(W-1,Math.ceil(Math.max(ax,bx,cx))),y1=Math.min(H-1,Math.ceil(Math.max(ay,by,cy)))
+    for(let y=Math.max(0,Math.floor(Math.min(ay,by,cy)));y<=y1;y++)for(let x=x0;x<=x1;x++){const s=((x-ax)*vy-vx*(y-ay))/D,t=(ux*(y-ay)-(x-ax)*uy)/D;if(s<-.02||t<-.02||s+t>1.02)continue;const z=az+s*(bz-az)+t*(cz-az);if(z>top[y*W+x])top[y*W+x]=z}
    }
-   const col=new Float32Array(pos.length),look=[...Array(24)].map((_,i)=>{const a=i*2.39996,r=soft*Math.sqrt((i+.5)/24);return [r*Math.cos(a)/cell,r*Math.sin(a)/cell+.25*soft/cell]})
+   const col=new Float32Array(pos.length),L=24,U=new Float64Array(L),V=new Float64Array(L),deep=soft*.7;for(let i=0;i<L;i++){const a=i*2.39996,r=soft*Math.sqrt((i+.5)/L);U[i]=r*Math.cos(a)/cell;V[i]=r*Math.sin(a)/cell+.25*soft/cell}
    for(let i=0;i<pos.length;i+=3){
-    const x=(pos[i]-b[0])/cell,y=(pos[i+1]-b[1])/cell;let sum=0;for(const [u,v] of look){const X=Math.round(x+u),Y=Math.round(y+v);if(X>=0&&Y>=0&&X<W&&Y<H)sum+=Math.min(1,Math.max(0,top[Y*W+X]-pos[i+2]-.004)/(soft*.7))}
-    const k=Math.max(.3,1-1.1*sum/look.length)*(1+.1*Math.min(0,nor[i+1]));col.set([k,k*(.93+.07*k),k*(.86+.14*k)],i)
+    const x=(pos[i]-b[0])/cell,y=(pos[i+1]-b[1])/cell,z=pos[i+2];let sum=0;for(let j=0;j<L;j++){const X=Math.round(x+U[j]),Y=Math.round(y+V[j]);if(X>=0&&Y>=0&&X<W&&Y<H){const d=(top[Y*W+X]-z-.004)/deep;if(d>0)sum+=d<1?d:1}}
+    const k=Math.max(.3,1-1.1*sum/L)*(1+.1*Math.min(0,nor[i+1]));col[i]=k;col[i+1]=k*(.93+.07*k);col[i+2]=k*(.86+.14*k)
    }
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));g.setAttribute('color',new T.Float32BufferAttribute(col,3));if(part)g.userData.part=part;return g}
   return {add,ball,slab,rod,limb,cord,ring,turned,curl,dancer,seated,shrine,done}

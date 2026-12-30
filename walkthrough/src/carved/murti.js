@@ -1,11 +1,13 @@
 // ---- Main murti, made from the client's picture (murti.py): two carved layers with the picture's own colours, set over a marble altar.
 // Picture pixels to metres: 242 px to the metre, px 337 on the axis, py 885 on the floor. Depth grows towards the hall from FACE.
+const DECK_SIDES=[]
 {
  // The client had the altar wall drawn again as one design: one altar from wall to wall, the main murti between two pillars under a stepped crest, and a small shrine with pillars, a cusped arch and a flat eave
  // for each side murti, clear of the middle. All sizes hang on the lines below. WALL is the face of the wall behind all three. BIG and SMALL are the sizes of the murtis against the first one of 2.77 m:
  // the client allowed a slightly smaller middle one for this (it was 1.2). The murtis sit back in the wall, the main one in a recess, so that little of their plain sides shows and the fronts of the thrones are level.
- // LOW is the top of the altar, ALTAR the seat of the main murti and HIGH that of the side ones, SLAB and SIDE the heights of the gadis under them, OPEN half the width of the recess.
- const SLAB=.34,SIDE=.3,S=242,WALL=9.2+TRIO.fore,BIG=1.1,SMALL=.52,SET=WALL-.1,FACE=SET+.967*(SMALL-BIG),BACK=FACE-.16*BIG,ALTAR=FLOOR+.56,LOW=ALTAR-SLAB,HIGH=FLOOR+.85,OPEN=1.2,X0=6,Y0=10,X1=656,Y1=680,bytes=Uint8Array.from(atob(files['murti-depth.bin']),c=>c.charCodeAt(0))
+ // The client then asked for one marble counter for all five, 30 inches (.762 m) high: it runs along the back wall and turns both corners. LOW is its top. The main murti stands right on it, so that the middle door still shows it whole from the hall,
+ // with its gadi let into the front of the counter. HIGH is the seat of the other four, on gadis on the counter. SLAB and SIDE are the heights of the gadis, LIP the thickness of the counter's top, OPEN half the width of the recess.
+ const SLAB=.34,SIDE=.3,S=242,WALL=9.2+TRIO.fore,BIG=1.1,SMALL=.52,SET=WALL-.1,FACE=SET+.967*(SMALL-BIG),BACK=FACE-.16*BIG,ALTAR=FLOOR+.762,LOW=ALTAR,HIGH=LOW+SIDE,LIP=.05,OPEN=1.2,X0=6,Y0=10,X1=656,Y1=680,bytes=Uint8Array.from(atob(files['murti-depth.bin']),c=>c.charCodeAt(0))
  // The figure is sampled every 2 px, the surround more coarsely. Row 676 is its foot.
  const at=(px,py,d)=>[FACE+d/S*BIG,ALTAR+(676-py)/S*BIG,(337-px)/S*BIG]
  const picture=(name,type,color)=>{const t=loader.load('data:image/'+type+';base64,'+files[name]);if(color)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
@@ -64,69 +66,62 @@
  const diya=(z,k)=>{const x=WALL+.76;instance(bowl,brass,x,LOW+.13*k,z,k,k,k);instance(smooth,flame,x,LOW+.47*k,z,.014,.036,.014)}
  // The wall, with the recess of the main murti.
  blockM(9.2,BACK,FLOOR,CEIL,-TRIO.room,TRIO.room);blockM(BACK,WALL,TOPP,CEIL,-OPEN,OPEN);blockM(BACK,WALL,FLOOR,ALTAR,-OPEN,OPEN);both(s=>blockM(BACK,WALL,FLOOR,CEIL,s>0?OPEN:-TRIO.room,s>0?TRIO.room:-OPEN))
- // One altar from wall to wall: a step, a plain body and a top that stands out over it.
- at3(0,1.04,FLOOR,FLOOR+.07,-TRIO.room,TRIO.room);at3(0,.9,FLOOR+.07,LOW-.05,-TRIO.room,TRIO.room,platM);at3(0,.96,LOW-.05,LOW,-TRIO.room,TRIO.room,platM)
- // The main shrine: a gadi, a gilt line round the recess, a pillar on either side and a cornice with a crest of gables that steps down to both sides.
- murtiSlab(-1.19,1.19,LOW,SLAB,WALL,WALL+.5,true,true)
+ // The counter: a step, a body with flat slabs and a top that stands out over it, along the back wall and on along both side walls under the shrines there. [out from the back wall, out from a side wall, past the middle X of the side shrine, heights]
+ const X=12.5,W=TRIO.room
+ for(const [v,w,e,y0,y1,m] of [[1.04,.86,.9,FLOOR,FLOOR+.07,mar],[.86,.72,.79,FLOOR+.07,LOW-LIP,platM],[1,.81,.88,LOW-LIP,LOW,platM]]){at3(0,v,y0,y1,-W,W,m);both(s=>blockM(WALL+v,X+e,y0,y1,s>0?W-w:-W,s>0?W:w-W,m))}
+ altarFront(.72-W,W-.72,FLOOR+.07,LOW-LIP,WALL+.86,5,true)
+ both(s=>{altarFront(WALL+.86,X+.79,FLOOR+.07,LOW-LIP,.72-W,3,false,s>0,0,1);altarFront(s>0?W-.72:-W,s>0?W:.72-W,FLOOR+.07,LOW-LIP,X+.79,1,true)})
+ // The main shrine: a gadi in the front of the counter, a gilt line round the recess, a pilaster on either side and a flat cornice in steps.
+ murtiSlab(-1.19,1.19,LOW-SLAB,SLAB-LIP,WALL,WALL+.94,true,true)
  both(s=>{
-  const z=s*1.5,x=WALL+.2,cube3=(w,y0,y1,m=mar)=>box(x,(y0+y1)/2,z,w,y1-y0,w,m)
+  // A carved pilaster on either side of the recess, from the counter to the cornice.
+  const p=(v,y0,y1,w,m)=>at3(0,v,y0,y1,s*1.43-w,s*1.43+w,m),mid=(LOW+TOPP)/2
   at3(-.01,.03,ALTAR,TOPP,s>0?OPEN-.02:-OPEN-.02,s>0?OPEN+.02:-OPEN+.02,brass)
-  cube3(.42,LOW,LOW+.1);cube3(.35,LOW+.1,LOW+.4,rosetteM);cube3(.41,LOW+.4,LOW+.47)
-  const foot=LOW+.47,head=TOPP-.36;instance(shaftM,mar,x,foot,z,.55,(head-foot)/2.3,.55);instance(fluteM,mar,x,foot+.47*(head-foot)/2.3,z,.55,(head-foot)/2.3,.55);for(const t of [.47,.93])instance(smooth,brass,x,foot+t*(head-foot)/2.3,z,.135,.014,.135)
-  cube3(.37,head,head+.08);cube3(.29,head+.08,head+.26,rosetteM);cube3(.41,head+.26,TOPP)
+  p(.26,LOW,TOPP,.18);p(.32,LOW,LOW+.16,.205);p(.29,LOW+.16,LOW+.2,.19,giltM);p(.31,mid-.21,mid+.21,.2);p(.32,mid-.15,mid+.15,.15,rosetteM);p(.29,TOPP-.24,TOPP-.2,.19,giltM);p(.32,TOPP-.2,TOPP,.205)
+  for(const [y0,y1] of [[LOW+.3,mid-.3],[mid+.3,TOPP-.34]])p(.278,y0,y1,.1,vineM)
  })
  at3(-.01,.03,TOPP-.02,TOPP+.02,-OPEN-.02,OPEN+.02,brass);at3(0,.44,TOPP,TOPP+.07,-1.74,1.74);at3(0,.38,TOPP+.07,TOPP+.23,-1.69,1.69,vineM);at3(0,.48,TOPP+.23,TOPP+.29,-1.78,1.78)
- for(const [z,w,h] of [[0,.86,.5],[.62,.6,.38],[1.09,.5,.3],[1.5,.42,.23]])for(const q of z?[-z,z]:[0])instance(gableG,mar,WALL+.2,TOPP+.29,q,w,h/.92,1.2,pi/2)
- // A shrine for each side murti: a pedestal on the altar, its gadi, two small pillars with a cusped arch before a pink wall and an eave. The client had the spires over them taken off. As the client asked, a white Parshvanath under a hood of
+ at3(0,.36,TOPP+.29,TOPP+.42,-1.6,1.6,vineM);at3(0,.42,TOPP+.42,TOPP+.47,-1.66,1.66);for(const [y,v,w] of [[TOPP+.035,.44,1.74],[TOPP+.26,.48,1.78]])at3(v-.004,v+.008,y-.008,y+.008,-w,w,giltM)
+ // A shrine for each side murti: its gadi on the counter in a niche of the carved wall (gokhla in marble.js), whose cornice turns both corners. The client had the spires over them taken off. As the client asked, a white Parshvanath under a hood of
  // nine serpents stands on the visitor's left (+z) and a black Jina with a gold crown on the right. Both are sculpted by tools/side-murtis.py, with their own light in the colours. Each stands where it is seen from the front door of the hall through its own door (TRIO in marble.js).
- const cusps=(()=>{const s=new T.Shape(),A=.45,B=.25,n=5,p=i=>[-A*Math.cos(pi*i/n),B*Math.sin(pi*i/n)];s.moveTo(-.54,0);s.lineTo(-A,0);for(let i=0;i<n;i++){const [a,b]=p(i),[c,d]=p(i+1),l=Math.hypot(c-a,d-b);for(let j=1;j<=8;j++){const t=j/8,h=.26*l*Math.sin(pi*t);s.lineTo(a+(c-a)*t-(d-b)/l*h,b+(d-b)*t+(c-a)/l*h)}}s.lineTo(.54,0);s.lineTo(.54,.4);s.lineTo(-.54,.4);s.closePath();return new T.ExtrudeGeometry(s,{depth:.13,bevelEnabled:false})})()
- // The sculpture of a side murti. The white one stands on the side walls too. There the visitor stands straight before it, so with `straight` its seated figure, the first 22480 points of the file, turns back by the 28 degrees of tools/side-murtis.py.
- const shapes=new Map(),sculpture=(carving,straight=false)=>{
-  if(shapes.has(carving+straight))return shapes.get(carving+straight)
+ // The sculpture of a side murti.
+ const shapes=new Map(),sculpture=carving=>{
+  if(shapes.has(carving))return shapes.get(carving)
   const raw=Uint8Array.from(atob(files[carving]),c=>c.charCodeAt(0)).buffer,[n,t]=new Uint32Array(raw,0,2),p=new Uint16Array(raw,8,3*n),c=new Uint8Array(raw,8+6*n,3*n),pos=new Float32Array(3*n),col=new Float32Array(3*n),tone=new T.Color()
   for(let i=0;i<n;i++){pos[3*i]=p[3*i+2]/4e4-.1;pos[3*i+1]=p[3*i+1]/4e4-.01;pos[3*i+2]=.5-p[3*i]/4e4;tone.setRGB(c[3*i]/255,c[3*i+1]/255,c[3*i+2]/255,T.SRGBColorSpace).toArray(col,3*i)}
-  if(straight)for(let i=0;i<22480;i++){const a=28*pi/180,u=-pos[3*i+2],v=pos[3*i]-.2;pos[3*i+2]=v*Math.sin(a)-u*Math.cos(a);pos[3*i]=.2+u*Math.sin(a)+v*Math.cos(a)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(col,3));g.setIndex(new T.BufferAttribute(new Uint32Array(raw.slice(-12*t)),1));g.computeVertexNormals()
-  shapes.set(carving+straight,g);return g
+  shapes.set(carving,g);return g
  }
+ const WALLS={y0:LOW,spring:HIGH+1.14,rise:.36,top:HIGH+1.56,d:.16,back:.05}
  both(s=>{
-  const Z=s*TRIO.murti,seat=HIGH-SIDE,b=(v0,v1,y0,y1,w,m)=>at3(v0,v1,y0,y1,Z-w,Z+w,m),spring=HIGH+1.1,eave=spring+.4
+  const Z=s*TRIO.murti,seat=HIGH-SIDE,at=[[-2.46*s,.48]]
   {
    const g=sculpture(['side-shyam.bin','side-parshva.bin'][s>0?1:0])
    const m=new T.Mesh(g,polished(new T.MeshBasicMaterial({toneMapped:false,fog:false,vertexColors:true}),slimX(SET)+2.2,deck+3.4,slimZ(Z)));m.position.set(slimX(SET)+.097,deck+HIGH,slimZ(Z));m.castShadow=false;m.userData.sideMurti=s;scene.add(m)
   }
-  b(0,.54,LOW,seat-.06,.52,platM);altarFront(Z-.52,Z+.52,LOW,seat-.06,WALL+.54,3,true);b(0,.6,seat-.06,seat,.54,platM)
   murtiSlab(Z-.5,Z+.5,seat,SIDE,WALL-.2,WALL+.48,true,true)
-  b(0,.03,HIGH,eave,.5,pinkS)
-  for(const e of [-1,1])instance(colonG,mar,WALL+.08,HIGH,Z+e*.485,.55,(spring-HIGH)/1.8,.55)
-  instance(cusps,mar,WALL+.02,spring,Z,1,1,1,pi/2)
-  b(0,.32,eave,eave+.05,.54);b(0,.25,eave+.05,eave+.17,.5,vineM);b(0,.34,eave+.17,eave+.22,.54)
+  gokhla(WALL,0,pi/2,{...WALLS,bays:at,from:s>0?-W:1.62,to:s>0?-1.62:W})
+  // The band of vines of the side walls runs on over it.
+  at3(0,.08,3.62,3.88,s>0?1.79:-W,s>0?W:-1.79,vineM)
   for(const u of [-.36,-.18,0,.18,.36])diya(Z+u,u?.2:.28)
-  // A standing lamp between the main shrine and this one.
-  {const x=WALL+.7,z=s*1.72;instance(kalashG,brass,x,LOW,z,.2,.24,.2);box(x,LOW+.4,z,.028,.42,.028,brass);instance(bowl,brass,x,LOW+.65,z,.36,.36,.36);instance(smooth,flame,x,LOW+.77,z,.02,.05,.02)}
   lanterns.push([slimX(WALL+1.8),deck+2.1,slimZ(Z),7,1,.8,.55])
  })
- // A fourth and a fifth murti, at the client's request: the shrine of the white Parshvanath once more in the middle of the free part of each side wall, where two carved panels hung.
- // u runs along the wall from its middle X, v out of it. The altar is as high as the long one but less deep, so that the way through the side doors stays free.
- // The figure looks straight into the room. Its far flank has no back, so the one on the visitor's right is mirrored: both show their full side to the doors.
+ // A fourth and a fifth murti, at the client's request, one in a niche in the middle of the free part of each side wall. They were the white Parshvanath once more until the client sent a picture for each; murtis.js draws them in these places.
+ // u runs along the wall from its middle X, v out of it. The counter is less deep here than at the back, so that the way through the side doors stays free.
  both(s=>{
-  const X=12.5,W=TRIO.room,a=s>0?pi:0,z=v=>s*(W-v),b=(v0,v1,y0,y1,w,m=mar)=>blockM(X-w,X+w,y0,y1,Math.min(z(v0),z(v1)),Math.max(z(v0),z(v1)),m),seat=HIGH-SIDE,spring=HIGH+1.1,eave=spring+.4,put=(g,m,u,y,v,...k)=>instance(g,m,X+u,y,z(v),...k)
-  const m=new T.Mesh(sculpture('side-parshva.bin',true),polished(new T.MeshBasicMaterial({side:T.DoubleSide,toneMapped:false,fog:false,vertexColors:true}),slimX(X),deck+3.4,slimZ(z(2.2))));m.position.set(slimX(X),deck+HIGH,slimZ(z(.01)));m.rotation.y=s*pi/2;m.scale.z=s;m.castShadow=false;m.userData.wallMurti=s;scene.add(m)
-  b(0,.86,FLOOR,FLOOR+.07,.9);b(0,.75,FLOOR+.07,LOW-.05,.82,platM);b(0,.81,LOW-.05,LOW,.86,platM)
-  b(0,.54,LOW,seat-.06,.52,platM);altarFront(X-.52,X+.52,LOW,seat-.06,.54-W,3,false,s>0);b(0,.6,seat-.06,seat,.54,platM)
+  const a=s>0?pi:0,z=v=>s*(W-v),seat=HIGH-SIDE,put=(g,m,u,y,v,...k)=>instance(g,m,X+u,y,z(v),...k)
+  DECK_SIDES.push({s,x:slimX(X),y:deck+HIGH,z:slimZ(z(.05)),yaw:a})
   murtiSlab(X-.5,X+.5,seat,SIDE,-W,.48-W,false,true,s>0)
-  b(0,.03,HIGH,eave,.5,pinkS)
-  for(const e of [-1,1])put(colonG,mar,e*.485,HIGH,.08,.55,(spring-HIGH)/1.8,.55)
-  put(cusps,mar,0,spring,.02,1,1,1,a)
-  b(0,.32,eave,eave+.05,.54);b(0,.25,eave+.05,eave+.17,.5,vineM);b(0,.34,eave+.17,eave+.22,.54)
+  {const l=WALL+.2-X,r=.94;gokhla(X,s*W,a,{...WALLS,bays:[[0,.48]],from:-.78,to:.78,c0:s>0?-r:l,c1:s>0?-l:r})}
+  // A carved panel fills the wall between the corner and the niche.
+  {const at=(x,y,v,w,h,d,m)=>box(x,y,z(v),w,h,d,m),x=11.0,y=(LOW+WALLS.top)/2+.04;at(x,y,.04,.80,1.62,.08,mar);at(x,y,.07,.55,1.46,.06,figM);gildPanel(at,x,y,.1,.59,1.5)}
   for(const u of [-.36,-.18,0,.18,.36]){const k=u?.2:.28;put(bowl,brass,u,LOW+.13*k,.7,k,k,k);put(smooth,flame,u,LOW+.47*k,.7,.014,.036,.014)}
-  for(const e of [-1,1]){const u=e*.7;put(kalashG,brass,u,LOW,.5,.2,.24,.2);box(X+u,LOW+.4,z(.5),.028,.42,.028,brass);put(bowl,brass,u,LOW+.65,.5,.36,.36,.36);put(smooth,flame,u,LOW+.77,.5,.02,.05,.02)}
-  keepOut(X-.9,s>0?W-.86:-W,X+.9,s>0?W:.86-W)
+  keepOut(WALL,s>0?W-.86:-W,X+.9,s>0?W:.86-W)
   lanterns.push([slimX(X),deck+2.1,slimZ(z(1.8)),6,1,.8,.55])
  })
  for(const z of [-1.05,-.7,-.35,0,.35,.7,1.05])diya(z,z?.24:.32)
- // A low straight rail of pierced marble before the altar, from wall to wall, with small brass pots on the posts. It is low, so that it hides nothing of the murtis.
- const RAIL=WALL+1.12,posts=[-2.93,-2.1,-1.26,-.42,.42,1.26,2.1,2.93]
+ // A low straight rail of pierced marble before the altar, between the two arms of the counter, with small brass pots on the posts. It is low, so that it hides nothing of the murtis.
+ const RAIL=WALL+1.12,posts=[-2.08,-1.26,-.42,.42,1.26,2.08]
  posts.forEach((z,i)=>{
   box(RAIL,FLOOR+.135,z,.09,.27,.09,mar);box(RAIL,FLOOR+.05,z,.13,.1,.13,mar);box(RAIL,FLOOR+.285,z,.12,.03,.12,mar);instance(kalashG,brass,RAIL,FLOOR+.3,z,.1,.1,.1)
   if(!i)return

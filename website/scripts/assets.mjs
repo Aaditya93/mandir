@@ -16,7 +16,7 @@ const read = (n) => fs.readFileSync(path.join(src, n))
 const engine = fs.readFileSync(path.join(root, 'src/engine/walkthrough.js'), 'utf8')
 
 // The murtis made from pictures: each layer is a picture, an outline, a depth map and its sides.
-const LAYERS = ['guru-back', 'guru-front', 'guru-white-back', 'guru-white-front', 'bhairav-figure', 'nakoda-figure', 'padmavati-figure', 'archer-figure', 'saraswati-figure']
+const LAYERS = ['guru-back', 'guru-front', 'guru-white-back', 'guru-white-front', 'bhairav-figure', 'nakoda-figure', 'padmavati-figure', 'archer-figure', 'saraswati-figure', 'angi-figure', 'parshva-figure']
 const BINARY = ['pilgrimage.bin', 'sky.hdr', 'plant.bin', 'murti-depth.bin', 'murti-sides.json', ...LAYERS.flatMap((n) => [n + '-depth.bin', n + '-sides.json']), 'figurehead.json', 'elephant.json', 'bhandar.bin', 'side-parshva.bin', 'side-shyam.bin', 'vidyadevi-a.bin', 'vidyadevi-b.bin']
 // Used by the page, not the engine.
 const PAGE = ['plan.png']

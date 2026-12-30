@@ -7,7 +7,7 @@ const [spireG,spireL]=[spireT,spireS].map(spireT=>{const g=new T.BufferGeometry(
 // Beads are small, so they use a light sphere.
 const pearl=new T.SphereGeometry(1,10,7)
 const white=(name,o={})=>{const m=surface(0xe8e5de);reliefs.push([m,name,o]);return m}
-const mar=white(),vineM=white('vela',{aspect:4,tile:.9}),eleM=white('gaja',{aspect:4,tile:1.2}),figM=white('jangha',{aspect:1.3333,tile:2}),danceM=white('nara',{aspect:4,tile:1.1}),laceM=white('jala',{aspect:1,tile:.62,world:1}),screenM=white('jala',{aspect:1,tile:.9,world:1}),rosetteM=white('padma',{aspect:1,tile:1})
+const mar=white(),vineM=white('vela',{aspect:4,tile:.9,turns:2,rows:2}),eleM=white('gaja',{aspect:4,tile:1.2}),figM=white('jangha',{aspect:1.3333,tile:2}),danceM=white('nara',{aspect:4,tile:1.1}),laceM=white('jala',{aspect:1,tile:.62,world:1}),screenM=white('jala',{aspect:1,tile:.9,world:1}),rosetteM=white('padma',{aspect:1,tile:1})
 // The floor of the courtyard and the roofs, used on the ship as well.
 const courtP=temple.materials.terraceP
 const doorM=surface(0xd19a7a);reliefs.push([doorM,'padma',{aspect:1,tile:1}])
@@ -28,11 +28,11 @@ const murtiSlab=(u0,u1,y,h,v0,v1,east,bold,back)=>{
  row(u0+.03,u1-.03,u=>petal(u,v1-.022,false));for(const u of [u0+.022,u1-.022])row(v0,v1-.03,v=>petal(u,v,true))
 }
 // The front of an altar after the client's photograph: a plain white marble block with a low plinth, a strip along the top, flat slabs with open joints between them, and a top that stands out over a moulding.
-// u0 to u1 is its width, y0 to y1 its height, v its face and n the number of slabs. It stands before a body that is already there, and `east` and `back` are as in murtiSlab.
-const altarFront=(u0,u1,y0,y1,v,n,east,back)=>{
- const b=(p,q,r,t,d)=>east?blockM(v-.04,v+d,r,t,p,q,platM):back?blockM(p,q,r,t,-v-d,.04-v,platM):blockM(p,q,r,t,v-.04,v+d,platM),h=y1-y0,foot=y0+.16*h,strip=y1-.24*h,J=.008
- b(u0,u1,y0,y1,0);b(u0,u1,y0,foot-J,.03);b(u0,u1,strip,y1-.12*h,.018);b(u0,u1,y1-.12*h,y1-.05*h,.04);b(u0,u1,y1-.05*h,y1,.065)
- for(let i=0;i<n;i++)b(u0+(u1-u0)*i/n+(i?J/2:0),u0+(u1-u0)*(i+1)/n-(i<n-1?J/2:0),foot,strip-J,.018)
+// u0 to u1 is its width, y0 to y1 its height, v its face and n the number of slabs. It stands before a body that is already there, and `east` and `back` are as in murtiSlab. At an end with `e0` or `e1` = 1 the mouldings run on by as much as they stand out, to meet those of a front round the corner.
+const altarFront=(u0,u1,y0,y1,v,n,east,back,e0=0,e1=0)=>{
+ const b=(p,q,r,t,d,m=platM)=>{if(p===u0)p-=e0*d;if(q===u1)q+=e1*d;return east?blockM(v-.04,v+d,r,t,p,q,m):back?blockM(p,q,r,t,-v-d,.04-v,m):blockM(p,q,r,t,v-.04,v+d,m)},h=y1-y0,foot=y0+.16*h,strip=y1-.24*h,J=.008
+ b(u0,u1,y0,y1,0);b(u0,u1,y0,foot-J,.03);b(u0,u1,strip,y1-.12*h,.018);b(u0,u1,y1-.12*h,y1-.05*h,.04);b(u0,u1,y1-.05*h,y1,.065);b(u0,u1,y1-.225*h,y1-.135*h,.034,vineM)
+ for(let i=0;i<n;i++)b(i?u0+(u1-u0)*i/n+J/2:u0,i<n-1?u0+(u1-u0)*(i+1)/n-J/2:u1,foot,strip-J,.018)
 }
 // The client had 1 ft (.3048 m) taken off the length and the width of the mandir. Every number in this file is the first size, 24.14 x 9.44 m over
 // the platform; SLIM brings it to 23.835 x 9.135 m about its own middle. Heights stay. slimX and slimZ give the finished place of a point, on the ship where it stands now (SHIP in carve.mjs).
@@ -55,6 +55,35 @@ temple.height=(u,v)=>{
  const X=34-u*.59,Z=Math.abs(.59*(9.144-v))
  const x=AMID+(X-SHIP-AMID)/SLIM.x,z=Z/SLIM.z,h=(x>=P.x0&&x<=P.x1&&z<=(x<P.xs?P.zs:P.z)?FLOOR:x>P.x1&&x<P.x1+1.05&&z<3?step(x-P.x1):z>P.z&&z<P.z+1.05&&Math.abs(x-GATE_STEPS.x)<GATE_STEPS.half?step(z-P.z):0)
  return h/.73
+}
+// A carved wall of niches (gokhla) for the murtis of both mandirs, at the client's request for a setting like that of a Jain mandir: every murti stands in an opening of its own under a cusped arch, before a maroon back, between carved piers, and one cornice runs over all.
+// (ox, oz) is the foot of the wall at u = 0 and a the way it faces: u runs along the wall, v out of it. y0 is the marble the wall stands on, spring where the arches begin, rise their height, top the underside of the cornice and d how far the wall stands out.
+// bays holds the middle and half the width of every opening, from left to right between from and to. c0 and c1 are the ends of the cornice.
+const cuspPlates=new Map(),gokhla=(ox,oz,a,{y0,spring,rise=.26,top,d,back=.1,bays,from,to,c0=from,c1=to,bare})=>{
+ const co=Math.cos(a),si=Math.sin(a),put=(g,m,u,y,v,...k)=>instance(g,m,ox+u*co+v*si,y,oz-u*si+v*co,...k,a),at=(u0,u1,y,Y,v0,v1,m=mar)=>put(cube,m,(u0+u1)/2,(y+Y)/2,(v0+v1)/2,u1-u0,Y-y,v1-v0)
+ for(const [c,w] of bays){
+  const key=[w,rise,top-spring].map(v=>v.toFixed(3)).join()
+  if(!cuspPlates.has(key)){
+   // Seven cusps on a pointed line.
+   const n=7,H=top-spring,p=i=>{const t=pi*i/n;return [-w*Math.cos(t),(rise-.07)*Math.sin(t)+.07*Math.max(0,1-Math.abs(Math.cos(t))*3)]},l=[[-w,0]],q=new T.Shape()
+   for(let i=0;i<n;i++){const [x0,z0]=p(i),[x1,z1]=p(i+1),L=Math.hypot(x1-x0,z1-z0);for(let j=1;j<=8;j++){const t=j/8,h=.2*L*Math.sin(pi*t);l.push([x0+(x1-x0)*t-(z1-z0)/L*h,z0+(z1-z0)*t+(x1-x0)/L*h])}}
+   for(const e of l){e[0]=Math.max(-w,Math.min(w,e[0]));e[1]=Math.min(e[1],H-.03)}
+   q.moveTo(-w,H);for(const e of l)q.lineTo(...e);q.lineTo(w,H);q.closePath()
+   cuspPlates.set(key,[new T.ExtrudeGeometry(q,{depth:.1,bevelEnabled:false}),new T.TubeGeometry(new T.CatmullRomCurve3(l.map(([x,y])=>new T.Vector3(x,y,0)),false,'catmullrom',.1),112,.011,5)])
+  }
+  const [plate,edge]=cuspPlates.get(key);plate.userData.part='gokhla';put(plate,mar,c,spring,d-.1,1,1,1);put(edge,giltM,c,spring,d+.002,1,1,1)
+  at(c-w,c+w,y0,top,.02,back,altarM)
+  for(const e of [-1,1])at(c+e*w-.006,c+e*w+.006,y0+.16,spring,d-.004,d+.008,giltM)
+ }
+ const ends=[from,...bays.flatMap(([c,w])=>[c-w,c+w]),to]
+ for(let i=0;i<ends.length;i+=2){
+  const p=ends[i],q=ends[i+1],w=q-p,m=(p+q)/2,foot=y0+.16,head=spring-.12;if(w<.02)continue
+  if(i===bare){at(p,q,y0,top,0,d);continue} // Behind the one pillar of a corner (lower.js).
+  at(p,q,y0,top,0,d);at(p-.012,q+.012,y0,foot,0,d+.035);at(p-.012,q+.012,head,spring,0,d+.035);at(p-.004,q+.004,head-.045,head-.02,0,d+.02,giltM)
+  if(w>.18){at(m-w*.27,m+w*.27,foot+.1,head-.12,d-.01,d+.016,vineM);for(const e of [-1,1])at(m+e*w*.36-.006,m+e*w*.36+.006,foot+.06,head-.08,d-.004,d+.008,giltM);at(m-w*.27,m+w*.27,spring+.05,top-.05,d-.01,d+.014,rosetteM)}
+  else if(w>.08)put(colonG,mar,m,foot,d+.01,.5,(head-foot)/1.8,.5)
+ }
+ at(c0,c1,top,top+.05,0,d+.05);at(c0,c1,top+.05,top+.19,0,d+.02,vineM);at(c0,c1,top+.19,top+.25,0,d+.09);at(c0,c1,top+.018,top+.032,d+.04,d+.056,giltM);at(c0,c1,top+.213,top+.227,d+.08,d+.096,giltM)
 }
 // Lamps of both mandirs, at the client's request for brighter interiors: polished brass and a bowl of lit glass, so that they read as lamps from below too.
 const giltM=surface(0xd9a35e),altarM=surface(0x7a2320),archM=surface(0xd9a35e),coveM=new T.MeshBasicMaterial({color:0xffd9a0}),glassM=new T.MeshBasicMaterial({vertexColors:true});glassM.color.multiplyScalar(2.6);reliefs.push([giltM],[archM])
@@ -284,7 +313,7 @@ for(const s of [-1,1]){
 // Flag and flagstaff after the client's photograph: a brass pole with collars, a square fluted cap, a chain with a bell at each corner of it,
 // and a long red and white dhwaja that hangs from an arm on its side, embroidered with a flower, a crescent, the swastika with its four dots and a lamp.
 // Lit live, so it takes no place in the light atlas. `put` places a piece in the frame of the spire it stands on; everything is drawn 3.745 high.
-const joined=parts=>{const pos=[],nor=[];for(let g of parts){if(g.index)g=g.toNonIndexed();for(const v of g.attributes.position.array)pos.push(v);for(const v of g.attributes.normal.array)nor.push(v)}const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(pos,3));o.setAttribute('normal',new T.Float32BufferAttribute(nor,3));o.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));return o}
+const joined=parts=>{const flat=parts.map(g=>g.index?g.toNonIndexed():g),chain=k=>{const all=new Float32Array(flat.reduce((n,g)=>n+g.attributes[k].array.length,0));let n=0;for(const g of flat){all.set(g.attributes[k].array,n);n+=g.attributes[k].array.length}return all},pos=chain('position'),nor=chain('normal');const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(pos,3));o.setAttribute('normal',new T.Float32BufferAttribute(nor,3));o.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));return o}
 const staffM=new T.MeshStandardMaterial({color:0xc99a45,metalness:.72,roughness:.32}),STAFF=(()=>{
  const parts=[],put=(g,x,y,z)=>{g.translate(x,y,z);parts.push(g)},turned=(rows,n,x,y,z)=>put(new T.LatheGeometry(rows.map(q=>new T.Vector2(...q)),n),x,y,z),slab=(x,y,z,w,h,d)=>put(new T.BoxGeometry(w,h,d),x,y,z)
  turned([[.05,.62],[.05,3.3]],16,0,0,0)
