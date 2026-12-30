@@ -60,7 +60,10 @@ function festoon(out,a,b,n,d,l,r=.055){
  const q=fabric(),y=deck+4.28;festoon(q,[31.45,y,-4.4],[31.45,y,4.4],7,.42,.42);for(const s of [-1,1])festoon(q,[26,y,s*4.55],[31.2,y,s*4.55],4,.42,.42)
  for(const s of [-1,1])festoon(q,[19.7-.72,deck+3.03,s*4.64],[19.7+.72,deck+3.03,s*4.64],3,.10,.10,.026)
  // The two side porches, under the eave.
- for(const s of [-1,1])festoon(q,[17.8,y,s*8.77],[21.6,y,s*8.77],4,.3,.34);q.done(squeeze0);onShip(false)
+ for(const s of [-1,1])festoon(q,[17.8,y,s*8.77],[21.6,y,s*8.77],4,.3,.34);q.done(squeeze0)
+ // The gate of the mandir inside the boat, on both faces.
+ {const o=fabric(),y=BOWSTAIR.low+2.26;for(const z of [HOLD.door+.35,HOLD.door-.33])festoon(o,[ENTRY.x-ENTRY.gate+.04,y,z],[ENTRY.x+ENTRY.gate-.04,y,z],3,.10,.10,.026);o.done()}
+ onShip(false)
  // Each shrine on the roof.
  for(const [cx,cz,co,si] of porches){const o=fabric(),at=(u,y,v)=>[cx+u*co+v*si,TERRACE+y,cz-u*si+v*co];festoon(o,at(-1.5,3.34,3.12),at(1.5,3.34,3.12),5,.13,.2,.04);o.done()}
 }

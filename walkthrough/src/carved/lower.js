@@ -158,6 +158,20 @@
  // The gate of the south room stands on the middle line, before the main murti, at the client's request. It is wider than the door of the room and has a gable.
  instance(gableG,mar,xe-.08,SILL+.27,0,1.9,.44,1.2,-pi/2);instance(kalashG,brass,xe-.12,SILL+.68,0,.1,.1,.1)
  blockM(G-H-.4,G+H+.4,HEAD+.02,HEAD+.22,z1-.16,z1);box(G,HEAD+.12,z1-.17,2*H+.6,.13,.04,vineM);blockM(G-H-.46,G+H+.46,HEAD+.22,HEAD+.29,z1-.24,z1);instance(gableG,mar,G,HEAD+.29,z1-.06,2.2,.42,1,pi)
+ // The gate of this mandir, at the client's request, in the design of the gates of the mandir on the deck (dvara.js) and as wide as they are, 5 ft: carved piers with guardians and dancers, a lintel with a seated figure and a crest of small shrines, on the side of the entrance and on that of the hall.
+ // Its two leaves with the brass tree of life stand open into the hall. ENTRY.gate (carve.mjs) is half its width, shared with the walking rules.
+ {
+  const w=2*ENTRY.gate,h=2.25,zf=z1+.06,zb=z1-.04,o={vine:.10,lintel:.2,crest:.5,closed:false},W=DOOR_LEAF,k=2.2/2.35
+  for(const s of [-1,1])blockM(...[G+s*ENTRY.gate,G+s*1.4].sort((a,b)=>a-b),FLOOR,HEAD,zb,zf);blockM(G-ENTRY.gate,G+ENTRY.gate,FLOOR+h,HEAD,zb,zf)
+  dvara((u,y,v,w,h,d,m,g=cube)=>instance(g,m,G+u,y,zf+v,w,h,d,0),w,h,FLOOR,{...o,pier:.23})
+  dvara((u,y,v,w,h,d,m,g=cube)=>instance(g,m,G-u,y,zb-v,w,h,d,pi),w,h,FLOOR,{...o,pier:.36})
+  const zc=zb-.27-W/2
+  for(const s of [-1,1]){
+   const x=ENTRY.gate+.05;box(G+s*x,FLOOR+.02+1.1,zc,.05,2.2,W,pinkS)
+   treeLeaf((u,y,v,w,h,d,m,g=cube)=>instance(g,m,G+s*(x-.025-v),y,zc+s*u,w,h*k,d,-s*pi/2),-s*W/2,FLOOR+.02,0,DVARA.trees.closed,s)
+   treeLeaf((u,y,v,w,h,d,m,g=cube)=>instance(g,m,G+s*(x+.025+v),y,zc-s*u,w,h*k,d,s*pi/2),s*W/2,FLOOR+.02,0,DVARA.trees.closed,-s)
+  }
+ }
  // Where the stair starts, in the side of the entrance: a carved lintel between the stone posts of the two doors.
  {const [p,q]=HOLD.mouth,x=inner[0][0];blockM(x-.33,x+.15,WAY-.02,HEAD,p,q);box(x-.34,(WAY+HEAD)/2-.01,(p+q)/2,.04,HEAD-WAY-.05,q-p-.1,vineM);}
  // ---- The two rooms: white marble with a carved plinth and a band under the ceiling. What they are for is not decided, so both stand empty.

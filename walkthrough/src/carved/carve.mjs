@@ -148,18 +148,18 @@ export const ROAD_GATE=+(GATE+1.8288).toFixed(4)
 // `head` is the height of the ceiling in the passage behind it and `front` the face of its stone frame. Heights are those of a deck at 8.16 (see `course`).
 export const DOOR={x:GATE,half:1.2,head:3.95,front:8.74,back:6.86}
 // The door of the lower mandir, right behind the ship's door. The foot of the stair lies between the two, on the side towards the bow.
-export const ENTRY={x:GATE,half:1.2}
-// The stair inside the ship, in metres above its foot, 6 ft wide. The client had the ship's door moved to the middle of the ship and wants the opening in the deck beside the porch of the main mandir. A straight stair from that door would come out through the hull at the bow, so it is folded:
-// `first` risers along the hull from x = foot to a landing (land0 to land1); `second` risers on in the same lane to x = top1; a landing up to x = far, where one turns round; a level passage back towards the stern, over the rooms in the lane beside it (`side`: its z) and past the end wall of the mandir's hall (x = cross) over the first landing; and at its end (x = back) `third` risers up to the deck, towards the bow.
-// The client wants to come out facing the bow, 2 m, then another foot and then 5 ft (1.524 m) more nearer to the stern than before, and chose a last flight 5 ft wide for it: the passage beside it needs the rest of the room inside the hull.
-// `slab` is how thick the floor of the passage is and `edge` its end over the second flight.
+// `gate` is half the clear width of the carved gate in it (lower.js): 5 ft, as the client chose for the gates of the mandir on the deck.
+export const ENTRY={x:GATE,half:1.2,gate:.762}
+// The stair inside the ship, in metres above its foot, 6 ft wide. The client chose the place of the opening in the deck on a plan, close to the ship's door, wants to come out facing the bow and allowed a passage inside for it:
+// `first` risers along the hull from x = foot to a level stretch (land0 to land1); `second` risers on in the same lane to x = top1; a landing up to x = far, where one turns round; `back` risers towards the stern in the lane beside the second room (`side`: its z; it begins at x = cross, past the end wall of the mandir's hall); from there a level passage over the first flight to x = west; and `third` risers up to the deck, towards the bow, beside that passage.
+// `slab` is how thick the floor of the passage is and `end` the z of the wall along the hull at x = far, where the hull is narrower.
 // open is the closed end, towards the stern, of the opening in the deck, top the ceiling, pass the ceiling of the rooms.
-// The last flight is curved, at the client's request, so that it and its opening lie against the ship's railing all the way. The inner face of the railing there is a circle of 35.02 m round (cx, cz), true to 3 mm, and `well` is a flight round the same point: `r` to its middle line, `a0` the angle at its first step, `run` the tread on the middle line.
-// `inner` is the outer face of the wall beside the passage, `outer` the line of the wall along the hull, `half` from the middle line to the edge of the opening, `length` the way from the first step to the deck, `lap` how far the opening reaches back over the landing, and `under` the place from which the flight counts on the level 'stair' (walk.js). wellPoint gives the place s metres up the flight and o metres to the side of the railing.
-export const wellPoint=(s,o,{cx,cz,r,a0}=BOWSTAIR.well)=>{const a=a0+s/r;return [cx+(r+o)*Math.sin(a),cz+(r+o)*Math.cos(a)]}
+// The last flight is curved, at the client's request, so that it and its opening lie against the ship's railing all the way. The inner face of the railing there is a circle of 35.02 m round (cx, cz), true to 3 mm, and `well` is a flight round the same point: `r` to its middle line, `a0` the angle at its first step, `dir` 1 because it climbs towards the bow, `run` the tread on the middle line.
+// `inner` is the back of the wall beside the flight, `outer` the line of the wall along the hull, `half` from the middle line to the edge of the opening, `length` the way from the first step to the deck, `lap` how far the opening reaches back over the landing, and `under` the place from which the flight counts on the level 'stair' (walk.js). wellPoint gives the place s metres up the flight and o metres to the side of the railing.
+export const wellPoint=(s,o,{cx,cz,r,a0,dir}=BOWSTAIR.well)=>{const a=a0+dir*s/r;return [cx+(r+o)*Math.sin(a),cz+(r+o)*Math.cos(a)]}
 export const BOWSTAIR=(()=>{
- const low=.68*K,tread=.28,first=14,second=14,third=16,to=v=>+v.toFixed(4),rise=(DECK-low)/(first+second+third),foot=to(ENTRY.x+1.55),land0=to(foot+(first-1)*tread),cross=27.22,land1=28.85,top1=to(land1+(second-1)*tread),turn=24.121,run=.286,r=34.199,cx=23.976,length=to((third-1)*run),well={cx,cz:-26.79,r,a0:Math.asin((turn-cx)/r),run,length,inner:.822,outer:.802,half:.762,lap:.08,under:.9}
- return {low,rise,tread,first,second,third,foot,land0,cross,land1,top1,far:33.95,back:22.721,slab:.12,edge:to(land1-.06),side:[2.74,4.7],mid:low+first*rise,high:low+(first+second)*rise,well,out:to(wellPoint(length,0,well)[0]),open:to(turn-.08),top:7.3,pass:3.94,clear:cross}
+ const low=.68*K,tread=.28,first=14,second=7,back=7,third=16,to=v=>+v.toFixed(4),rise=(DECK-low)/(first+second+back+third),foot=to(ENTRY.x+1.55),land0=to(foot+(first-1)*tread),land1=29.05,top1=to(land1+(second-1)*tread),turn=24.121,run=.286,r=34.054,cx=23.976,length=to((third-1)*run),well={cx,cz:-26.79,r,a0:Math.asin((turn-cx)/r),dir:1,run,length,inner:.96,outer:.928,half:.9144,lap:.08,under:.9}
+ return {low,rise,tread,first,second,back,third,foot,land0,land1,top1,far:to(top1+1.83),end:6.5,cross:27.22,west:22.6,slab:.12,side:[2.74,4.7],mid:low+first*rise,turnY:low+(first+second)*rise,high:low+(first+second+back)*rise,well,out:to(wellPoint(length,0,well)[0]),open:to(turn-.08),top:7.3,pass:3.94,clear:top1}
 })()
 // The staircase from the forecourt to the ship's door (approach.js): one straight flight of `count` risers from the sill of the door (z1) towards the main gate, `half` metres to either side.
 // The client asked for a width of 6 ft (1.83 m), which is what is clear between the railings, then for the stair to come straight towards the gate, and then for the landing before the door to go and the flight to stand back against the ship, and then for it to be as short as possible: 20 risers of 18.5 cm and treads of 25 cm, 4.75 m long. The client then asked for 17 ft (5.18 m), so the treads are 27.3 cm. Its foot is at z = 13.92. The paving of the forecourt lies at -.012, and the risers are counted from there, so that all of them are equal.
@@ -169,7 +169,7 @@ export const APPROACH={x:DOOR.x,top:RISE+BOWSTAIR.low,rise:(RISE+BOWSTAIR.low+.0
 // Outlines are lists of x and z that run clockwise on the map. `room` is the hall, from the corner of the south side wall past the idols and up the far side to the wall of the rooms, then back along the wall of its door. That wall stands
 // further in than the west part of the south side (from x = step on), because the stair runs behind it along the hull. `cells` are the rooms, north and south, and `gate` the distance of their doors from the middle line. The south room widens to the hull where the stair is high enough.
 // `inner` and `outer` are the two walls of the stair, from the ship's door to the bow, 1.96 m apart before their marble and 6 ft (1.83 m) between it. `door` is the wall in which the mandir's own door stands, `mouth` where the stair starts behind the ship's door.
-// `hall` is the outline of hall and rooms for walking, `way` that of the foot of the stair behind the side door, `lane` that of the stair up to its last flight.
+// `hall` is the outline of hall and rooms for walking, `way` that of the foot of the stair behind the side door, `lane` that of the first two flights with the landing between them.
 // Then the line the idols and domes stand on, how far the two rows of pillars are from it, their places along the ship, and the height the hull is hollowed to.
 // The outline stays 14 cm or more inside the hull at floor level, which narrows towards the bow (beam).
 export const HOLD=(()=>{
@@ -177,34 +177,34 @@ export const HOLD=(()=>{
  const room=[[14.4,wall],[8,4.85],[8,-4.85],[14.4,-wall],[end,-wall],[end,door],[step,door],[step,wall]]
  const tail=[[31,6],[33,5.45],[35,4.7],[37,3.67],[38.6,2.45]],bow=tail.at(-1)[0]
  const cells=[[[28.4,part-.1],[28.4,-wall],[29.3,-wall],...tail.map(([x,z])=>[x,-z]),[bow,part-.1]],[[28.4,2.55],[28.4,part+.1],[bow,part+.1],[bow,2.45],[37,3.67],[35.2,4.6],[35.2,2.55]]]
- // The inner wall ends where the hall does; `lane` goes round the flights, the upper landing and the lane of the passage. `upper` is the floor of the passage with both its landings, up to the first step of the last flight: it lies over the first flight and the first landing.
- const {cross,far,side,back,edge,top1,well}=BOWSTAIR,inner=[[D1,mouth[0]],[cross-SHIP,mouth[0]]],outer=[[D1,mouth[1]],[top1-SHIP,mouth[1]],[far-SHIP,6.3]]
- const bend=(s0,s1,o)=>Array.from({length:7},(_,i)=>wellPoint(s0+(s1-s0)*i/6,o,well)),along=(x,o)=>(Math.asin((x-well.cx)/(well.r+o))-well.a0)*well.r,rim=bend(0,along(back,well.outer),well.outer),nook=bend(along(edge,-well.inner),0,-well.inner)
- const upper=[[back,mouth[0]],[cross,mouth[0]],[cross,side[0]],[far,side[0]],[far,6.3],[top1,mouth[1]],[top1,side[1]],[edge,side[1]],...nook,...rim]
+ // `upper` is the passage over the first flight, from the way back to the first step of the last flight, and `turning` the landing where one turns round.
+ const {land1,top1,far,end:EZ,cross,west,side:[W0,W1],well}=BOWSTAIR,inner=[[D1,mouth[0]],[top1-SHIP,mouth[0]]],outer=[[D1,mouth[1]],[top1-SHIP,mouth[1]]],along=(x,o)=>(Math.asin((x-well.cx)/(well.r+o))-well.a0)*well.r
+ const bend=(a,b,o)=>Array.from({length:7},(_,i)=>wellPoint(a+(b-a)*i/6,o,well)),upper=[[west,mouth[0]],[cross,mouth[0]],[cross,W0],[land1+.1,W0],[land1+.1,W1],[land1-.1,W1],...bend(along(land1-.1,-well.inner),0,-well.inner),...bend(0,along(west,well.outer),well.outer)],turning=[[top1-.1,W0],[far,W0],[far,EZ],[top1,mouth[1]],[top1-.1,mouth[1]]]
  // Hall and rooms in one line: into each room through its door and out again.
  const [[b0,a0],[c0,c1]]=gates,[n,m]=cells,rooms=[...room.slice(0,5),[end,b0],[28.4,b0],...n.slice(1),n[0],[28.4,a0],[end,a0],[end,c0],[28.4,c0],...m.slice(1),m[0],[28.4,c1],[end,c1],...room.slice(5)]
- const way=[[D0,door],[D1,door],[D1,mouth[0]],[foot,mouth[0]],[foot,mouth[1]],[D0,mouth[1]]],lane=[...inner,[cross-SHIP,side[0]],[far-SHIP,side[0]],...outer.slice().reverse()],turn=Math.atan2(1.55,6.4),c=Math.cos(turn),s=Math.sin(turn)
+ const way=[[D0,door],[D1,door],[D1,mouth[0]],[foot,mouth[0]],[foot,mouth[1]],[D0,mouth[1]]],lane=[...inner,...outer.slice().reverse()],turn=Math.atan2(1.55,6.4),c=Math.cos(turn),s=Math.sin(turn)
  // One shrine stands flat against each side wall, `at` metres along it from the back wall: close to the five, at the client's request (it was 4.95). The altar of the five turns the corners and runs on under both, `end` metres along each side wall and `deep` out from it.
  // `niches` has the middle of the back of each, and the way it faces.
  const arm={at:1.4,end:2.6,deep:.72},niches=[arm.at].flatMap(u=>[[8+u*c,-4.85-u*s,turn],[8+u*c,4.85+u*s,Math.PI-turn]])
  // All of it is drawn at the ship's first place and moved with it here.
  const line=l=>l.map(([x,...k])=>[aft(x),...k])
- return {room:line(room),cells:cells.map(line),gates,inner:line(inner),outer:line(outer),mouth,door,step:aft(step),hall:line(rooms),way:line(way),lane:line(lane),upper,wall,end:aft(end),axis:0,row:2.35,posts:[13.85,18.55,23.25,27.95].map(aft),top:6.9,arm,niches:line(niches)}
+ return {room:line(room),cells:cells.map(line),gates,inner:line(inner),outer:line(outer),mouth,door,step:aft(step),hall:line(rooms),way:line(way),lane:line(lane),upper,turning,wall,end:aft(end),axis:0,row:2.35,posts:[13.85,18.55,23.25,27.95].map(aft),top:6.9,arm,niches:line(niches)}
 })()
 // Shader text that sets `lifted` for all white marble inside the hull: the mandir, its two rooms, the way in and the whole stair. The edge of this place must never cross a surface one can see, or a step shows two colours: it follows the walls,
 // and on the last flight, which lies under the open sky, it fades out over the first 3.5 m of the climb. The hull outside stays out of it.
 const IN_SHIP=(()=>{
- const n=v=>(+v).toFixed(3),{well,back,far,side,high}=BOWSTAIR,[Z0,Z1]=HOLD.mouth,k=DECK/8.16,bow=[[aft(31),6.42],[aft(33),5.55],[aft(35),4.8],[aft(37),3.77],[aft(38.6),2.55]],D0=HOLD.way[0][0]-.05
+ const n=v=>(+v).toFixed(3),{well,far,cross,west,side,out,high}=BOWSTAIR,[Z0,Z1]=HOLD.mouth,k=DECK/8.16,bow=[[aft(31),6.42],[aft(33),5.55],[aft(35),4.8],[aft(37),3.77],[aft(38.6),2.55]],D0=HOLD.way[0][0]-.05
  const edge=bow.slice(1).map(([x,z],i)=>`if(p.x>${n(bow[i][0])})side=mix(${n(bow[i][1])},${n(z)},(p.x-${n(bow[i][0])})/${n(x-bow[i][0])});`).join('')
  return `{vec3 p=wPos;if(p.y>${n(RISE+.5)}&&p.y<${n(DECKTOP-.02)}&&p.x>${n(HOLD.room[1][0]-.05)}&&p.x<${n(bow.at(-1)[0]+.12)}){
    float side=${n(HOLD.wall+.02)};${edge}
    if(p.y<${n(DECKTOP-.7)}&&abs(p.z)<side)lifted=1.;
    if(p.z>${n(HOLD.door-.2)}&&p.z<${n(Z1+.07)}&&p.x>${n(D0)}&&p.x<${n(far+.1)}&&p.y<${n(RISE+BOWSTAIR.top+.06)})lifted=1.;
    if(abs(p.x-${n(DOOR.x)})<${n(DOOR.half+.02)}&&p.z>${n(HOLD.door-.2)}&&p.z<${n(DOOR.front-.005)}&&p.y<${n(RISE+(DOOR.head+.02)*k)})lifted=1.;
+   if(p.x>${n(cross-.1)}&&p.x<${n(far+.1)}&&p.z>${n(side[0]-.05)}&&p.z<${n(Z0+.2)}&&p.y<${n(RISE+BOWSTAIR.top+.06)})lifted=1.;
    vec2 c=p.xz-vec2(${n(well.cx)},${n(well.cz)});float r=length(c);
-   if(p.y>${n(RISE+high-.6)}&&p.x>${n(back-.15)}&&p.x<${n(far+.1)}&&p.z>${n(side[0]-.05)}&&r<${n(well.r+.86)}){
+   if(p.y>${n(RISE+high-.6)}&&p.x>${n(west-.1)}&&p.x<${n(out+.5)}&&p.z>${n(side[0]-.05)}&&r<${n(well.r+well.half+.1)}){
     float s=(atan(c.x,c.y)-${n(well.a0)})*${n(well.r)};lifted=1.;
-    if(r>${n(well.r-.8)}&&p.y>${n(RISE+high-.3)}+s*${n(BOWSTAIR.rise/well.run)})lifted=1.-smoothstep(0.,3.5,s);
+    if(r>${n(well.r-well.half-.04)}&&p.y>${n(RISE+high-.3)}+s*${n(BOWSTAIR.rise/well.run)})lifted=1.-smoothstep(0.,3.5,s);
    }}}`
 })()
 export function carveCampus(s){
@@ -220,18 +220,18 @@ const strakeAt=[0];for(let i=0;i<90;i++)strakeAt.push(strakeAt[i]+Math.hypot(per
 // The hull is built up from solid layers. Each one leaves out what the hall, its door and the deck opening need.
 function course(y,h,k,m){
  let line=perimeter.map(([x,z])=>[MIDSHIP+(x-MIDSHIP)*k,z*k]),hole
- const mid=y+h/2,{low,rise,foot,land0,land1,top1,mid:M,high,tread,top,pass,well}=BOWSTAIR,S=well.half+.05,D0=DOOR.x-DOOR.half-.15,D1=DOOR.x+DOOR.half+.15,holes=[]
- // Each layer is hollow as far as the steps in it, and over a landing to the end of it: along the two flights, then over the passage and the last flight.
- const t=y+h,{cells,outer,mouth:[Z0,Z1]}=HOLD,{cross,far,back,side:[W0,W1]}=BOWSTAIR,E1=ENTRY.x+ENTRY.half+.15,up=Math.min(well.length,Math.max(0,((t-high)/rise+1)*well.run))
+ const mid=y+h/2,{low,rise,foot,land0,land1,top1,far,end:EZ,cross,west,side:[W0,W1],mid:M,turnY,high,tread,top,pass,well}=BOWSTAIR,S=well.half+.05,D0=DOOR.x-DOOR.half-.15,D1=DOOR.x+DOOR.half+.15,holes=[]
+ // Each layer is hollow as far as the steps in it, and over a landing to the end of it: along the first flight, along the second one, over the landing where one turns round and back up the third flight, and at last over the upper landing and up the last flight.
+ const t=y+h,{cells,mouth:[Z0,Z1]}=HOLD,E1=ENTRY.x+ENTRY.half+.15,up=Math.min(well.length,Math.max(0,((t-high)/rise+1)*well.run))
  const arc=(s0,s1,o)=>s0===s1?[wellPoint(s0,o)]:Array.from({length:13},(_,i)=>wellPoint(s0+(s1-s0)*i/12,o))
  let stairs
  if(t<=M-.06){const reach=Math.min(land0,foot+((t-low)/rise+1)*tread);stairs=[[E1,Z0],[reach,Z0],[reach,Z1],[E1,Z1]]}
- else if(t<=high-.06){const reach=Math.min(top1,land1+((t-M)/rise+1)*tread);stairs=[[E1,Z0],[reach,Z0],[reach,Z1],[E1,Z1]]}
+ else if(t<=turnY-.06){const reach=Math.min(top1,land1+Math.max(0,((t-M)/rise+1)*tread));stairs=[[E1,Z0],[reach,Z0],[reach,Z1],[E1,Z1]]}
+ else if(t<=high-.06){const reach=Math.max(land1,top1-Math.max(.05,((t-turnY)/rise+1)*tread));stairs=[[E1,Z0],[top1,Z0],[top1,W1],[reach,W1],[reach,W0],[far,W0],[far,EZ],[top1,Z1],[E1,Z1]]}
  else{
-  // The hollow of the last flight and that of the lane along the hull are one: it leaves the lane where the end of the steps crosses its side.
-  const p=wellPoint(up,well.outer),q=wellPoint(up,-well.inner),k=(p[1]-Z1)/(p[1]-q[1]),s0=(Math.asin((back-well.cx)/(well.r+well.outer))-well.a0)*well.r
-  stairs=[[E1,Z0],[cross,Z0],[cross,W0],[far,W0],...outer.slice(1).reverse(),[p[0]+(q[0]-p[0])*k,Z1],...arc(up,s0,well.outer),[back,Z1],[E1,Z1]]
-
+  // The hollow of the last flight and that of the stairwell are one: it leaves the lane along the hull where the end of the steps crosses its side.
+  const a=well.a0+up/well.r,x=well.cx+Math.tan(a)*(Z1-well.cz),s0=(Math.asin((west-well.cx)/(well.r+well.outer))-well.a0)*well.r
+  stairs=[[E1,Z0],[cross,Z0],[cross,W0],[far,W0],[far,EZ],[top1,Z1],[Math.min(x,top1-.1),Z1],...arc(up,s0,well.outer),[west,Z1],[E1,Z1]]
  }
  if(y>top)hole=[...arc(-well.lap,well.length,-S),...arc(well.length,-well.lap,S)]
  else if(mid>pass){holes.push(stairs);if(y<HOLD.top)holes.push(HOLD.room)}
@@ -316,7 +316,7 @@ function instance(g,m,`)
  s=swap(s,"gallery?'Upper gallery'","roomAt(x,z)?roomAt(x,z)[6]:!gallery&&outerStep(x,z)!==null?'Steps to the ship':gallery==='stair'?(aloft||x>BOWSTAIR.foot&&x<BOWSTAIR.clear&&z>HOLD.mouth[0]?'Ship staircase':inside(HOLD.cells[0],x,z)?'Room 1 in the ship':inside(HOLD.cells[1],x,z)?'Room 2 in the ship':z>HOLD.door?'Ship entrance':'Lower mandir'):gallery==='top'&&onBridge(x,z)?'Bridge to the ship':climb.s?'Staircase':gallery==='top'&&!aboard(x,z)?'Shrine terrace':gallery==='high'?'Upper terrace':gallery===2?'Second floor':gallery&&gallery!=='top'?'First floor':!gallery&&houseOf(0,x,z)?'Ground floor'")
  // Walking on the plan's floors, stairs, roofs and grounds is in walk.js.
  s=cut(s,'function height(x,z){','function locationLabel(){',part('walk.js').replace('HOLD_DATA',JSON.stringify(HOLD)).replace('BOWSTAIR_DATA',JSON.stringify(BOWSTAIR)).replace('APPROACH_DATA',JSON.stringify(APPROACH)))
- s=swap(s,' const {x,z,y}=camera.position\n'," const {x,z,y}=camera.position\n if(mode==='walk'&&!gallery&&y>deckTop&&aboard(x,z))gallery='top'\n if(mode==='walk'){\n  if(gallery==='stair'&&inWell(x,z)&&wellAt(x,z)[0]>.5&&wellAt(x,z)[0]<BOWSTAIR.well.under&&over)gallery='top'\n  else if(gallery==='top'&&inWell(x,z)&&wellAt(x,z)[0]<.2){gallery='stair';aloft=over=true}\n  else if(gallery==='stair'){if(x>BOWSTAIR.top1&&inside(HOLD.lane,x,z))over=z<BOWSTAIR.side[1]||over&&z<HOLD.mouth[0];else over=over&&(inside(HOLD.upper,x,z)||inWell(x,z));aloft=over||x>BOWSTAIR.cross&&inside(HOLD.lane,x,z)}\n  else over=false\n  if(!gallery&&atDoor(x,z)&&z<8.2)[gallery,aloft,over]=['stair',false,false]\n  else if(gallery==='stair'&&!aloft&&atDoor(x,z)&&z>8.6)gallery=false\n  changeLevel(x,z)\n }\n")
+ s=swap(s,' const {x,z,y}=camera.position\n'," const {x,z,y}=camera.position\n if(mode==='walk'&&!gallery&&y>deckTop&&aboard(x,z))gallery='top'\n if(mode==='walk'){\n  if(gallery==='stair'&&inWell(x,z)&&wellAt(x,z)[0]>.5&&wellAt(x,z)[0]<BOWSTAIR.well.under&&over)gallery='top'\n  else if(gallery==='top'&&inWell(x,z)&&wellAt(x,z)[0]<.2){gallery='stair';aloft=over=true}\n  else if(gallery==='stair'){const {land0,land1,side}=BOWSTAIR,beside=z<side[1]+.1;over=x>land1&&(inside(HOLD.turning,x,z)||beside&&z>side[0])?beside||over&&inWell(x,z)&&wellAt(x,z)[0]<BOWSTAIR.well.under+.3:over&&(inside(HOLD.upper,x,z)||inWell(x,z));aloft=over||x>land0&&inside(HOLD.lane,x,z)||inside(HOLD.turning,x,z)}\n  else over=false\n  if(!gallery&&atDoor(x,z)&&z<8.2)[gallery,aloft,over]=['stair',false,false]\n  else if(gallery==='stair'&&!aloft&&atDoor(x,z)&&z>8.6)gallery=false\n  changeLevel(x,z)\n }\n")
  s=swap(s,"'garden','gf','ff']","'garden','gf','ff','roof']")
  s=swap(s,"$('ff').onclick=","$('roof').onclick=()=>{fade();change('walk');gallery='top';camera.position.set(-2,terrace.y+1.65,-16.2);yaw=-1.5;pitch=.05;look();locationLabel();$('roof').classList.add('active')}\n$('ff').onclick=")
  s=swap(s,"'Drag to pan  ·  Scroll to zoom':'Drag to orbit  ·  Right-drag to pan  ·  Scroll to zoom'","'Drag or WASD to move  ·  Scroll to zoom':'Drag to turn  ·  WASD or arrow keys to move  ·  Q and E for down and up  ·  Scroll to zoom'")
@@ -400,7 +400,7 @@ function paintable(s){
  return s
 }
 // The furnished rooms, in this order. ROOMS=monks,school builds only those files, for work on one of them.
-export const ROOM_FILES=['pieces','monks','dining','school','clinic','wellness','repeats']
+export const ROOM_FILES=['pieces','monks','dining','school','clinic','wellness','repeats','boards']
 // The rooms and passages of the plan, with their clear rectangles, as rooms/shell.js needs them.
 const zonesOf=()=>JSON.stringify(JSON.parse(read('../../tests/architecture/rooms.json')).rooms.map(q=>[q.floor,q.name,...q.clear]))
 function roomSource(){

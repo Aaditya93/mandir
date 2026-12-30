@@ -45,7 +45,7 @@ const SHORE={x:22.86,a:21.9,b:8.2,n:2.6},inRock=(x,z,d=0)=>Math.pow(Math.abs(x-S
  const n=g.attributes.normal;for(let j=0;j<R;j++){const a=j,b=NU*R+j,v=new T.Vector3(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize();for(const i of [a,b])n.setXYZ(i,v.x,v.y,v.z)}
  g.type='LoftGeometry';g.metres=[L,RISE+1];g.userData.part='mountain'
  // The artwork and its normals share a separate UV set from the baked light.
- const m=finish('pilgrimage',1,1,0xe2dcd5,.95,.9)
+ const m=finish('pilgrimage',1,1,0xffffff,.95,.9)
  for(const t of [m.map,m.normalMap]){t.channel=1;t.wrapT=T.ClampToEdgeWrapping}
  m.vertexColors=true;m.userData.shipRock=true
  const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;scene.add(o)

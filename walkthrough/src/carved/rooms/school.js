@@ -457,7 +457,6 @@
   r.slab(M.teak,45.42,1.74,-31.91,.78,.032,.19);for(const s of [-1,1])r.shape('ear',()=>limb([[0,.0,-.02],[0,.0,.14]],[[.024,.03]]),M.teak,45.42+s*.3,1.71,-31.96);for(let k=0;k<4;k++){r.shape('jar',()=>null,jars[[0,2,3,1][k]],45.16+k*.17,1.772,-31.91);r.shape('jarlid',()=>null,M.brassy,45.16+k*.17,1.940,-31.91)}
   r.towel(45.03,1.5,-29.12,pi/2,linen());r.place(45.03,-29.12,pi/2,()=>{box(hemM(.09),0,.985,.104,.40,.09,.004);box(M.indigo,0,1.10,.103,.40,.012,.004)})
   r.frame(46.3,1.45,-27.94,pi,1.1,.65,chart(['भोजन शुद्धि','पानी छान कर पिएँ']))
-  r.sign(48.42,2.5,-27.78,0,'रसोई','Kitchen',.9)
   // A flat blind with flowering sprigs between two printed borders, drawn up in folds.
   r.place(46.92,-32.01,0,()=>{rod(M.brassy,-1.30,2.80,.09,.03,2.60,0,-pi/2);for(const s of [-1,1]){ball(M.brassy,s*1.32,2.772,.09,.058);box(M.brassy,s*1.22,2.79,.045,.02,.022,.09)}
    const w=2.42,art=paint('valance',2048,440,(c,W,H)=>{fill(c,'#efe4ca',0,0,W,H);for(const y of [.015,.80]){const h=H*.145;fill(c,'#2f4068',0,H*y,W,h*.12);fill(c,'#2f4068',0,H*y+h*.88,W,h*.12);const n=46;for(let i=0;i<n;i++){c.fillStyle=i%2?'#7a2b37':'#2f4068';const x=W*(i+.5)/n,s=h*.30,m=H*y+h*.5;c.beginPath();c.moveTo(x,m-s);c.lineTo(x+s*1.1,m);c.lineTo(x,m+s);c.lineTo(x-s*1.1,m);c.fill()}}for(let i=0;i<6;i++)sprig(c,W*(i+.5)/6,H*.785,H*.60,'#2f4068','#7a2b37')},1)

@@ -305,7 +305,6 @@
   r.place(-7.8,-14.68,0,()=>{box(teakCarved,0,0,0,.34,.75,.28);box(M.teak,0,.75,0,.46,.34,.36);box(M.brassy,0,1.09,0,.48,.03,.38);box(M.black,0,1.121,0,.18,.004,.025);r.wall(r.picture(.4,.2,saying('दान पेटी','Donation box')),0,.82,.182,.4,.2);r.solid(0,0,.46,.36)})
   const panel=(x,z,a)=>fresco(r,x,1.10,z,a,picture(r,'spray',.80,1.12),.80,1.20,{rise:.42,e:.05,d:.03})
   panel(-10.55,-14.95,0);panel(-3.35,-12.4,-pi/2);panel(-3.35,-8.45,-pi/2)
-  r.sign(-6.17,2.5,-14.95,0,'वैयावच्च केन्द्र','Vaiyavach Kendra',1.6)
   r.fan(-11.2,-9.6);r.fan(-5.5,-10.0);r.fan(-10.2,-13.2)
   for(const x of [-11.30,-6.55])r.sconce(x,1.95,-6.93,pi);r.sconce(-14.36,1.95,-8.1,pi/2);r.sconce(-3.35,1.95,-11.85,-pi/2)
   drapes(r,-12.65,-6.93,pi,1.5,M.cream);drapes(r,-5.1,-6.93,pi,1.5,M.cream)

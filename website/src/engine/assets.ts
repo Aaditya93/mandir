@@ -78,7 +78,7 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "inlay_diamond.jpg": "/model/inlay_diamond.a98eadaa.jpg",
     "jala.jpg": "/model/jala.3ab5bc73.jpg",
     "jangha.jpg": "/model/jangha.8e015755.jpg",
-    "lightmap.jpg": "/model/lightmap.43287bc4.jpg",
+    "lightmap.jpg": "/model/lightmap.fb70e5a5.jpg",
     "lime_plaster.jpg": "/model/lime_plaster.2dbfcd8e.webp",
     "lime_plaster_n.jpg": "/model/lime_plaster_n.5acf0d74.jpg",
     "lime_plaster_orm.jpg": "/model/lime_plaster_orm.b15e0cf8.jpg",
@@ -116,9 +116,9 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "parshva-figure-outline.png": "/model/parshva-figure-outline.983b6f7d.png",
     "parshva-figure-sides.json": "/model/parshva-figure-sides.2614580f.json",
     "parshva-figure.jpg": "/model/parshva-figure.3cc0ab86.webp",
-    "pilgrimage.bin": "/model/pilgrimage.ada106ac.bin",
-    "pilgrimage.jpg": "/model/pilgrimage.a3fd6fb7.webp",
-    "pilgrimage_n.jpg": "/model/pilgrimage_n.4df72fbc.jpg",
+    "pilgrimage.bin": "/model/pilgrimage.c369c3a4.bin",
+    "pilgrimage.jpg": "/model/pilgrimage.f02d6733.jpg",
+    "pilgrimage_n.jpg": "/model/pilgrimage_n.87f0ed1d.jpg",
     "plan.png": "/model/plan.f2ea9f14.webp",
     "plant.bin": "/model/plant.bf4df21e.bin",
     "plant.jpg": "/model/plant.7673a3e0.webp",
@@ -231,7 +231,7 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "inlay_diamond.jpg": "/model/inlay_diamond.c04574d3.webp",
     "jala.jpg": "/model/jala.e2102220.jpg",
     "jangha.jpg": "/model/jangha.6deeeb61.jpg",
-    "lightmap.jpg": "/model/lightmap.c5d20ab3.jpg",
+    "lightmap.jpg": "/model/lightmap.f3be2d4c.jpg",
     "lime_plaster.jpg": "/model/lime_plaster.fbebb6b0.webp",
     "lime_plaster_n.jpg": "/model/lime_plaster_n.a4e8c107.jpg",
     "lime_plaster_orm.jpg": "/model/lime_plaster_orm.a8304846.jpg",
@@ -269,9 +269,9 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "parshva-figure-outline.png": "/model/parshva-figure-outline.983b6f7d.png",
     "parshva-figure-sides.json": "/model/parshva-figure-sides.2614580f.json",
     "parshva-figure.jpg": "/model/parshva-figure.5c0860c6.webp",
-    "pilgrimage.bin": "/model/pilgrimage.ada106ac.bin",
-    "pilgrimage.jpg": "/model/pilgrimage.5bef7ff2.webp",
-    "pilgrimage_n.jpg": "/model/pilgrimage_n.50a8bb27.jpg",
+    "pilgrimage.bin": "/model/pilgrimage.c369c3a4.bin",
+    "pilgrimage.jpg": "/model/pilgrimage.61d043af.webp",
+    "pilgrimage_n.jpg": "/model/pilgrimage_n.e9857e4c.jpg",
     "plan.png": "/model/plan.f2ea9f14.webp",
     "plant.bin": "/model/plant.bf4df21e.bin",
     "plant.jpg": "/model/plant.f910a064.webp",
@@ -343,7 +343,7 @@ export const assets: { full: Record<string, string>; low: Record<string, string>
     "vidyadevi-b.bin"
   ],
   "bytes": {
-    "full": 43573553,
-    "low": 17874154
+    "full": 42423001,
+    "low": 17561803
   }
 }

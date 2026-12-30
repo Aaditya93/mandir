@@ -53,7 +53,7 @@ function record() {
    swap('lots.get(k).all.push(frames.at(-1).clone().multiply(tmp.matrix))}', 'const W=frames.at(-1).clone().multiply(tmp.matrix);lots.get(k).all.push(W);REC.part(o,g,m===blotMaterial,W)}')
    swap('Object.assign(r,furniture(r));build(r)', 'Object.assign(r,furniture(r));REC.wrap(o,r);build(r)')
   }
-  if (f === 'repeats') {if (!s.includes('zones=ZONES')) throw Error('furniture.mjs: repeats.js changed, cannot find zones=ZONES'); s = s.replace('zones=ZONES', () => 'zones=' + JSON.stringify(zones))}
+  if (f === 'repeats' || f === 'boards') {if (!s.includes('zones=ZONES')) throw Error('furniture.mjs: ' + f + '.js changed, cannot find zones=ZONES'); s = s.replace('zones=ZONES', () => 'zones=' + JSON.stringify(zones))}
   if (f === 'fixtures') s = s.replace('CELLS', () => JSON.stringify(cells))
   const from = code.split('\n').length; code += s + '\n'; lines.push([from, f])
  }

@@ -14,7 +14,7 @@ function dvaraLight(){for(const [m,out,hall] of [[sculptM,'vec3(1.86,1.62,1.32)'
   dvaraAt=(modelMatrix*vec4(transformed,1.)).xyz;
   #endif`)
   s.fragmentShader='varying vec3 dvaraAt;\n'+s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-  {vec3 tone=dvaraAt.x>13.08&&dvaraAt.x<23.68&&abs(dvaraAt.z)<4.?${hall}:${out},l=vec3(.3,.5,.2);
+  {vec3 tone=dvaraAt.x>13.08&&dvaraAt.x<23.68&&abs(dvaraAt.z)<4.||dvaraAt.y>${(RISE+.3).toFixed(2)}&&dvaraAt.y<${(deckTop-1).toFixed(2)}&&abs(dvaraAt.z)<5.6?${hall}:${out},l=vec3(.3,.5,.2);
    vec3 own=max(material.diffuseContribution,vec3(.001));reflectedLight.indirectDiffuse=own*dot(reflectedLight.indirectDiffuse/own,l)*tone;reflectedLight.indirectSpecular=vec3(dot(reflectedLight.indirectSpecular,l))*tone;}`)}
  m.customProgramCacheKey=()=>'dvara'+out;m.roughness=m===latticeM?.36:.64;m.envMapIntensity=1
 }
